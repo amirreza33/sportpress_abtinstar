@@ -1,0 +1,164 @@
+<?php
+
+namespace App\controller;
+
+use App\model\user;
+use AsInc\Helper;
+
+/**
+ * PlayersListController: کنترلر برای نمایش لیست بازیکنان
+ * - عمومی (بدون ارث‌بری از dashboard).
+ * - گرفتن همه کاربران با نقش 'player' (حتی اگر چند نقش داشته باشند).
+ * - محاسبه رتبه/امتیاز هر بازیکن (بر اساس بردها در مسابقات).
+ * - جستجو بر اساس نام بازیکن.
+ * - خروجی: آرایه داده‌ها برای تمپلیت.
+ */
+class playersListController
+{
+    private $userModel;
+
+    public function __construct()
+    {
+        $this->userModel = user::get_instance();
+    }
+
+    /**
+     * متد اصلی: گرفتن پارامترها، آماده‌سازی داده‌ها، return آرایه داده‌ها
+     * @return array آرایه داده‌ها برای تمپلیت
+     */
+    public function index(): array
+    {
+        $search = sanitize_text_field($_GET['search'] ?? '');
+
+        // گرفتن لیست بازیکنان
+        $players = $this->get_players_list($search);
+
+        // آماده‌سازی داده‌ها برای تمپلیت
+        $data = [];
+        foreach ($players as $player) {
+            $player_id = $player->ID;
+            $score = $this->calculate_user_score($player_id); // محاسبه امتیاز
+            $template_url = Helper::get_link_of_templates() ;
+            $data[] = [
+                'id' => $player_id,
+                'name' => $player->display_name,
+                'avatar' => $this->userModel->get_avatar_url($player_id),
+                'ranking' => $score, // رتبه/امتیاز
+                'url' => $template_url."?player_id=$player_id", // فرض URL تمپلیت
+            ];
+        }
+
+        return [
+            'players' => $data,
+            'search' => $search,
+        ];
+    }
+
+    /**
+     * گرفتن لیست کاربران با نقش 'player' (حتی چند نقش)
+     * @param string $search عبارت جستجو
+     * @return array آرایه کاربران
+     */
+    private function get_players_list(string $search = ''): array
+    {
+        $args = [
+            'role' => ['mo_player'], // شامل کاربران با نقش 'player' (حتی چند نقش)
+            'number' => 20, // همه
+            'orderby' => 'display_name',
+            'order' => 'ASC',
+        ];
+
+        if (!empty($search)) {
+            $args['search'] = '*' . esc_sql($search) . '*';
+            $args['search_columns'] = ['display_name'];
+        }
+
+        return get_users($args);
+    }
+
+    /**
+     * محاسبه امتیاز کل کاربر (بر اساس بردها در مسابقات) - کپی از playerSingleController
+     * @param int $player_id
+     * @return int
+     */
+    private function calculate_user_score(int $player_id): int
+    {
+        // مرحله 1: گرفتن IDهای ثبت‌نام (registration IDs)
+        $registration_ids = $this->get_registration_ids($player_id);
+
+        // مرحله 2: شمارش تعداد بردها
+        $win_count = $this->get_win_count($registration_ids);
+
+        // مرحله 3: محاسبه امتیاز (برد × 3)
+        return $this->calculate_score($win_count);
+    }
+
+    /**
+     * گرفتن IDهای پست‌های ثبت‌نام (mo_r_match_user) برای کاربر - کپی از playerSingleController
+     * @param int $player_id
+     * @return array
+     */
+    private function get_registration_ids(int $player_id): array
+    {
+        $args = [
+            'post_type' => 'mo_r_match_user',
+            'posts_per_page' => -1,
+            'meta_query' => [
+                [
+                    'key' => 'user_id',
+                    'value' => $player_id,
+                    'compare' => '=',
+                ],
+            ],
+            'fields' => 'ids', // فقط IDها
+        ];
+
+        return get_posts($args);
+    }
+
+    /**
+     * شمارش تعداد بردها در بازی‌ها (final_winner_id برابر با یکی از registration IDs) - کپی از playerSingleController
+     * @param array $registration_ids
+     * @return int
+     */
+    private function get_win_count(array $registration_ids): int
+    {
+        if (empty($registration_ids)) {
+            return 0;
+        }
+
+        $win_count = 0;
+
+        // حلقه روی registration IDs
+        foreach ($registration_ids as $reg_id) {
+            // کوئری بازی‌ها که final_winner_id برابر با reg_id
+            $args = [
+                'post_type' => 'mo_game',
+                'posts_per_page' => -1,
+                'meta_query' => [
+                    [
+                        'key' => 'final_winner_id',
+                        'value' => $reg_id,
+                        'compare' => '=',
+                    ],
+                ],
+                'fields' => 'ids',
+            ];
+
+            $wins = get_posts($args);
+            $win_count += count($wins);
+        }
+
+        return $win_count;
+    }
+
+    /**
+     * محاسبه امتیاز نهایی (برد × 3) - کپی از playerSingleController
+     * @param int $win_count
+     * @return int
+     */
+    private function calculate_score(int $win_count): int
+    {
+        return $win_count * 3;
+    }
+}

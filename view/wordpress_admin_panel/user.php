@@ -1,0 +1,260 @@
+<?php
+// نمایش فیلدهای سفارشی در صفحه پروفایل کاربر (ویرایش توسط ادمین و خود کاربر)
+function custom_show_extra_profile_fields($user) {
+    global $wpdb;
+    ?>
+    <h2>اطلاعات تکمیلی کاربر</h2>
+    <table class="form-table">
+
+        <tr>
+            <th><label for="user_mobile">موبایل</label></th>
+            <td>
+                <input type="text" name="user_mobile" id="user_mobile" value="<?php echo esc_attr(get_user_meta($user->ID, 'user_mobile', true)); ?>" class="regular-text" /><br />
+                <span class="description">شماره موبایل کاربر</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="national_code">کد ملی</label></th>
+            <td>
+                <input type="text" name="national_code" id="national_code" value="<?php echo esc_attr(get_user_meta($user->ID, 'national_code', true)); ?>" class="regular-text" /><br />
+                <span class="description">کد ملی ۱۰ رقمی کاربر</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="instagram">آدرس اینستاگرام</label></th>
+            <td>
+                <input type="url" name="instagram" id="instagram" value="<?php echo esc_attr(get_user_meta($user->ID, 'instagram', true)); ?>" class="regular-text" /><br />
+                <span class="description">آدرس صفحه اینستاگرام کاربر</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="club_name">نام باشگاه</label></th>
+            <td>
+                <input type="text" name="club_name" id="club_name" value="<?php echo esc_attr(get_user_meta($user->ID, 'club_name', true)); ?>" class="regular-text" /><br />
+                <span class="description">نام باشگاه کاربر (اختیاری)</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="board_name">نام هیئت</label></th>
+            <td>
+                <input type="text" name="board_name" id="board_name" value="<?php echo esc_attr(get_user_meta($user->ID, 'board_name', true)); ?>" class="regular-text" /><br />
+                <span class="description">نام هیئت کاربر</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="country">کشور</label></th>
+            <td>
+                <input type="text" name="country" id="country" value="<?php echo esc_attr(get_user_meta($user->ID, 'country', true)); ?>" class="regular-text" /><br />
+                <span class="description">کشور کاربر</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="province">استان</label></th>
+            <td>
+                <input type="text" name="province" id="province" value="<?php echo esc_attr(get_user_meta($user->ID, 'province', true)); ?>" class="regular-text" /><br />
+                <span class="description">استان کاربر</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="city">شهر</label></th>
+            <td>
+                <input type="text" name="city" id="city" value="<?php echo esc_attr(get_user_meta($user->ID, 'city', true)); ?>" class="regular-text" /><br />
+                <span class="description">شهر کاربر</span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="nationality">ملیت</label></th>
+            <td>
+                <input type="text" name="nationality" id="nationality" value="<?php echo esc_attr(get_user_meta($user->ID, 'nationality', true)); ?>" class="regular-text" /><br />
+                <span class="description">ملیت کاربر</span>
+            </td>
+        </tr>
+        <?php
+        $avatar_url = get_user_meta($user->ID, 'avatar_url', true);
+        if ($avatar_url) {
+            echo '<tr><th>تصویر پروفایل فعلی</th><td><img src="' . esc_url($avatar_url) . '" alt="تصویر پروفایل" style="max-width:150px;height:auto;border-radius:5px;"></td></tr>';
+        }
+        ?>
+        <tr>
+            <th><label for="avatar_url">آواتار (آدرس تصویر)</label></th>
+            <td>
+                <input type="url" name="avatar_url" id="avatar_url" value="<?php echo esc_attr(get_user_meta($user->ID, 'avatar_url', true)); ?>" class="regular-text" /><br />
+                <span class="description">آدرس تصویر پروفایل کاربر</span>
+            </td>
+        </tr>
+
+
+        <tr>
+            <th><label>نقش‌های اضافی (Multiple Roles)</label></th>
+            <td>
+                <?php
+                // استخراج نقش‌های فعلی از wp_capabilities
+                $capabilities = get_user_meta($user->ID, $wpdb->get_blog_prefix() . 'capabilities', true);
+                $current_roles = [];
+                if (is_array($capabilities)) {
+                    $current_roles = array_keys(array_filter($capabilities, function($value) { return $value === true; }));
+                }
+
+                // لیست نقش‌های قابل ویرایش (از wp_roles)
+                $editable_roles = get_editable_roles();
+                if (!empty($editable_roles)) {
+                    echo '<div style="margin-bottom: 10px;">';
+                    foreach ($editable_roles as $role_key => $role_data) {
+                        $role_name = translate_user_role($role_data['name']);
+                        $checked = in_array($role_key, $current_roles) ? 'checked' : '';
+                        echo '<label style="display: block; margin-bottom: 5px;">';
+                        echo '<input type="checkbox" name="user_roles[]" value="' . esc_attr($role_key) . '" ' . $checked . '> ';
+                        echo esc_html($role_name) . ' (' . esc_html($role_key) . ')';
+                        echo '</label>';
+                    }
+                    echo '</div>';
+                }
+                ?>
+                <p class="description">نقش‌های اضافی را انتخاب کنید (چند نقش مجاز است). نقش‌های انتخاب‌شده به نقش‌های فعلی اضافه می‌شوند.</p>
+            </td>
+        </tr>
+
+        <tr>
+            <th><label for="mo_user_status">وضعیت کاربر</label></th>
+            <td>
+                <?php
+                $status = get_user_meta($user->ID, 'mo_user_status', true);
+                ?>
+                <input type="text" name="mo_user_status" id="mo_user_status" value="<?php echo esc_attr($status); ?>" class="regular-text" readonly />
+                <p class="description">وضعیت تایید کاربر (accept, reject, pending)</p>
+            </td>
+        </tr>
+        <tr>
+            <th>عملیات تایید / رد</th>
+            <td>
+                <input type="hidden" name="custom_mo_user_status" id="custom_mo_user_status" value="" />
+                <button type="submit" name="custom_mo_user_status" value="accept" class="button button-primary" id="btnAccept">تایید</button>
+                <button type="submit" name="custom_mo_user_status" value="reject" class="button button-secondary" id="btnReject">رد</button>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+        (function(jQuery){
+            jQuery('#btnAccept').on('click', function(){
+                jQuery('#custom_mo_user_status').val('accept');
+                // ارسال فرم
+                jQuery('#your-profile').submit();
+            });
+            jQuery('#btnReject').on('click', function(){
+                jQuery('#custom_mo_user_status').val('reject');
+                // ارسال فرم
+                jQuery('#your-profile').submit();
+            });
+        })(jQuery);
+    </script>
+    <?php
+}
+add_action('show_user_profile', 'custom_show_extra_profile_fields');
+add_action('edit_user_profile', 'custom_show_extra_profile_fields');
+
+
+function custom_save_extra_profile_fields($user_id)
+{
+    $_POST['role'] = null ;
+
+
+    if (!current_user_can('edit_user', $user_id)) {
+        return false;
+    }
+
+    // ذخیره فیلدهای meta سفارشی (غیر از نقش‌ها)
+    update_user_meta($user_id, 'user_mobile', sanitize_text_field($_POST['user_mobile']));
+    update_user_meta($user_id, 'national_code', sanitize_text_field($_POST['national_code']));
+    update_user_meta($user_id, 'instagram', esc_url_raw($_POST['instagram']));
+    update_user_meta($user_id, 'club_name', sanitize_text_field($_POST['club_name']));
+    update_user_meta($user_id, 'board_name', sanitize_text_field($_POST['board_name']));
+    update_user_meta($user_id, 'country', sanitize_text_field($_POST['country']));
+    update_user_meta($user_id, 'province', sanitize_text_field($_POST['province']));
+    update_user_meta($user_id, 'city', sanitize_text_field($_POST['city']));
+    update_user_meta($user_id, 'nationality', sanitize_text_field($_POST['nationality']));
+    update_user_meta($user_id, 'avatar_url', esc_url_raw($_POST['avatar_url']));
+
+    // مدیریت نقش‌های اصلی وردپرس (wp_capabilities) برای پشتیبانی از چند نقش
+    global $wpdb;
+
+    if (isset($_POST['user_roles'])) {
+        // گام 1: نقش‌های فعلی کاربر را از wp_capabilities بگیریم (آرایه serialized)
+        $current_capabilities = get_user_meta($user_id, $wpdb->get_blog_prefix() . 'capabilities', true);
+        if (!is_array($current_capabilities)) {
+            $current_capabilities = []; // اگر آرایه نبود، آرایه خالی فرض کنیم
+        }
+
+        // استخراج نقش‌های فعلی از capabilities (کلیدهای آرایه که true هستند)
+        $current_roles = array_keys(array_filter($current_capabilities, function($value) { return $value === true; }));
+
+        // گام 2: پردازش $_POST['user_roles'] به آرایه نقش‌های پیشنهادی (حتی اگر تک مقدار باشد)
+        $posted_roles = [];
+        if (is_array($_POST['user_roles'])) {
+            // اگر آرایه (مثل multiple select یا checkbox)
+            foreach ($_POST['user_roles'] as $role) {
+                $sanitized_role = sanitize_text_field($role);
+                if (!empty($sanitized_role) && !in_array($sanitized_role, $posted_roles)) {
+                    $posted_roles[] = $sanitized_role; // بدون duplicate
+                }
+            }
+        } else {
+            // اگر تک مقدار (string)
+            $sanitized_role = sanitize_text_field($_POST['user_roles']);
+            if (!empty($sanitized_role)) {
+                $posted_roles[] = $sanitized_role;
+            }
+        }
+
+        // گام 3: همیشه overwrite کامل (حذف شرط قبلی برای اجازه پاک کردن همه نقش‌ها)
+        // ابتدا همه نقش‌ها را پاک کن (آرایه خالی شروع)
+        $new_capabilities = []; // پاک کردن کامل همه نقش‌های قبلی
+
+        // سپس فقط نقش‌های انتخاب‌شده (posted) را تخصیص بده (true کن)
+        foreach ($posted_roles as $role) {
+            $new_capabilities[$role] = true; // فقط postedها true (بقیه غایب = حذف)
+        }
+
+        // ذخیره capabilities جدید (وردپرس serialized ذخیره می‌کند) - overwrite کامل
+        // اگر posted خالی، $new_capabilities خالی می‌شود (همه نقش‌ها پاک)
+        update_user_meta($user_id, $wpdb->get_blog_prefix() . 'capabilities', $new_capabilities);
+    }
+
+
+    // هیچ فراخوانی wp_update_user یا توابع هسته برای نقش انجام نمی‌شود - فقط کد سفارشی در این اکشن‌ها
+
+
+    // بررسی و ذخیره وضعیت تایید یا رد (meta سفارشی)
+    if (isset($_POST['custom_mo_user_status']) && in_array($_POST['custom_mo_user_status'], ['accept', 'reject'])) {
+        update_user_meta($user_id, 'mo_user_status', $_POST['custom_mo_user_status']);
+    }
+
+
+}
+
+add_action('personal_options_update', 'custom_save_extra_profile_fields',100);
+add_action('edit_user_profile_update', 'custom_save_extra_profile_fields',100);
+
+
+function sort_users_by_mo_last_update( $query ) {
+
+    // فقط در صفحه مدیریت کاربران و در کوئری اصلی اجرا شود
+    if ( is_admin()  && $GLOBALS['pagenow'] === 'users.php' ) {
+        // مرتب‌سازی بر اساس متای mo_last_update به صورت عددی و نزولی
+        $query->set( 'meta_key', 'mo_last_update' );
+        $query->set( 'orderby', 'meta_value_num' );
+        $query->set( 'order', 'DESC' );
+    }
+
+
+}
+add_action( 'pre_get_users', 'sort_users_by_mo_last_update' );
+
+add_action('user_register', 'set_custom_post_meta_after_user_register', 10, 1);
+function set_custom_post_meta_after_user_register($user_id) {
+
+    $meta_key = 'mo_last_update';
+    $meta_value = time();
+    // ذخیره متا برای کاربر (اصلاح کامنت: این update_user_meta است، نه post)
+    update_user_meta($user_id, $meta_key, $meta_value);
+}

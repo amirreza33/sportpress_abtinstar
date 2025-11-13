@@ -1,0 +1,100 @@
+<?php
+
+namespace AsInc;
+
+use AsInc\Migration\round1MatchesMigration;
+use AsInc\Migration\ScoresMigration;
+use AsInc\Migration\LoserPoolMigration;
+use AsService\CustomTaxonomy;
+use AsService\mo_Role;
+use AsService\Shortcode;
+
+class Init {
+
+	public static function boot(): void {
+
+        ( new \AsService\PostType )->setup( 'mo_r_match_user', 'ثبت نام در مسابقه', 'ثبت نام مسابقه',false )
+            ->register();
+
+        ( new \AsService\PostType )->setup( 'mo_match', 'مسابقه', 'توضیحات مسابقه',false )
+            ->register();
+
+        ( new \AsService\PostType )->setup( 'mo_team', 'تیم', 'توضیحات تیم',false )
+            ->register();
+
+        ( new \AsService\PostType )->setup( 'mo_game', 'بازی', 'توضیحات بازی',false )
+            ->register();
+
+        ( new \AsService\PostType )->setup( 'mo_frame', 'فریم', 'فریم بازی',false )
+            ->register();
+
+
+        round1MatchesMigration::up() ;
+        ScoresMigration::up() ;
+        LoserPoolMigration::up() ;
+
+
+        /*
+       // create short codes
+        */
+
+        //( new \AsService\shortCode() )->setup("mo_start_test_btn","start_test")->register() ;
+
+        /*
+         * create taxonomies
+         */
+       // (new \AsService\CustomTaxonomy())->setup("mo_test_part","بخش آزمون",["mo_test"])->register() ;
+
+
+        /*
+         * create role
+         */
+        ( new mo_Role() )->setup("mo_player","player", [
+            'read' => true,   // دسترسی به خواندن سایت
+        ])->register() ;
+        ( new mo_Role() )->setup("mo_organizer","organizer", [
+            'read' => true,   // دسترسی به خواندن سایت
+        ])->register() ;
+
+        ( new mo_Role() )->setup("mo_Headmaster","Headmaster", [
+            'read' => true,   // دسترسی به خواندن سایت
+        ])->register() ;
+
+        ( new mo_Role() )->setup("mo_referee","referee", [
+            'read' => true,   // دسترسی به خواندن سایت
+        ])->register() ;
+
+        add_action('init', array(__CLASS__, 'register_templates'));
+
+		\AsInc\Router::boot();
+
+
+	}
+
+
+
+    public static function register_templates(): void
+    {
+        \AsInc\PageTemplateLoader::make()
+            ->file('match-list-template.php')
+            ->title('Match List Template')
+            ->register();
+
+        \AsInc\PageTemplateLoader::make()
+            ->file('match-single-template.php')
+            ->title('Match Single Template')
+            ->register();
+
+        \AsInc\PageTemplateLoader::make()
+            ->file('player-list-template.php')
+            ->title('Player List Template')
+            ->register();
+
+        \AsInc\PageTemplateLoader::make()
+            ->file('player-single-template.php')
+            ->title('Player Single Template')
+            ->register();
+    }
+
+
+}

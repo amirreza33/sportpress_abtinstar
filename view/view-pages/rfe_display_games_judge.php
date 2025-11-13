@@ -1,0 +1,174 @@
+<?php
+$display_notice = $data["display_notice"] ;
+?>
+
+<div class="container mt-5">
+    <div class="row">
+        <section class="col-lg-12">
+            <?php echo $display_notice; ?>
+        </section>
+    </div>
+    <?php
+    // $matches, $pagination, $display_notice در آرایه $data ارسال شده‌اند
+    if($display_notice == ""){
+    $matches = $data["matches"] ;
+    $pagination = $data["pagination"] ;
+
+
+    ?>
+    <div class="card" >
+        <div class="card-header">
+            نمایش بازی هایی که باید قضاوت کنید
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                جستجوی پیشرفته
+            </div>
+            <div class="card-body">
+                <form class="form-inline" action="" method="get">
+                    <input type="hidden" name="mehr_panel_param" value="rfe_display_games_judge">
+                    <input type="hidden" name="page_num" value="<?=  "1" ?>">
+                    <div class="form-group mr-2">
+                        <label for="select_sport_fields" class="sr-only">عبارت جست جو</label>
+                        <input type="text" name="search" value="<?= $data["search"] ?>">
+                    </div>
+
+                    <button type="submit" class="mr-2 btn btn-success">جستجو</button>
+                </form>
+
+
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead>
+                <tr>
+                    <th>نام بازیکن ها</th>
+                    <th>تاریخ برگزاری</th>
+                    <th>نام مسابقه</th>
+                    <th>رشته</th>
+                    <th>نوع جدول</th>
+                    <th>جایگاه</th>
+                    <th>تعداد فریم هر بازی</th>
+                    <th>وضعیت</th>
+                    <th>داور</th>
+                    <th>نتیجه بازی</th>
+                    <th>عملیات</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if (!empty($matches)): ?>
+                    <?php foreach ($matches as $match): ?>
+                        <tr>
+                            <td><?php echo $match['player_1_name']." vs ".$match['player_2_name']; ?></td>
+                            <td><?php echo $match['competition_date']; ?></td>
+                            <td><?php echo $match['match_title']; ?></td>
+                            <td>
+                                <?php
+                                $types = [
+                                    'sportSnooker' => 'اسنوکر',
+                                    'sportFoosball' => 'فوتبال دستی',
+                                    'sportHibal' => 'هیبال',
+                                    'pocket' => 'پاکت',
+                                ];
+                                echo isset($types[$match['competition_type']]) ? $types[$match['competition_type']] : 'نامشخص';
+                                ?>
+                            </td>
+                            <td>
+                                <?php
+                                $types = [
+                                    'Knockout' => 'تک حذفی',
+                                    'doubleElimination' => 'دو حذفی',
+                                    'doubleEliminationGroup' => 'دو حذفی گروهی',
+                                    'roundRobin' => 'گروهی',
+                                    'teamEvent' => 'تیمی',
+                                    'groupDouble' => 'دو حذفی گروهی',
+                                ];
+                                echo isset($types[$match['knockout_table_type']]) ? $types[$match['knockout_table_type']] : 'نامشخص';
+
+                                ?>
+                            </td>
+                            <td>
+                                 سید:
+                                <?= $match["round_number"] ?>
+                                <br>
+                                <?php echo $match['player_1_name'] ?>:
+                                <?= $match["position_1"] ?>
+                                <br>
+                                <?php echo $match['player_2_name'] ?>:
+                                <?= $match["position_2"] ?>
+                            </td>
+                            <td>
+                                <?= $match["game_frames"] ?>
+                            </td>
+                            <td>
+                                <?= $match["game_status_label"] ?>
+                            </td>
+                            <td>
+                                <?= $match["referee"] ?>
+                            </td>
+                            <td>
+                                بزودی
+                            </td>
+                            <td>
+                                <?php
+                                if($match["link_judge_game"] != ""){
+                                    ?>
+                                <a href="<?= $match["link_judge_game"] ?>" class="btn btn-warning" >قضاوت بازی و ثبت امتیازات</a>
+                                <?php
+                                }else{
+                                    echo $match["link_lable"]  ;
+                                }
+
+                                if($match["game_status"] == "mo_end"){
+                                    ?>
+                                        <form action="" method="post" >
+                                            <input type="hidden" name="mehr_panel_param" value="rfe_display_games_judge">
+                                            <input type="hidden" name="game_id" value="<?= $match["ID"] ?>">
+                                            <button type="submit" name="comback" class="btn btn-danger mt-2" >بازگرداندن بازی</button>
+                                        </form>
+
+                                <?php
+                                }
+                                ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="4" class="text-center">مسابقه‌ای یافت نشد.</td>
+                    </tr>
+                <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <?php if (!empty($pagination) && $pagination['totalPages'] > 1): ?>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item <?php echo $pagination['hasPrev'] ? '' : 'disabled'; ?>">
+                            <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games_judge") ;?>&page_num=<?php echo $pagination['prevPage']; ?>&search=<?= $data["search"] ?>">«</a>
+                        </li>
+
+                        <?php for ($i = 1; $i <= $pagination['totalPages']; $i++): ?>
+                            <li class="page-item <?php echo ($i == $pagination['currentPage']) ? 'active' : ''; ?>">
+                                <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games_judge") ;?>&page_num=<?php echo $i; ?>&search=<?= $data["search"] ?>"><?php echo $i; ?></a>
+                            </li>
+                        <?php endfor; ?>
+
+                        <li class="page-item <?php echo $pagination['hasNext'] ? '' : 'disabled'; ?>">
+                            <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games_judge") ;?>&page_num=<?php echo $pagination['nextPage']; ?>&search=<?= $data["search"] ?>">»</a>
+                        </li>
+                    </ul>
+                </nav>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php
+    }
+
+    ?>
+
+
+</div>

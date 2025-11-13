@@ -1,0 +1,195 @@
+<?php
+
+namespace App\model;
+
+use wpdb;
+
+class round1MatchesModel extends crud
+{
+    public $table_name;
+    public $wpdb;
+
+    public function __construct()
+    {
+        global $wpdb;
+        $this->wpdb = $wpdb;
+        $this->table_name = $wpdb->prefix . 'round1_matches';
+        parent::__construct();
+    }
+
+    /**
+     * درج رکورد جدید در جدول round1_matches
+     *
+     * @param array $data داده‌ها به صورت کلید => مقدار
+     *  کلیدهای مجاز: match_id, round_number, position, team_id, player_id, match_type, game_id
+     * @return int|false شناسه ردیف درج شده یا false در صورت خطا
+     */
+    public function insert(array $data)
+    {
+        $defaults = [
+            'match_id' => 0,
+            'round_number' => 1,
+            'position' => 0,
+            'team_id' => null,
+            'player_id' => null,
+            'match_type' => null,
+            'game_id' => null,
+            'table_type' => 'winner',  // FIXED: default 'winner' (نه null) برای ENUM
+        ];
+
+        $data = array_merge($defaults, $data);
+
+        // FIXED: format array ثابت – همه nullable %s (WPDB null رو handle می‌کنه)
+        // ترتیب: match_id(%d), round_number(%d), position(%d), team_id(%s), player_id(%s), match_type(%s), game_id(%s), table_type(%s ENUM)
+        $formats = [
+            '%d',  // match_id (int)
+            '%d',  // round_number (int)
+            '%d',  // position (int)
+            '%s',  // team_id (nullable int → %s با null = NULL در DB)
+            '%s',  // player_id (nullable int → %s با null = NULL)
+            '%s',  // match_type (string nullable)
+            '%s',  // game_id (nullable int → %s با null = NULL)
+            '%s',  // table_type (ENUM string، %s درسته – نه %d!)
+        ];
+
+        $result = $this->wpdb->insert(
+            $this->table_name,
+            $data,
+            $formats  // FIXED: ثابت، dynamic حذف شد (مشکل اصلی dynamic بود)
+        );
+
+        if ($result === false) {
+            // ADDED: error logging برای debug (در wp-content/debug.log ببین)
+            error_log("round1MatchesModel insert error: " . $this->wpdb->last_error);
+            error_log("Insert data: " . print_r($data, true));
+            error_log("Formats: " . implode(', ', $formats));
+            return false;
+        }
+
+        $inserted_id = $this->wpdb->insert_id;
+
+        // ADDED: verify table_type بعد insert (debug – بعد تست حذف کن)
+        $check_table_type = $this->wpdb->get_var($this->wpdb->prepare(
+            "SELECT table_type FROM {$this->table_name} WHERE id = %d",
+            $inserted_id
+        ));
+        if ($check_table_type !== $data['table_type']) {
+            error_log("table_type mismatch! Expected: {$data['table_type']}, Got: " . ($check_table_type ?? 'NULL'));
+        }
+
+        return $inserted_id;
+    }
+
+
+    /**
+     * به‌روزرسانی رکورد بر اساس شناسه id
+     *
+     * @param int $id شناسه رکورد
+     * @param array $data داده‌های به‌روزرسانی شده (کلید => مقدار)
+     * @return bool موفقیت یا عدم موفقیت
+     */
+    public function update(int $id, array $data): bool
+    {
+        if (empty($id) || empty($data)) {
+            return false;
+        }
+
+        // ساخت آرایه فرمت برای داده‌ها
+        $formats = [];
+        foreach ($data as $key => $value) {
+            if (in_array($key, ['match_id', 'round_number', 'position', 'team_id', 'player_id', 'game_id'])) {
+                $formats[] = ($value === null) ? '%s' : '%d';
+            } elseif ($key === 'match_type') {
+                $formats[] = '%s';
+            } else {
+                // اگر کلید نامعتبر بود، حذف شود
+                unset($data[$key]);
+            }
+        }
+
+        if (empty($data)) {
+            return false;
+        }
+
+        $where = ['id' => $id];
+        $where_format = ['%d'];
+
+        $result = $this->wpdb->update(
+            $this->table_name,
+            $data,
+            $where,
+            $formats,
+            $where_format
+        );
+
+        return $result !== false;
+    }
+
+    /**
+     * حذف رکورد بر اساس شناسه id
+     *
+     * @param int $id شناسه رکورد
+     * @return bool موفقیت یا عدم موفقیت
+     */
+    public function delete(int $id): bool
+    {
+        if (empty($id)) {
+            return false;
+        }
+
+        $result = $this->wpdb->delete(
+            $this->table_name,
+            ['id' => $id],
+            ['%d']
+        );
+
+        return $result !== false;
+    }
+
+    /**
+     * دریافت رکورد بر اساس شناسه id
+     *
+     * @param int $id شناسه رکورد
+     * @return object|null رکورد یا null در صورت عدم وجود
+     */
+    public function getById(int $id)
+    {
+        if (empty($id)) {
+            return null;
+        }
+
+        $query = $this->wpdb->prepare("SELECT * FROM {$this->table_name} WHERE id = %d LIMIT 1", $id);
+        $result = $this->wpdb->get_row($query);
+
+        return $result ?: null;
+    }
+
+    /**
+     * دریافت همه رکوردها بر اساس شرایط اختیاری
+     *
+     * @param array $where آرایه شرط به صورت کلید => مقدار (AND)
+     * @return array آرایه اشیاء رکوردها
+     */
+    public function getAll(array $where = [])
+    {
+        $sql = "SELECT * FROM {$this->table_name}";
+        $params = [];
+        if (!empty($where)) {
+            $conditions = [];
+            foreach ($where as $key => $value) {
+                $conditions[] = "`$key` = %s";
+                $params[] = $value;
+            }
+            $sql .= " WHERE " . implode(" AND ", $conditions);
+        }
+        $sql .= " ORDER BY round_number ASC, position ASC";
+
+        if (!empty($params)) {
+            $prepared = $this->wpdb->prepare($sql, ...$params);
+        } else {
+            $prepared = $sql;
+        }
+
+        return $this->wpdb->get_results($prepared);
+    }
+}

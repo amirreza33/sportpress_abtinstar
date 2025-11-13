@@ -1,0 +1,19 @@
+{
+  "name": "amirreza/mo_azmon",
+  "type": "project",
+  "autoload": {
+    "psr-4": {
+      "App\\" : ".",
+      "AsInc\\": "./inc",
+      "AsService\\": "./service",
+      "Amirreza\\airline_ticket\\": "src/"
+    }
+  },
+  "authors": [
+    {
+      "name": "amirrezamolodi",
+      "email": "amirrezamolodi@yahoo.com"
+    }
+  ],
+  "require": {}
+}
