@@ -334,7 +334,7 @@ class rankingModel extends  model
                     $result .= '<tr>
                     <td class="rank" style="width: 10%; background: '.$bg_color.'  ;  color:'.$text_color.' ">'.$rank["rank"].'</td>
 
-                    <td colspan="rankimage" style="width: 30%;">
+                    <td colspan="rankimage" style="width: 35%; padding: 3px;">
                         <img src="'.$avatar.'" style="width: 100px;" > 
 
                          </td>
