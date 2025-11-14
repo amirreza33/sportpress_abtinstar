@@ -14,11 +14,13 @@ namespace App\model ;
 class rankingModel extends  model
 {
     private $wpdb;
+    private $user ;
 
     public function __construct()
     {
         global $wpdb;
         $this->wpdb = $wpdb;
+        $this->user = user::get_instance();
     }
 
     /**
@@ -264,19 +266,13 @@ class rankingModel extends  model
         return   $player_id;
     }
 
-    private function get_player_avatar(int $player_id)
+
+
+
+    public function get_player_avatar( $player_id)
     {
-        $user = get_userdata($player_id);
-        if ($user) {
-            if( $image = get_user_meta($player_id,"avatar_url",true)){
-
-                return $image ;
-            }
-        }
-
-
-
-        return  null ;
+        $user_id = get_post_meta($player_id,"user_id",true) ;
+        return $this->user->get_avatar_url($user_id) ;
     }
 
     public function check_prev_rank ($prev,$now) {
