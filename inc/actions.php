@@ -194,7 +194,7 @@ function handle_ranking_shortcode($atts) {
     // تنظیم ورودی‌های پیش‌فرض
     $atts = shortcode_atts(array(
         'competition_type' => 'all',  // پیش‌فرض: all
-        'max' => 20,                  // پیش‌فرض: 20
+        'max' => 10,                  // پیش‌فرض: 20
         'match_id' => 0,              // پیش‌فرض: 0
         'cssid' => 'rankingTable1',   // پیش‌فرض: rankingTable1
     ), $atts);
