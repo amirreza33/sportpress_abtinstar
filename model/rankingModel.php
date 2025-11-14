@@ -333,8 +333,10 @@ class rankingModel extends  model
                         $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] : AS_URl_assets."/avatar.jpg" ;
                     $result .= '<tr>
                     <td class="rank" style="width: 10%; background: '.$bg_color.'  ;  color:'.$text_color.' ">'.$rank["rank"].'</td>
-                    <td colspan="rankimage">
-                        <img src="'.$avatar.'" style="width: 100px; " > 
+
+                    <td colspan="rankimage" style="width: 30%;">
+                        <img src="'.$avatar.'" style="width: 100px; height: 100px;" > 
+
                          </td>
                     <td class="name">
                         <div class="first-name">
