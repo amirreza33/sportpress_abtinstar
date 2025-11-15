@@ -174,6 +174,7 @@ function custom_save_extra_profile_fields($user_id)
     update_user_meta($user_id, 'city', sanitize_text_field($_POST['city']));
     update_user_meta($user_id, 'nationality', sanitize_text_field($_POST['nationality']));
     update_user_meta($user_id, 'avatar_url', esc_url_raw($_POST['avatar_url']));
+    update_user_meta($user_id, 'mo_last_update', time() );
 
     // مدیریت نقش‌های اصلی وردپرس (wp_capabilities) برای پشتیبانی از چند نقش
     global $wpdb;
@@ -237,7 +238,11 @@ add_action('edit_user_profile_update', 'custom_save_extra_profile_fields',100);
 
 
 function sort_users_by_mo_last_update( $query ) {
+    $user_admin_time_meta = get_user_meta(1,"mo_last_update",true) ;
+    if(!$user_admin_time_meta){
 
+        update_user_meta(1,'mo_last_update',time()) ;
+    }
     // فقط در صفحه مدیریت کاربران و در کوئری اصلی اجرا شود
     if ( is_admin()  && $GLOBALS['pagenow'] === 'users.php' ) {
         // مرتب‌سازی بر اساس متای mo_last_update به صورت عددی و نزولی
