@@ -69,12 +69,21 @@ class orgDisPlayer extends dashboard
 
     public function index()
     {
+
         $matchId = $this->getMatchIdFromInput();
         $matchStatus = $this->getMatchStatus($matchId);
+
         if($matchStatus == $this->model_match->is_match_after_table_created($matchId)){
             wp_redirect(Helper::route("org_elimination_table")."&match_id=$matchId") ;
             exit();
         }
+
+
+        if($matchStatus == $this->model_match->is_match_after_compelet_winner_table($matchId)){
+            wp_redirect(Helper::route("org_elimination_table")."&match_id=$matchId") ;
+            exit();
+        }
+
 
         // پردازش درخواست تایید یا رد اگر ارسال شده باشد
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($this->inputs['action'], $this->inputs['post_id'])) {
@@ -186,7 +195,7 @@ class orgDisPlayer extends dashboard
 
     public function isMatchAccepted(?string $status): bool
     {
-        $confirmed_status = ["accept","start_match","table_created","end_match"] ;
+        $confirmed_status = ["accept","start_match","table_created","complete_winner_table","end_match"] ;
 
         return (in_array($status,$confirmed_status)) ;
     }
@@ -196,6 +205,8 @@ class orgDisPlayer extends dashboard
      * @return array<int, array{name:string, paid:string}>
      */
     // در متد getRegisteredPlayers تغییرات زیر را اعمال کنید:
+
+
 
     public function getRegisteredPlayers(int $matchId, $paid = false, $verify = false): array
     {

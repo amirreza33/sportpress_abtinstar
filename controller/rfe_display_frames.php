@@ -993,42 +993,7 @@ class rfe_display_frames extends dashboard
         return true ;
     }
 
-    /**
-     * گرفتن همه ID بازنده‌ها از losers_pool برای یک مسابقه
-     * - خروجی: آرایه indexed عددی [1 => ID1, 2 => ID2, ...] (loser_player_id یا loser_team_id)
-     * - ORDER BY id ASC (ساده، می‌تونی به round_from تغییر بدی)
-     *
-     * @param int $match_id شناسه مسابقه
-     * @return array آرایه IDها (مثل [1 => 154, 2 => 200]) یا [] اگر خالی
-     */
-    protected function getAllLosersIds(int $match_id): array
-    {
-        global $wpdb;
-        $table = $wpdb->prefix . 'losers_pool';
 
-        // کوئری ساده: همه رکوردهای match_id، ORDER BY id ASC
-        $losers = $wpdb->get_results($wpdb->prepare(
-            "SELECT loser_player_id, loser_team_id FROM $table WHERE match_id = %d ORDER BY id ASC",
-            $match_id
-        ), ARRAY_A);
-
-        if (empty($losers)) {
-            return [];  // خالی برگردون
-        }
-
-        // استخراج ID (player یا team) و index عددی
-        $losers_ids = [];
-        $index = 1;
-        foreach ($losers as $loser) {
-            $id = $loser['loser_player_id'] ?: $loser['loser_team_id'];  // اولویت player، بعد team
-            if ($id) {
-                $losers_ids[$index] = (int) $id;  // کلید عددی، مقدار int ID
-                $index++;
-            }
-        }
-
-        return $losers_ids;  // مثلاً [1 => 154, 2 => 200, ...]
-    }
 
     /**
      * گرفتن ID برنده براکت winners (player/team) برای مسابقه
@@ -1218,44 +1183,36 @@ class rfe_display_frames extends dashboard
                                     });
 
 
-                                    $loser_players = $this->generateLosersRound1Positions($match_id) ;
+                                    $loser_players = $this->controller_elimination_table->generateLosersRound1Positions($match_id) ;
                                     $loser_players_filter_rest = array_filter($loser_players, function($value) {
                                         return $value !== "rest";
                                     });
 
-                                    if($knockout_table_type == 'doubleEliminationGroup'){
+                                    if(
+                                        (  $knockout_table_type == 'doubleEliminationGroup' AND  count($loser_players_filter_rest) >= count($total_players_array_filter_rest)-2 )
+                                        OR
+                                        $knockout_table_type == 'doubleElimination'
+                                    ){
 
-                                        if( count($loser_players_filter_rest) >= count($total_players_array_filter_rest)-2 ) {
+                                        $this->controller_elimination_table->update_match_status_to_complete_winner_table($match_id);
 
+                                        $this->notice->set_notice("acceptsaved" , "وضعیت بازی به تکمیل جدول حذفی برنده ها تغییر کرد." , "success") ;
+                                        $this->notice->set_notice("acceptsaved" , "جهت ساخت جدول حذفی بازندگان برگزار کننده میبایست از پنل مدیریت مسابقات این کار را انجام دهد." , "warning") ;
 
-                                            $saved = $this->controller_elimination_table->saveRound1($match_id,$loser_players,1,$knockout_table_type,"loser") ;
-                                            if ($saved) {
+                                        /*  $saved = $this->controller_elimination_table->saveRound1($match_id,$loser_players,1,$knockout_table_type,"loser") ;
+                                          if ($saved) {
+                                              $this->controller_elimination_table->completeEliminationTable($match_id,1,"loser");
+                                              // در صورت نیاز می‌توانید وضعیت مسابقه را تغییر دهید یا ریدایرکت کنید
+                                              $this->controller_elimination_table->update_match_status_to_create_table($match_id);
 
-                                                $this->controller_elimination_table->completeEliminationTable($match_id,1,"loser");
-                                                // در صورت نیاز می‌توانید وضعیت مسابقه را تغییر دهید یا ریدایرکت کنید
-                                                $this->controller_elimination_table->update_match_status_to_create_table($match_id);
+                                              $this->notice->set_notice("acceptsaved" , "راند اول ساخته شد . جدول حذفی کامل شد. وضعیت بازی بروز شد." , "success") ;
 
-                                                $this->notice->set_notice("acceptsaved" , "راند اول ساخته شد . جدول حذفی کامل شد. وضعیت بازی بروز شد." , "success") ;
+                                          }*/
 
-                                            }
-
-                                        }
-                                    }
-
-                                    if($knockout_table_type == 'doubleElimination'){
-
-
-                                        $saved = $this->controller_elimination_table->saveRound1($match_id,$loser_players,1,$knockout_table_type,"loser") ;
-                                        if ($saved) {
-                                            $this->controller_elimination_table->completeEliminationTable($match_id,1,"loser");
-                                            // در صورت نیاز می‌توانید وضعیت مسابقه را تغییر دهید یا ریدایرکت کنید
-                                            $this->controller_elimination_table->update_match_status_to_create_table($match_id);
-
-                                            $this->notice->set_notice("acceptsaved" , "اطلاعات با موفقیت ذخیره شد" , "success") ;
-
-                                        }
 
                                     }
+
+
 
 
 
@@ -1329,89 +1286,7 @@ class rfe_display_frames extends dashboard
 
 
 
-    /**
-     * تولید position آرایه برای round1 losers bracket با روش alternate (player-rest تضمینی)
-     * - losers رو shuffle اولیه می‌کنه (رندوم).
-     * - بعد alternate: player, rest, player, rest... تا rest تموم بشه.
-     * - بقیه positionها با باقی players پر می‌شه (no consecutive rest تضمینی).
-     * - ولیدیشن: پر بودن، تعداد rest، no duplicate ID (consecutive لازم نیست).
-     *
-     * @param int $match_id شناسه مسابقه
-     * @return array position آرایه ([position => ID یا 'rest']) یا [] اگر fail
-     */
-    protected function generateLosersRound1Positions(int $match_id): array
-    {
-        // گام 1: گرفتن ID بازنده‌ها از pool
-        $losers_ids = $this->getAllLosersIds($match_id);
-        if (empty($losers_ids)) {
-            $this->notice->set_notice('empty_losers', 'هیچ بازنده‌ای در pool یافت نشد.', 'warning');
-            return [];
-        }
 
-        $losers_count = count($losers_ids);
-        $losers_values = array_values($losers_ids);  // [154, 200, 300, ...] – فقط IDها
-
-        // گام 2: محاسبه round_size و byes_needed (کپی از JS، با powers array)
-        $round_size = $this->getNearestPowerOfTwo($losers_count);
-        $byes_needed = $round_size - $losers_count;
-
-        $this->notice->set_notice('power_calc', "تعداد losers: {$losers_count}، positionها: {$round_size} (با {$byes_needed} rest).", 'info');
-
-        // گام 3: shuffle اولیه losers_values (رندوم بودن)
-        shuffle($losers_values);  // مثلاً [200, 154, 300, ...]
-
-        // گام 4: ساخت آرایه rest
-        $rests = array_fill(0, $byes_needed, 'rest');  // ['rest', 'rest', ...]
-
-        // گام 5: روش alternate تضمینی (player-rest بدون consecutive)
-        $shuffled_positions = [];  // آرایه جدید (index عددی)
-        $rest_index = 0;  // index rest
-        $player_index = 0;  // index player از shuffled losers
-
-        // حلقه alternate: player, rest, player, rest... تا rest تموم بشه
-        while ($rest_index < $byes_needed && $player_index < $losers_count) {
-            // یک player
-            $shuffled_positions[] = $losers_values[$player_index];
-            $player_index++;
-
-            // یک rest (اگر مونده)
-            if ($rest_index < $byes_needed) {
-                $shuffled_positions[] = $rests[$rest_index];
-                $rest_index++;
-            }
-        }
-
-        // گام 6: بقیه positionها رو با باقی players پر کن (تا round_size برسه)
-        while (count($shuffled_positions) < $round_size && $player_index < $losers_count) {
-            $shuffled_positions[] = $losers_values[$player_index];
-            $player_index++;
-        }
-
-        // گام 7: اگر هنوز position کمه (نادر، چون محاسبه دقیق)، با rest پر کن
-        while (count($shuffled_positions) < $round_size) {
-            $shuffled_positions[] = 'rest';
-        }
-
-        // گام 8: اختصاص به position 1 تا round_size (کلید عددی)
-        $positions = [];
-        for ($pos = 1; $pos <= $round_size; $pos++) {
-            $positions[$pos] = $shuffled_positions[$pos - 1];  // index 0 به pos 1
-        }
-
-        // گام 9: ولیدیشن ساده (پر بودن، تعداد rest، no duplicate – consecutive تضمینی)
-        $validation_result = $this->validateLosersRound1PositionsSimple($positions, $losers_values);
-
-        if (!$validation_result[0]) {
-            $errors = $validation_result[1];
-            foreach ($errors as $error) {
-                $this->notice->set_notice('validation_error', $error, 'error');
-            }
-            return [];
-        }
-
-        $this->notice->set_notice('positions_generated', "positionهای round1 losers با روش alternate (player-rest) آماده شد. بدون consecutive rest.", 'success');
-        return $positions;  // مثلاً [1 => 200, 2 => 'rest', 3 => 154, 4 => 'rest', 5 => 300]
-    }
 
     /**
      * تابع کمکی: nearest power of 2 (مثل JS، با powers array)
@@ -1427,53 +1302,7 @@ class rfe_display_frames extends dashboard
         return 256;  // حداکثر
     }
 
-    /**
-     * ولیدیشن ساده برای losers positions (بدون consecutive check – تضمینی)
-     * - چک: تعداد position == round_size، rest_count == byes_needed، no duplicate ID، همه پر.
-     */
-    private function validateLosersRound1PositionsSimple(array $round1Positions, array $losers_values): array
-    {
-        $errors = [];
-        $losers_count = count($losers_values);
-        $nearest_power = $this->getNearestPowerOfTwo($losers_count);
-        $available_rest = $nearest_power - $losers_count;
 
-        // 1. بررسی تعداد positionها == nearest_power
-        if (count($round1Positions) != $nearest_power) {
-            $errors[] = "تعداد positionها نادرست است (" . count($round1Positions) . " به جای {$nearest_power}).";
-        }
-
-        // 2. بررسی پر بودن و شمارش rest
-        $rest_count = 0;
-        ksort($round1Positions);  // مرتب بر اساس position
-        foreach ($round1Positions as $pos => $val) {
-            if ($val === 'rest') {
-                $rest_count++;
-            }
-            if ($val === '' || $val === null) {
-                $errors[] = "جایگاه {$pos} خالی است.";
-            }
-        }
-
-        if ($available_rest != $rest_count) {
-            $errors[] = "تعداد rest نادرست است ({$rest_count} به جای {$available_rest}).";
-        }
-
-        // 3. no duplicate ID (rest استثنا)
-        $filtered_ids = array_filter($round1Positions, function($val) {
-            return $val !== 'rest';
-        });
-        if (count($filtered_ids) !== count(array_unique($filtered_ids))) {
-            $errors[] = "ID بازنده تکراری وجود دارد.";
-        }
-
-        // 4. تعداد IDها == losers_count
-        if (count($filtered_ids) != $losers_count) {
-            $errors[] = "تعداد ID بازنده‌ها نادرست است (" . count($filtered_ids) . " به جای {$losers_count}).";
-        }
-
-        return [empty($errors), $errors];  // [true, []] موفق، [false, errors] fail
-    }
 
 
 

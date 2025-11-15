@@ -139,11 +139,15 @@ $referees = $data["referees"] ;
                                     </td>
                                     <td>
                                         <?php
-                                        if($controller->is_match_after_accept($match["ID"])  ){
+                                        if($controller->is_match_after_accept($match["ID"]) OR  $controller->is_match_after_compelet_winner_table($match["ID"]) ){
                                             echo "<div class='badge badge-success'>تایید شده</div>" ;
+                                            $lable = "مشاهده بازیکنان" ;
+                                            if($controller->is_match_compelet_winner_table($match["ID"])){
+                                                $lable = "ساخت جدول حذفی بازندگان" ;
+                                            }
                                             ?>
                                             <p>
-                                                <a href="<?php echo $match["organizer_display_match_player_registered_link"] ; ?>" class="btn  btn-primary" >مشاهده بازیکنان</a>
+                                                <a href="<?php echo $match["organizer_display_match_player_registered_link"] ; ?>" class="btn  btn-primary" ><?= $lable ?></a>
                                             </p>
                                             <?php
                                             if($controller->is_match_after_create_table( $match["ID"] )){
@@ -153,9 +157,7 @@ $referees = $data["referees"] ;
                                                 </p>
                                                 <?php
                                             }
-                                            ?>
 
-                                            <?php
                                         }
                                        elseif ($match['mo_match_status'] == "reject"){
                                             echo "<div class='badge badge-danger'>رد شده</div>" ;

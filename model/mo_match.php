@@ -84,7 +84,8 @@ class mo_match extends model
 
     public function is_match_after_create_table($match_id){
         $current = get_post_meta($match_id, 'mo_match_status', true);
-        $confirmed_status = ["table_created","end_match"] ;
+
+        $confirmed_status = ["table_created","end_match","create_loser_table"] ;
 
         if (in_array($current, $confirmed_status)) {
             return true ;
@@ -103,9 +104,31 @@ class mo_match extends model
 
         return false ;
     }
+
+    public function is_match_after_compelet_winner_table($match_id){
+        $current = get_post_meta($match_id, 'mo_match_status', true);
+        $confirmed_status = ["complete_winner_table","create_loser_table","end_match"] ;
+
+        if (in_array($current, $confirmed_status)) {
+            return true ;
+        }
+
+        return false ;
+    }
+
+    public function is_match_compelet_winner_table($match_id){
+        $current = get_post_meta($match_id, 'mo_match_status', true);
+        $confirmed_status = ["complete_winner_table"] ;
+
+        if (in_array($current, $confirmed_status)) {
+            return true ;
+        }
+
+        return false ;
+    }
     public function is_match_after_start($match_id){
         $current = get_post_meta($match_id, 'mo_match_status', true);
-        $confirmed_status = ["start_match","table_created","end_match"] ;
+        $confirmed_status = ["start_match","table_created","complete_winner_table","create_loser_table","end_match"] ;
 
         if (in_array($current, $confirmed_status)) {
             return true ;

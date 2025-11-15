@@ -109,6 +109,13 @@ class addMatch extends dashboard
        return $this->matchModel->is_match_after_accept($match_id) ;
     }
 
+    public function is_match_compelet_winner_table($match_id){
+        return $this->matchModel->is_match_compelet_winner_table($match_id) ;
+    }
+    public function is_match_after_compelet_winner_table($match_id){
+        return $this->matchModel->is_match_after_compelet_winner_table($match_id) ;
+    }
+
     public function is_match_after_create_table($match_id){
         return $this->matchModel->is_match_after_table_created($match_id) ;
     }
