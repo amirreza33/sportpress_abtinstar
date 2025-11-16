@@ -264,3 +264,19 @@
     padding-bottom: 20px;
     box-sizing: border-box;
 }
+
+.ak-result-circle
+{
+    color: white; /* White text for contrast */
+    border-radius: 50%; /* Makes it a perfect circle */
+    width: 24px; /* Adjust size as needed */
+    height: 24px; /* Adjust size as needed */
+    display: flex; /* For centering the number */
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Modern, clean font */
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Subtle shadow for depth */
+
+}
