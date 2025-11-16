@@ -924,10 +924,11 @@ class org_elimination_table extends dashboard
                     $results_by_name[$gameId][$key] ?? '';
 
                 $res = $results_by_name[$gameId][$key]['winner_id'];
-                if($gameData['final_winner_id'] == $res)
+
+                if(isset($gameData['final_winner_id']) && $gameData['final_winner_id'] == $res)
                 {
                     $final['round_'.$gameData['round_number']][$key]['status'] = 'winner';
-                }elseif ($res == $gameData['final_loser_id'])
+                }elseif (isset($gameData['final_loser_id']) && $res == $gameData['final_loser_id'])
                 {
                     $final['round_'.$gameData['round_number']][$key]['status'] = 'loser';
                 }
