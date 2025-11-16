@@ -767,8 +767,19 @@ class org_elimination_table extends dashboard
 
         }
 
+        $result = $this->displayFrameResults($matchId);
 
-       //
+        return [
+            "winners_final"    => $result['final'],
+            "losers_final"     => $result['final_losers'],
+            "winners_tabel"    => $winnersTable,
+            "losers_tabel"     => $losersTable  // خالی اگر single یا losers ساخته نشده
+        ];
+    }
+
+    public function displayFrameResults($matchId)
+    {
+        global $wpdb;
         $ids = $wpdb->get_col(
             $wpdb->prepare(
                 "
@@ -809,11 +820,11 @@ class org_elimination_table extends dashboard
 
         foreach ($meta_rows as $row)
         {
-           if ($row->meta_key == 'table_type')
-           {
-               if ($row->meta_value == 'winner') $winnersID[] = $row->post_id;
-               else if ($row->meta_value == 'loser') $losersID[] = $row->post_id;
-           }
+            if ($row->meta_key == 'table_type')
+            {
+                if ($row->meta_value == 'winner') $winnersID[] = $row->post_id;
+                else if ($row->meta_value == 'loser') $losersID[] = $row->post_id;
+            }
         }
         $games       = [];
         $games_loser = [];
@@ -916,32 +927,32 @@ class org_elimination_table extends dashboard
             foreach ($frames as $frame) {
                 if ($frame['mo_frame_status'] == 'end_frame' && $frame['result'] != 'draw')
                 {
-                        $game_id     = $frame['game_id'];
-                        $winner_id   = $frame['winner_id'];
-                        $loser_id    = $frame['loser_id'];
-                        $winner_name = $frame['winner_name'];
-                        $loser_name  = $frame['loser_name'];
+                    $game_id     = $frame['game_id'];
+                    $winner_id   = $frame['winner_id'];
+                    $loser_id    = $frame['loser_id'];
+                    $winner_name = $frame['winner_name'];
+                    $loser_name  = $frame['loser_name'];
 
-                        if (!isset($results[$game_id][$loser_id])) {
-                            $results[$game_id][$loser_id] = [
-                                'name' => $loser_name,
-                                'winner_id' => $loser_id,
-                                'wins' => $results[$game_id][$loser_id]['wins'] ?? 0
-                            ];
-                        }
+                    if (!isset($results[$game_id][$loser_id])) {
+                        $results[$game_id][$loser_id] = [
+                            'name' => $loser_name,
+                            'winner_id' => $loser_id,
+                            'wins' => $results[$game_id][$loser_id]['wins'] ?? 0
+                        ];
+                    }
 
-                        if (!isset($results[$game_id][$winner_id])) {
-                            $results[$game_id][$winner_id] = [
-                                'name' => $winner_name,
-                                'winner_id' => $winner_id,
-                                'wins' => 1
-                            ];
-                        }
+                    if (!isset($results[$game_id][$winner_id])) {
+                        $results[$game_id][$winner_id] = [
+                            'name' => $winner_name,
+                            'winner_id' => $winner_id,
+                            'wins' => 1
+                        ];
+                    }
 
-                        else
-                        {
-                            $results[$game_id][$winner_id]['wins']++;
-                        }
+                    else
+                    {
+                        $results[$game_id][$winner_id]['wins']++;
+                    }
 
                 }
             }
@@ -1070,12 +1081,9 @@ class org_elimination_table extends dashboard
             }
 
         }
-
         return [
-            "winners_final"    => $final,
-            "losers_final"     => $finalLosers,
-            "winners_tabel"    => $winnersTable,
-            "losers_tabel"     => $losersTable  // خالی اگر single یا losers ساخته نشده
+            'final'        => $final,
+            'final_losers' => $finalLosers
         ];
     }
 
