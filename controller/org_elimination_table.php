@@ -1171,7 +1171,8 @@ class org_elimination_table extends dashboard
         if ($type_of_match == "duble") {
             echo "<h2> جدول برنده ها </h2>";
         }
-        echo ' <div class="bracket">';
+        $height = (count($data['winners_tabel']['round_1']) * 70)  . 'px';
+        echo '<div class="bracket" style="overflow: hidden; height: ' . $height . ';">';
         $indexwinners = 1;
         foreach ($data["winners_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
@@ -1251,6 +1252,7 @@ class org_elimination_table extends dashboard
 
             }
         }
+
     }
 
 
@@ -1274,9 +1276,8 @@ class org_elimination_table extends dashboard
         ?>
         <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>dist/css/elimination_table.css">
         <?php
-
-
-        echo ' <div class="bracket" style="margin-top: -150px">';
+//        echo '<div class="bracket" style="margin-top: ' . $margin_top . '">';
+        echo '<div class="bracket">';
         $indexwinners = 1;
         foreach ($data["losers_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
