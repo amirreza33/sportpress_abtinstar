@@ -1,0 +1,13 @@
+.ak-btn-action
+{
+    cursor:pointer;
+    margin-top: 7px;
+    background:#0069D9;
+    width:38px;
+    height:38px;
+    border-radius:10px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}

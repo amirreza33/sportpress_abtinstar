@@ -27,12 +27,12 @@ $referees = $data["referees"] ;
                                 <input type="text" class="form-control" id="competitionName" name="competition_name" placeholder="نام مسابقه را وارد کنید" required
                                        value="<?php echo isset($data['formData']['competition_name']) ? htmlspecialchars($data['formData']['competition_name']) : ''; ?>">
                             </div>
-                            <!-- تاریخ برگزاری -->
-                            <div class="col-md-4">
-                                <label for="competitionDate" class="form-label">تاریخ برگزاری</label>
-                                <input type="text" class="normal-example form-control" id="competitionDate" placeholder="1404-06-24" name="competition_date" required
-                                       value="<?php echo isset($data['formData']['competition_date']) ? htmlspecialchars($data['formData']['competition_date']) : ''; ?>">
-                            </div>
+<!--                            <!-- تاریخ برگزاری -->
+<!--                            <div class="col-md-4">-->
+<!--                                <label for="competitionDate" class="form-label">تاریخ برگزاری</label>-->
+<!--                                <input type="text" class="normal-example form-control" id="competitionDate" placeholder="1404-06-24" name="competition_date" required-->
+<!--                                       value="--><?php //echo isset($data['formData']['competition_date']) ? htmlspecialchars($data['formData']['competition_date']) : ''; ?><!--">-->
+<!--                            </div>-->
                             <!-- سرداور -->
                             <div class="col-md-4">
                                 <label for="refereeSelect" class="form-label">سرداور کیست</label>
@@ -46,15 +46,6 @@ $referees = $data["referees"] ;
                                     <?php endforeach; ?>
                                 </select>
                             </div>
-                        </div>
-
-                        <div class="row g-3 mt-3">
-                            <!-- تعداد داوران -->
-                            <div class="col-md-4">
-                                <label for="refereeCount" class="form-label">تعداد داوران</label>
-                                <input type="number" class="form-control" id="refereeCount" name="referee_count" min="1" placeholder="تعداد داوران" required
-                                       value="<?php echo isset($data['formData']['referee_count']) ? intval($data['formData']['referee_count']) : ''; ?>">
-                            </div>
                             <!-- نوع رشته مسابقه -->
                             <div class="col-md-4">
                                 <label for="competitionType" class="form-label">نوع رشته مسابقه</label>
@@ -66,15 +57,15 @@ $referees = $data["referees"] ;
                                     <option value="pocket" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'pocket') ? 'selected' : ''; ?>>پاکت</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="row g-3 mt-3">
                             <!-- هزینه شرکت در مسابقه -->
                             <div class="col-md-4">
                                 <label for="competitionCost" class="form-label">هزینه شرکت در مسابقه (تومان)</label>
                                 <input type="number" class="form-control" id="competitionCost" name="competition_cost" min="0" placeholder="هزینه به تومان" required
                                        value="<?php echo isset($data['formData']['competition_cost']) ? intval($data['formData']['competition_cost']) : '0'; ?>">
                             </div>
-                        </div>
-
-                        <div class="row g-3 mt-3">
                             <div class="col-md-4">
                                 <label for="knockout_table_type" class="form-label">نوع جدول حذفی</label>
                                 <select class="form-control" id="knockout_table_type" name="knockout_table_type" required>
@@ -86,19 +77,64 @@ $referees = $data["referees"] ;
                                     <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>>تیمی</option>
                                 </select>
                             </div>
-                            <!-- تعداد شرکت کنندگان -->
-                            <div class="col-md-4">
-                                <label for="participantsCount" class="form-label">تعداد شرکت کنندگان</label>
-                                <input type="number" class="form-control" id="participantsCount" name="participants_count" min="2" max="512" placeholder="تعداد شرکت کنندگان" required
-                                       value="<?php echo isset($data['formData']['participants_count']) ? intval($data['formData']['participants_count']) : ''; ?>">
-                            </div>
+
                             <div class="col-md-4">
                                 <label for="framesPerGame" class="form-label">تعداد فریم هر بازی</label>
                                 <input type="number" class="form-control" id="framesPerGame" name="framesPerGame" min="2" max="512" placeholder="تعداد فریم بازی ها" required
                                        value="<?php echo isset($data['formData']['framesPerGame']) ? intval($data['formData']['framesPerGame']) : ''; ?>">
                             </div>
+                        </div>
+
+                        <div class="row g-3 mt-3" >
+                            <!-- تعداد میز -->
+                            <div class="col-md-4">
+                                <label for="competitionTable" class="form-label">تعداد میز</label>
+                                <input type="number" class="form-control" id="competitionTable" name="competition_table" placeholder="تعداد میز را وارد کنید" required
+                                       value="<?php echo isset($data['formData']['competition_table']) ? htmlspecialchars($data['formData']['competition_table']) : ''; ?>">
+                            </div>
+                            <!-- مدت زمان هر بازی -->
+                            <div class="col-md-4">
+                                <label for="competitionDuration" class="form-label">مدت زمان هر بازی به دقیقه</label>
+                                <input type="number" class="normal-example form-control" id="competitionDuration" placeholder="30" name="competition_duration" required
+                                       value="<?php echo isset($data['formData']['competition_duration']) ? htmlspecialchars($data['formData']['competition_duration']) : ''; ?>">
+                            </div>
 
                         </div>
+
+                        <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>dist/css/add_match.css">
+                        <div id="timeSectionsContainer">
+                            <div class="row g-3 mt-3 time-row">
+                                <!-- تاریخ شروع مسابقه -->
+                                <div class="col-md-4">
+                                    <label for="startDate" class="form-label">تاریخ شروع مسابقه</label>
+                                    <input data-jdp class="form-control" id="startDate" name="start_date" placeholder="تاریخ شروع مسابقه" required
+                                           value="<?php echo isset($data['formData']['start_date']) ? intval($data['formData']['start_date']) : ''; ?>">
+                                </div>
+
+                                <link rel="stylesheet" href="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css">
+                                <script type="text/javascript" src="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js"></script>
+
+
+                                <!-- تاریخ پایان مسابقه -->
+                                <div class="col-md-4">
+                                    <label for="endDate" class="form-label">تاریخ پایان مسابقه</label>
+                                    <input type="number" class="form-control" id="endDate" name="end_date" placeholder="تاریخ پایان مسابقه" required
+                                           value="<?php echo isset($data['formData']['end_date']) ? intval($data['formData']['end_date']) : ''; ?>">
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="form-label shift">  </label>
+                                    <div class="btn-action ak-btn-action">+</div>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+                        <script src="<?= AS_DIR_VIEW_URL ?>dist/js/pages/add_match.js  ?>"></script>
+
+
+
                         <div class="row g-3 mt-3">
 
                             <!-- دکمه ثبت -->
@@ -106,8 +142,8 @@ $referees = $data["referees"] ;
                                 <button type="submit" name="insertmatch" value="1" class="btn btn-primary w-100">ثبت</button>
                             </div>
                         </div>
-                    </form>
 
+                    </form>
 
                     <!-- جدول نمایش مسابقات -->
                     <table class="table table-bordered table-responsive" style="display: inline-table">

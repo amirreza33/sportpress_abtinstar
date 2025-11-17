@@ -44,6 +44,7 @@ class org_display_games extends dashboard
         $data["display_user_name"] =$this->user->get_current_user_display_name() ;
         $data["user_avatar"] = $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg" ;
         $data["display_notice"] =$this->notice->show_notices_bootrtrap($this->notice) ;
+        $data["match_id"]  = $this->inputs["match_id"];
 
         $this->render_view("org_display_games", $data);
     }
