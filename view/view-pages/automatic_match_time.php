@@ -26,8 +26,8 @@ $controller = new \App\controller\automatic_match_time();
 
                             <!-- نام مسابقه -->
                             <div class="col-md-4">
-                                <label for="competitionType" class="form-label">نام مسابقه</label>
-                                <select class="form-control select2" id="competitionType" name="competition_type" dir="rtl" required>
+                                <label for="competitionId" class="form-label">نام مسابقه</label>
+                                <select class="form-control select2" id="competitionId" name="competition_id" dir="rtl" required>
                                     <option value="">انتخاب مسابقه...</option>
                                     <?php
                                     foreach ($data['matches'] as $match){
@@ -39,9 +39,9 @@ $controller = new \App\controller\automatic_match_time();
 
                             <!-- تعداد میز -->
                             <div class="col-md-4">
-                                <label for="competitionTable" class="form-label">تعداد میز</label>
-                                <input type="number" class="form-control" id="competitionTable" name="competition_table" placeholder="تعداد میز را وارد کنید" required
-                                       value="<?php echo isset($data['formData']['competition_table']) ? htmlspecialchars($data['formData']['competition_table']) : ''; ?>">
+                                <label for="competitionTableCount" class="form-label">تعداد میز</label>
+                                <input type="number" class="form-control" id="competitionTableCount" name="competition_table_count" placeholder="تعداد میز را وارد کنید" required
+                                       value="<?php echo isset($data['formData']['competition_table_count']) ? htmlspecialchars($data['formData']['competition_table_count']) : ''; ?>">
                             </div>
 
                             <!-- مدت زمان هر بازی -->

@@ -27,12 +27,6 @@ $referees = $data["referees"] ;
                                 <input type="text" class="form-control" id="competitionName" name="competition_name" placeholder="نام مسابقه را وارد کنید" required
                                        value="<?php echo isset($data['formData']['competition_name']) ? htmlspecialchars($data['formData']['competition_name']) : ''; ?>">
                             </div>
-<!--                            <!-- تاریخ برگزاری -->
-<!--                            <div class="col-md-4">-->
-<!--                                <label for="competitionDate" class="form-label">تاریخ برگزاری</label>-->
-<!--                                <input type="text" class="normal-example form-control" id="competitionDate" placeholder="1404-06-24" name="competition_date" required-->
-<!--                                       value="--><?php //echo isset($data['formData']['competition_date']) ? htmlspecialchars($data['formData']['competition_date']) : ''; ?><!--">-->
-<!--                            </div>-->
                             <!-- سرداور -->
                             <div class="col-md-4">
                                 <label for="refereeSelect" class="form-label">سرداور کیست</label>
