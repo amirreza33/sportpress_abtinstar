@@ -133,11 +133,6 @@ class addMatch extends dashboard
             $errors[] = 'نام مسابقه الزامی است.';
         }
 
-        // تاریخ برگزاری: فرمت YYYY-MM-DD (مطابق placeholder)
-        if (!$this->validateDate($inputs['competition_date'], 'Y-m-d')) {
-            $errors[] = 'تاریخ برگزاری باید به فرمت YYYY-MM-DD وارد شود.';
-        }
-
         // سرداور: باید یک ID معتبر از داورها باشد
         $referees = $this->getReferees();
         if (!array_key_exists($inputs['head_referee'], $referees)) {

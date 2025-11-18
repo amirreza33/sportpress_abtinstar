@@ -85,64 +85,6 @@ $referees = $data["referees"] ;
                             </div>
                         </div>
 
-                        <div class="row g-3 mt-3" >
-                            <!-- تعداد میز -->
-                            <div class="col-md-4">
-                                <label for="competitionTable" class="form-label">تعداد میز</label>
-                                <input type="number" class="form-control" id="competitionTable" name="competition_table" placeholder="تعداد میز را وارد کنید" required
-                                       value="<?php echo isset($data['formData']['competition_table']) ? htmlspecialchars($data['formData']['competition_table']) : ''; ?>">
-                            </div>
-                            <!-- مدت زمان هر بازی -->
-                            <div class="col-md-4">
-                                <label for="competitionDuration" class="form-label">مدت زمان هر بازی به دقیقه</label>
-                                <input type="number" class="normal-example form-control" id="competitionDuration" placeholder="30" name="competition_duration" required
-                                       value="<?php echo isset($data['formData']['competition_duration']) ? htmlspecialchars($data['formData']['competition_duration']) : ''; ?>">
-                            </div>
-
-                        </div>
-
-                        <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>dist/css/add_match.css">
-                        <div id="timeSectionsContainer">
-                            <div class="row g-3 mt-3 time-row">
-                                <!-- تاریخ شروع مسابقه -->
-                                <div class="col-md-4">
-                                    <label for="startDate" class="form-label">تاریخ شروع مسابقه</label>
-                                    <input data-jdp class="form-control" id="startDate" name="start_date" placeholder="تاریخ شروع مسابقه" required
-                                           value="<?php echo isset($data['formData']['start_date']) ? intval($data['formData']['start_date']) : ''; ?>">
-                                </div>
-
-                                <link rel="stylesheet" href="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css">
-                                <script type="text/javascript" src="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js"></script>
-
-
-                                <!-- تاریخ پایان مسابقه -->
-                                <div class="col-md-4">
-                                    <label for="endDate" class="form-label">تاریخ پایان مسابقه</label>
-                                    <input type="number" class="form-control" id="endDate" name="end_date" placeholder="تاریخ پایان مسابقه" required
-                                           value="<?php echo isset($data['formData']['end_date']) ? intval($data['formData']['end_date']) : ''; ?>">
-                                </div>
-
-                                <div class="col-md-2">
-                                    <label class="form-label shift">  </label>
-                                    <div class="btn-action ak-btn-action">+</div>
-                                </div>
-
-
-                            </div>
-                        </div>
-
-                        <script src="<?= AS_DIR_VIEW_URL ?>dist/js/pages/add_match.js  ?>"></script>
-
-
-
-                        <div class="row g-3 mt-3">
-
-                            <!-- دکمه ثبت -->
-                            <div class="col-md-4 d-flex align-items-end">
-                                <button type="submit" name="insertmatch" value="1" class="btn btn-primary w-100">ثبت</button>
-                            </div>
-                        </div>
-
                     </form>
 
                     <!-- جدول نمایش مسابقات -->
