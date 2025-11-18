@@ -1,9 +1,10 @@
 <?php
 $controller = new \App\controller\automatic_match_time();
 ?>
-
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>plugins/select2/select2.min.css">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/automatic_match_time.css">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/jalalidatepicker.min.css">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/select2-custom.css">
 
 <div class="row">
     <section class="col-lg-12">
@@ -26,7 +27,7 @@ $controller = new \App\controller\automatic_match_time();
                             <!-- نام مسابقه -->
                             <div class="col-md-4">
                                 <label for="competitionType" class="form-label">نام مسابقه</label>
-                                <select class="form-control" id="competitionType" name="competition_type" required>
+                                <select class="form-control select2" id="competitionType" name="competition_type" dir="rtl" required>
                                     <option value="">انتخاب مسابقه...</option>
                                     <?php
                                     foreach ($data['matches'] as $match){
