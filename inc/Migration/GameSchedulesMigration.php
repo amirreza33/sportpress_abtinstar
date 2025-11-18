@@ -18,8 +18,8 @@ class GameSchedulesMigration
         $sql = "CREATE TABLE IF NOT EXISTS $table_name (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             match_id BIGINT UNSIGNED NOT NULL,
-            position_1 INT UNSIGNED NOT NULL,
-            position_2 INT UNSIGNED NOT NULL,
+            player_1_position INT  NOT NULL,
+            player_2_position INT  NOT NULL,
             round_number INT NOT NULL DEFAULT 1,
             start_date DATETIME NOT NULL,
             end_date DATETIME NOT NULL,

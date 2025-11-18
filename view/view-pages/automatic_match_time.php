@@ -74,15 +74,15 @@ $controller = new \App\controller\automatic_match_time();
                                 <!-- ساعت شروع مسابقه -->
                                 <div class="col-md-4">
                                     <label for="startDate" class="form-label">ساعت شروع مسابقه</label>
-                                    <input data-jdp data-jdp-only-time class="form-control" id="startTime" name="start_time[]" placeholder="ساعت شروع مسابقه" required
-                                           value="<?php echo isset($data['formData']['start_time']) ? intval($data['formData']['start_time']) : ''; ?>">
+                                    <input data-jdp data-jdp-only-time class="form-control" id="startTime" name="time[0][start_time]" placeholder="ساعت شروع مسابقه" required
+                                           value="">
                                 </div>
 
                                 <!-- تاریخ پایان مسابقه -->
                                 <div class="col-md-4">
                                     <label for="endTime" class="form-label">ساعت پایان مسابقه</label>
-                                    <input data-jdp data-jdp-only-time class="form-control" id="endTime" name="end_time[]" placeholder="ساعت پایان مسابقه" required
-                                           value="<?php echo isset($data['formData']['end_time']) ? intval($data['formData']['end_time']) : ''; ?>">
+                                    <input data-jdp data-jdp-only-time class="form-control" id="endTime" name="time[0][end_time]" placeholder="ساعت پایان مسابقه" required
+                                           value="">
                                 </div>
 
                                 <div class="col-md-2">
