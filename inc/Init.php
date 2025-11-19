@@ -5,6 +5,7 @@ namespace AsInc;
 use AsInc\Migration\round1MatchesMigration;
 use AsInc\Migration\ScoresMigration;
 use AsInc\Migration\LoserPoolMigration;
+use AsInc\Migration\GameSchedulesMigration;
 use AsService\CustomTaxonomy;
 use AsService\mo_Role;
 use AsService\Shortcode;
@@ -32,6 +33,7 @@ class Init {
         round1MatchesMigration::up() ;
         ScoresMigration::up() ;
         LoserPoolMigration::up() ;
+        GameSchedulesMigration::up();
 
 
         /*

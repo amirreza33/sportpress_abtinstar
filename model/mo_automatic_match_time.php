@@ -25,12 +25,13 @@ class mo_automatic_match_time extends crud
     public function insert(array $data)
     {
         $defaults = [
-            'match_id'     => 0,
-            'round_number' => 1,
-            'position_1'   => null,
-            'position_2'   => null,
-            'start_date'   => null,
-            'end_date'     => null,
+            'match_id'            => 0,
+            'round_number'        => 1,
+            'player_1_position'   => null,
+            'player_2_position'   => null,
+            'start_date'          => null,
+            'end_date'            => null,
+            'table_number'        => 1,
         ];
 
         $data = array_merge($defaults, $data);
@@ -38,10 +39,11 @@ class mo_automatic_match_time extends crud
         $formats = [
             '%d',  // match_id (int)
             '%d',  // round_number (int)
-            '%d',  // position_1 (int)
-            '%d',  // position_2 (int)
+            '%d',  // player_1_position (int)
+            '%d',  // player_1_position (int)
             '%d' , //start_date (int)
             '%d' , //end_date (int)
+            '%d' , //table_number (int)
         ];
 
         $result = $this->wpdb->insert(
@@ -60,13 +62,47 @@ class mo_automatic_match_time extends crud
 
         $inserted_id = $this->wpdb->insert_id;
 
-        // ADDED: verify table_type بعد insert (debug – بعد تست حذف کن)
-        $check_table_type = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT table_type FROM {$this->table_name} WHERE id = %d",
-            $inserted_id
-        ));
 
         return $inserted_id;
+    }
+
+    public function getAll($match_id)
+    {
+
+// نام جدول
+        $table_name = $this->table_name;
+
+// گرفتن همه رکوردها با match_id مشخص
+        $results = $this->wpdb->get_results(
+            $this->wpdb->prepare(
+                "SELECT * FROM $table_name WHERE match_id = %d ORDER BY round_number ASC, start_date ASC, player_1_position ASC",
+                $match_id
+            ),
+            ARRAY_A
+        );
+        foreach ($results as $key => &$r)
+        {
+            $r['start_date'] = jdate('Y/m/d H:i:s', $r['start_date']);
+            $r['end_date'] = jdate('Y/m/d H:i:s', $r['end_date']);
+        }
+
+        return $results;
+
+    }
+
+    public function destroy($match_id)
+    {
+        $table_name = $this->table_name;
+
+// حذف تمام رکوردهای match_id = 8
+        $deleted = $this->wpdb->query(
+            $this->wpdb->prepare(
+                "DELETE FROM $table_name WHERE match_id = %d",
+                $match_id
+            )
+        );
+        return $deleted;
+
     }
 
 

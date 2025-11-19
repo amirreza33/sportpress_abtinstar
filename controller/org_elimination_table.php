@@ -3,6 +3,7 @@
 namespace App\controller;
 
 
+use App\model\mo_automatic_match_time;
 use App\model\mo_game;
 use App\model\mo_match;
 use App\model\mo_ticket;
@@ -768,6 +769,11 @@ class org_elimination_table extends dashboard
         }
 
         $result = $this->displayFrameResults($matchId);
+
+       $model = new mo_automatic_match_time();
+       $games = $model->getAll($matchId);
+       var_dump($games);
+
 
 
         return [
