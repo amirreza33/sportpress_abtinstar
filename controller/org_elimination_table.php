@@ -769,6 +769,7 @@ class org_elimination_table extends dashboard
 
         $result = $this->displayFrameResults($matchId);
 
+
         return [
             "winners_final"    => $result['final'],
             "losers_final"     => $result['final_losers'],
