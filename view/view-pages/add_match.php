@@ -78,6 +78,12 @@ $referees = $data["referees"] ;
                                        value="<?php echo isset($data['formData']['framesPerGame']) ? intval($data['formData']['framesPerGame']) : ''; ?>">
                             </div>
                         </div>
+                        <div class="row g-3 mt-3">
+                            <!-- دکمه ثبت -->
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" name="insertmatch" value="1" class="btn btn-primary w-100">ثبت</button>
+                            </div>
+                        </div>
 
                     </form>
 
@@ -129,14 +135,13 @@ $referees = $data["referees"] ;
                                                 </p>
                                                 <?php
                                             }
-
-                                            if($data['gameSchedule'][$match["ID"]]['status']){
+                                            
+                                            if ($data['gameSchedule'][$match["ID"]]['status']) {
                                                 ?>
                                                 <p>
                                                     <a href="<?php echo $data['gameSchedule'][$match["ID"]]['organizer_display_games'] ?>" class="btn  btn-primary" >مدیریت زمان بندی</a>
                                                 </p>
-                                                <?php
-                                            }
+                                                <?php }
 
                                         }
                                        elseif ($match['mo_match_status'] == "reject"){

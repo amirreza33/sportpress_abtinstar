@@ -35,7 +35,7 @@ class automatic_match_time extends dashboard
             $games = $model->getAll($matchId);
             $model = new round1MatchesModel();
             $items = $model->getAll(['match_id' => $matchId]);
-            $games = $this->assignPlayersToGames($items,$games);
+            if (!empty($games)) $games = $this->assignPlayersToGames($items,$games);
         }
 
         if(isset($this->inputs["insertmatch"]))
@@ -350,10 +350,10 @@ return $matches;
         return $slots;
     }
 
-    protected function getGames($matchId)
+    protected function getGames($matchId, $table_type = 'winner')
     {
         global $wpdb;
-        $table_type = 'winner';
+//        $table_type = 'winner';
         $table = $wpdb->prefix . 'round1_matches';
 
         // ADDED: تابع کمکی برای محاسبه total rounds بر اساس bracket
@@ -463,6 +463,7 @@ return $matches;
             }
 
         }
+
         return [
             'winner' => $winnersTable,
             'loser'  => $losersTable
@@ -493,7 +494,8 @@ return $matches;
                 }
                 return [
                     'name' => esc_html($teamPost->post_title),
-                    'id' => 1111];
+                    'id' => 1
+                ];
             }
         } elseif (!empty($row['player_id'])) {
 
@@ -508,7 +510,7 @@ return $matches;
         }
         return [
             'id'    => 0,
-            'name' => 'نامشخص'
+            'name' => 'استراحت'
         ];
     }
 
