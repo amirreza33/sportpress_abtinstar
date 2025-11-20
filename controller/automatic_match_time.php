@@ -26,10 +26,17 @@ class automatic_match_time extends dashboard
     public function index()
     {
 
-        $matchId = $this->inputs["match_id"] ;
+        $matchId = $this->inputs["match_id"] ?? null ;
         $matches = $this->getUserMatches();
-        $model = new mo_automatic_match_time();
-        $games = $model->getAll(360);
+        $games = [];
+        if (!is_null($matchId))
+        {
+            $model = new mo_automatic_match_time();
+            $games = $model->getAll($matchId);
+            $model = new round1MatchesModel();
+            $items = $model->getAll(['match_id' => $matchId]);
+            $games = $this->assignPlayersToGames($items,$games);
+        }
 
         if(isset($this->inputs["insertmatch"]))
         {
@@ -37,17 +44,130 @@ class automatic_match_time extends dashboard
 
             $this->handleFormSubmission();
         }
-        var_dump($matchId,$matches);
+
+        $metas = [];
+        if (!is_null($matchId)) $metas = $this->getGameScheduleMetaByMatchId($matchId);
 
 //        else
 //        {
-//            $this->render_view('automatic_match_time',[
-//                'games'          => $games,
-//                "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
-//                "title"          => $this->title,
-//                "matches"        => $matches,
-//            ]);
+            $this->render_view('automatic_match_time',[
+                'formData'       => $metas,
+                'match_id'       => $matchId,
+                'games'          => $games,
+                "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
+                "title"          => $this->title,
+                "matches"        => $matches,
+            ]);
 //        }
+    }
+
+    public function assignPlayersToGames($items,$games)
+    {
+        $lookup    = [];
+
+        foreach ($items as &$item)
+        {
+            $array = json_decode(json_encode($item), true);
+            $obj = $this->getDisplayName($array);;
+            $item->playerName = $obj['name'];
+            $item->playerID = $obj['id'];
+        }
+
+        return $this->addPlayersToMatches($items,$games);
+    }
+
+    function addPlayersToMatches(array $games, array $matches) {
+// ساخت آرایه کمکی برای دسترسی سریع به بازیکن‌ها
+        $playersMap = [];
+        foreach ($games as $game) {
+            $round = $game->round_number;
+            $pos = $game->position;
+            $playersMap[$round][$pos] = [
+                'id' => $game->playerID, // از فیلد playerID موجود استفاده می‌کنیم
+                'name' => $game->playerName // از فیلد playerName موجود استفاده می‌کنیم
+            ];
+        }
+
+
+// اضافه کردن player_1 و player_2 به matches
+foreach ($matches as &$match) {
+    $round = $match['round_number'];
+    $p1Pos = $match['player_1_position'];
+    $p2Pos = $match['player_2_position'];
+
+    $match['player_1'] = isset($playersMap[$round][$p1Pos]) ? $playersMap[$round][$p1Pos] : ['id'=>0,'name'=>'نامشخص'];
+    $match['player_2'] = isset($playersMap[$round][$p2Pos]) ? $playersMap[$round][$p2Pos] : ['id'=>0,'name'=>'نامشخص'];
+}
+
+return $matches;
+
+
+}
+
+
+
+
+
+
+
+
+    public function getGameScheduleMetaByMatchId($match_id)
+    {
+        global $wpdb;
+
+        // 1) گرفتن تمام post_id هایی که meta_key = match_id دارند
+        $post_ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT post_id
+             FROM {$wpdb->postmeta}
+             WHERE meta_key = %s AND meta_value = %d",
+                'match_id',
+                $match_id
+            )
+        );
+
+        if (empty($post_ids)) {
+            return [];
+        }
+
+        // 2) گرفتن اولین پست با post_type = gameSchedule
+        $placeholders = implode(',', array_fill(0, count($post_ids), '%d'));
+
+        $query = $wpdb->prepare(
+            "
+        SELECT ID
+        FROM {$wpdb->posts}
+        WHERE ID IN ($placeholders)
+          AND post_type = %s
+        LIMIT 1
+        ",
+            [...$post_ids, 'game_schedules']
+        );
+
+        $game_post_id = $wpdb->get_var($query);
+
+        if (!$game_post_id) {
+            return [];
+        }
+
+        // 3) گرفتن همه metaهای پست
+        $metas = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT meta_key, meta_value
+             FROM {$wpdb->postmeta}
+             WHERE post_id = %d",
+                $game_post_id
+            ),
+            ARRAY_A
+        );
+
+        // 4) تبدیل به آرایه key => value
+        $meta_array = [];
+        foreach ($metas as $m) {
+            $meta_array[$m['meta_key']] = maybe_unserialize($m['meta_value']);
+        }
+
+        return $meta_array;
     }
 
     public function getUserMatches()
@@ -318,7 +438,7 @@ class automatic_match_time extends dashboard
             // حلقه از 1 تا تعداد ردیف‌های این راند (بدون تغییر)
             for ($pos = 1; $pos <= $roundCount; $pos++) {
                 if (isset($rowsByPosition[$pos])) {
-                    $displayName = $this->getDisplayName($rowsByPosition[$pos]);
+                    $displayName = $this->getDisplayName($rowsByPosition[$pos])['name'];
                 } else {
                     $displayName = 'نامشخص'; // یا 'استراحت' برای byes
                 }
@@ -358,28 +478,38 @@ class automatic_match_time extends dashboard
      * @param array $row
      * @return string
      */
-    protected function getDisplayName(array $row): string
+    protected function getDisplayName(array $row): array
     {
-
         if (!empty($row['team_id']) AND $row['team_id'] != null ) {
 
             $teamPost = get_post($row['team_id']);
             if ($teamPost) {
                 $teamName = get_post_meta($row['team_id'], 'team_name', true);
                 if ($teamName) {
-                    return esc_html($teamName);
+                    return [
+                        'name' => esc_html($teamName),
+                        'id' => 1 ///
+                    ];
                 }
-                return esc_html($teamPost->post_title);
+                return [
+                    'name' => esc_html($teamPost->post_title),
+                    'id' => 1111];
             }
         } elseif (!empty($row['player_id'])) {
 
             $player_id = get_post_meta($row['player_id'],"user_id",true);
             $player = get_userdata($player_id) ;
             if ($player) {
-                return esc_html($player->display_name);
+                return [
+                    'id'    => $player_id,
+                    'name' => esc_html($player->display_name)
+                ];
             }
         }
-        return 'استراحت';
+        return [
+            'id'    => 0,
+            'name' => 'نامشخص'
+        ];
     }
 
     /**
@@ -799,5 +929,7 @@ class automatic_match_time extends dashboard
         }
         return $matches;
     }
+
+
 
 }

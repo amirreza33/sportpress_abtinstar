@@ -133,7 +133,7 @@ $referees = $data["referees"] ;
                                             if($data['gameSchedule'][$match["ID"]]['status']){
                                                 ?>
                                                 <p>
-                                                    <a href="<?php echo $data['gameSchedule'][$match["ID"]]['organizer_display_games'] ?>" class="btn  btn-primary" >مشاهده زمان بندی بازی ها</a>
+                                                    <a href="<?php echo $data['gameSchedule'][$match["ID"]]['organizer_display_games'] ?>" class="btn  btn-primary" >مدیریت زمان بندی</a>
                                                 </p>
                                                 <?php
                                             }
