@@ -6,6 +6,102 @@ $controller = new \App\controller\automatic_match_time();
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/jalalidatepicker.min.css">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/select2-custom.css">
 
+<style>
+    :root{
+        --bg:#ffffff;
+        --muted:#6b7280;
+        --accent:#0f172a;
+        --primary:#0ea5a4;
+        --success:#10b981;
+        --danger:#ef4444;
+        --card:#f8fafc;
+        --border:#e6e9ee;
+    }
+
+
+    .card{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 6px 20px rgba(18,38,63,0.06);
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    h2{ margin: 0 0 12px 0; font-size: 18px; }
+
+    .table-wrap{
+        overflow-x:auto;
+        border-radius:8px;
+    }
+
+    table{
+        width:100%;
+        border-collapse:collapse;
+        min-width:720px;
+        background:var(--bg);
+    }
+
+    thead th{
+        text-align:right;
+        padding:12px 16px;
+        font-size:13px;
+        color:var(--muted);
+        border-bottom:1px solid var(--border);
+        white-space:nowrap;
+    }
+
+    tbody td{
+        text-align:right;
+        padding:14px 16px;
+        font-size:14px;
+        vertical-align:middle;
+        border-bottom:1px solid #f1f4f8;
+    }
+
+    tbody tr:hover td{ background: linear-gradient(90deg, rgba(14,165,164,0.03), rgba(14,165,164,0.01)); }
+
+    .status{
+        display:inline-block;
+        padding:6px 10px;
+        font-size:13px;
+        border-radius:999px;
+        color:#fff;
+    }
+    .status.active{ background:var(--success); }
+    .status.pending{ background:#f59e0b; } /* amber */
+    .status.offline{ background:var(--danger); }
+
+    .btn{
+        font-size:13px;
+        padding:6px 10px;
+        border-radius:8px;
+        border:1px solid transparent;
+        cursor:pointer;
+        background:transparent;
+    }
+    .btn.primary{ color:var(--primary); border-color: rgba(14,165,164,0.12); }
+    .btn.ghost{ color:var(--muted); }
+
+    .avatar{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+    }
+    .avatar .circle{
+        width:36px; height:36px; border-radius:50%;
+        background:#c7f0ee; color:var(--accent); display:inline-grid; place-items:center;
+        font-weight:600;
+    }
+
+    /* responsive: stack smaller screens */
+    @media (max-width:640px){
+        thead th:nth-child(3), tbody td:nth-child(3) { display:none; } /* hide email */
+        thead th:nth-child(5), tbody td:nth-child(5) { display:none; } /* hide status */
+    }
+</style>
+
 <div class="row">
     <section class="col-lg-12">
         <?php echo $data["display_notice"]; ?>
@@ -106,6 +202,35 @@ $controller = new \App\controller\automatic_match_time();
             </div>
         </div>
     </div>
+
+    <div class="card" role="region" aria-label="نمونه جدول">
+        <h2>لیست کاربران — نمونه</h2>
+
+        <div class="table-wrap">
+           <table>
+                <thead>
+                <tr>
+                    <th>round_number</th>
+                    <th>position 1 </th>
+                    <th>position 1</th>
+                    <th>start date</th>
+                    <th>end date</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($data['games'] as $game){  ?>
+                    <tr>
+                    <td>
+                        <?php echo $game['round_number'] ?>
+                    </td>
+                    <td><?php echo $game['player_1_position'] ?></td>
+                    <td><?php echo $game['player_2_position'] ?></td>
+                    <td><span class="status active"><?php echo $game['start_date'] ?></span></td>
+                    <td><span class="status active"><?php echo $game['end_date'] ?></span></td>
+                </tr>
+                <?php } ?>
+                </tbody>
+            </table>
 
 </div>
 

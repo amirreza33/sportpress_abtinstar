@@ -770,12 +770,6 @@ class org_elimination_table extends dashboard
 
         $result = $this->displayFrameResults($matchId);
 
-       $model = new mo_automatic_match_time();
-       $games = $model->getAll($matchId);
-       var_dump($games);
-
-
-
         return [
             "winners_final"    => $result['final'],
             "losers_final"     => $result['final_losers'],

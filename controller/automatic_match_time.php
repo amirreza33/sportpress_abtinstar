@@ -27,6 +27,8 @@ class automatic_match_time extends dashboard
     {
 
         $matches = $this->getUserMatches();
+        $model = new mo_automatic_match_time();
+        $games = $model->getAll(360);
 
         if(isset($this->inputs["insertmatch"]))
         {
@@ -35,14 +37,15 @@ class automatic_match_time extends dashboard
             $this->handleFormSubmission();
         }
 
-        else
-        {
+//        else
+//        {
             $this->render_view('automatic_match_time',[
+                'games'          => $games,
                 "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
                 "title"          => $this->title,
                 "matches"        => $matches,
             ]);
-        }
+//        }
     }
 
     public function getUserMatches()
@@ -403,9 +406,8 @@ class automatic_match_time extends dashboard
         $startTimestamp = $this->jalaliToTimestamp($inputs['start_date'], '00:00:00');
         $endTimestamp   = $this->jalaliToTimestamp($inputs['end_date'],   '00:00:00');
 
-        $roundKeys = array_keys($gamesWinner);
-        $lastKey = end($roundKeys);
-        $roundKeys = array_diff(array_keys($gamesWinner), [$lastKey]);
+        $roundKeys         = array_keys($gamesWinner);
+        $roundsCompleted[] = end($roundKeys);
 // پیمایش روزهای مسابقه
         for ($day = $startTimestamp; $day <= $endTimestamp; $day += 86400)
         {
@@ -421,6 +423,12 @@ class automatic_match_time extends dashboard
                 // پیمایش هر بازه زمانی
                 foreach ($slots as $slot)
                 {
+                    $slots = array_filter($slots, function($item) use ($slot) {
+                        return !($item['start'] === $slot['start'] && $item['end'] === $slot['end']);
+                    });
+
+// برای مرتب شدن ایندکس‌ها (اختیاری)
+                    $slots = array_values($slots);
                     $data['start_date'] = $this->mergeDateTimestampAndTime($day, $slot['start']);
                     $data['end_date']   = $this->mergeDateTimestampAndTime($day, $slot['end']);
 
@@ -444,6 +452,8 @@ class automatic_match_time extends dashboard
                         if ($roundNumber    != $roundCurrent) {
                             $indexGame      = 0;
                             $roundsCompleted[] = 'round_'.$roundCurrent;
+                            $roundCurrent = $roundNumber;
+                             break;
                         }
 
                         // تعیین بازی‌ها دو تا دو تا
@@ -464,6 +474,13 @@ class automatic_match_time extends dashboard
                             $tableUsedCount++;
 
                             $inserted                  = $model->insert($data);
+                            if($indexGame == count($games))
+                            {
+                                $roundsCompleted[] = 'round_'.$roundCurrent;
+                                $roundKeys = array_diff($roundKeys, $roundsCompleted);
+                                $roundsCompleted = [];
+                            }
+                            if ($indexGame == count($games) && empty($roundKeys)) break 5;
                             if (!$inserted) {
 
                             }
