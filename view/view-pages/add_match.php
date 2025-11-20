@@ -130,6 +130,14 @@ $referees = $data["referees"] ;
                                                 <?php
                                             }
 
+                                            if($data['gameSchedule'][$match["ID"]]['status']){
+                                                ?>
+                                                <p>
+                                                    <a href="<?php echo $data['gameSchedule'][$match["ID"]]['organizer_display_games'] ?>" class="btn  btn-primary" >مشاهده زمان بندی بازی ها</a>
+                                                </p>
+                                                <?php
+                                            }
+
                                         }
                                        elseif ($match['mo_match_status'] == "reject"){
                                             echo "<div class='badge badge-danger'>رد شده</div>" ;

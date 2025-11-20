@@ -26,6 +26,7 @@ class automatic_match_time extends dashboard
     public function index()
     {
 
+        $matchId = $this->inputs["match_id"] ;
         $matches = $this->getUserMatches();
         $model = new mo_automatic_match_time();
         $games = $model->getAll(360);
@@ -36,15 +37,16 @@ class automatic_match_time extends dashboard
 
             $this->handleFormSubmission();
         }
+        var_dump($matchId,$matches);
 
 //        else
 //        {
-            $this->render_view('automatic_match_time',[
-                'games'          => $games,
-                "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
-                "title"          => $this->title,
-                "matches"        => $matches,
-            ]);
+//            $this->render_view('automatic_match_time',[
+//                'games'          => $games,
+//                "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
+//                "title"          => $this->title,
+//                "matches"        => $matches,
+//            ]);
 //        }
     }
 
