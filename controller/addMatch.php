@@ -3,6 +3,7 @@
 namespace App\controller;
 
 use App\model\mo_automatic_match_time;
+use App\model\round1MatchesModel;
 use App\model\user;
 use App\model\mo_match;
 use AsInc\Helper;
@@ -51,7 +52,8 @@ class addMatch extends dashboard
 
     public function mapMatchIdsWithStatusAndLinks($ids)
     {
-        $model  = new mo_automatic_match_time();
+        $model  = new round1MatchesModel();
+//        $model  = new mo_automatic_match_time();
         $existing = $model->idsExistInTable($ids);
         // تبدیل به int
         $existing = array_map('intval', $existing);

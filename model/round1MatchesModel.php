@@ -192,4 +192,26 @@ class round1MatchesModel extends crud
 
         return $this->wpdb->get_results($prepared);
     }
+
+    public function idsExistInTable($match_ids)
+    {
+        if (empty($match_ids)) {
+            return [
+                'exists' => [],
+                'missing' => []
+            ];
+        }
+
+        // ساخت رشته برای IN(...)
+        $placeholders = implode(',', array_fill(0, count($match_ids), '%d'));
+
+        $query = $this->wpdb->prepare(
+            "SELECT DISTINCT match_id FROM {$this->table_name} WHERE match_id IN ($placeholders)",
+            $match_ids
+        );
+
+        $existing = $this->wpdb->get_col($query);
+
+        return $existing;
+    }
 }

@@ -135,7 +135,7 @@ $referees = $data["referees"] ;
                                                 </p>
                                                 <?php
                                             }
-                                            
+
                                             if ($data['gameSchedule'][$match["ID"]]['status']) {
                                                 ?>
                                                 <p>
