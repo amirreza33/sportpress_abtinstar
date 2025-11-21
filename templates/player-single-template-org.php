@@ -173,7 +173,7 @@ Template Post Type: page
             <!-- profile -->
             <div class="flex flex-col items-center justify-center">
                 <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                    <img src="<?= AS_URl_assets . '/p1.jpeg' ?>"
+                    <img src="<?= AS_URl_assets . '/p1.jpeg' ?>" loading="lazy"
                          class="w-full h-full object-cover"
                          alt=""
                     />
@@ -280,7 +280,7 @@ Template Post Type: page
                                         <a href="#"
                                            class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
                                             <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                <img src="<?= AS_URl_assets . '/p1.jpeg' ?>"
+                                                <img src="<?= AS_URl_assets . '/p1.jpeg' ?>" loading="lazy"
                                                      class="w-full h-full object-cover"
                                                      alt=""
                                                 />
@@ -309,7 +309,7 @@ Template Post Type: page
                                         <a href="#"
                                            class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
                                             <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                <img src="<?= AS_URl_assets . '/p2.jpeg' ?>"
+                                                <img src="<?= AS_URl_assets . '/p2.jpeg' ?>" loading="lazy"
                                                      class="w-full h-full object-cover"
                                                      alt=""
                                                 />

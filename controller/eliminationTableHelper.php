@@ -13,6 +13,316 @@ class eliminationTableHelper
         $this->round1Model = new round1MatchesModel();
     }
 
+    public function displayFrameResults($matchId)
+    {
+        global $wpdb;
+        $ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "
+        SELECT post_id
+        FROM {$wpdb->postmeta}
+        WHERE meta_key = %s
+          AND meta_value = %d
+        ",
+                'match_id',
+                $matchId
+            )
+        );
+
+        $post_ids = get_posts([
+            'post_type' => 'mo_game',
+            'post__in'  => $ids,
+            'fields'    => 'ids',
+            'orderby'   => 'post__in',
+            'posts_per_page' => -1,
+        ]);
+
+        $placeholders1 = implode(',', array_fill(0, count($post_ids), '%d'));
+
+
+        $sql = $wpdb->prepare(
+            "
+            SELECT *
+            FROM {$wpdb->postmeta}
+            WHERE post_id IN ($placeholders1)
+            ",
+            $post_ids
+        );
+
+        $meta_rows = $wpdb->get_results($sql);
+
+        $winnersID   = [];
+        $losersID    = [];
+
+        foreach ($meta_rows as $row)
+        {
+            if ($row->meta_key == 'table_type')
+            {
+                if ($row->meta_value == 'winner') $winnersID[] = $row->post_id;
+                else if ($row->meta_value == 'loser') $losersID[] = $row->post_id;
+            }
+        }
+        $games       = [];
+        $games_loser = [];
+        foreach ($meta_rows as $row) {
+            $post_id = $row->post_id;
+            if (in_array($post_id,$winnersID)) {
+                if (!isset($games[$post_id])) {
+                    $games[$post_id] = [
+                        'round_number' => null,
+                        'game_id' => $post_id,
+                    ];
+                }
+
+                switch ($row->meta_key) {
+                    case 'round_number':
+                        $games[$post_id]['round_number'] = (int)$row->meta_value;
+                        break;
+                    case 'final_winner_id' :
+                        $games[$post_id]['final_winner_id'] = $row->meta_value;
+                        break;
+                    case 'final_loser_id' :
+                        $games[$post_id]['final_loser_id'] = $row->meta_value;
+                        break;
+                }
+            }
+            else if (in_array($post_id,$losersID)) {
+                if (!isset($games_loser[$post_id])) {
+                    $games_loser[$post_id] = [
+                        'round_number' => null,
+                        'game_id' => $post_id,
+                    ];
+                }
+
+                switch ($row->meta_key) {
+                    case 'round_number':
+                        $games_loser[$post_id]['round_number'] = (int)$row->meta_value;
+                        break;
+                    case 'final_winner_id' :
+                        $games_loser[$post_id]['final_winner_id'] = $row->meta_value;
+                        break;
+                    case 'final_loser_id' :
+                        $games_loser[$post_id]['final_loser_id'] = $row->meta_value;
+                        break;
+                }
+            }
+        }
+
+
+        $games_by_round = [];
+        foreach ($games as $game) {
+            $games_by_round['round_' . $game['round_number']] = $game;
+        }
+
+        $sql = $wpdb->prepare(
+            "
+        SELECT *
+        FROM {$wpdb->postmeta}
+        WHERE meta_key = %s
+          AND meta_value IN ($placeholders1)
+    ",
+            array_merge(['game_id'], $post_ids)
+        );
+
+        $frame_ids = $wpdb->get_results($sql);
+
+        $frameWinners = [];
+        $frameLosers = [];
+
+        foreach ($frame_ids as $frame)
+        {
+            if (in_array($frame->meta_value,$winnersID)) $frameWinners[] = $frame->post_id;
+            if (in_array($frame->meta_value,$losersID)) $frameLosers[] = $frame->post_id;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($frameWinners), '%d'));
+
+        $prepare_args = $frameWinners;
+
+        if (!empty($prepare_args))
+        {
+            $sql = $wpdb->prepare(
+                "
+            SELECT *
+            FROM {$wpdb->postmeta}
+            WHERE post_id IN ($placeholders) 
+            ORDER BY post_id ASC
+            ",
+                $prepare_args
+            );
+
+            $meta_rows = $wpdb->get_results($sql);
+            $frames       = [];
+            $results      = [];
+
+            foreach ($meta_rows as $row) {
+                $post_id = $row->post_id;
+                $frames[$post_id][$row->meta_key] = $row->meta_value;
+            }
+
+            foreach ($frames as $frame) {
+                if ($frame['mo_frame_status'] == 'end_frame' && $frame['result'] != 'draw')
+                {
+                    $game_id     = $frame['game_id'];
+                    $winner_id   = $frame['winner_id'];
+                    $loser_id    = $frame['loser_id'];
+                    $winner_name = $frame['winner_name'];
+                    $loser_name  = $frame['loser_name'];
+
+                    if (!isset($results[$game_id][$loser_id])) {
+                        $results[$game_id][$loser_id] = [
+                            'name' => $loser_name,
+                            'winner_id' => $loser_id,
+                            'wins' => $results[$game_id][$loser_id]['wins'] ?? 0
+                        ];
+                    }
+
+                    if (!isset($results[$game_id][$winner_id])) {
+                        $results[$game_id][$winner_id] = [
+                            'name' => $winner_name,
+                            'winner_id' => $winner_id,
+                            'wins' => 1
+                        ];
+                    }
+
+                    else
+                    {
+                        $results[$game_id][$winner_id]['wins']++;
+                    }
+
+                }
+            }
+
+            $results_by_name = [];
+
+            foreach ($results as $game_id => $players) {
+                $results_by_name[$game_id] = []; // آرایه جدید برای بازی
+
+                foreach ($players as $player_id => $player_data) {
+                    $name = $player_data['name'];
+                    $results_by_name[$game_id][$name] = $player_data;
+                }
+            }
+
+        }
+        $final = [];
+        foreach ($games as $gameId => $gameData) {
+            $keys = array_keys($results_by_name[$gameId] ?? []);
+            foreach ($keys as $key)
+            {
+                $final['round_'.$gameData['round_number']][$key] =
+                    $results_by_name[$gameId][$key] ?? '';
+
+                $res = $results_by_name[$gameId][$key]['winner_id'];
+
+                if(isset($gameData['final_winner_id']) && $gameData['final_winner_id'] == $res)
+                {
+                    $final['round_'.$gameData['round_number']][$key]['status'] = 'winner';
+                }elseif (isset($gameData['final_loser_id']) && $res == $gameData['final_loser_id'])
+                {
+                    $final['round_'.$gameData['round_number']][$key]['status'] = 'loser';
+                }
+            }
+
+        }
+
+
+        $placeholders = implode(',', array_fill(0, count($frameLosers), '%d'));
+
+        $prepare_args = $frameLosers;
+
+        if (!empty($prepare_args))
+        {
+            $sql = $wpdb->prepare(
+                "
+            SELECT *
+            FROM {$wpdb->postmeta}
+            WHERE post_id IN ($placeholders) 
+            ORDER BY post_id ASC
+            ",
+                $prepare_args
+            );
+
+            $meta_rows = $wpdb->get_results($sql);
+            $frames       = [];
+            $results      = [];
+
+            foreach ($meta_rows as $row) {
+                $post_id = $row->post_id;
+                $frames[$post_id][$row->meta_key] = $row->meta_value;
+            }
+
+            foreach ($frames as $frame) {
+                if ($frame['mo_frame_status'] == 'end_frame' && $frame['result'] != 'draw')
+                {
+                    $game_id     = $frame['game_id'];
+                    $winner_id   = $frame['winner_id'];
+                    $loser_id    = $frame['loser_id'];
+                    $winner_name = $frame['winner_name'];
+                    $loser_name  = $frame['loser_name'];
+
+                    if (!isset($results[$game_id][$loser_id])) {
+                        $results[$game_id][$loser_id] = [
+                            'name' => $loser_name,
+                            'winner_id' => $loser_id,
+                            'wins' => $results[$game_id][$loser_id]['wins'] ?? 0
+                        ];
+                    }
+
+                    if (!isset($results[$game_id][$winner_id])) {
+                        $results[$game_id][$winner_id] = [
+                            'name' => $winner_name,
+                            'winner_id' => $winner_id,
+                            'wins' => 1
+                        ];
+                    }
+
+                    else
+                    {
+                        $results[$game_id][$winner_id]['wins']++;
+                    }
+
+                }
+            }
+
+            $results_by_name = [];
+
+            foreach ($results as $game_id => $players) {
+                $results_by_name[$game_id] = []; // آرایه جدید برای بازی
+
+                foreach ($players as $player_id => $player_data) {
+                    $name = $player_data['name'];
+                    $results_by_name[$game_id][$name] = $player_data;
+                }
+            }
+
+        }
+        $finalLosers = [];
+        foreach ($games_loser as $gameId => $gameData) {
+            $keys = array_keys($results_by_name[$gameId] ?? []);
+            foreach ($keys as $key)
+            {
+                $finalLosers['round_'.$gameData['round_number']][$key] =
+                    $results_by_name[$gameId][$key] ?? '';
+
+                $res = $results_by_name[$gameId][$key]['winner_id'];
+
+                if(isset($gameData['final_winner_id']) && $gameData['final_winner_id'] == $res)
+                {
+                    $finalLosers['round_'.$gameData['round_number']][$key]['status'] = 'winner';
+                }elseif (isset($gameData['final_loser_id']) && $res == $gameData['final_loser_id'])
+                {
+                    $finalLosers['round_'.$gameData['round_number']][$key]['status'] = 'loser';
+                }
+            }
+
+        }
+        return [
+            'final'        => $final,
+            'final_losers' => $finalLosers
+        ];
+    }
+
     /**
      * دریافت داده‌های جدول حذفی (winners و/یا losers) از دیتابیس و آماده‌سازی آرایه برای نمایش
      * - برای double-elimination: هر دو bracket رو برمی‌گردونه ("winners_tabel" و "losers_tabel").
@@ -23,6 +333,7 @@ class eliminationTableHelper
      * @param string $table_type نوع bracket ('winner' یا 'loser') - پیش‌فرض 'winner'
      * @return array آرایه ساختار یافته: ["winners_tabel" => [...], "losers_tabel" => [...]]
      */
+
     public function getEliminationData(int $matchId, string $table_type = 'winner'): array
     {
         global $wpdb;
@@ -137,11 +448,16 @@ class eliminationTableHelper
 
         }
 
+        $result = $this->displayFrameResults($matchId);
+
         return [
-            "winners_tabel" => $winnersTable,
-            "losers_tabel" => $losersTable  // خالی اگر single یا losers ساخته نشده
+            "winners_final"    => $result['final'],
+            "losers_final"     => $result['final_losers'],
+            "winners_tabel"    => $winnersTable,
+            "losers_tabel"     => $losersTable  // خالی اگر single یا losers ساخته نشده
         ];
     }
+
 
     /**
      * دریافت نام نمایش برای یک ردیف از جدول round1_matches
@@ -173,13 +489,24 @@ class eliminationTableHelper
         return 'استراحت';
     }
 
-    /**
-     * بازنویسی تابع create_elimination_table برای نمایش نام‌ها به جای شناسه‌ها
-     *
-     * @param array $data
-     * @param string $type_of_match
-     * @return void
-     */
+
+    /*
+    * array $data [
+    * winners_tabel =>[
+    *    round_1 => [user_ids,rest,team_ids] this count must be power of tow
+    *      round_2 => [user_ids,rest,team_ids] this count must be power of tow
+   *           round_3 => [user_ids,rest,team_ids] this count must be power of tow
+    * ]
+    * losers_tabel =>[
+    *    round_1 => [user_ids,rest,team_ids] this count must be power of tow
+    *      round_2 => [user_ids,rest,team_ids] this count must be power of tow
+*           round_3 => [user_ids,rest,team_ids] this count must be power of tow
+    * ]
+    * .....
+    * type_of_match :single, duble , team
+    *
+    * ]
+    */
     public function create_elimination_table($data, $type_of_match = "single")
     {
         $winner_round_count = count($data["winners_tabel"]);
@@ -202,7 +529,8 @@ class eliminationTableHelper
         if ($type_of_match == "duble") {
             echo "<h2> جدول برنده ها </h2>";
         }
-        echo ' <div class="bracket">';
+        $height = (count($data['winners_tabel']['round_1']) * 70)  . 'px';
+        echo '<div class="bracket" style=" overflow-y:hidden; height: ' . $height . ';">';
         $indexwinners = 1;
         foreach ($data["winners_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
@@ -219,36 +547,77 @@ class eliminationTableHelper
                     $top = $connectorStyles[$indexwinners][$pos]['top'];
                     $height = $connectorStyles[$indexwinners][$pos]['height'];
                     $right = $connectorStyles[$indexwinners]['right'];
-                    $set_hide_style = "";
-                    if ($player_name == "استراحت" || $player_name == "rest") {
-                        $set_hide_style = "border:transparent ; background:transparent ; color: transparent";
+                    $set_hide_style = "" ;
+                    if($player_name == "استراحت" OR $player_name == "rest") {
+                        $set_hide_style = "border:transparent ; background:transparent ; color: transparent" ;
                     }
                     ?>
                     <div class="match-group" style="position: relative;">
-                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?> </div>
+                        <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
+                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?>
+                            <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        " style="left:-35px;z-index: 20;
+                            <?php
+                            if ($status == 'winner'){
+                                echo 'background-color: #28A745;';
+                                echo 'border: 1px solid #28A745;';
+                            } elseif ($status == 'loser') {
+                                echo 'background-color: #E84141;';
+                                echo 'border: 1px solid #E84141;';
+                            } else {
+                                echo 'background-color: #FFA940;';
+                                echo 'border: 1px solid #FFA940;';
+                            }
+                            ?>
+                                    position: absolute;
+                                    color: white; /* White text for contrast */
+                                    border-radius: 50%; /* Makes it a perfect circle */
+                                    width: 24px; /* Adjust size as needed */
+                                    height: 24px; /* Adjust size as needed */
+                                    display: flex; /* For centering the number */
+                                    justify-content: center; /* Center horizontally */
+                                    align-items: center; /* Center vertically */
+                                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Modern, clean font */
+                                    font-size: 14px;
+                                    font-weight: bold;
+                                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Subtle shadow for depth */
+
+                                    "><?php echo $data['winners_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?>
+                        </div>
+
                         <?php if ($top != 0 && $height != 0 && !$is_last) { ?>
                             <div class="connector-vertical"
                                  style="top: <?= $top ?>px; height: <?= $height ?>px; right: <?= $right ?>px;"></div>
                         <?php } ?>
+
                     </div>
+
                     <?php
                     $i++;
                 }
                 ?>
+
+
             </div>
             <?php
+
             $indexwinners++;
         }
         echo '</div>';
         if ($type_of_match == "duble") {
             echo "<h2> جدول بازنده ها </h2>";
             foreach ($data["losers_tabel"] as $round) {
+
             }
         }
+
     }
+
 
     public function create_elimination_loser_table($data, $type_of_match = "single")
     {
+
+
         $winner_round_count = count($data["losers_tabel"]);
 
         $connectorStyles = [
@@ -265,8 +634,8 @@ class eliminationTableHelper
         ?>
         <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>dist/css/elimination_table.css">
         <?php
-
-        echo ' <div class="bracket">';
+//        echo '<div class="bracket" style="margin-top: ' . $margin_top . '">';
+        echo '<div class="bracket">';
         $indexwinners = 1;
         foreach ($data["losers_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
@@ -279,30 +648,66 @@ class eliminationTableHelper
                 $playerscount = count($round);
                 $i = 1;
                 foreach ($round as $player_name) {
+
                     $pos = ($i % 2 == 0) ? 'even' : 'odd';
                     $top = $connectorStyles[$indexwinners][$pos]['top'];
                     $height = $connectorStyles[$indexwinners][$pos]['height'];
                     $right = $connectorStyles[$indexwinners]['right'];
-                    $set_hide_style = "";
-                    if ($player_name == "استراحت" || $player_name == "rest") {
-                        $set_hide_style = "border:transparent ; background:transparent ; color: transparent";
+                    $set_hide_style = "" ;
+                    if($player_name == "استراحت" OR $player_name == "rest") {
+                        $set_hide_style = "border:transparent ; background:transparent ; color: transparent" ;
                     }
                     ?>
                     <div class="match-group" style="position: relative;">
-                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?> </div>
+                        <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
+                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        " style="left:-35px;z-index: 20;
+                            <?php
+                            if ($status == 'winner'){
+                                echo 'background-color: #28A745;';
+                                echo 'border: 1px solid #28A745;';
+                            } elseif ($status == 'loser') {
+                                echo 'background-color: #E84141;';
+                                echo 'border: 1px solid #E84141;';
+                            } else {
+                                echo 'background-color: #FFA940;';
+                                echo 'border: 1px solid #FFA940;';
+                            }
+                            ?>
+
+                                    color: white; /* White text for contrast */
+                                    border-radius: 50%; /* Makes it a perfect circle */
+                                    width: 24px; /* Adjust size as needed */
+                                    height: 24px; /* Adjust size as needed */
+                                    display: flex; /* For centering the number */
+                                    justify-content: center; /* Center horizontally */
+                                    align-items: center; /* Center vertically */
+                                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Modern, clean font */
+                                    font-size: 14px;
+                                    font-weight: bold;
+                                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Subtle shadow for depth */
+
+                                    "><?php echo $data['losers_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?> </div>
                         <?php if ($top != 0 && $height != 0 && !$is_last) { ?>
                             <div class="connector-vertical"
                                  style="top: <?= $top ?>px; height: <?= $height ?>px; right: <?= $right ?>px;"></div>
                         <?php } ?>
+
                     </div>
+
                     <?php
                     $i++;
                 }
                 ?>
+
+
             </div>
             <?php
+
             $indexwinners++;
         }
         echo '</div>';
+
     }
+
 }

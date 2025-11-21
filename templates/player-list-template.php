@@ -42,7 +42,7 @@ $data = $controller->index();
                         <div class="flex flex-wrap items-center gap-x-3">
                             <figure class="!mb-0 w-16 h-16 overflow-hidden rounded-full border border-gray-200">
                                 <img src="<?php echo esc_url($player['avatar']); ?>"
-                                     class="w-full h-full object-cover"
+                                     class="w-full h-full object-cover" loading="lazy"
                                      alt="<?php echo esc_attr($player['name']); ?>"
                                 />
                             </figure>
