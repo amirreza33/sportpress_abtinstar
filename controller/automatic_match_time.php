@@ -29,14 +29,6 @@ class automatic_match_time extends dashboard
         $matchId = $this->inputs["match_id"] ?? null ;
         $matches = $this->getUserMatches();
         $games = [];
-        if (!is_null($matchId))
-        {
-            $model = new mo_automatic_match_time();
-            $games = $model->getAll($matchId);
-            $model = new round1MatchesModel();
-            $items = $model->getAll(['match_id' => $matchId]);
-            if (!empty($games)) $games = $this->assignPlayersToGames($items,$games);
-        }
 
         if(isset($this->inputs["insertmatch"]))
         {
@@ -47,6 +39,15 @@ class automatic_match_time extends dashboard
 
         $metas = [];
         if (!is_null($matchId)) $metas = $this->getGameScheduleMetaByMatchId($matchId);
+
+        if (!is_null($matchId))
+        {
+            $model = new mo_automatic_match_time();
+            $games = $model->getAll($matchId);
+            $model = new round1MatchesModel();
+            $items = $model->getAll(['match_id' => $matchId]);
+            if (!empty($games)) $games = $this->assignPlayersToGames($items,$games);
+        }
 
 //        else
 //        {
@@ -521,33 +522,33 @@ return $matches;
      */
     protected function saveGameSchedules(array $inputs)
     {
-        $model                = new mo_automatic_match_time();
-        $deleted              = $model->destroy($inputs['competition_id']);
-        if ($deleted === false)
-        {
+        $model = new mo_automatic_match_time();
+        $deleted = $model->destroy($inputs['competition_id']);
+        if ($deleted === false) {
             $this->notice->set_notice('automatic_match_time_errors', 'مشکلی پیش آمده است .بعدا تلاش کنید.', 'success');
             return;
         }
-        $gamesWinner          = $this->getGames($inputs['competition_id'])['winner'];
-        $data['match_id']     = $inputs['competition_id'];
-        $tableCount           = $inputs['competition_table_count'];
-        $durationMinutes      = $inputs['competition_duration'];
+        $gamesWinner = $this->getGames($inputs['competition_id'])['winner'];
+        $data['match_id'] = $inputs['competition_id'];
+        $tableCount = $inputs['competition_table_count'];
+        $durationMinutes = $inputs['competition_duration'];
 
-        $indexGame            = 0;
-        $roundCurrent         = 1;
-        $roundsCompleted      = [];
+        $indexGame = 0;
+        $roundCurrent = 1;
+        $roundsCompleted = [];
+        $readyDataForDB  = [];
+        $finish     = false;
 
         $startTimestamp = $this->jalaliToTimestamp($inputs['start_date'], '00:00:00');
-        $endTimestamp   = $this->jalaliToTimestamp($inputs['end_date'],   '00:00:00');
+        $endTimestamp = $this->jalaliToTimestamp($inputs['end_date'], '00:00:00');
 
-        $roundKeys         = array_keys($gamesWinner);
+        $roundKeys = array_keys($gamesWinner);
         $roundsCompleted[] = end($roundKeys);
 // پیمایش روزهای مسابقه
-        for ($day = $startTimestamp; $day <= $endTimestamp; $day += 86400)
-        {
+        for ($day = $startTimestamp; $day <= $endTimestamp; $day += 86400) {
+            $dataForDay = [];
             // پیمایش بازه‌های روز
-            foreach ($inputs['time'] as $timeRange)
-            {
+            foreach ($inputs['time'] as $timeRange) {
                 $slots = $this->generateTimeSlots(
                     $timeRange['start_time'],
                     $timeRange['end_time'],
@@ -555,16 +556,15 @@ return $matches;
                 );
 
                 // پیمایش هر بازه زمانی
-                foreach ($slots as $slot)
-                {
-                    $slots = array_filter($slots, function($item) use ($slot) {
+                foreach ($slots as $slot) {
+                    $slots = array_filter($slots, function ($item) use ($slot) {
                         return !($item['start'] === $slot['start'] && $item['end'] === $slot['end']);
                     });
 
 // برای مرتب شدن ایندکس‌ها (اختیاری)
                     $slots = array_values($slots);
                     $data['start_date'] = $this->mergeDateTimestampAndTime($day, $slot['start']);
-                    $data['end_date']   = $this->mergeDateTimestampAndTime($day, $slot['end']);
+                    $data['end_date'] = $this->mergeDateTimestampAndTime($day, $slot['end']);
 
                     // بررسی عبور از بازه تعیین‌شده
                     $expectedEnd = $this->addMinutesToTimestamp($data['start_date'], $durationMinutes);
@@ -577,22 +577,21 @@ return $matches;
 
                     $tableUsedCount = 0;
 
-                    foreach ($roundKeys as $roundKey)
-                    {
-                        $roundNumber = (int) str_replace('round_', '', $roundKey);
-                        $games       = $gamesWinner[$roundKey];
+                    foreach ($roundKeys as $roundKey) {
+                        $roundNumber = (int)str_replace('round_', '', $roundKey);
+                        $games = $gamesWinner[$roundKey];
 
                         // اگر وارد راند جدید شدیم
-                        if ($roundNumber    != $roundCurrent) {
-                            $indexGame      = 0;
-                            $roundsCompleted[] = 'round_'.$roundCurrent;
+                        if ($roundNumber != $roundCurrent)
+                        {
+                            $indexGame = 0;
+                            $roundsCompleted[] = 'round_' . $roundCurrent;
                             $roundCurrent = $roundNumber;
-                             break;
+                            if (!empty($dataForDay)) break;
                         }
 
                         // تعیین بازی‌ها دو تا دو تا
-                        for ($i = $indexGame; $i < count($games); $i += 2)
-                        {
+                        for ($i = $indexGame; $i < count($games); $i += 2) {
                             $j = $i + 1;
                             $indexGame += 2;
 
@@ -602,21 +601,22 @@ return $matches;
                             }
 
                             // تنظیم داده‌های بازی
-                            $data['round_number']      = $roundNumber;
+                            $data['round_number'] = $roundNumber;
                             $data['player_1_position'] = $i + 1;
                             $data['player_2_position'] = $i + 2;
                             $tableUsedCount++;
 
-                            $inserted                  = $model->insert($data);
-                            if($indexGame == count($games))
-                            {
-                                $roundsCompleted[] = 'round_'.$roundCurrent;
+                            $readyDataForDB[] = $data;
+                            $dataForDay[] = $data;
+                            if ($indexGame == count($games)) {
+                                $roundsCompleted[] = 'round_' . $roundCurrent;
                                 $roundKeys = array_diff($roundKeys, $roundsCompleted);
                                 $roundsCompleted = [];
                             }
-                            if ($indexGame == count($games) && empty($roundKeys)) break 5;
-                            if (!$inserted) {
-
+                            if ($indexGame == count($games) && empty($roundKeys))
+                            {
+                                $finish = true;
+                                break 5;
                             }
 
                             // اگر ظرفیت میزها پر شد
@@ -630,111 +630,23 @@ return $matches;
             }
         }
 
-//        $gamesWinner          = $this->getGames($inputs['competition_id'])['winner'];
-//        $data['match_id']     = $inputs['competition_id'];
-//        $table_count          = $inputs['competition_table_count'];
-//        $competition_duration = $inputs['competition_duration'];
-//        $game_number          = 1;
-//        $start_date           = $inputs['start_date'];
-//        $end_date             = $inputs['end_date'];
-//        $indexGame            = 0;
-//
-//        $startTimestamp = $this->jalaliToTimestamp($start_date,'00:00:00');
-//        $endTimestamp   = $this->jalaliToTimestamp($end_date,'00:00:00');
-//        $roundCurrent = 1;
-//        $roundDel = [];
-//        for ($t = $startTimestamp; $t <= $endTimestamp; $t += 86400) {
-//            for ($index = 0 ; $index < count($inputs['time']) ; $index++)
-//            {
-//                $inp       = $inputs['time'][$index];
-//                $startTime = $inp['start_time'];
-//                $endTime   = $inp['end_time'];
-//                $slots     = $this->generateTimeSlots($startTime,$endTime,$competition_duration);
-//                foreach ($slots as $slot)
-//                {
-//                    $data['start_time']        = $this->mergeDateTimestampAndTime($t,$slot['start']);
-//                    $data['end_time']          = $this->mergeDateTimestampAndTime($t,$slot['end']);
-//                    $check                     = $this->addMinutesToTimestamp($data['start_time'],$competition_duration);
-//
-//                    if($check > $this->addMinutesToTimestamp($data['end_time'],0))
-//                    {
-//                        break;
-//                    }
-//                    if ($t)
-//                        $rounds = array_keys($gamesWinner);
-//                        $rounds = array_diff($rounds, $roundDel);
-//                        $countTable = 0;
-//                        foreach ($rounds as $round) {
-//                            $roundInt = (int)str_replace('round_', '', $round);
-//                            $games = $gamesWinner[$round];
-//                           if ($roundInt != $roundCurrent)
-//                           {
-//                               $indexGame = 0;
-//                               $roundDel[] = 'round_'.$roundCurrent;
-//                           }
-//                            for ($i = $indexGame; $i < count($games) ; $i += 2) {
-//                                if ($i < count($games))
-//                                {
-//                                    $roundCurrent = $roundInt;
-//                                }
-//                                $j = $i + 1;
-//                                $indexGame += 2;
-//
-//                                if ($games[$i] != 'استراحت'  && $games[$j] != 'استراحت') {
-//                                    $data['round_number'] = $roundInt;
-//                                    $data['player_1_position'] = $i+1;
-//                                    $data['player_2_position'] = $i+2;
-//                                    $countTable++;
-//                                    var_dump($data,'end');
-//                                    $game_number++;
-//                                }
-//                                if ($countTable == $table_count)
-//                                {
-//                                    $roundCurrent = $roundInt;
-//                                    break;
-//                                }
-//
-//
-//                            }
-//
-//                            if ($countTable == $table_count)
-//                            {
-//                                break;
-//                            }
-//                        }
-//
-//                }
-//
-//            }
-//
-//        }
+        if (!$finish) {
+            $this->notice->set_notice('automatic_match_time_errors', 'لطفاً زمان برگزاری مسابقات را افزایش دهید؛ محدودیت زمانی فعلی اجازهٔ ثبت برخی بازی‌ها را نمی‌دهد.', 'error');
+        } else
+        {
+            $this->saveDataToDB($readyDataForDB);
+            $this->notice->set_notice('automatic_match_time_success', 'زمان بندی با موفقیت ثبت شد.', 'success');
 
-//        $post_data = [
-//            'post_title' => $inputs['competition_name'],
-//            'post_type' => 'mo_match',
-//            'post_status' => 'publish',
-//        ];
-//
-//        $post_id = wp_insert_post($post_data);
-//
-//        if (is_wp_error($post_id) || !$post_id) {
-//            $this->notice->set_notice('add_match_error', 'خطا در ثبت مسابقه.', 'error');
-//            return;
-//        }
-//
-//        // ذخیره فیلدهای متا
-//
-//        update_post_meta($post_id, 'competition_date', $inputs['competition_date']);
-//        update_post_meta($post_id, 'head_referee_id', $inputs['head_referee']);
-//        update_post_meta($post_id, 'referee_count', $inputs['referee_count']);
-//        update_post_meta($post_id, 'competition_type', $inputs['competition_type']);
-//        update_post_meta($post_id, 'competition_cost', $inputs['competition_cost']);
-//        update_post_meta($post_id, 'participants_count', $inputs['participants_count']);
-//        update_post_meta($post_id, 'knockout_table_type', $inputs['knockout_table_type']);
-//        update_post_meta($post_id, 'framesPerGame', $inputs['framesPerGame']);
-        //update_post_meta($post_id, 'double_final_mode', $inputs['double_final_mode']);
+        }
+    }
 
-        $this->notice->set_notice('automatic_match_time_success', 'زمان بندی با موفقیت ثبت شد.', 'success');
+    protected function saveDataToDB($arrays)
+    {
+        $model = new mo_automatic_match_time();
+        foreach ($arrays as $data)
+        {
+            $model->insert($data);
+        }
     }
 
     protected function jalaliToTimestamp(string $jalali_date, string $time_string): int|false
