@@ -63,7 +63,7 @@ class GameSchedulesMigration
             'round_number'      => "INT NOT NULL DEFAULT 1",
             'start_date'        => "INT UNSIGNED NOT NULL",
             'end_date'          => "INT UNSIGNED NOT NULL",
-            'game_type'         => "ENUM('winner','loser') NOT NULL DEFAULT 'winner'",
+            'game_type'         => "ENUM('winner','loser','final') NOT NULL DEFAULT 'winner'",
         ];
 
         // ستون‌های فعلی جدول
@@ -73,6 +73,21 @@ class GameSchedulesMigration
         foreach ($required_columns as $column => $type) {
             if (!in_array($column, $existing_columns)) {
                 $wpdb->query("ALTER TABLE $table_name ADD $column $type");
+            }
+        }
+
+        // ⭐⭐ اضافه‌کردن مقدار جدید به ENUM
+        $enumExists = $wpdb->get_results("SHOW COLUMNS FROM $table_name LIKE 'game_type'");
+
+        if (!empty($enumExists)) {
+            $type = $enumExists[0]->Type; // مثلا enum('winner','loser')
+
+            // مقدار جدید: final → اگر نبود، اضافه کن
+            if (strpos($type, "'final'") === false) {
+                $wpdb->query("
+                ALTER TABLE $table_name 
+                MODIFY game_type ENUM('winner','loser','final') NOT NULL DEFAULT 'winner'
+            ");
             }
         }
     }

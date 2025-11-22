@@ -45,45 +45,59 @@ class automatic_match_time extends dashboard
         {
             $model = new mo_automatic_match_time();
             $games = $model->getAll($matchId);
+            $games = $this->separateGamesByTableType($games,'game_type');
+            $gameWinner = $games['winner'];
+            $gamesLoser = $games['loser'];
+            $gamesFinal = $games['final'] ?? [];
             $model = new round1MatchesModel();
             $items = $model->getAll(['match_id' => $matchId]);
-            $items = $this->separateGamesByTableType($items);
-            $itemsWinner = $items['winner'];
-            $itemsLoser = $items['loser'];
+            if (!empty($items))
+            {
+                $match_type = $items[0]->match_type;
+                $items = $this->separateGamesByTableType($items);
+                $itemsWinner = $items['winner'];
+                $itemsLoser = $items['loser'];
+            }
             if (!empty($games))
             {
-                $games = $this->assignPlayersToGames($itemsWinner,$games);
-                $gamesLoser = $this->assignPlayersToGames($itemsLoser,$games);
+                $gameWinner = $this->assignPlayersToGames($itemsWinner,$gameWinner);
+                $gamesLoser = $this->assignPlayersToGames($itemsLoser,$gamesLoser);
             }
         }
 
-//        else
-//        {
+        else
+        {
             $this->render_view('automatic_match_time',[
                 'formData'       => $metas,
                 'match_id'       => $matchId,
-                'games'          => $games,
-                'gamesLoser'          => $gamesLoser,
+                'games'          => $gameWinner,
+                'gamesLoser'     => $gamesLoser,
                 "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
                 "title"          => $this->title,
                 "matches"        => $matches,
             ]);
-//        }
+        }
     }
 
-    protected function separateGamesByTableType(array $originalArray) : array
+    protected function separateGamesByTableType(array $originalArray,string $table_type = 'table_type') : array
     {
 
         $separated = [
             'winner' => [],
-            'loser' => []
+            'loser' => [],
+            'final' => []
         ];
 
         foreach($originalArray as $item){
-            if($item->table_type === 'winner'){
+            if (is_object($item)) {
+                $item = json_decode(json_encode($item), true);
+            }
+            if($item[$table_type] === 'winner'){
                 $separated['winner'][] = $item;
-            } elseif($item->table_type === 'loser'){
+            } elseif($item[$table_type] === 'loser'){
                 $separated['loser'][] = $item;
+            }elseif($item[$table_type] === 'final'){
+                $separated['final'][] = $item;
             }
         }
 
@@ -98,9 +112,9 @@ class automatic_match_time extends dashboard
         foreach ($items as &$item)
         {
             $array = json_decode(json_encode($item), true);
-            $obj = $this->getDisplayName($array);;
-            $item->playerName = $obj['name'];
-            $item->playerID = $obj['id'];
+            $obj = $this->getDisplayName($array);
+            $item['playerName'] = $obj['name'];
+            $item['playerID'] = $obj['id'];
         }
 
         return $this->addPlayersToMatches($items,$games);
@@ -110,36 +124,27 @@ class automatic_match_time extends dashboard
 // ساخت آرایه کمکی برای دسترسی سریع به بازیکن‌ها
         $playersMap = [];
         foreach ($games as $game) {
-            $round = $game->round_number;
-            $pos = $game->position;
+            $round = $game['round_number'];
+            $pos = $game['position'];
             $playersMap[$round][$pos] = [
-                'id' => $game->playerID, // از فیلد playerID موجود استفاده می‌کنیم
-                'name' => $game->playerName // از فیلد playerName موجود استفاده می‌کنیم
+                'id' => $game['playerID'], // از فیلد playerID موجود استفاده می‌کنیم
+                'name' => $game['playerName'] // از فیلد playerName موجود استفاده می‌کنیم
             ];
         }
 
 
-// اضافه کردن player_1 و player_2 به matches
-foreach ($matches as &$match) {
-    $round = $match['round_number'];
-    $p1Pos = $match['player_1_position'];
-    $p2Pos = $match['player_2_position'];
+        // اضافه کردن player_1 و player_2 به matches
+        foreach ($matches as &$match) {
+            $round = $match['round_number'];
+            $p1Pos = $match['player_1_position'];
+            $p2Pos = $match['player_2_position'];
 
-    $match['player_1'] = isset($playersMap[$round][$p1Pos]) ? $playersMap[$round][$p1Pos] : ['id'=>0,'name'=>'نامشخص'];
-    $match['player_2'] = isset($playersMap[$round][$p2Pos]) ? $playersMap[$round][$p2Pos] : ['id'=>0,'name'=>'نامشخص'];
+            $match['player_1'] = isset($playersMap[$round][$p1Pos]) ? $playersMap[$round][$p1Pos] : ['id'=>0,'name'=>'نامشخص'];
+            $match['player_2'] = isset($playersMap[$round][$p2Pos]) ? $playersMap[$round][$p2Pos] : ['id'=>0,'name'=>'نامشخص'];
+        }
+
+        return $matches;
 }
-
-return $matches;
-
-
-}
-
-
-
-
-
-
-
 
     public function getGameScheduleMetaByMatchId($match_id)
     {
@@ -557,7 +562,9 @@ return $matches;
             $this->notice->set_notice('automatic_match_time_errors', 'مشکلی پیش آمده است .بعدا تلاش کنید.', 'success');
             return;
         }
-        $gamesWinner = $this->getGames($inputs['competition_id'])['winner'];
+        $gamesWinner = $this->getGames($inputs['competition_id'])['winner'] ?? [];
+        $gamesLoser = $this->getGames($inputs['competition_id'],'loser')['loser'] ?? [];
+        var_dump($gamesLoser);
         $data['match_id'] = $inputs['competition_id'];
         $tableCount = $inputs['competition_table_count'];
         $durationMinutes = $inputs['competition_duration'];
@@ -567,12 +574,17 @@ return $matches;
         $roundsCompleted = [];
         $readyDataForDB  = [];
         $finish     = false;
+        $finishLoser     = false;
+        $check = false;
 
         $startTimestamp = $this->jalaliToTimestamp($inputs['start_date'], '00:00:00');
         $endTimestamp = $this->jalaliToTimestamp($inputs['end_date'], '00:00:00');
 
         $roundKeys = array_keys($gamesWinner);
         $roundsCompleted[] = end($roundKeys);
+
+        $roundKeysLoser         = array_keys($gamesLoser);
+        $roundsCompletedLoser[] = end($roundKeysLoser);
 // پیمایش روزهای مسابقه
         for ($day = $startTimestamp; $day <= $endTimestamp; $day += 86400) {
             $dataForDay = [];
@@ -594,6 +606,15 @@ return $matches;
                     $slots = array_values($slots);
                     $data['start_date'] = $this->mergeDateTimestampAndTime($day, $slot['start']);
                     $data['end_date'] = $this->mergeDateTimestampAndTime($day, $slot['end']);
+                    if ($finishLoser)
+                    {
+                        $data['round_number']      = 1;
+                        $data['player_1_position'] =  1;
+                        $data['player_2_position'] =  2;
+                        $data['game_type'] = 'final';
+                        $readyDataForDB[] = $data;
+                        break 3;
+                    }
 
                     // بررسی عبور از بازه تعیین‌شده
                     $expectedEnd = $this->addMinutesToTimestamp($data['start_date'], $durationMinutes);
@@ -601,14 +622,27 @@ return $matches;
                         break; // این بازه مناسب نیست → برو بعدی
                     }
 
-                    // دریافت راندهایی که هنوز کامل نشده‌اند
+                    // دریافت راندهایی که هنوز کامل نشده‌ان
+                    if ($finish && !$check)
+                    {
+                        $roundCurrent    = 1;
+                        $roundKeys       = $roundKeysLoser;
+                        $roundsCompleted = $roundsCompletedLoser;
+                        $check = true;
+                        $indexGame = 0;
+
+                    }
                     $roundKeys = array_diff($roundKeys, $roundsCompleted);
 
                     $tableUsedCount = 0;
 
                     foreach ($roundKeys as $roundKey) {
                         $roundNumber = (int)str_replace('round_', '', $roundKey);
-                        $games = $gamesWinner[$roundKey];
+                        if (!$finish) $games = $gamesWinner[$roundKey];
+                        else
+                        {
+                            $games = $gamesLoser[$roundKey];
+                        }
 
                         // اگر وارد راند جدید شدیم
                         if ($roundNumber != $roundCurrent)
@@ -625,7 +659,7 @@ return $matches;
                             $indexGame += 2;
 
                             // رد شدن در صورت استراحت
-                            if ($games[$i] === 'استراحت' || (isset($games[$j]) && $games[$j] === 'استراحت')) {
+                            if ((isset($games[$i]) && $games[$i] === 'استراحت') || (isset($games[$j]) && $games[$j] === 'استراحت')) {
                                 continue;
                             }
 
@@ -633,6 +667,8 @@ return $matches;
                             $data['round_number'] = $roundNumber;
                             $data['player_1_position'] = $i + 1;
                             $data['player_2_position'] = $i + 2;
+                            if ($finish) $data['game_type'] = 'loser';
+                           else $data['game_type'] = 'winner';
                             $tableUsedCount++;
 
                             $readyDataForDB[] = $data;
@@ -644,8 +680,15 @@ return $matches;
                             }
                             if ($indexGame == count($games) && empty($roundKeys))
                             {
+                                if ($finish)
+                                {
+                                    $finishLoser = true;
+//                                    break 5 ;
+                                    break 2 ;
+                                }
                                 $finish = true;
-                                break 5;
+                                break 2;
+//                                break 5;
                             }
 
                             // اگر ظرفیت میزها پر شد
@@ -659,10 +702,11 @@ return $matches;
             }
         }
 
-        if (!$finish) {
+        if (!$finishLoser) {
             $this->notice->set_notice('automatic_match_time_errors', 'لطفاً زمان برگزاری مسابقات را افزایش دهید؛ محدودیت زمانی فعلی اجازهٔ ثبت برخی بازی‌ها را نمی‌دهد.', 'error');
         } else
         {
+            var_dump($readyDataForDB);
             $this->saveDataToDB($readyDataForDB);
             $this->notice->set_notice('automatic_match_time_success', 'زمان بندی با موفقیت ثبت شد.', 'success');
 

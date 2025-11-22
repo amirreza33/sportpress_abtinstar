@@ -138,6 +138,7 @@ $controller = new \App\controller\automatic_match_time();
                         <thead>
                         <tr>
                             <th>شماره راند</th>
+                            <th>نوع بازی</th>
                             <th>پوزیشن بازیکن 1</th>
                             <th>پوزیشن بازیکن 2</th>
                             <th>بازیکن شماره 1</th>
@@ -151,6 +152,7 @@ $controller = new \App\controller\automatic_match_time();
                             <?php foreach ($data['games'] as $game): ?>
                                 <tr>
                                     <td><?php echo htmlspecialchars($game['round_number']); ?></td>
+                                    <td><?php echo htmlspecialchars($game['game_type']); ?></td>
                                     <td><?php echo htmlspecialchars($game['player_1_position']); ?></td>
                                     <td><?php echo htmlspecialchars($game['player_2_position']); ?></td>
                                     <td><?php echo htmlspecialchars($game['player_1']['name'] ?? 'نامشخص'); ?></td>
@@ -159,6 +161,20 @@ $controller = new \App\controller\automatic_match_time();
                                     <td dir="ltr"><?php echo htmlspecialchars($game['end_date']); ?></td>
                                 </tr>
                             <?php endforeach; ?>
+                            <?php if (!empty($data['gamesLoser'])): ?>
+                                    <?php foreach ($data['gamesLoser'] as $game): ?>
+                                        <tr>
+                                            <td><?php echo htmlspecialchars($game['round_number']); ?></td>
+                                            <td><?php echo htmlspecialchars($game['game_type']); ?></td>
+                                            <td><?php echo htmlspecialchars($game['player_1_position']); ?></td>
+                                            <td><?php echo htmlspecialchars($game['player_2_position']); ?></td>
+                                            <td><?php echo htmlspecialchars($game['player_1']['name'] ?? 'نامشخص'); ?></td>
+                                            <td><?php echo htmlspecialchars($game['player_2']['name'] ?? 'نامشخص'); ?></td>
+                                            <td dir="ltr"><?php echo htmlspecialchars($game['start_date']); ?></td>
+                                            <td dir="ltr"><?php echo htmlspecialchars($game['end_date']); ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                            <?php endif; ?>
                         <?php else: ?>
                             <tr>
                                 <td colspan="3" class="text-center">مسابقه‌ای یافت نشد.</td>

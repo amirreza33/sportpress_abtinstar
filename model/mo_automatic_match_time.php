@@ -32,6 +32,7 @@ class mo_automatic_match_time extends crud
             'start_date'          => null,
             'end_date'            => null,
             'table_number'        => 1,
+            'game_type'           => 'winner'
         ];
 
         $data = array_merge($defaults, $data);
@@ -43,7 +44,8 @@ class mo_automatic_match_time extends crud
             '%d',  // player_1_position (int)
             '%d' , //start_date (int)
             '%d' , //end_date (int)
-            '%d' , //table_number (int)
+            '%d' , //table_number (int),
+            '%s' , //game_type (str),
         ];
 
         $result = $this->wpdb->insert(
@@ -66,7 +68,7 @@ class mo_automatic_match_time extends crud
         return $inserted_id;
     }
 
-    public function getAll($match_id,$type = 'winner')
+    public function getAll($match_id)
     {
 
 // نام جدول
@@ -75,8 +77,8 @@ class mo_automatic_match_time extends crud
 // گرفتن همه رکوردها با match_id مشخص
         $results = $this->wpdb->get_results(
             $this->wpdb->prepare(
-                "SELECT * FROM $table_name WHERE match_id = %d AND game_type = %s ORDER BY round_number ASC, start_date ASC, player_1_position ASC",
-                [$match_id , $type]
+                "SELECT * FROM $table_name WHERE match_id = %d ORDER BY round_number ASC, start_date ASC, player_1_position ASC",
+                $match_id
             ),
             ARRAY_A
         );
