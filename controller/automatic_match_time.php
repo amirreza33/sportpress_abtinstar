@@ -29,6 +29,7 @@ class automatic_match_time extends dashboard
         $matchId = $this->inputs["match_id"] ?? null ;
         $matches = $this->getUserMatches();
         $games = [];
+        $gamesLoser = [];
 
         if(isset($this->inputs["insertmatch"]))
         {
@@ -46,7 +47,14 @@ class automatic_match_time extends dashboard
             $games = $model->getAll($matchId);
             $model = new round1MatchesModel();
             $items = $model->getAll(['match_id' => $matchId]);
-            if (!empty($games)) $games = $this->assignPlayersToGames($items,$games);
+            $items = $this->separateGamesByTableType($items);
+            $itemsWinner = $items['winner'];
+            $itemsLoser = $items['loser'];
+            if (!empty($games))
+            {
+                $games = $this->assignPlayersToGames($itemsWinner,$games);
+                $gamesLoser = $this->assignPlayersToGames($itemsLoser,$games);
+            }
         }
 
 //        else
@@ -55,11 +63,32 @@ class automatic_match_time extends dashboard
                 'formData'       => $metas,
                 'match_id'       => $matchId,
                 'games'          => $games,
+                'gamesLoser'          => $gamesLoser,
                 "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
                 "title"          => $this->title,
                 "matches"        => $matches,
             ]);
 //        }
+    }
+
+    protected function separateGamesByTableType(array $originalArray) : array
+    {
+
+        $separated = [
+            'winner' => [],
+            'loser' => []
+        ];
+
+        foreach($originalArray as $item){
+            if($item->table_type === 'winner'){
+                $separated['winner'][] = $item;
+            } elseif($item->table_type === 'loser'){
+                $separated['loser'][] = $item;
+            }
+        }
+
+        return $separated;
+
     }
 
     public function assignPlayersToGames($items,$games)

@@ -166,6 +166,7 @@ $controller = new \App\controller\automatic_match_time();
                         <?php endif; ?>
                         </tbody>
                     </table>
+
                 </div>
             </div>
         </div>

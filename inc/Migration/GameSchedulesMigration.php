@@ -63,6 +63,7 @@ class GameSchedulesMigration
             'round_number'      => "INT NOT NULL DEFAULT 1",
             'start_date'        => "INT UNSIGNED NOT NULL",
             'end_date'          => "INT UNSIGNED NOT NULL",
+            'game_type'         => "ENUM('winner','loser') NOT NULL DEFAULT 'winner'",
         ];
 
         // ستون‌های فعلی جدول
@@ -75,4 +76,5 @@ class GameSchedulesMigration
             }
         }
     }
+
 }
