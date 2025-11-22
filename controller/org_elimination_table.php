@@ -1173,7 +1173,7 @@ class org_elimination_table extends dashboard
             echo "<h2> جدول برنده ها </h2>";
         }
         $height = (count($data['winners_tabel']['round_1']) * 70)  . 'px';
-        echo '<div class="bracket" style="overflow: hidden; height: ' . $height . ';">';
+        echo '<div class="bracket" style=" overflow-y:hidden; height: ' . $height . ';">';
         $indexwinners = 1;
         foreach ($data["winners_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
