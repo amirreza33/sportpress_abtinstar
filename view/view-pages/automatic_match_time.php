@@ -14,6 +14,40 @@ $controller = new \App\controller\automatic_match_time();
 
 <div class="container mt-5">
 
+    <?php if (!empty($data['tableType'])) { ?>
+        <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">نمایش جدول</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="" id="searchCompetitionForm" class="mb-4">
+
+                        <div class="row g-3 mt-3">
+                            <!-- دکمه ثبت -->
+                            <div class="col-md-4 d-flex align-items-end">
+                                <div class="col-md-4">
+                                   <label for="competitionType" class="form-label">نوع بازی ها</label>
+                                   <select class="form-control" id="competitionType" name="competition_type" dir="rtl" required>
+                                       <?php
+                                       foreach ($data['tableType'] as $type){
+                                       ?>
+                                           <option value="<?= $type['status'] ?>" <?php if ($type['status'] == $data['typeSchedule']){  ?> selected <?php } ?>><?php echo $type['value'] ?></option>
+                                       <?php } ?>
+                                   </select>
+                                </div>
+                                <button type="submit" name="insertmatchtype" value="1" class="btn btn-primary w-100">جست و  جو</button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php } ?>
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -22,20 +56,8 @@ $controller = new \App\controller\automatic_match_time();
                 </div>
                 <div class="card-body">
                     <form method="post" action="" id="registerCompetitionForm" class="mb-4">
+                        <input type="hidden" value="<?php echo $data['typeSchedule'] ?>" name="typeSchedule">
                         <div class="row g-3">
-
-                            <!-- نام مسابقه -->
-                            <div class="col-md-4">
-                                <label for="competitionId" class="form-label">نام مسابقه</label>
-                                <select class="form-control select2" id="competitionId" name="competition_id" dir="rtl" required>
-                                    <option value="">انتخاب مسابقه...</option>
-                                    <?php
-                                    foreach ($data['matches'] as $match){
-                                    ?>
-                                        <option value="<?= $match['ID'] ?>" <?php if (!is_null($data['match_id']) && $match['ID'] == $data['match_id']){ ?> selected <?php } ?>><?= $match['title'] ?? '' ?></option>
-                                    <?php } ?>
-                                </select>
-                            </div>
 
                             <!-- تعداد میز -->
                             <div class="col-md-4">
@@ -161,20 +183,6 @@ $controller = new \App\controller\automatic_match_time();
                                     <td dir="ltr"><?php echo htmlspecialchars($game['end_date']); ?></td>
                                 </tr>
                             <?php endforeach; ?>
-                            <?php if (!empty($data['gamesLoser'])): ?>
-                                    <?php foreach ($data['gamesLoser'] as $game): ?>
-                                        <tr>
-                                            <td><?php echo htmlspecialchars($game['round_number']); ?></td>
-                                            <td><?php echo htmlspecialchars($game['game_type']); ?></td>
-                                            <td><?php echo htmlspecialchars($game['player_1_position']); ?></td>
-                                            <td><?php echo htmlspecialchars($game['player_2_position']); ?></td>
-                                            <td><?php echo htmlspecialchars($game['player_1']['name'] ?? 'نامشخص'); ?></td>
-                                            <td><?php echo htmlspecialchars($game['player_2']['name'] ?? 'نامشخص'); ?></td>
-                                            <td dir="ltr"><?php echo htmlspecialchars($game['start_date']); ?></td>
-                                            <td dir="ltr"><?php echo htmlspecialchars($game['end_date']); ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                            <?php endif; ?>
                         <?php else: ?>
                             <tr>
                                 <td colspan="3" class="text-center">مسابقه‌ای یافت نشد.</td>

@@ -92,15 +92,15 @@ class mo_automatic_match_time extends crud
 
     }
 
-    public function destroy($match_id)
+    public function destroy($match_id,$type = 'winner')
     {
         $table_name = $this->table_name;
 
 // حذف تمام رکوردهای match_id = 8
         $deleted = $this->wpdb->query(
             $this->wpdb->prepare(
-                "DELETE FROM $table_name WHERE match_id = %d",
-                $match_id
+                "DELETE FROM $table_name WHERE match_id = %d ANd game_type = %s",
+                [$match_id,$type]
             )
         );
         return $deleted;

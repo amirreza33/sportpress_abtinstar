@@ -177,7 +177,6 @@ class dashboard extends controller
                 //['route' => 'org_display_games', 'title' => 'نمایش بازی‌ها'],
                 //['route' => 'org_compelete_game_data', 'title' => 'تکمیل داده‌های بازی'],
                 ['route' => 'addMatch', 'title' => 'مدیریت مسابقات'],
-                ['route' => 'automatic_match_time', 'title' => 'ثبت زمان اتوماتیک مسابقه'],
             ];
             $section_index = count($menu) - 1;
             foreach ($organizer_links as $link_data) {
