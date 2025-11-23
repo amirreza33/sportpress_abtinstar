@@ -1225,17 +1225,16 @@ class automatic_match_time extends dashboard
 
         $typeSchedule = $this->determineTypeSchedule($this->inputs,$match);
 
-        $metas = $this->getGameScheduleMetaByMatchId($matchId, $typeSchedule);
-
         if ($match['knockout_table_type'] == 'doubleElimination') $tableType = $this->createTableType($match,$typeSchedule);
 
         if (isset($this->inputs["insertmatch"])) $this->handleInsertMatch($match,$typeSchedule);
 
         $gamesData = $this->prepareGames($matchId, $typeSchedule);
 
+        $metas = $this->getGameScheduleMetaByMatchId($matchId, $typeSchedule);
         $this->render_view('automatic_match_time', [
             'typeSchedule' => $typeSchedule,
-            'tableType' => $tableType,
+            'tableType' => $tableType ?? [],
             'formData' => $metas,
             'match_type' => $gamesData['match_type'],
             'match_id' => $matchId,
@@ -1335,9 +1334,10 @@ class automatic_match_time extends dashboard
                 $isFinal = $this->isFinalGame($match['ID']);
                 if ($isFinal) $typeSchedule = 'final_schedules';
             }
-            if ($match['mo_match_status'] == 'end_match') {
+            if ($match['knockout_table_type'] == 'doubleElimination' && $match['mo_match_status'] == 'end_match') {
                 $typeSchedule = 'final_schedules';
             }
+
         }
 
         return $typeSchedule;
