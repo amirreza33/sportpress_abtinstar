@@ -335,7 +335,7 @@ class rankingModel extends  model
                     <td class="rank" style="width: 10%; background: '.$bg_color.'  ;  color:'.$text_color.' ">'.$rank["rank"].'</td>
 
                     <td colspan="rankimage" style="width: 35%; padding: 3px;">
-                        <img src="'.$avatar.'" style="width: 100px;" loading="lazy" > 
+                        <img src="'.$avatar.'" style="width: 100px;" alt="'.$rank["name"].'" loading="lazy" > 
 
                          </td>
                     <td class="name">
@@ -366,7 +366,7 @@ class rankingModel extends  model
         </div>' ;
 
         $result .= " <script>
-            const colors = {
+            var colors = {
                 0: 'black',
                 1: 'pink',
                 2: 'blue',
