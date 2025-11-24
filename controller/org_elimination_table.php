@@ -3,6 +3,7 @@
 namespace App\controller;
 
 
+use App\model\mo_automatic_match_time;
 use App\model\mo_game;
 use App\model\mo_match;
 use App\model\mo_ticket;

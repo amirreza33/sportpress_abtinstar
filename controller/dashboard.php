@@ -12,6 +12,7 @@ class dashboard extends controller
         "compeletion" => ["mo_player", "mo_organizer", "mo_Headmaster", "mo_referee", "subscriber"],
 
         "addMatch" => ["mo_organizer"],
+        "automatic_match_time" => ["mo_organizer"],
 
         "playerHome" => ["mo_player"],
         "payment" => ["mo_player"],
@@ -77,7 +78,6 @@ class dashboard extends controller
         if($layout==1){
             include_once AS_DIR_VIEW."layout.php" ;
         }else{
-
             include_once AS_DIR_VIEW."$view.php" ;
         }
 
@@ -161,7 +161,7 @@ class dashboard extends controller
 
         // 2. بخش برگزار کننده (Organizer)
         if ($is_admin || in_array('mo_organizer', $user_roles)) {
-            $organizer_active = in_array($current_route, ['home_organizer', 'org_dis_player', 'org_elimination_table', 'org_create_round_1', 'org_display_games', 'org_compelete_game_data', 'addMatch']);
+            $organizer_active = in_array($current_route, ['automatic_match_time','home_organizer', 'org_dis_player', 'org_elimination_table', 'org_create_round_1', 'org_display_games', 'org_compelete_game_data', 'addMatch']);
             $menu[] = [
                 'title' => 'برگزار کننده',
                 'icon' => 'fa fa-dashboard',
@@ -176,7 +176,7 @@ class dashboard extends controller
                 //['route' => 'org_create_round_1', 'title' => 'ایجاد دور'],
                 //['route' => 'org_display_games', 'title' => 'نمایش بازی‌ها'],
                 //['route' => 'org_compelete_game_data', 'title' => 'تکمیل داده‌های بازی'],
-                ['route' => 'addMatch', 'title' => 'مدیریت مسابقات']
+                ['route' => 'addMatch', 'title' => 'مدیریت مسابقات'],
             ];
             $section_index = count($menu) - 1;
             foreach ($organizer_links as $link_data) {

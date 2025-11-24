@@ -27,12 +27,6 @@ $referees = $data["referees"] ;
                                 <input type="text" class="form-control" id="competitionName" name="competition_name" placeholder="نام مسابقه را وارد کنید" required
                                        value="<?php echo isset($data['formData']['competition_name']) ? htmlspecialchars($data['formData']['competition_name']) : ''; ?>">
                             </div>
-                            <!-- تاریخ برگزاری -->
-                            <div class="col-md-4">
-                                <label for="competitionDate" class="form-label">تاریخ برگزاری</label>
-                                <input type="text" class="normal-example form-control" id="competitionDate" placeholder="1404-06-24" name="competition_date" required
-                                       value="<?php echo isset($data['formData']['competition_date']) ? htmlspecialchars($data['formData']['competition_date']) : ''; ?>">
-                            </div>
                             <!-- سرداور -->
                             <div class="col-md-4">
                                 <label for="refereeSelect" class="form-label">سرداور کیست</label>
@@ -46,15 +40,6 @@ $referees = $data["referees"] ;
                                     <?php endforeach; ?>
                                 </select>
                             </div>
-                        </div>
-
-                        <div class="row g-3 mt-3">
-                            <!-- تعداد داوران -->
-                            <div class="col-md-4">
-                                <label for="refereeCount" class="form-label">تعداد داوران</label>
-                                <input type="number" class="form-control" id="refereeCount" name="referee_count" min="1" placeholder="تعداد داوران" required
-                                       value="<?php echo isset($data['formData']['referee_count']) ? intval($data['formData']['referee_count']) : ''; ?>">
-                            </div>
                             <!-- نوع رشته مسابقه -->
                             <div class="col-md-4">
                                 <label for="competitionType" class="form-label">نوع رشته مسابقه</label>
@@ -66,15 +51,15 @@ $referees = $data["referees"] ;
                                     <option value="pocket" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'pocket') ? 'selected' : ''; ?>>پاکت</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="row g-3 mt-3">
                             <!-- هزینه شرکت در مسابقه -->
                             <div class="col-md-4">
                                 <label for="competitionCost" class="form-label">هزینه شرکت در مسابقه (تومان)</label>
                                 <input type="number" class="form-control" id="competitionCost" name="competition_cost" min="0" placeholder="هزینه به تومان" required
                                        value="<?php echo isset($data['formData']['competition_cost']) ? intval($data['formData']['competition_cost']) : '0'; ?>">
                             </div>
-                        </div>
-
-                        <div class="row g-3 mt-3">
                             <div class="col-md-4">
                                 <label for="knockout_table_type" class="form-label">نوع جدول حذفی</label>
                                 <select class="form-control" id="knockout_table_type" name="knockout_table_type" required>
@@ -86,28 +71,21 @@ $referees = $data["referees"] ;
                                     <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>>تیمی</option>
                                 </select>
                             </div>
-                            <!-- تعداد شرکت کنندگان -->
-                            <div class="col-md-4">
-                                <label for="participantsCount" class="form-label">تعداد شرکت کنندگان</label>
-                                <input type="number" class="form-control" id="participantsCount" name="participants_count" min="2" max="512" placeholder="تعداد شرکت کنندگان" required
-                                       value="<?php echo isset($data['formData']['participants_count']) ? intval($data['formData']['participants_count']) : ''; ?>">
-                            </div>
+
                             <div class="col-md-4">
                                 <label for="framesPerGame" class="form-label">تعداد فریم هر بازی</label>
                                 <input type="number" class="form-control" id="framesPerGame" name="framesPerGame" min="2" max="512" placeholder="تعداد فریم بازی ها" required
                                        value="<?php echo isset($data['formData']['framesPerGame']) ? intval($data['formData']['framesPerGame']) : ''; ?>">
                             </div>
-
                         </div>
                         <div class="row g-3 mt-3">
-
                             <!-- دکمه ثبت -->
                             <div class="col-md-4 d-flex align-items-end">
                                 <button type="submit" name="insertmatch" value="1" class="btn btn-primary w-100">ثبت</button>
                             </div>
                         </div>
-                    </form>
 
+                    </form>
 
                     <!-- جدول نمایش مسابقات -->
                     <table class="table table-bordered table-responsive" style="display: inline-table">
@@ -157,6 +135,13 @@ $referees = $data["referees"] ;
                                                 </p>
                                                 <?php
                                             }
+
+                                            if ($data['gameSchedule'][$match["ID"]]['status']) {
+                                                ?>
+                                                <p>
+                                                    <a href="<?php echo $data['gameSchedule'][$match["ID"]]['organizer_display_games'] ?>" class="btn  btn-primary" >مدیریت زمان بندی</a>
+                                                </p>
+                                                <?php }
 
                                         }
                                        elseif ($match['mo_match_status'] == "reject"){

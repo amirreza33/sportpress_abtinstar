@@ -2,6 +2,8 @@
 
 namespace App\controller;
 
+use App\model\mo_automatic_match_time;
+use App\model\round1MatchesModel;
 use App\model\user;
 use App\model\mo_match;
 use AsInc\Helper;
@@ -32,6 +34,9 @@ class addMatch extends dashboard
         $page = isset($_GET['page_num']) ? max(1, intval($_GET['page_num'])) : 1;
 
         $userMatchesData = $this->getUserMatches($page, 5);
+        $ids = array_column($userMatchesData['matches'], 'ID');
+
+        $gameSchedule = $this->mapMatchIdsWithStatusAndLinks($ids);
 
         $this->render_view("add_match", [
             "display_user_name" => $this->user->get_current_user_display_name(),
@@ -41,7 +46,28 @@ class addMatch extends dashboard
             "formData" => $this->formData, // ارسال داده‌های فرم به ویو
             "matches" => $userMatchesData['matches'],
             "pagination" => $userMatchesData['pagination'],
+            "gameSchedule" => $gameSchedule
         ]);
+    }
+
+    public function mapMatchIdsWithStatusAndLinks($ids)
+    {
+        $model  = new round1MatchesModel();
+//        $model  = new mo_automatic_match_time();
+        $existing = $model->idsExistInTable($ids);
+        // تبدیل به int
+        $existing = array_map('intval', $existing);
+
+        // خروجی نهایی
+        $result = [];
+
+        foreach ($ids as $id) {
+            $id = intval($id);
+            $result[$id]['status'] = in_array($id, $existing);
+            $result[$id]['organizer_display_games'] =  Helper::route("automatic_match_time")."&match_id=" . $id;
+        }
+
+        return $result;
     }
 
     /**
@@ -131,11 +157,6 @@ class addMatch extends dashboard
         // نام مسابقه الزامی
         if (empty($inputs['competition_name'])) {
             $errors[] = 'نام مسابقه الزامی است.';
-        }
-
-        // تاریخ برگزاری: فرمت YYYY-MM-DD (مطابق placeholder)
-        if (!$this->validateDate($inputs['competition_date'], 'Y-m-d')) {
-            $errors[] = 'تاریخ برگزاری باید به فرمت YYYY-MM-DD وارد شود.';
         }
 
         // سرداور: باید یک ID معتبر از داورها باشد

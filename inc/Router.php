@@ -28,6 +28,7 @@ class Router {
         'register' => [\App\controller\RegisterController::class, 'index'],
         'compeletion' => [\App\controller\compeletionOfInformation::class, 'index'],
         'addMatch' => [\App\controller\addMatch::class, 'index'],
+        'automatic_match_time' => [\App\controller\automatic_match_time::class, 'index'],
 
         'home' => [home::class, 'index'],
         'playerHome' => [playerHome::class, 'index'],

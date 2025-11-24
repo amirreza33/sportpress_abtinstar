@@ -17,6 +17,7 @@ $display_notice = $data["display_notice"] ;
 
     ?>
     <div class="card" >
+
         <div class="card-header">
             نمایش بازی های مسابقه <?= $matches[0]["match_title"] ?>
         </div>
