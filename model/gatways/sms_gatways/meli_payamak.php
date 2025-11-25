@@ -1,6 +1,6 @@
 <?php
 
-namespace App\model\sms_gatways;
+namespace App\model\gatways\sms_gatways;
 
 class meli_payamak extends sms_gatway implements sms_gatways
 {
@@ -32,7 +32,6 @@ class meli_payamak extends sms_gatway implements sms_gatways
      */
     public function send_sms($data)
     {
-
 
 //بدون نیاز به پکیج گیت هاب Procedural PHP نمونه کدهای
             ini_set("soap.wsdl_cache_enabled","0");

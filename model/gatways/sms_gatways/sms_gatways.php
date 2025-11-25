@@ -1,6 +1,6 @@
 <?php
 
-namespace App\model\sms_gatways;
+namespace App\model\gatways\sms_gatways;
 
 interface sms_gatways
 {
