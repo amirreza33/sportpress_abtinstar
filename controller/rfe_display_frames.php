@@ -1,6 +1,7 @@
 <?php
 namespace App\controller;
 
+use App\inc\SMS;
 use App\model\round1MatchesModel;
 use App\model\user;
 use AsInc\form_validate;
@@ -1068,6 +1069,26 @@ class rfe_display_frames extends dashboard
                     $winner_id = $result_data['winner_id'];
                     $loser_id = $result_data['loser_id'];
 
+                    $sms = new SMS();
+                    $templateID = get_option('loser-appreciation-sms') ?? '';
+
+                    if ($templateID != '')
+                    {
+                        $array = [
+                            'match_id' => [
+                                'value' => $match_id,
+                                'order' => 1
+                            ],
+                            'player'   =>[
+                                'value' =>  $loser_id,
+                                'order' => 0
+                            ],
+                        ];
+
+                        if ($templateID != '') $sms->sendSMS($array,$templateID);
+
+                    }
+
                     // تشخیص نوع: playerId یا teamId (بدون تغییر)
                     $teamId = null;
                     $playerId = null;
@@ -1280,6 +1301,7 @@ class rfe_display_frames extends dashboard
         } else {
             $data['all_frames_ended'] = false;
         }
+
 
         $this->render_view('rfe_display_frames', $data);
     }

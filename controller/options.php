@@ -4,6 +4,7 @@ namespace App\controller;
 
 use App\inc\Repository\OptionRepository;
 use App\inc\Validators\SmsPanelValidator;
+use App\model\gatways\sms_gatways\sms_gatway;
 
 class options extends controller
 {
@@ -36,10 +37,14 @@ class options extends controller
         $password = $this->repository->get('AS_sms_password');
         $smsPanel = $this->repository->get('AS_sms_active_gatway');
 
+        $gatway = new sms_gatway();
+        $options = $gatway->getTemplatesID();
+
         $this->set_inputs();
         $this->get_test_list();
         $this->render_view("wordpress_admin_panel/options",[
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
+            'options'       => $options,
             'sms-user-name' => $userName,
             'sms-password'  => $password,
             'sms-panel'     => $smsPanel
@@ -51,6 +56,9 @@ class options extends controller
         $data['userName'] = $_POST['AS-sms-panel-username'];
         $data['password'] = $_POST['AS-sms-panel-password'];
         $data['smsPanel'] = $_POST['AS-sms-panel'];
+        $data['opt']      = $_POST['opt'];
+
+
         $errors = SmsPanelValidator::validate($data);
         if (empty($errors))
         {
@@ -59,6 +67,8 @@ class options extends controller
                 'AS_sms_password' => $data['password'],
                 'AS_sms_active_gatway' => $data['smsPanel']
             ]);
+
+            $this->repository->save($data['opt']);
 
             $this->notice->set_notice('success','تغییرات با موفقیت ثبت شد.',"success") ;
         }

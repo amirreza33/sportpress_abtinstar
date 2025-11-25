@@ -19,6 +19,23 @@ class SmsPanelValidator
             $errors['password'] = "رمز عبور نمی‌تواند خالی باشد.";
         }
 
+        // ولیدیشن همه گزینه‌های opt
+        if (isset($data['opt']) && is_array($data['opt'])) {
+            foreach ($data['opt'] as $key => $value) {
+                $status = (int) $value['status']; // تبدیل به عدد صحیح
+                if (!in_array($status, [0, 1], true)) {
+                    $errors[$key] = "گزینه {$key} معتبر نیست. فقط 0 یا 1 مجاز است.";
+                }
+                // بررسی اینکه عدد باشد و مثبت و بزرگتر از صفر
+                if ($value['template'] != '')
+                {
+                    if (!is_numeric($value['template']) || intval($value['template']) <= 0) {
+                        $errors[$key] = "گزینه {$key} معتبر نیست. باید یک عدد صحیح مثبت بزرگتر از صفر باشد.";
+                    }
+                }
+            }
+        }
+
         return $errors; // اگر خالی بود یعنی همه درست است
     }
 

@@ -35,14 +35,20 @@ class sms_gatway
         $sms->send_sms($data);
     }
 
+
+
     public function set_patern_for_each_part()
     {
-        $this->paterns = array(
-            "send_ticket_replay" => get_option("send_ticket_replay"),  // one param name of the customer
-            "get_new_ticket" => get_option("get_new_ticket"),
-            "after_success_pay_for_customer" => get_option("after_success_pay_for_customer"),
-            "after_success_pay_for_admin" => get_option("after_success_pay_for_admin"),
-            "after_upload_plan" => get_option("after_upload_plan"),
+        $this->paterns = $this->getTemplatesID();
+    }
+
+    public function getTemplatesID()
+    {
+        return array(
+            "after-player-rejected"  => get_option('after-player-rejected'),
+            "after-player-approval"  => get_option('after-player-approval'),
+            "after-game-time-is-set" => get_option('after-game-time-is-set'),
+            "loser-appreciation-sms" => get_option('loser-appreciation-sms'),
         );
     }
 

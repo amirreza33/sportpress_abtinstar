@@ -42,6 +42,7 @@ class meli_payamak extends sms_gatway implements sms_gatways
                 "text"=>$data["textarray"],
                 "to"=>$data["mobile"],
                 "bodyId"=>$data["pattern"]);
+            var_dump($smsdata);
             $send_Result = $sms->SendByBaseNumber($smsdata)->SendByBaseNumberResult;
 
 
