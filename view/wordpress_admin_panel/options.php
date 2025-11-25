@@ -1,3 +1,5 @@
+
+
 <form action="" method="post">
     <p>
        تنظیمات افزونه اسپرت پرس
@@ -25,5 +27,31 @@
 
     <p class="submit">
         <input type="submit" name="submit" id="submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+    </p>
+</form>
+
+<br><br>
+<div class="row">
+    <section class="col-lg-12">
+        <?php echo $data["display_notice"]; ?>
+    </section>
+</div>
+<form action="" method="post">
+    <label for="sms-panel">پنل پیامک خود را انتخاب کنید</label>
+    <select name="AS-sms-panel">
+        <option value="">انتخاب کنید...</option>
+        <option value="meli_payamak" <?php if (!is_null($data['sms-panel']) && $data['sms-panel'] == 'meli_payamak'){ ?> selected <?php } ?>>
+            ملی پیامک
+        </option>
+    </select>
+    <br><br>
+
+    <label for="sms-panel-username">وارد کردن نام کاربری پنل پیامک</label>
+    <input type="text" name="AS-sms-panel-username" value="<?php if (!is_null($data['sms-user-name'])){ echo $data['sms-user-name']; } ?>">
+    <br><br>
+    <label for="sms-panel-password">وارد کردن رمز عبور پنل پیامک</label>
+    <input type="text" name="AS-sms-panel-password" value="<?php if (!is_null($data['sms-password'])){ echo $data['sms-password']; } ?>">
+    <p class="submit">
+        <input type="submit" name="sms-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
     </p>
 </form>
