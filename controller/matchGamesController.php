@@ -131,7 +131,7 @@ class matchGamesController
                 'loser_avatar' => $loser_avatar,  // string|null
                 'status' => $status,
                 'date' => $date,
-                'time' => get_post_meta($game_id,"time",true),
+                'time' => (new \App\model\mo_automatic_match_time())->get_game_time($game_id, $match_id, $round, (int)$position_1, (int)$position_2),  // تغییر: از مدل می‌گیرد
                 'address' => get_post_meta($game_id,"address",true),
                 'scores' => $game_scores,
                 'final_scores' => $this->get_match_players_final_scores($game_scores) ,
@@ -541,4 +541,6 @@ class matchGamesController
 
         return $player_stats;
     }
+
+
 }
