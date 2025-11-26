@@ -254,7 +254,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                 <span class="text-lg font-bold"><?= $game["player_1_name"] ?></span>
                             </a>
                             <div class="w-1/3 flex flex-col items-center">
-                                <div><?= $game["time"] ?></div>
+                                <div ><?= $game["time"] ?></div>
                                 <div class="text-gray-500"><?= $game["address"] ?></div>
                                 <div><?= $game["title"] ?></div>
                                 <div class="mt-12 py-3 border border-gray-300 bg-gray-100 rounded-lg">

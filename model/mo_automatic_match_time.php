@@ -129,5 +129,24 @@ class mo_automatic_match_time extends crud
         return $existing;
     }
 
+    /**
+     * گرفتن زمان شروع بازی بر اساس پارامترهای بازی
+     * - ورودی: match_id, round_number, player_1_position, player_2_position, game_type
+     * - خروجی: string فرمت شمسی مثل "۱۴۰۴/۰۹/۰۵ ۱۴:۵۶:۰۰" یا "نامشخص" اگر پیدا نشد
+     */
+    public function get_game_start_time($match_id, $round_number, $player_1_position, $player_2_position, $game_type = 'winner') {
+        $result = $this->wpdb->get_var(
+            $this->wpdb->prepare(
+                "SELECT start_date FROM {$this->table_name} 
+                 WHERE match_id = %d AND round_number = %d AND player_1_position = %d AND player_2_position = %d AND game_type = %s 
+                 LIMIT 1",
+                $match_id, $round_number, $player_1_position, $player_2_position, $game_type
+            )
+        );
+        if ($result) {
+            return jdate('H:i:s Y/m/d ', $result);  // تبدیل timestamp به شمسی
+        }
+        return 'نامشخص';  // اگر رکورد پیدا نشد
+    }
 
 }

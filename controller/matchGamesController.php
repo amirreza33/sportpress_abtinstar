@@ -131,7 +131,7 @@ class matchGamesController
                 'loser_avatar' => $loser_avatar,  // string|null
                 'status' => $status,
                 'date' => $date,
-                'time' => get_post_meta($game_id,"time",true),
+                'time' =>  $this->get_game_time($game_id, $match_id, $round, (int)$position_1, (int)$position_2),
                 'address' => get_post_meta($game_id,"address",true),
                 'scores' => $game_scores,
                 'final_scores' => $this->get_match_players_final_scores($game_scores) ,
@@ -540,5 +540,73 @@ class matchGamesController
         }
 
         return $player_stats;
+    }
+
+    /**
+     * Helper: گرفتن زمان شروع بازی از دیتابیس
+     * - ورودی: game_id, match_id, round, position_1, position_2
+     * - خروجی: string فرمت شمسی زمان شروع یا "نامشخص"
+     */
+    private function get_game_time($game_id, $match_id, $round, $position_1, $position_2) {
+        // تعیین game_type بر اساس وضعیت match (مثل کد موجود در automatic_match_time)
+        $match_status = get_post_meta($match_id, 'mo_match_status', true);
+        $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
+        $game_type = 'winner';  // پیش‌فرض
+        if ($match_status === 'create_loser_table') {
+            $game_type = 'loser';
+            // چک فینال (اگر final game وجود دارد)
+            $final_game_id = $this->get_final_game_id_if_exists($match_id);  // تابع کمکی جدید برای چک فینال
+            if ($final_game_id) {
+                $game_type = 'final';
+            }
+        } elseif ($knockout_type === 'doubleElimination' && $match_status === 'end_match') {
+            $game_type = 'final';
+        }
+
+        // استفاده از مدل
+        $model = new \App\model\mo_automatic_match_time();
+        return $model->get_game_start_time($match_id, $round, $position_1, $position_2, $game_type);
+    }
+
+    /**
+     * Helper: چک وجود final game (برای تعیین game_type)
+     * - خروجی: game_id فینال یا false
+     */
+    private function get_final_game_id_if_exists($match_id) {
+        // منطق مشابه کد automatic_match_time (بدون انتقال کامل تابع)
+        $post_ids = $this->get_post_ids_by_match_id($match_id);
+        if (empty($post_ids)) return false;
+        $game_ids = $this->get_game_post_ids($post_ids);
+        if (empty($game_ids)) return false;
+        return $this->get_final_game_id($post_ids);
+    }
+
+// توابع کمکی دیگر (کپی از automatic_match_time برای استفاده داخلی، بدون انتقال کامل)
+    private function get_post_ids_by_match_id($match_id) {
+        global $wpdb;
+        return $wpdb->get_col($wpdb->prepare(
+            "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %d",
+            'match_id', $match_id
+        ));
+    }
+
+    private function get_game_post_ids($post_ids) {
+        global $wpdb;
+        $placeholders = implode(',', array_fill(0, count($post_ids), '%d'));
+        $sql = $wpdb->prepare(
+            "SELECT ID FROM {$wpdb->posts} WHERE ID IN ($placeholders) AND post_type = %s",
+            array_merge($post_ids, ['mo_game'])
+        );
+        return $wpdb->get_col($sql);
+    }
+
+    private function get_final_game_id($post_ids) {
+        global $wpdb;
+        $placeholders = implode(',', array_fill(0, count($post_ids), '%d'));
+        $sql = $wpdb->prepare(
+            "SELECT post_id FROM {$wpdb->postmeta} WHERE post_id IN ($placeholders) AND meta_key = %s AND meta_value = %s",
+            array_merge($post_ids, ['table_type', 'final'])
+        );
+        return $wpdb->get_var($sql);
     }
 }
