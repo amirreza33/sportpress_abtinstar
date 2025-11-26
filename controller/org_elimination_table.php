@@ -1368,6 +1368,7 @@ class org_elimination_table extends dashboard
     }
 
     private function validation_save_creation_form(){
+        
         // دریافت داده‌ها با نام‌های دقیق فرم
         $matchId = isset($this->inputs['match_id']) ? intval($this->inputs['match_id']) : 0;
         $teamNames = isset($this->inputs['name']) ? $this->inputs['name'] : [];

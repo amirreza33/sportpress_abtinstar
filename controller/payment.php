@@ -1,6 +1,7 @@
 <?php
 namespace App\controller;
 
+use App\inc\SMS;
 use App\model\user;
 use App\model\mo_relation_match_user;
 use AsInc\Helper;
@@ -9,12 +10,14 @@ class payment extends dashboard
 {
     public $user;
     protected $relationModel;
+    public $sms;
 
     public function __construct()
     {
         parent::__construct();
         $this->user = user::get_instance();
         $this->relationModel = new mo_relation_match_user();
+        $this->sms = new SMS();
     }
 
     public function create_match_relation($userId,$matchId){
@@ -61,6 +64,7 @@ class payment extends dashboard
         $userId = $this->user->user_id();
         $matchId = isset($_GET['match_id']) ? intval($_GET['match_id']) : 0;
 
+        if ($matchId != 0)  $this->sms->successfulRegistration($matchId,$userId);
 
         if ($userId <= 0 || $matchId <= 0) {
             $this->notice->set_notice('error', 'پارامترهای معتبر ارسال نشده‌اند.', 'error');

@@ -1,3 +1,5 @@
+
+<script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
 <form action="" method="post">
     <p>
        تنظیمات افزونه اسپرت پرس
@@ -25,5 +27,135 @@
 
     <p class="submit">
         <input type="submit" name="submit" id="submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+    </p>
+</form>
+
+<br><br>
+<div class="row">
+    <section class="col-lg-12">
+        <?php echo $data["display_notice"]; ?>
+    </section>
+</div>
+<form action="" method="post">
+    <label for="sms-panel">پنل پیامک خود را انتخاب کنید</label>
+    <select name="AS-sms-panel">
+        <option value="">انتخاب کنید...</option>
+        <option value="meli_payamak" <?php if (!is_null($data['sms-panel']) && $data['sms-panel'] == 'meli_payamak'){ ?> selected <?php } ?>>
+            ملی پیامک
+        </option>
+    </select>
+    <br><br>
+
+    <label for="sms-panel-username">وارد کردن نام کاربری پنل پیامک</label>
+    <input type="text" name="AS-sms-panel-username" value="<?php if (!is_null($data['sms-user-name'])){ echo $data['sms-user-name']; } ?>">
+    <br><br>
+    <label for="sms-panel-password">وارد کردن رمز عبور پنل پیامک</label>
+    <input type="text" name="AS-sms-panel-password" value="<?php if (!is_null($data['sms-password'])){ echo $data['sms-password']; } ?>">
+
+    <br><br><br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['after-player-approval']) ? 'true' : 'false'; ?> }">
+        <label for="after-player-approval">ارسال پیامک بعد از پذیرفته شدن شرکت‌کننده در مسابقه</label>
+        <br><br>
+        ارسال شود <input type="radio" name="opt[after-player-approval][status]" value="1" @change="show=true" <?php echo !empty($data['options']['after-player-approval']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[after-player-approval][status]" value="0" @change="show=false" <?php echo empty($data['options']['after-player-approval']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[after-player-approval][template]" value="<?php echo $data['options']['after-player-approval'] ?? ''?>">
+        </div>
+    </div>
+
+    <br><br>
+
+    <div x-data="{ show: <?php echo !empty($data['options']['after-player-rejected']) ? 'true' : 'false'; ?> }">
+        <label for="after-player-rejected">ارسال پیامک بعد از رد شدن شرکت‌کننده در مسابقه</label> <br><br>
+        ارسال شود <input type="radio" name="opt[after-player-rejected][status]" value="1" @change="show=true" <?php echo !empty($data['options']['after-player-rejected']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[after-player-rejected][status]" value="0" @change="show=false" <?php echo empty($data['options']['after-player-rejected']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[after-player-rejected][template]" value="<?php echo $data['options']['after-player-rejected'] ?? ''?>">
+        </div>
+    </div>
+
+    <br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['after-game-time-is-set']) ? 'true' : 'false'; ?> }">
+        <label for="after-game-time-is-set">ارسال پیامک بعد از مشخص شدن زمان بازی</label> <br><br>
+        ارسال شود <input type="radio" name="opt[after-game-time-is-set][status]" value="1" @change="show=true" <?php echo !empty($data['options']['after-game-time-is-set']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[after-game-time-is-set][status]" value="0" @change="show=false" <?php echo empty($data['options']['after-game-time-is-set']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[after-game-time-is-set][template]" value="<?php echo $data['options']['after-game-time-is-set'] ?? ''?>">
+        </div>
+    </div>
+
+    <br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['loser-appreciation-sms']) ? 'true' : 'false'; ?> }">
+        <label for="loser-appreciation-sms">ارسال پیامک تشکر از بازنده و بخاطر شرکت در مسابقه</label> <br><br>
+        ارسال شود <input type="radio" name="opt[loser-appreciation-sms][status]" value="1" @change="show=true" <?php echo !empty($data['options']['loser-appreciation-sms']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[loser-appreciation-sms][status]" value="0" @change="show=false" <?php echo empty($data['options']['loser-appreciation-sms']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[loser-appreciation-sms][template]" value="<?php echo $data['options']['loser-appreciation-sms'] ?? ''?>">
+        </div>
+    </div>
+
+
+    <br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['next-game-time']) ? 'true' : 'false'; ?> }">
+        <label for="next-game-time">ارسال پیامک اعلام زمان بازی بعدی</label> <br><br>
+        ارسال شود <input type="radio" name="opt[next-game-time][status]" value="1" @change="show=true" <?php echo !empty($data['options']['next-game-time']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[next-game-time][status]" value="0" @change="show=false" <?php echo empty($data['options']['next-game-time']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[next-game-time][template]" value="<?php echo $data['options']['next-game-time'] ?? ''?>">
+        </div>
+    </div>
+
+    <br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['prepare-congrats-round16-onwards']) ? 'true' : 'false'; ?> }">
+        <label for="prepare-congrats-round16-onwards">ارسال پیامک برای تبریک مرجله 1/16 به بعد</label> <br><br>
+        ارسال شود <input type="radio" name="opt[prepare-congrats-round16-onwards][status]" value="1" @change="show=true" <?php echo !empty($data['options']['prepare-congrats-round16-onwards']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[prepare-congrats-round16-onwards][status]" value="0" @change="show=false" <?php echo empty($data['options']['prepare-congrats-round16-onwards']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[prepare-congrats-round16-onwards][template]" value="<?php echo $data['options']['prepare-congrats-round16-onwards'] ?? ''?>">
+        </div>
+    </div>
+
+    <br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['edit-game-time']) ? 'true' : 'false'; ?> }">
+        <label for="edit-game-time">ارسال پیامک برای ویرایش زملن مسابقه</label> <br><br>
+        ارسال شود <input type="radio" name="opt[edit-game-time][status]" value="1" @change="show=true" <?php echo !empty($data['options']['edit-game-time']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[edit-game-time][status]" value="0" @change="show=false" <?php echo empty($data['options']['edit-game-time']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[edit-game-time][template]" value="<?php echo $data['options']['edit-game-time'] ?? ''?>">
+        </div>
+    </div>
+
+    <br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['successful-registration']) ? 'true' : 'false'; ?> }">
+        <label for="successful-registration">ارسال پیامک برای ثبت نام موفقیت آمیز در مسابقه</label> <br><br>
+        ارسال شود <input type="radio" name="opt[successful-registration][status]" value="1" @change="show=true" <?php echo !empty($data['options']['successful-registration']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[successful-registration][status]" value="0" @change="show=false" <?php echo empty($data['options']['successful-registration']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[successful-registration][template]" value="<?php echo $data['options']['successful-registration'] ?? ''?>">
+        </div>
+    </div>
+
+    <br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['congratulations-winning-match']) ? 'true' : 'false'; ?> }">
+        <label for="congratulations-winning-match">ارسال پیامک پیام تبریک در مسابقه</label> <br><br>
+        ارسال شود <input type="radio" name="opt[congratulations-winning-match][status]" value="1" @change="show=true" <?php echo !empty($data['options']['congratulations-winning-match']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[congratulations-winning-match][status]" value="0" @change="show=false" <?php echo empty($data['options']['congratulations-winning-match']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[congratulations-winning-match][template]" value="<?php echo $data['options']['congratulations-winning-match'] ?? ''?>">
+        </div>
+    </div>
+
+
+    <p class="submit">
+        <input type="submit" name="sms-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
     </p>
 </form>

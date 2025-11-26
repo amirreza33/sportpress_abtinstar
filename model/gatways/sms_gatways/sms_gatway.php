@@ -1,6 +1,6 @@
 <?php
 
-namespace App\model\sms_gatways;
+namespace App\model\gatways\sms_gatways;
 
 use App\model\gatways\gatwayInterface;
 
@@ -30,19 +30,30 @@ class sms_gatway
 
     public function send_sms_auto($data){
         $active_sms_gatway = $this->is_active() ;
-        $classname = "\\App\\model\\sms_gatways\\".$active_sms_gatway ;
+        $classname = "\\App\\model\\gatways\\sms_gatways\\".$active_sms_gatway ;
         $sms = new $classname ; // this is must be sms and get automatic active gatway
         $sms->send_sms($data);
     }
 
+
+
     public function set_patern_for_each_part()
     {
-        $this->paterns = array(
-            "send_ticket_replay" => get_option("send_ticket_replay"),  // one param name of the customer
-            "get_new_ticket" => get_option("get_new_ticket"),
-            "after_success_pay_for_customer" => get_option("after_success_pay_for_customer"),
-            "after_success_pay_for_admin" => get_option("after_success_pay_for_admin"),
-            "after_upload_plan" => get_option("after_upload_plan"),
+        $this->paterns = $this->getTemplatesID();
+    }
+
+    public function getTemplatesID()
+    {
+        return array(
+            "after-player-rejected"                    => get_option('after-player-rejected'),
+            "after-player-approval"                    => get_option('after-player-approval'),
+            "after-game-time-is-set"                   => get_option('after-game-time-is-set'),
+            "loser-appreciation-sms"                   => get_option('loser-appreciation-sms'),
+            "next-game-time"                           => get_option('next-game-time'),
+            "prepare-congrats-round16-onwards"         => get_option('prepare-congrats-round16-onwards'),
+            "edit-game-time"                           => get_option('edit-game-time'),
+            "successful-registration"                  => get_option('successful-registration'),
+            "congratulations-winning-match"            => get_option('congratulations-winning-match'),
         );
     }
 

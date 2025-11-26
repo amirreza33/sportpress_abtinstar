@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\SMS;
 use App\model\mo_automatic_match_time;
 use App\model\round1MatchesModel;
 use App\model\user;
@@ -14,12 +15,14 @@ class automatic_match_time extends dashboard
     public $matchTimeModel;
     public $user;
     protected $formData = [];
+    public $sms;
 
     public function __construct()
     {
         Parent::__construct();
         $this->user = user::get_instance();
         $this->matchTimeModel = new mo_automatic_match_time();
+        $this->sms = new SMS();
 
     }
 
@@ -804,10 +807,16 @@ class automatic_match_time extends dashboard
             for ($pos = 1; $pos <= $roundCount; $pos++) {
                 if (isset($rowsByPosition[$pos])) {
                     $displayName = $this->getDisplayName($rowsByPosition[$pos])['name'];
+                    $player_id   = $rowsByPosition[$pos]['player_id'];
                 } else {
+                    $player_id = 0;
                     $displayName = 'نامشخص'; // یا 'استراحت' برای byes
                 }
-                $roundEntries[] = $displayName;
+                $array = [
+                    'name' => $displayName,
+                    'player_id' => $player_id,
+                ];
+                $roundEntries[] = $array;
             }
 
             // FIXED: ذخیره در آرایه مناسب بر اساس table_type
@@ -968,10 +977,12 @@ class automatic_match_time extends dashboard
                             $indexGame += 2;
 
                             // رد شدن در صورت استراحت
-                            if ((isset($games[$i]) && $games[$i] === 'استراحت') || (isset($games[$j]) && $games[$j] === 'استراحت')) {
+                            if ((isset($games[$i]['name']) && $games[$i]['name'] === 'استراحت') || (isset($games[$j]['name']) && $games[$j]['name'] === 'استراحت')) {
                                 continue;
                             }
 
+                            $data['player_1'] = $games[$i]['player_id'];
+                            $data['player_2'] = $games[$j]['player_id'];
                             // تنظیم داده‌های بازی
                             $data['round_number'] = $roundNumber;
                             $data['player_1_position'] = $i + 1;
@@ -1005,16 +1016,26 @@ class automatic_match_time extends dashboard
         if (!$finish) {
             $this->notice->set_notice('automatic_match_time_errors', 'لطفاً زمان برگزاری مسابقات را افزایش دهید؛ محدودیت زمانی فعلی اجازهٔ ثبت برخی بازی‌ها را نمی‌دهد.', 'error');
         } else {
-            $this->saveDataToDB($readyDataForDB);
+            $this->saveDataToDB($readyDataForDB,$deleted);
             $this->notice->set_notice('automatic_match_time_success', 'زمان بندی با موفقیت ثبت شد.', 'success');
 
         }
     }
 
-    protected function saveDataToDB($arrays)
+    protected function saveDataToDB($arrays,$deleted)
     {
         $model = new mo_automatic_match_time();
         foreach ($arrays as $data) {
+            if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted === 0)
+            {
+               $this->sms->afterGameTimeIsSet($data);
+            }
+            else if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted !== 0)
+            {
+                $this->sms->editGameTime($data);
+            }
+            unset($data['player_1']);
+            unset($data['player_2']);
             $model->insert($data);
         }
     }

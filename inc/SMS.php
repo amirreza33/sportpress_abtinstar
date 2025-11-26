@@ -1,0 +1,340 @@
+<?php
+
+namespace App\inc;
+
+use App\inc\Repository\OptionRepository;
+use App\model\gatways\sms_gatways\sms_gatway;
+use App\model\mo_automatic_match_time;
+
+class SMS
+{
+
+    public function afterPlayerApproval($action,$match_id,$player)
+    {
+        $templateID = '';
+
+        $array = [
+            'match_id' => [
+                'value' =>$match_id,
+                'order' => 1
+            ],
+            'player'   =>[
+                'value' =>  $player,
+                'order' => 0
+            ],
+        ];
+        if($action == 'accept') $templateID = get_option('after-player-approval') ?? '';
+
+        else if($action == 'reject') $templateID = get_option('after-player-rejected') ?? '';
+
+        if ($templateID != '') $this->sendSMS($array,$templateID);
+    }
+    public function editGameTime($data)
+    {
+        $templateID = get_option('edit-game-time') ?? '';
+
+        $array = [
+            'match_id' => [
+                'value' => $data['match_id'],
+                'order' => 1
+            ],
+            'round_number' => [
+                'value' => $data['round_number'],
+                'order' => 2
+            ],
+            'player'   =>[
+                'value' =>  $data['player_1'],
+                'order' => 0
+            ],
+            'position' => [
+                'value' =>  $data['player_1_position'],
+                'order' => 3
+            ],
+            'time'     => [
+                'value' => $data['start_date'],
+                'order' => 4
+            ]
+        ];
+        if ($templateID != '') $this->sendSMS($array,$templateID);
+
+        $array = [
+            'match_id' => [
+                'value' => $data['match_id'],
+                'order' => 1
+            ],
+            'position' => [
+                'value' =>  $data['player_2_position'],
+                'order' => 3
+            ],
+            'round_number' => [
+                'value' => $data['round_number'],
+                'order' => 2
+            ],
+            'player'   =>[
+                'value' =>  $data['player_2'],
+                'order' => 0
+            ],
+            'time'     => [
+                'value' => $data['start_date'],
+                'order' => 4
+            ]
+        ];
+        if ($templateID != '') $this->sendSMS($array,$templateID);
+    }
+    public function afterGameTimeIsSet($data)
+    {
+        $templateID = get_option('after-game-time-is-set') ?? '';
+
+        $array = [
+            'match_id' => [
+                'value' => $data['match_id'],
+                'order' => 1
+            ],
+            'player'   =>[
+                'value' =>  $data['player_1'],
+                'order' => 0
+            ],
+            'time'     => [
+                'value' => $data['start_date'],
+                'order' => 2
+            ]
+        ];
+        if ($templateID != '') $this->sendSMS($array,$templateID);
+
+        $array = [
+            'match_id' => [
+                'value' => $data['match_id'],
+                'order' => 1
+            ],
+            'player'   =>[
+                'value' =>  $data['player_2'],
+                'order' => 0
+            ],
+            'time'     => [
+                'value' => $data['start_date'],
+                'order' => 2
+            ]
+        ];
+        if ($templateID != '') $this->sendSMS($array,$templateID);
+    }
+
+    public function congratulationsWinningMatch($winner_id,$match_id)
+    {
+        $templateID = get_option('congratulations-winning-match') ?? '';
+
+        if ($templateID != '') {
+            $array = [
+                'player' => [
+                    'value' => $winner_id,
+                    'order' => 0
+                ],
+                'match_id' => [
+                    'value' => $match_id,
+                    'order' => 1
+                ]
+            ];
+
+            if ($templateID != '') $this->sendSMS($array, $templateID);
+        }
+    }
+    public function prepareNextGameSMS($filter,$winner_id,$match_id)
+    {
+        $templateID = get_option('next-game-time') ?? '';
+
+        if ($templateID != '')
+        {
+
+            $model = new mo_automatic_match_time();
+            $result = $model->getAllWithTimestamp($match_id,$filter);
+            if (!empty($result))
+            {
+                $result = $result[0];
+                $time   = $result['start_date'];
+
+                $array = [
+                    'player'   =>[
+                        'value' =>  $winner_id,
+                        'order' => 0
+                    ],
+                    'time'     => [
+                        'value' => $time,
+                        'order' => 1
+                    ]
+                ];
+
+                if ($templateID != '') $this->sendSMS($array,$templateID);
+            }
+
+        }
+    }
+
+    public function prepareLoserAppreciationSMS($loser_id,$match_id)
+    {
+        $templateID = get_option('loser-appreciation-sms') ?? '';
+
+        if ($templateID != '')
+        {
+            $array = [
+                'match_id' => [
+                    'value' => $match_id,
+                    'order' => 1
+                ],
+                'player'   =>[
+                    'value' =>  $loser_id,
+                    'order' => 0
+                ],
+            ];
+
+            if ($templateID != '') $this->sendSMS($array,$templateID);
+
+        }
+    }
+
+    public function prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round = false)
+    {
+        if ($is_final_round)
+        {
+            $isStep16 = 1;
+        }else
+        {
+            $isStep16  = $this->isStep16($match_id,$nextRoundNumber);
+            var_dump($isStep16);
+        }
+       if ($isStep16 <= 16)
+       {
+           if ($isStep16 == 16) $text = 'یک شانزدهم';
+           if ($isStep16 == 8) $text = 'یک هشتم';
+           if ($isStep16 == 4) $text = 'یک چهارم';
+           if ($isStep16 == 2) $text = 'نیمه نهایی';
+           if ($isStep16 == 1) $text = 'فینال';
+           $templateID = get_option('prepare-congrats-round16-onwards') ?? '';
+           $array = [
+               'match_id' => [
+                   'value' => $match_id,
+                   'order' => 2
+               ],
+               'player'   =>[
+                   'value' =>  $winner_id,
+                   'order' => 0
+               ],
+               'step'    => [
+                   'value' => $text,
+                   'order' => 1
+               ]
+           ];
+
+           if ($templateID != '') $this->sendSMS($array,$templateID);
+       }
+
+    }
+
+    public function successfulRegistration($match_id,$player)
+    {
+        $templateID = get_option('successful-registration') ?? '';
+
+        $array = [
+            'match_id' => [
+                'value' => $match_id,
+                'order' => 1
+            ],
+            'player_id'   =>[
+                'value' =>  $player,
+                'order' => 0
+            ],
+        ];
+        if ($templateID != '') $this->sendSMS($array,$templateID);
+    }
+
+    public function isStep16($matchId,$nextRoundNumber)
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'round1_matches';
+
+        // شمارش تعداد ردیف‌های راند اول (round_number = 1)
+        $firstRoundCount = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = 1",
+            $matchId
+        ));
+        if (!$firstRoundCount || $firstRoundCount < 1) {
+            return 0; // اگر داده‌ای وجود ندارد، 0 برگردان
+        }
+
+        $count = (int)$firstRoundCount;
+        $rounds = 1;
+
+//        // حلقه برای محاسبه تعداد راند‌ها تا رسیدن به 1
+        while ($count > 1 && $rounds != $nextRoundNumber) {
+            $rounds++;
+            $count = (int)ceil($count / 2);
+        }
+        return $count;
+    }
+    public function sendSMS(array $info,$templateID = 1)
+    {
+        $textarray = [];
+        $user_mobile = '';
+        if (isset($info['player']))
+        {//in posts
+            $user_id = get_post_meta((int) $info['player']['value'], 'user_id', true);
+            $user    = get_user_by('ID', $user_id);
+            $user_mobile = get_user_meta($user_id, 'user_mobile', true);
+            $name = $user->display_name;
+            $textarray[$info['player']['order']] = $name;
+        }
+        if (isset($info['player_id']))
+        {//in users
+            $user        = get_user_by('ID', $info['player_id']['value']);
+            $user_mobile = get_user_meta($info['player_id']['value'], 'user_mobile', true);
+            $name = $user->display_name;
+            $textarray[$info['player_id']['order']] = $name;
+        }
+        if (isset($info['match_id']))
+        {
+            $post = get_post($info['match_id']['value']);
+            if ($post && $post->post_type === 'mo_match') $textarray[$info['match_id']['order']] = $post->post_title;
+        }
+        if (isset($info['time']))
+        {
+            $textarray[$info['time']['order']] = jdate('Y/m/d H:i:s',$info['time']['value']);
+        }
+        if (isset($info['step']))
+        {
+            $step = $info['step']['value'];
+            $textarray[$info['step']['order']] = $step;
+        }
+        if (isset($info['round_number']))
+        {
+            $textarray[$info['round_number']['order']] = $info['round_number']['value'];
+        }
+        if (isset($info['position']))
+        {
+            $textarray[$info['position']['order']] = $info['position']['value'];
+        }
+
+        $cls = new sms_gatway();
+
+        $data = [
+            'mobile' => $user_mobile,
+            'pattern' => $templateID, // templateId ملی پیامک
+            'textarray' => $textarray
+        ];
+        $this->insert($data);
+        $cls->send_sms_auto($data);
+    }
+    public function insert($data)
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'sms_templates';
+
+        $data = [
+            'template_id' => $data['pattern'],
+            'send_to'          => $data['mobile'],
+            'username'    => get_option("AS_sms_username"),
+            'params'      => json_encode($data['textarray']),
+            'created_at'  => time(),
+        ];
+
+        $wpdb->insert($table, $data);
+    }
+}

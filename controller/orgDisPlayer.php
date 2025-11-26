@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\SMS;
 use App\model\mo_match;
 use App\model\user;
 use AsInc\Helper;
@@ -132,6 +133,7 @@ class orgDisPlayer extends dashboard
 
 // بررسی اینکه پست ثبت‌نام وجود دارد و متعلق به مسابقه برگزارکننده است
         $playerPost = get_post($postId);
+
         if (!$playerPost || $playerPost->post_type !== 'mo_r_match_user') {
             $this->notice->set_notice('post_not_found', 'این بازیکن برای مسابقه مورد نظر ثبت نام نکرده است', 'error');
 
@@ -153,6 +155,8 @@ class orgDisPlayer extends dashboard
         update_post_meta($postId, 'mo_org_verify', $action);
         $this->notice->set_notice('verify_success', 'وضعیت بازیکن با موفقیت به‌روزرسانی شد.', 'success');
 
+        $sms = new SMS();
+        $sms->afterPlayerApproval($action,$matchPost->ID,$playerPost->ID);
 // ریدایرکت برای جلوگیری از ارسال مجدد فرم
         //wp_redirect(add_query_arg(['mehr_panel_param' => 'org_dis_player', 'match_id' => $matchId]));
         //exit;
