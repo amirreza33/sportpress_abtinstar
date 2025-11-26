@@ -255,6 +255,9 @@ class playerSingleController
             $status = get_post_meta($game_id, 'mo_game_status', true);
             $player_1 = get_post_meta($game_id, 'player_1', true);
             $player_2 = get_post_meta($game_id, 'player_2', true);
+            $position_1 = get_post_meta($game_id, 'position_1', true);
+            $position_2 = get_post_meta($game_id, 'position_2', true);
+            $round = get_post_meta($game_id , "round_number" , true) ; 
             $player_1_user_id = get_post_meta($player_1, 'user_id', true);
             $player_2_user_id = get_post_meta($player_2, 'user_id', true);
             $match_id = get_post_meta($game_id,"match_id",true) ;
@@ -268,7 +271,7 @@ class playerSingleController
             $game_data = [
                 'game_id' => $game_id,
                 'title' => $game_post->post_title,
-                'time' => get_post_meta($game_id, 'time', true),
+                'time' => (new \App\model\mo_automatic_match_time())->get_game_time($game_id, $match_id, $round, (int)$position_1, (int)$position_2),  // تغییر: از مدل می‌گیرد
                 'address' => get_post_meta($game_id, 'address', true),
                 'status' => $status,
                 'scores' => $game_scores,
