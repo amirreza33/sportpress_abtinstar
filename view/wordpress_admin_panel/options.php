@@ -144,13 +144,13 @@
     </div>
 
     <br><br>
-    <div x-data="{ show: <?php echo !empty($data['options']['congratulations-winning-match']) ? 'true' : 'false'; ?> }">
-        <label for="congratulations-winning-match">ارسال پیامک پیام تبریک در مسابقه</label> <br><br>
-        ارسال شود <input type="radio" name="opt[congratulations-winning-match][status]" value="1" @change="show=true" <?php echo !empty($data['options']['congratulations-winning-match']) ? 'checked' : ''; ?>>
-        ارسال نشود<input type="radio" name="opt[congratulations-winning-match][status]" value="0" @change="show=false" <?php echo empty($data['options']['congratulations-winning-match']) ? 'checked' : ''; ?>>
+    <div x-data="{ show: <?php echo !empty($data['options']['change-rank']) ? 'true' : 'false'; ?> }">
+        <label for="congratulations-winning-match">ارسال پیامک بعد از تغییر رنک</label> <br><br>
+        ارسال شود <input type="radio" name="opt[change-rank][status]" value="1" @change="show=true" <?php echo !empty($data['options']['change-rank']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[change-rank][status]" value="0" @change="show=false" <?php echo empty($data['options']['change-rank']) ? 'checked' : ''; ?>>
         <br><br>
         <div x-show="show">
-            آی‌دی تمپلیت: <input type="number" name="opt[congratulations-winning-match][template]" value="<?php echo $data['options']['congratulations-winning-match'] ?? ''?>">
+            آی‌دی تمپلیت: <input type="number" name="opt[change-rank][template]" value="<?php echo $data['options']['change-rank'] ?? ''?>">
         </div>
     </div>
 
