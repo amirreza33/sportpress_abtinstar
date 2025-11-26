@@ -107,7 +107,7 @@ class orgDisPlayer extends dashboard
         $players = $this->getRegisteredPlayers($matchId);
 
 
-        $this->renderView($players, $matchStatus, $statusLabel, $matchPost->post_title,$validation,$matchId);
+//        $this->renderView($players, $matchStatus, $statusLabel, $matchPost->post_title,$validation,$matchId);
     }
 
 

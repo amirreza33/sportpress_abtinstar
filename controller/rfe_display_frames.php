@@ -3,6 +3,7 @@ namespace App\controller;
 
 use App\inc\SMS;
 use App\model\mo_automatic_match_time;
+use App\model\rankingModel;
 use App\model\round1MatchesModel;
 use App\model\user;
 use AsInc\form_validate;
@@ -1073,6 +1074,7 @@ class rfe_display_frames extends dashboard
                     $winner_id = $result_data['winner_id'];
                     $loser_id = $result_data['loser_id'];
 
+
                     $this->sms->prepareLoserAppreciationSMS($loser_id,$match_id);
 
                     // تشخیص نوع: playerId یا teamId (بدون تغییر)
@@ -1163,7 +1165,7 @@ class rfe_display_frames extends dashboard
                        // var_dump($is_final_round);
                         if ($is_final_round) {
 
-                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round);
+                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round,$table_type);
 
                             if ($knockout_table_type == 'doubleElimination' OR $knockout_table_type == 'doubleEliminationGroup') {
 
@@ -1258,7 +1260,8 @@ class rfe_display_frames extends dashboard
                                 '_or_position' => $saved["next_pos"]
                             ];
                             $this->sms->prepareNextGameSMS($filter,$winner_id,$match_id);
-                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id);
+                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round,$table_type);
+
 
                         }
 

@@ -34,16 +34,17 @@ class meli_payamak extends sms_gatway implements sms_gatways
     {
 
 //بدون نیاز به پکیج گیت هاب Procedural PHP نمونه کدهای
-//            ini_set("soap.wsdl_cache_enabled","0");
-//            $sms = new \SoapClient("http://api.payamak-panel.com/post/Send.asmx?wsdl",array("encoding"=>"UTF-8"));
-            $smsdata = array(
+            ini_set("soap.wsdl_cache_enabled","0");
+            $sms = new \SoapClient("http://api.payamak-panel.com/post/Send.asmx?wsdl",array("encoding"=>"UTF-8"));
+
+           $smsdata = array(
                 "username"=>$this->config["username"],
                 "password"=>$this->config["password"],
                 "text"=>$data["textarray"],
                 "to"=>$data["mobile"],
-                "bodyId"=>$data["pattern"]);
-
-//            $send_Result = $sms->SendByBaseNumber($smsdata)->SendByBaseNumberResult;
+                "bodyId"=>(int)$data['pattern']);
+           
+            $send_Result = $sms->SendByBaseNumber($smsdata)->SendByBaseNumberResult;
 
 
         //wp_die($send_Result);

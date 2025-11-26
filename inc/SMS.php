@@ -190,15 +190,15 @@ class SMS
         }
     }
 
-    public function prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round = false)
+    public function prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round = false,$table_type='winner')
     {
         if ($is_final_round)
         {
             $isStep16 = 1;
         }else
         {
-            $isStep16  = $this->isStep16($match_id,$nextRoundNumber);
-            var_dump($isStep16);
+            $isStep16  = $this->isStep16($match_id,$nextRoundNumber,$table_type);
+            var_dump($isStep16,$nextRoundNumber);
         }
        if ($isStep16 <= 16)
        {
@@ -245,15 +245,15 @@ class SMS
         if ($templateID != '') $this->sendSMS($array,$templateID);
     }
 
-    public function isStep16($matchId,$nextRoundNumber)
+    public function isStep16($matchId,$nextRoundNumber,$type='winner')
     {
         global $wpdb;
         $table = $wpdb->prefix . 'round1_matches';
 
         // شمارش تعداد ردیف‌های راند اول (round_number = 1)
         $firstRoundCount = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = 1",
-            $matchId
+            "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = 1 AND table_type = %s",
+            [$matchId,$type]
         ));
         if (!$firstRoundCount || $firstRoundCount < 1) {
             return 0; // اگر داده‌ای وجود ندارد، 0 برگردان
@@ -267,7 +267,7 @@ class SMS
             $rounds++;
             $count = (int)ceil($count / 2);
         }
-        return $count;
+        return $count ;
     }
     public function sendSMS(array $info,$templateID = 1)
     {
@@ -318,6 +318,7 @@ class SMS
             'pattern' => $templateID, // templateId ملی پیامک
             'textarray' => $textarray
         ];
+
         $this->insert($data);
         $cls->send_sms_auto($data);
     }

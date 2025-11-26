@@ -53,7 +53,7 @@ class sms_gatway
             "prepare-congrats-round16-onwards"         => get_option('prepare-congrats-round16-onwards'),
             "edit-game-time"                           => get_option('edit-game-time'),
             "successful-registration"                  => get_option('successful-registration'),
-            "congratulations-winning-match"            => get_option('congratulations-winning-match'),
+            "change-rank"                              => get_option('change-rank'),
         );
     }
 
