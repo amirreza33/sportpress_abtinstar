@@ -68,20 +68,51 @@ class mo_automatic_match_time extends crud
         return $inserted_id;
     }
 
-    public function getAll($match_id)
+    public function getAll($match_id,$filters = [])
     {
-
 // نام جدول
         $table_name = $this->table_name;
+        // آرایه شرط‌ها
+        $where = ["match_id = %d"];
+        $params = [$match_id];
 
-// گرفتن همه رکوردها با match_id مشخص
+        // اضافه کردن فیلترهای ورودی مثل:
+        // ['round_number' => 2, 'table_type' => 'winner']
+        foreach ($filters as $column => $value) {
+            if ($column === '_or_position') {
+                // شرط OR
+                $where[] = "(player_1_position = %d OR player_2_position = %d)";
+                $params[] = $value;
+                $params[] = $value;
+                continue;
+            }
+            $where[] = "$column = %s";
+            $params[] = $value;
+        }
+
+        // تبدیل آرایه شرط‌ها به یک رشته
+        $where_sql = implode(' AND ', $where);
+
+        $query = "
+        SELECT * 
+        FROM $table_name 
+        WHERE $where_sql
+        ORDER BY round_number ASC, start_date ASC, player_1_position ASC
+    ";
+
         $results = $this->wpdb->get_results(
-            $this->wpdb->prepare(
-                "SELECT * FROM $table_name WHERE match_id = %d ORDER BY round_number ASC, start_date ASC, player_1_position ASC",
-                $match_id
-            ),
+            $this->wpdb->prepare($query, ...$params),
             ARRAY_A
         );
+//
+//// گرفتن همه رکوردها با match_id مشخص
+//        $results = $this->wpdb->get_results(
+//            $this->wpdb->prepare(
+//                "SELECT * FROM $table_name WHERE match_id = %d ORDER BY round_number ASC, start_date ASC, player_1_position ASC",
+//                $match_id
+//            ),
+//            ARRAY_A
+//        );
         foreach ($results as $key => &$r)
         {
             $r['start_date'] = jdate('Y/m/d H:i:s', $r['start_date']);
@@ -90,6 +121,46 @@ class mo_automatic_match_time extends crud
 
         return $results;
 
+    }
+
+    public function getAllWithTimestamp($match_id,$filters = [])
+    {
+// نام جدول
+        $table_name = $this->table_name;
+        // آرایه شرط‌ها
+        $where = ["match_id = %d"];
+        $params = [$match_id];
+
+        // اضافه کردن فیلترهای ورودی مثل:
+        // ['round_number' => 2, 'table_type' => 'winner']
+        foreach ($filters as $column => $value) {
+            if ($column === '_or_position') {
+                // شرط OR
+                $where[] = "(player_1_position = %d OR player_2_position = %d)";
+                $params[] = $value;
+                $params[] = $value;
+                continue;
+            }
+            $where[] = "$column = %s";
+            $params[] = $value;
+        }
+
+        // تبدیل آرایه شرط‌ها به یک رشته
+        $where_sql = implode(' AND ', $where);
+
+        $query = "
+        SELECT * 
+        FROM $table_name 
+        WHERE $where_sql
+        ORDER BY round_number ASC, start_date ASC, player_1_position ASC
+    ";
+
+        $results = $this->wpdb->get_results(
+            $this->wpdb->prepare($query, ...$params),
+            ARRAY_A
+        );
+
+        return $results;
     }
 
     public function destroy($match_id,$type = 'winner')

@@ -1204,12 +1204,14 @@ class automatic_match_time extends dashboard
     public $matchTimeModel;
     public $user;
     protected $formData = [];
+    public $sms;
 
     public function __construct()
     {
         Parent::__construct();
         $this->user = user::get_instance();
         $this->matchTimeModel = new mo_automatic_match_time();
+        $this->sms = new SMS();
 
     }
 
@@ -2203,52 +2205,23 @@ class automatic_match_time extends dashboard
         if (!$finish) {
             $this->notice->set_notice('automatic_match_time_errors', 'لطفاً زمان برگزاری مسابقات را افزایش دهید؛ محدودیت زمانی فعلی اجازهٔ ثبت برخی بازی‌ها را نمی‌دهد.', 'error');
         } else {
-            $this->saveDataToDB($readyDataForDB);
+            $this->saveDataToDB($readyDataForDB,$deleted);
             $this->notice->set_notice('automatic_match_time_success', 'زمان بندی با موفقیت ثبت شد.', 'success');
 
         }
     }
 
-    protected function saveDataToDB($arrays)
+    protected function saveDataToDB($arrays,$deleted)
     {
         $model = new mo_automatic_match_time();
         foreach ($arrays as $data) {
-            if ($data['player_1'] != 0 && $data['player_2'] != 0)
+            if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted === 0)
             {
-                $sms = new SMS();
-                $templateID = get_option('after-game-time-is-set') ?? '';
-
-                $array = [
-                    'match_id' => [
-                        'value' => $data['match_id'],
-                        'order' => 1
-                    ],
-                    'player'   =>[
-                        'value' =>  $data['player_1'],
-                        'order' => 0
-                    ],
-                    'time'     => [
-                        'value' => $data['start_date'],
-                        'order' => 2
-                    ]
-                ];
-                if ($templateID != '') $sms->sendSMS($array,$templateID);
-
-                $array = [
-                    'match_id' => [
-                        'value' => $data['match_id'],
-                        'order' => 1
-                    ],
-                    'player'   =>[
-                        'value' =>  $data['player_2'],
-                        'order' => 0
-                    ],
-                    'time'     => [
-                        'value' => $data['start_date'],
-                        'order' => 2
-                    ]
-                ];
-                if ($templateID != '') $sms->sendSMS($array,$templateID);
+               $this->sms->afterGameTimeIsSet($data);
+            }
+            else if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted !== 0)
+            {
+                $this->sms->editGameTime($data);
             }
             unset($data['player_1']);
             unset($data['player_2']);

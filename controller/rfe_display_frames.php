@@ -2,6 +2,7 @@
 namespace App\controller;
 
 use App\inc\SMS;
+use App\model\mo_automatic_match_time;
 use App\model\round1MatchesModel;
 use App\model\user;
 use AsInc\form_validate;
@@ -17,6 +18,8 @@ class rfe_display_frames extends dashboard
     protected $model_round ;
     protected $controller_elimination_table ;
 
+    public $sms;
+
     public function __construct()
     {
 
@@ -25,6 +28,7 @@ class rfe_display_frames extends dashboard
         $this->user = user::get_instance();
         $this->model_round = new round1MatchesModel() ;
         $this->controller_elimination_table = new org_elimination_table() ;
+        $this->sms = new SMS();
 
     }
 
@@ -1069,25 +1073,7 @@ class rfe_display_frames extends dashboard
                     $winner_id = $result_data['winner_id'];
                     $loser_id = $result_data['loser_id'];
 
-                    $sms = new SMS();
-                    $templateID = get_option('loser-appreciation-sms') ?? '';
-
-                    if ($templateID != '')
-                    {
-                        $array = [
-                            'match_id' => [
-                                'value' => $match_id,
-                                'order' => 1
-                            ],
-                            'player'   =>[
-                                'value' =>  $loser_id,
-                                'order' => 0
-                            ],
-                        ];
-
-                        if ($templateID != '') $sms->sendSMS($array,$templateID);
-
-                    }
+                    $this->sms->prepareLoserAppreciationSMS($loser_id,$match_id);
 
                     // تشخیص نوع: playerId یا teamId (بدون تغییر)
                     $teamId = null;
@@ -1177,6 +1163,8 @@ class rfe_display_frames extends dashboard
                        // var_dump($is_final_round);
                         if ($is_final_round) {
 
+                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round);
+
                             if ($knockout_table_type == 'doubleElimination' OR $knockout_table_type == 'doubleEliminationGroup') {
 
                                 if($table_type == "loser"){
@@ -1263,6 +1251,15 @@ class rfe_display_frames extends dashboard
                                 $table_type,  // ADDED: table_type
                                 $is_final_round  // ADDED: is_final (false برای non-final)
                             );
+
+                            $filter = [
+                                'round_number' =>  $nextRoundNumber,
+                                'game_type'    => $table_type,
+                                '_or_position' => $saved["next_pos"]
+                            ];
+                            $this->sms->prepareNextGameSMS($filter,$winner_id,$match_id);
+                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id);
+
                         }
 
                     }
@@ -1305,6 +1302,7 @@ class rfe_display_frames extends dashboard
 
         $this->render_view('rfe_display_frames', $data);
     }
+
 
 
 

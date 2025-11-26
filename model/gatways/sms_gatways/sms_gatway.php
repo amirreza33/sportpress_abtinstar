@@ -45,10 +45,15 @@ class sms_gatway
     public function getTemplatesID()
     {
         return array(
-            "after-player-rejected"  => get_option('after-player-rejected'),
-            "after-player-approval"  => get_option('after-player-approval'),
-            "after-game-time-is-set" => get_option('after-game-time-is-set'),
-            "loser-appreciation-sms" => get_option('loser-appreciation-sms'),
+            "after-player-rejected"                    => get_option('after-player-rejected'),
+            "after-player-approval"                    => get_option('after-player-approval'),
+            "after-game-time-is-set"                   => get_option('after-game-time-is-set'),
+            "loser-appreciation-sms"                   => get_option('loser-appreciation-sms'),
+            "next-game-time"                           => get_option('next-game-time'),
+            "prepare-congrats-round16-onwards"         => get_option('prepare-congrats-round16-onwards'),
+            "edit-game-time"                           => get_option('edit-game-time'),
+            "successful-registration"                  => get_option('successful-registration'),
+            "congratulations-winning-match"            => get_option('congratulations-winning-match'),
         );
     }
 

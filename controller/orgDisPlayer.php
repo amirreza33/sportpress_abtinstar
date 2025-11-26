@@ -156,23 +156,7 @@ class orgDisPlayer extends dashboard
         $this->notice->set_notice('verify_success', 'وضعیت بازیکن با موفقیت به‌روزرسانی شد.', 'success');
 
         $sms = new SMS();
-        $templateID = '';
-
-        $array = [
-            'match_id' => [
-                'value' =>$matchPost->ID,
-                'order' => 1
-            ],
-            'player'   =>[
-                'value' =>  $playerPost->ID,
-                'order' => 0
-            ],
-        ];
-        if($action == 'accept') $templateID = get_option('after-player-approval') ?? '';
-
-        else if($action == 'reject') $templateID = get_option('after-player-rejected') ?? '';
-
-        if ($templateID != '') $sms->sendSMS($array,$templateID);
+        $sms->afterPlayerApproval($action,$matchPost->ID,$playerPost->ID);
 // ریدایرکت برای جلوگیری از ارسال مجدد فرم
         //wp_redirect(add_query_arg(['mehr_panel_param' => 'org_dis_player', 'match_id' => $matchId]));
         //exit;
