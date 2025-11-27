@@ -28,6 +28,196 @@ class rankingModel extends  model
      *
      * @param int $match_id 0=همه، >0=فیلتر
      * @param string $competition_type 'all' یا خاص (مثل 'snooker')
+     * @param int $game_id
+     * @param int $winner_id
+     * @param int $loser_id
+     * @return array [player_id => ['name' => 'Ali', 'wins' => 2, 'losses' => 1, 'games_played' => 3, 'score' => 6, 'rank' => 1]]
+     */
+    public function get_rankingsByGameID(int $match_id = 0, string $competition_type = 'all',$max=512): array
+    {
+
+        // Cache
+        $cache_key = 'rankings_simple_' . $match_id . '_' . md5($competition_type);
+        $cached = get_transient($cache_key);
+        if ($cached !== false) {
+            //return $cached;
+        }
+
+        // Normalize
+        $competition_type = strtolower(trim($competition_type));
+        if ($competition_type !== 'all' && empty($competition_type)) {
+            $competition_type = 'all';
+        }
+
+//         قدم 1: همه game IDs که status='mo_end' (query ساده، بدون JOIN)
+        $ended_games_query = $this->wpdb->prepare(
+            "SELECT post_id FROM {$this->wpdb->prefix}postmeta
+     WHERE meta_key = %s AND meta_value = %s",
+            'mo_game_status',
+            'mo_end'
+        );
+        $status_metas = $this->wpdb->get_results($ended_games_query, ARRAY_A);
+        $ended_game_ids = array_column($status_metas, 'post_id');  // array [123, 456, ...]
+
+        if (empty($ended_game_ids)) {
+            set_transient($cache_key, [], HOUR_IN_SECONDS);
+            return [];
+        }
+
+        // قدم 2: حلقه روی ended games – فیلتر match_id و type، جمع‌آوری valid games و players
+        $valid_game_ids = [];  // games که فیلتر رو پاس کردن
+        $all_players = [];     // unique players از winner/loser
+
+        foreach ($ended_game_ids as $game_id) {
+            // 2a: match_id game رو بگیر (meta query ساده)
+            $match_id_game = $this->get_meta_value($game_id, 'match_id');
+            if (!$match_id_game) continue;  // اگر match_id null، skip
+
+            // 2b: فیلتر match_id (اگر >0)
+            if ($match_id > 0 && $match_id_game != $match_id) {
+                continue;  // skip
+            }
+
+            // 2c: فیلتر competition_type (اگر خاص)
+            if ($competition_type !== 'all') {
+                $game_type = $this->get_match_type($match_id_game);  // type از mo_match post
+                if (strtolower($game_type) !== $competition_type) {
+                    continue;  // skip
+                }
+            }
+
+            // 2d: اگر OK، valid game اضافه کن
+            $valid_game_ids[] = $game_id;
+
+            // 2e: winner و loser رو بگیر (اگر valid)
+            $winner_id = $this->get_meta_value($game_id, 'final_winner_id');
+            $loser_id = $this->get_meta_value($game_id, 'final_loser_id');
+
+            if ($winner_id && $winner_id != 0) {
+                $all_players[$winner_id] = true;  // unique
+            }
+            if ($loser_id && $loser_id != 0) {
+                $all_players[$loser_id] = true;  // unique
+            }
+        }
+
+        if (empty($all_players)) {
+            set_transient($cache_key, [], HOUR_IN_SECONDS);
+            return [];
+        }
+
+        $players = array_keys($all_players);  // array players [1344, 567, ...]
+
+        // قدم 3: برای هر player، stats بشمار (loop روی valid games)
+        $rankings = [];
+        foreach ($players as $player_id) {
+            $prev_rank = 0 ;
+
+
+            $team_post = get_post($player_id);
+            if ($team_post AND $team_post->post_type == 'mo_r_match_user') {
+
+                $user_id =  get_post_meta($player_id,"user_id",true);
+                $user = get_userdata($user_id);
+                if($user){
+                    $prev_rank = get_user_meta($user_id,"rank",true) ;
+                }
+
+            }
+
+            if ($team_post AND $team_post->post_type == 'mo_team') {
+
+                $prev_rank = get_post_meta($player_id,"rank",true) ;
+            }
+
+
+
+
+            $wins = 0;
+            $losses = 0;
+            $draws = 0;  // فعلاً 0 (اگر draws داری، بگو)
+
+            foreach ($valid_game_ids as $game_id) {
+                $winner_id = $this->get_meta_value($game_id, 'final_winner_id');
+                $loser_id = $this->get_meta_value($game_id, 'final_loser_id');
+
+                if ($winner_id == $player_id) {
+                    $wins++;
+                } elseif ($loser_id == $player_id) {
+                    $losses++;
+                } elseif ($winner_id == 0 && $loser_id == 0) {
+                    // اگر draws per-player لازم، اینجا +1 (اما بدون position، همه players رو +1 نمی‌کنی – فعلاً skip)
+                    // $draws++;  // اگر global draw count بخوای
+                }
+            }
+
+            $games_played = $wins + $losses + $draws;
+            $score = $wins * 3 + $draws * 1;
+
+            if ($games_played > 0) {
+                $rankings[$player_id] = [
+                    'name' => $this->get_player_name($player_id),
+                    'player_id' => $player_id,
+                    'avatar_url' => $this->get_player_avatar($player_id),
+                    'wins' => $wins,
+                    'draws' => $draws,
+                    'losses' => $losses,
+                    'games_played' => $games_played,
+                    'score' => (float) $score,
+                    'rank' => 0  , // بعداً assign
+                    'prev_rank' => $prev_rank  // بعداً assign
+                ];
+            }
+
+            if($max <= count($rankings)) {
+                break ;
+            }
+        }
+
+        // قدم 4: sort descending score، assign rank (tie handling)
+        uasort($rankings, function($a, $b) {
+            return $b['score'] <=> $a['score'];
+        });
+
+        $rank = 1;
+        $prev_score = null;
+        foreach ($rankings as &$data) {
+            if ($prev_score !== null && $data['score'] < $prev_score) {
+                $rank++;
+
+            }
+            $data['rank'] = $rank;
+            $prev_score = $data['score'];
+
+            $team_post = get_post((int)$data["player_id"]);
+            if ($team_post AND $team_post->post_type == 'mo_r_match_user') {
+
+                $user_id =  get_post_meta($player_id,"user_id",true);
+                $user = get_userdata($user_id);
+                if($user){
+                    update_user_meta($user_id,"rank",$rank) ;
+                }
+
+            }
+
+            if ($team_post AND $team_post->post_type == 'mo_team') {
+
+                update_post_meta($data["player_id"],"rank",$rank) ;
+            }
+
+
+        }
+        unset($data);
+
+        set_transient($cache_key, $rankings, HOUR_IN_SECONDS);
+        return $rankings;
+    }
+
+    /**
+     * گرفتن rankings (sorted descending score)
+     *
+     * @param int $match_id 0=همه، >0=فیلتر
+     * @param string $competition_type 'all' یا خاص (مثل 'snooker')
      * @return array [player_id => ['name' => 'Ali', 'wins' => 2, 'losses' => 1, 'games_played' => 3, 'score' => 6, 'rank' => 1]]
      */
     public function get_rankings(int $match_id = 0, string $competition_type = 'all',$max=512): array

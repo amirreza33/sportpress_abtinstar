@@ -145,7 +145,7 @@
 
     <br><br>
     <div x-data="{ show: <?php echo !empty($data['options']['change-rank']) ? 'true' : 'false'; ?> }">
-        <label for="congratulations-winning-match">ارسال پیامک بعد از تغییر رنک</label> <br><br>
+        <label for="change-rank">ارسال پیامک بعد از تغییر رنک</label> <br><br>
         ارسال شود <input type="radio" name="opt[change-rank][status]" value="1" @change="show=true" <?php echo !empty($data['options']['change-rank']) ? 'checked' : ''; ?>>
         ارسال نشود<input type="radio" name="opt[change-rank][status]" value="0" @change="show=false" <?php echo empty($data['options']['change-rank']) ? 'checked' : ''; ?>>
         <br><br>

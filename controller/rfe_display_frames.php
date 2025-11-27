@@ -1074,6 +1074,7 @@ class rfe_display_frames extends dashboard
                     $winner_id = $result_data['winner_id'];
                     $loser_id = $result_data['loser_id'];
 
+                    $this->sms->changeRank($match_id,$loser_id,$winner_id,$this->game_id);
 
                     $this->sms->prepareLoserAppreciationSMS($loser_id,$match_id);
 

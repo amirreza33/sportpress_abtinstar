@@ -5,9 +5,42 @@ namespace App\inc;
 use App\inc\Repository\OptionRepository;
 use App\model\gatways\sms_gatways\sms_gatway;
 use App\model\mo_automatic_match_time;
+use App\model\rankingModel;
 
 class SMS
 {
+
+    public function changeRank($match_id,$loser_id,$winner_id,$game_id)
+    {
+        $templateID = get_option('change-rank') ?? '';
+        if ($templateID != '')
+        {
+            $model = new rankingModel();
+            $result = $model->get_rankings($match_id,'all',512);
+            foreach ($result as $key=>$item)
+            {
+                $array = [
+                    'match_id' => [
+                        'value' =>$match_id,
+                        'order' => 1
+                    ],
+                    'player'   =>[
+                        'value' =>  $item['player_id'],
+                        'order' => 0
+                    ],
+                    'rank'      => [
+                        'value' => $item['rank'],
+                        'order' => 3
+                    ],
+                    'prev_rank' => [
+                        'value' => (int)$item['prev_rank'],
+                        'order' => 2
+                    ],
+                ];
+                $this->sendSMS($array,$templateID);
+            }
+        }
+    }
 
     public function afterPlayerApproval($action,$match_id,$player)
     {
@@ -198,7 +231,6 @@ class SMS
         }else
         {
             $isStep16  = $this->isStep16($match_id,$nextRoundNumber,$table_type);
-            var_dump($isStep16,$nextRoundNumber);
         }
        if ($isStep16 <= 16)
        {
@@ -310,6 +342,14 @@ class SMS
         {
             $textarray[$info['position']['order']] = $info['position']['value'];
         }
+        if (isset($info['prev_rank']))
+        {
+            $textarray[$info['prev_rank']['order']] = $info['prev_rank']['value'];
+        }
+        if (isset($info['rank']))
+        {
+            $textarray[$info['rank']['order']] = $info['rank']['value'];
+        }
 
         $cls = new sms_gatway();
 
@@ -320,7 +360,7 @@ class SMS
         ];
 
         $this->insert($data);
-        $cls->send_sms_auto($data);
+//        $cls->send_sms_auto($data);
     }
     public function insert($data)
     {
