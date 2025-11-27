@@ -156,6 +156,17 @@ add_action('admin_menu', function () {
         'dashicons-groups', // icon
         30 // position
     );
+
+    $controller = new \App\controller\registerPlayersWithExcel(); // یا از router استفاده کنید
+    add_menu_page(
+        $controller->title,
+        $controller->title,
+        'manage_options', // capability
+        'register-users-with-excel',
+        [$controller, 'index'], // callback
+        'dashicons-groups', // icon
+        30 // position
+    );
 });
 
 // Enqueue Select2 فقط برای صفحه منو (global hook - بهبود یافته)

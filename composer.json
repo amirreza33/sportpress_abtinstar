@@ -15,5 +15,7 @@
       "email": "amirrezamolodi@yahoo.com"
     }
   ],
-  "require": {}
+  "require": {
+    "phpoffice/phpspreadsheet": "^5.3"
+  }
 }

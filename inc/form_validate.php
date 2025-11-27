@@ -78,6 +78,24 @@ class form_validate
         return false ;
     }
 
+    public function is_national_code($code) {
+        // بررسی طول و عدد بودن
+        if (!preg_match('/^\d{10}$/', $code)) return false;
+
+        $check = (int)$code[9]; // رقم کنترل
+        $sum = 0;
+
+        // محاسبه مجموع با وزن‌ها 10 تا 2
+        for ($i = 0; $i < 9; $i++) {
+            $sum += (int)$code[$i] * (10 - $i);
+        }
+
+        $mod = $sum % 11;
+
+        return ($mod < 2 && $check == $mod) || ($mod >= 2 && $check == 11 - $mod);
+    }
+
+
 
 
 }
