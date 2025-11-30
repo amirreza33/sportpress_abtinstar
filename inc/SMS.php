@@ -44,6 +44,7 @@ class SMS
 
     public function afterPlayerApproval($action,$match_id,$player)
     {
+
         $templateID = '';
 
         $array = [
@@ -232,6 +233,7 @@ class SMS
         {
             $isStep16  = $this->isStep16($match_id,$nextRoundNumber,$table_type);
         }
+
        if ($isStep16 <= 16)
        {
            if ($isStep16 == 16) $text = 'یک شانزدهم';
@@ -241,10 +243,7 @@ class SMS
            if ($isStep16 == 1) $text = 'فینال';
            $templateID = get_option('prepare-congrats-round16-onwards') ?? '';
            $array = [
-               'match_id' => [
-                   'value' => $match_id,
-                   'order' => 2
-               ],
+
                'player'   =>[
                    'value' =>  $winner_id,
                    'order' => 0
@@ -252,10 +251,19 @@ class SMS
                'step'    => [
                    'value' => $text,
                    'order' => 1
+               ],
+               'match_id' => [
+                   'value' => $match_id,
+                   'order' => 2
                ]
            ];
 
-           if ($templateID != '') $this->sendSMS($array,$templateID);
+
+           if ($templateID != ''){
+
+               $res = $this->sendSMS($array,$templateID);
+
+           }
        }
 
     }
@@ -303,6 +311,11 @@ class SMS
     }
     public function sendSMS(array $info,$templateID = 1)
     {
+
+        if(  get_option('next-game-time') == $templateID) {
+            
+        }
+
         $textarray = [];
         $user_mobile = '';
         if (isset($info['player']))
@@ -311,44 +324,47 @@ class SMS
             $user    = get_user_by('ID', $user_id);
             $user_mobile = get_user_meta($user_id, 'user_mobile', true);
             $name = $user->display_name;
-            $textarray[$info['player']['order']] = $name;
+            $textarray[] = $name;
         }
         if (isset($info['player_id']))
         {//in users
             $user        = get_user_by('ID', $info['player_id']['value']);
             $user_mobile = get_user_meta($info['player_id']['value'], 'user_mobile', true);
             $name = $user->display_name;
-            $textarray[$info['player_id']['order']] = $name;
+            $textarray[] = $name;
         }
-        if (isset($info['match_id']))
-        {
-            $post = get_post($info['match_id']['value']);
-            if ($post && $post->post_type === 'mo_match') $textarray[$info['match_id']['order']] = $post->post_title;
-        }
-        if (isset($info['time']))
-        {
-            $textarray[$info['time']['order']] = jdate('Y/m/d H:i:s',$info['time']['value']);
-        }
+
         if (isset($info['step']))
         {
             $step = $info['step']['value'];
-            $textarray[$info['step']['order']] = $step;
+            $textarray[] = $step;
         }
+
+        if (isset($info['match_id']))
+        {
+            $post = get_post($info['match_id']['value']);
+            if ($post && $post->post_type === 'mo_match') $textarray[] = $post->post_title;
+        }
+        if (isset($info['time']))
+        {
+            $textarray[] = jdate('Y/m/d H:i:s',$info['time']['value']);
+        }
+
         if (isset($info['round_number']))
         {
-            $textarray[$info['round_number']['order']] = $info['round_number']['value'];
+            $textarray[] = $info['round_number']['value'];
         }
         if (isset($info['position']))
         {
-            $textarray[$info['position']['order']] = $info['position']['value'];
+            $textarray[] = $info['position']['value'];
         }
         if (isset($info['prev_rank']))
         {
-            $textarray[$info['prev_rank']['order']] = $info['prev_rank']['value'];
+            $textarray[] = $info['prev_rank']['value'];
         }
         if (isset($info['rank']))
         {
-            $textarray[$info['rank']['order']] = $info['rank']['value'];
+            $textarray[] = $info['rank']['value'];
         }
 
         $cls = new sms_gatway();
@@ -360,7 +376,9 @@ class SMS
         ];
 
         $this->insert($data);
-//        $cls->send_sms_auto($data);
+
+        $res = $cls->send_sms_auto($data);
+        return $res ;
     }
     public function insert($data)
     {
