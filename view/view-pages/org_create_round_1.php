@@ -10,8 +10,8 @@ $team_count = $data["team_count"] ;
 $teams = $data["teams"] ;
 
 $roun1_team_post = $data["round1_teams"] ;
-$controller = new \App\controller\org_create_round_1();
-$controller->get_excel_data_callback();
+//$controller = new \App\controller\org_create_round_1();
+//$controller->index();
 
 function get_nearest_power_of_two(int $num): int {
     $powers = [2,4,8,16,32,64,128,256];
@@ -22,6 +22,9 @@ function get_nearest_power_of_two(int $num): int {
 }
 
 $round_size = get_nearest_power_of_two($team_count);
+$users = $data['users'] ?? [];
+var_dump($teams);
+
 ?>
 
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
