@@ -69,6 +69,27 @@ class mo_automatic_match_time extends crud
         return $inserted_id;
     }
 
+    function update($id, $data)
+    {
+
+        var_dump($id,$data);
+        $table = $this->table_name;
+
+        // فقط بروزرسانی اگر داده‌ای وجود داشته باشد
+        if (empty($data)) {
+            return false;
+        }
+
+        // شرط WHERE بر اساس id
+        $where = ['id' => $id];
+
+        // آپدیت رکورد
+        $updated = $this->wpdb->update($table, $data, $where);
+        var_dump($updated);
+
+        return $updated !== false; // true اگر موفق بود، false اگر خطا
+    }
+
     public function getAll($match_id,$filters = [])
     {
 // نام جدول

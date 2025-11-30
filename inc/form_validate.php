@@ -117,6 +117,53 @@ class form_validate
         return false;
     }
 
+    public function is_date($date)
+    {
+        // 1️⃣ تبدیل اعداد فارسی به انگلیسی
+        $date = Helper::convert_persian_numbers_to_english($date);
+
+        // فرمت yyyy/mm/dd یا yyyy-mm-dd
+        if (!preg_match('/^(13|14)\d\d[-\/](0[1-9]|1[0-2])[-\/](0[1-9]|[12]\d|3[01])$/', $date, $matches)) {
+            return false;
+        }
+
+        list($y, $m, $d) = preg_split('/[-\/]/', $date);
+
+        $y = (int)$y;
+        $m = (int)$m;
+        $d = (int)$d;
+
+        // تعداد روزهای ماه‌ها
+        $daysInMonth = [31,31,31,31,31,31,30,30,30,30,30,29];
+
+        if ($m < 1 || $m > 12) return false;
+        if ($d < 1 || $d > $daysInMonth[$m - 1]) return false;
+
+        // اسفند 30 روزه در سال کبیسه
+        if ($m == 12 && $d == 30) {
+            return $this->is_jalali_leap_year($y);
+        }
+
+        return true;
+    }
+
+// سال کبیسه جلالی
+    public function is_jalali_leap_year($year)
+    {
+        return ((($year - 474) % 2820) + 474 + 38) * 682 % 2816 < 682;
+    }
+
+    public function is_time($time)
+    {
+        // تبدیل اعداد فارسی به انگلیسی
+        // تبدیل اعداد فارسی به انگلیسی
+        $time = Helper::convert_persian_numbers_to_english($time);
+
+        // بررسی فرمت HH:MM:SS
+        return preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/', $time) === 1;
+    }
+
+
 
 
 }

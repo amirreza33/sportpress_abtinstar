@@ -4,8 +4,10 @@ $display_notice = $data["display_notice"] ;
 $formData = $data["formData"] ;
 $game_id = $data["game_id"] ;
 $referees = $data["referees"] ;
+$schedule = $data["schedule"] ;
 ?>
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/jalalidatepicker.min.css">
 <div class="container mt-5">
     <div class="row">
         <section class="col-lg-12">
@@ -20,11 +22,41 @@ $referees = $data["referees"] ;
         <div class="card-body">
             <form method="post" action="" id="editGameInfoForm">
                 <input type="hidden" name="game_id" value="<?php echo intval($game_id); ?>">
-                <div class="mb-3">
-                    <label for="address" class="form-label">زمان مسابقه</label>
-                    <input type="text" class="form-control" placeholder="13:30" id="address" name="time" rows="3" value="<?php echo htmlspecialchars($formData['time'] ?? ''); ?>" required />
+                <div class="row g-3 mt-3 time-row">
+                    <!-- تاریخ شروع مسابقه -->
+                    <div class="col-md-4">
+                        <label for="startDate" class="form-label">تاریخ شروع مسابقه</label>
+                        <input autocomplete="off" data-jdp class="form-control" id="startDate" name="start_date" placeholder="تاریخ شروع مسابقه" required
+                               value="<?php echo isset($schedule['start_date']) ? $schedule['start_date'] : ''; ?>">
+                    </div>
+
+                    <!-- تاریخ پایان مسابقه -->
+                    <div class="col-md-4">
+                        <label for="endDate" class="form-label">تاریخ پایان مسابقه</label>
+                        <input autocomplete="off" data-jdp class="form-control" id="endDate" name="end_date" placeholder="تاریخ پایان مسابقه" required
+                               value="<?php echo isset($schedule['end_date']) ? $schedule['end_date'] : ''; ?>">
+                    </div>
+
                 </div>
-                <div class="mb-3">
+                <div id="timeSectionsContainer">
+                        <div class="row g-3 mt-3 time-row">
+                            <!-- ساعت شروع مسابقه -->
+                            <div class="col-md-4">
+                                <label for="startDate" class="form-label">ساعت شروع مسابقه</label>
+                                <input autocomplete="off" data-jdp data-jdp-only-time class="form-control" id="startTime" name="start_time" placeholder="ساعت شروع مسابقه" required
+                                       value="<?php echo isset($schedule['start_time']) ? $schedule['start_time'] : ''; ?>">
+                            </div>
+
+                            <!-- تاریخ پایان مسابقه -->
+                            <div class="col-md-4">
+                                <label for="endTime" class="form-label">ساعت پایان مسابقه</label>
+                                <input data-jdp data-jdp-only-time class="form-control" id="endTime" name="end_time" placeholder="ساعت پایان مسابقه" required
+                                        autocomplete="off" value="<?php echo isset($schedule['end_time']) ? $schedule['end_time'] : ''; ?>">
+                            </div>
+
+                        </div>
+                </div>
+                <div class="mb-3 mt-3">
                     <label for="address" class="form-label"> مکان مسابقه مانند ادرس و توضیحات</label>
                     <textarea class="form-control" id="address" name="address" rows="3" required><?php echo htmlspecialchars($formData['address'] ?? ''); ?></textarea>
                 </div>
@@ -45,3 +77,7 @@ $referees = $data["referees"] ;
         });
     });
 </script>
+
+<script type="text/javascript" src="<?= AS_DIR_VIEW_URL ?>plugins/jquery/jquery.min.js"></script>
+<script type="text/javascript" src="<?= AS_DIR_VIEW_URL ?>assets/js/jalalidatepicker.min.js"></script>
+<script type="text/javascript" src="<?= AS_DIR_VIEW_URL ?>assets/js/customizejalalidate.js"></script>

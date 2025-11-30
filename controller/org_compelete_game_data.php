@@ -1,7 +1,10 @@
 <?php
 namespace App\controller;
 
+use App\inc\JalaliDatepicker;
+use App\model\mo_automatic_match_time;
 use App\model\user;
+use AsInc\form_validate;
 use AsInc\Helper;
 
 class org_compelete_game_data extends dashboard
@@ -10,11 +13,14 @@ class org_compelete_game_data extends dashboard
     protected $referees;
     protected $game_id;
     protected $formData = [];
+    protected $schedule = [];
+    protected $model_match_time;
 
     public function __construct()
     {
         parent::__construct();
         $this->user = user::get_instance();
+        $this->model_match_time = new mo_automatic_match_time();
     }
 
     public function index()
@@ -36,11 +42,37 @@ class org_compelete_game_data extends dashboard
             if ($validation === true) {
                 $this->saveMetaData();
                 $this->setSuccessNotice('اطلاعات بازی با موفقیت ذخیره شد.');
-                $this->redirectToGamesList();
+//                $this->redirectToGamesList();
             }
         }
 
-        $this->renderView();
+        $this->get_schedule();
+
+//        $this->renderView();
+    }
+
+    public function get_schedule()
+    {
+        $result = [];
+        $meta = get_post_meta($this->game_id);
+        if ($meta['mo_game_status'][0] == 'pending')
+        {
+
+            $match_id                    = $meta['match_id'][0];
+            $filter['round_number']      = $meta['round_number'][0];
+            $filter['player_1_position'] = $meta['position_1'][0];
+            $filter['player_2_position'] = $meta['position_2'][0];
+            $result                      = $this->model_match_time->getAllWithTimestamp($match_id,$filter);
+            if (!empty($result)) $result = $result[0];
+            $start = jdate('H:i:s',$result['start_date']);
+            $end = jdate('H:i:s',$result['end_date']);
+            $result['start_date'] = jdate('Y/m/d',$start);
+            $result['end_date']   = jdate('Y/m/d',$end);
+            $result['start_time'] = jdate('H:i:s',$start);
+            $result['end_time'] = jdate('H:i:s',$end);
+        }
+var_dump($result);
+        $this->schedule = $result;
     }
 
     /**
@@ -113,7 +145,10 @@ class org_compelete_game_data extends dashboard
     {
         $this->formData['address'] = isset($this->inputs['address']) ? sanitize_text_field($this->inputs['address']) : '';
         $this->formData['referee'] = isset($this->inputs['referee']) ? intval($this->inputs['referee']) : 0;
-        $this->formData['time'] = isset($this->inputs['time']) ? $this->inputs['time'] : "ساعت بازی مشخص نشده";
+        $this->formData['start_date'] = isset($this->inputs['start_date']) ? Helper::convert_persian_numbers_to_english($this->inputs['start_date']) : "تاریخ شروع بازی مشخص نشده.";
+        $this->formData['start_time'] = isset($this->inputs['start_time']) ? Helper::convert_persian_numbers_to_english($this->inputs['start_time']) : "ساعت شروع بازی مشخص نشده.";
+        $this->formData['end_date'] = isset($this->inputs['end_date']) ? Helper::convert_persian_numbers_to_english($this->inputs['end_date']) : "تاریخ پایان بازی مشخص نشده.";
+        $this->formData['end_time'] = isset($this->inputs['end_time']) ? Helper::convert_persian_numbers_to_english($this->inputs['end_time']) : "ساعت پایان بازی مشخص نشده.";
     }
 
     /**
@@ -130,6 +165,36 @@ class org_compelete_game_data extends dashboard
 
         if (empty($this->formData['referee']) || !array_key_exists($this->formData['referee'], $this->referees)) {
             //$errors[] = 'داور انتخاب شده معتبر نیست.';
+        }
+
+        $validate = new form_validate();
+
+        if (empty($this->formData['start_date']) ) {
+            $errors[] = 'تاریخ شروع نباید خالی باشد.';
+        }else if (!$validate->is_date($this->formData['start_date']))
+        {
+            $errors[] = 'فرمت تاریخ شروع معتبر نمی باشد.';
+        }
+
+        if (empty($this->formData['end_date']) ) {
+            $errors[] = 'تاریخ پایان نباید خالی باشد.';
+        }else if (!$validate->is_date($this->formData['end_date']))
+        {
+            $errors[] = 'فرمت تاریخ پایان معتبر نمی باشد.';
+        }
+
+        if (empty($this->formData['start_time']) ) {
+            $errors[] = 'ساعت شروع نباید خالی باشد.';
+        }else if (!$validate->is_time($this->formData['start_time']))
+        {
+            $errors[] = 'فرمت ساعت شروع معتبر نمی باشد.';
+        }
+
+        if (empty($this->formData['end_time']) ) {
+            $errors[] = 'ساعت پایان نباید خالی باشد.';
+        }else if (!$validate->is_time($this->formData['end_time']))
+        {
+            $errors[] = 'فرمت ساعت پایان معتبر نمی باشد.';
         }
 
         if (!empty($errors)) {
@@ -159,6 +224,14 @@ class org_compelete_game_data extends dashboard
     {
         update_post_meta($this->game_id, 'address', $this->formData['address']);
         update_post_meta($this->game_id, 'time', $this->formData['time']);
+
+        $data = [
+            'start_date' => JalaliDatepicker::jalaliToTimestamp($this->formData['start_date'],$this->formData['start_time']),
+            'end_date' => JalaliDatepicker::jalaliToTimestamp($this->formData['end_date'],$this->formData['end_time']),
+        ];
+        var_dump($this->schedule);
+        $update = $this->model_match_time->update($this->game_id,$data);
+
     }
 
     /**
@@ -199,9 +272,10 @@ class org_compelete_game_data extends dashboard
     protected function renderView(): void
     {
         $this->render_view('org_compelete_game_data', [
-            'game_id' => $this->game_id,
-            'formData' => $this->formData,
-            'referees' => $this->referees,
+            'schedule'       => $this->schedule,
+            'game_id'        => $this->game_id,
+            'formData'       => $this->formData,
+            'referees'       => $this->referees,
             'display_notice' => $this->notice->show_notices_bootrtrap($this->notice),
         ]);
     }
