@@ -6,6 +6,7 @@ use App\controller\add_ticket;
 use App\controller\callback_gatway;
 use App\controller\home;
 use App\controller\org_compelete_game_data;
+use App\controller\org_create_round_1;
 use App\controller\org_display_games;
 use App\controller\org_elimination_table;
 use App\controller\orgDisPlayer;
@@ -29,6 +30,7 @@ class Router {
         'compeletion' => [\App\controller\compeletionOfInformation::class, 'index'],
         'addMatch' => [\App\controller\addMatch::class, 'index'],
         'automatic_match_time' => [\App\controller\automatic_match_time::class, 'index'],
+        'register_round1_with_excel' => [\App\controller\org_create_round_1::class, 'get_excel_data_callback'],
 
         'home' => [home::class, 'index'],
         'playerHome' => [playerHome::class, 'index'],

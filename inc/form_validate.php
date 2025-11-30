@@ -96,6 +96,33 @@ class form_validate
     }
 
 
+    public function is_phone_unique($phone, $excludeUserId = null) {
+        global $wpdb;
+
+        // کوئری پایه: پیدا کردن کاربرانی که meta_key = phone و مقدارش همین شماره است
+        $query = $wpdb->prepare(
+            "SELECT user_id FROM {$wpdb->usermeta} 
+         WHERE meta_key = %s AND meta_value = %s",
+            'phone',
+            $phone
+        );
+
+        $existingUserId = $wpdb->get_var($query);
+
+        // اگر هیچ رکوردی نبود، یعنی یونیک است
+        if (!$existingUserId) {
+            return true;
+        }
+
+        // اگر یک کاربر بود ولی همون کاربر فعلیه → مشکلی نیست
+        if (!is_null($excludeUserId) && intval($existingUserId) === intval($excludeUserId)) {
+            return true;
+        }
+
+        // در غیر این صورت تکراری است
+        return false;
+    }
+
 
 
 }

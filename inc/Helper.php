@@ -165,4 +165,22 @@ class Helper {
         }
     }
 
+    public static function normalize_phone($phone) {
+        // حذف فاصله و کاراکترهای اضافی
+        $phone = trim($phone);
+
+        // اگر با +98 شروع شد → حذف +98 و جایگزینی با 0
+        if (strpos($phone, '+98') === 0) {
+            $phone = '0' . substr($phone, 3);
+        }
+
+        // اگر با 0 شروع نمی‌شود → صفر اضافه کن
+        if (strpos($phone, '0') !== 0) {
+            $phone = '0' . $phone;
+        }
+
+        return $phone;
+    }
+
+
 }

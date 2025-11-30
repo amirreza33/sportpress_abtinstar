@@ -10,6 +10,8 @@ $team_count = $data["team_count"] ;
 $teams = $data["teams"] ;
 
 $roun1_team_post = $data["round1_teams"] ;
+$controller = new \App\controller\org_create_round_1();
+$controller->get_excel_data_callback();
 
 function get_nearest_power_of_two(int $num): int {
     $powers = [2,4,8,16,32,64,128,256];
@@ -28,6 +30,44 @@ $round_size = get_nearest_power_of_two($team_count);
 
 <div class="container mt-4">
     <h3 class="mb-4">انتخاب تیم‌ها برای راند اول جدول حذفی مسابقه شماره <?= htmlspecialchars($match_id) ?></h3>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <form method="post">
+        <input type="hidden" name="action" value="import_excel_players">
+        <button type="button" id="fill_btn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#excelModal">پر کردن فیلد ها با اکسل</button>
+    </form>
+
+    <div class="modal fade" id="excelModal" tabindex="-1" aria-labelledby="excelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <form id="excel_upload_form" action="" method="post" enctype="multipart/form-data">
+                    <input type="hidden" value="<?php echo $data['match_id'] ?>">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="excelModalLabel">آپلود فایل اکسل</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <label class="form-label">فایل اکسل را انتخاب کنید:</label>
+                        <input type="file" name="excel_file" class="form-control" />
+                        <input type="hidden" name="action" value="register_round1_with_excel">
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                        <button type="submit" class="btn btn-primary exel-upload">آپلود</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+    </script>
+        <br><br>
     <?php echo $data["display_notice"]; ?>
     <form method="post" id="round1-form" action="">
         <input type="hidden" name="match_id" value="<?= htmlspecialchars($match_id) ?>" />
@@ -91,6 +131,8 @@ $round_size = get_nearest_power_of_two($team_count);
         </div>
     </form>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 <script type="text/javascript" >
     jQuery(document).ready(function($){
