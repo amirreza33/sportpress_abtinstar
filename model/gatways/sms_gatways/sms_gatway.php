@@ -32,7 +32,7 @@ class sms_gatway
         $active_sms_gatway = $this->is_active() ;
         $classname = "\\App\\model\\gatways\\sms_gatways\\".$active_sms_gatway ;
         $sms = new $classname ; // this is must be sms and get automatic active gatway
-        $sms->send_sms($data);
+        return $sms->send_sms($data);
     }
 
 

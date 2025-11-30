@@ -46,7 +46,7 @@ class meli_payamak extends sms_gatway implements sms_gatways
 
             $send_Result = $sms->SendByBaseNumber($smsdata)->SendByBaseNumberResult;
 
-
+            return $send_Result ;
         //wp_die($send_Result);
     }
 
