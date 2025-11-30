@@ -77,11 +77,10 @@ class Excel
                 $cells[2] = Helper::normalize_phone($cells[2]);
                 if (!$validate->is_mobile($cells[2])) {
                     $errors[] = "ردیف $i : شماره موبایل معتبر نیست. ({$cells[2]})";
-                }else
+                }else if (!$validate->is_phone_unique($cells[2]))
                 {
                     //چک کردن یونیک بودن شماره تلفن
-
-
+                    $errors[] = "ردیف $i : شماره موبایل تکراری است. ({$cells[2]})";
                 }
             }
 

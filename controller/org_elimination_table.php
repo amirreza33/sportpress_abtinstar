@@ -1977,7 +1977,14 @@ class org_elimination_table extends dashboard
             $round1_teams = $this->inputs["round1_teams"];
         }
 
+        $users = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'register_round1_with_excel')
+        {
+            $c = new org_create_round_1();
+            $users = $c->get_excel_data_callback();
+        }
         $this->render_view("org_create_round_1", array(
+            'users' => $users,
             "match_id" => $matchId,
             "team_count" => $player_count,
             "teams" => $players,

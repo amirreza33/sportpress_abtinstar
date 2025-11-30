@@ -15,8 +15,14 @@ class org_create_round_1 extends dashboard
 
     public function index()
     {
-
+        $users = [];
+//        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'register_round1_with_excel')
+//        {
+//            $c = new org_elimination_table();
+//            $users = $this->get_excel_data_callback();
+//        }
         $this->render_view("org_create_round_1", array(
+            'users'             => $users,
             "display_user_name" => $this->user->get_current_user_display_name(),
             "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
 
@@ -32,7 +38,6 @@ class org_create_round_1 extends dashboard
      */
     public function get_excel_data_callback()
     {
-        var_dump('ok');
         // پردازش POST اگر وجود داشته باشد (قبل از نمایش)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'register_round1_with_excel')
         {
@@ -42,7 +47,9 @@ class org_create_round_1 extends dashboard
 //                $this->renderForm();
 //                return;
 //            }
-            $this->handleRegistration();
+            $users = $this->handleRegistration();
+            $users = $this->key_players_by_position($users);
+            return $users;
 //            // بعد از handle، renderForm فراخوانی می‌شود (در handle مدیریت شده)
 //            return;
         }
@@ -51,11 +58,27 @@ class org_create_round_1 extends dashboard
 //        $this->renderForm();
     }
 
+    public function key_players_by_position($players)
+    {
+        $playersByPosition = [];
+
+        foreach ($players as $player) {
+            $key = $player[2];          // ستون سوم به عنوان کلید
+            $playersByPosition[$key] = [
+                'first_name' => $player[0],
+                'last_name'  => $player[1],
+                'position'   => $player[2]
+            ];
+        }
+
+        return $playersByPosition;
+    }
+
     /**
      * پردازش ثبت نام: validation و ایجاد پست‌ها
      * Open/Closed: می‌توان validation را override کرد.
      */
-    protected function handleRegistration(): void
+    protected function handleRegistration()
     {
         $excel_file = $_FILES['excel_file'] ?? null;
         $match_id   = $_GET['match_id'] ?? 0;
@@ -69,6 +92,22 @@ class org_create_round_1 extends dashboard
 
         $excel = new Excel();
         $result = $excel->import_player($excel_file,$match_id);
+
+        $errors = $result['errors'];
+
+        if (!empty($errors))
+        {
+            $i = 1;
+            $this->notice->set_notice('error-'.$i, 'برخی ردیف ها ب دلایل زیر ثبت نشدند : ', 'error');
+            foreach ($errors as $error)
+            {
+                $i++;
+                $this->notice->set_notice('error-'.$i, $error, 'error');
+            }
+        }
+
+        return $result['users'];
+
 //        $users = $result['users'];
 //
 //        foreach ($users as $user)
