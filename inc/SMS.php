@@ -42,6 +42,21 @@ class SMS
         }
     }
 
+    public function successfulRegistrationInSite($user)
+    {
+        $templateID = get_option('successful-registration-in-site') ?? '';
+        if ($templateID != '')
+        {
+            $array = [
+                'player_id'   =>[
+                    'value' =>  $user,
+                    'order' => 0
+                ],
+            ];
+            $this->sendSMS($array,$templateID);
+        }
+    }
+
     public function afterPlayerApproval($action,$match_id,$player)
     {
 
@@ -67,89 +82,101 @@ class SMS
     {
         $templateID = get_option('edit-game-time') ?? '';
 
-        $array = [
-            'match_id' => [
-                'value' => $data['match_id'],
-                'order' => 1
-            ],
-            'round_number' => [
-                'value' => $data['round_number'],
-                'order' => 2
-            ],
-            'player'   =>[
-                'value' =>  $data['player_1'],
-                'order' => 0
-            ],
-            'position' => [
-                'value' =>  $data['player_1_position'],
-                'order' => 3
-            ],
-            'time'     => [
-                'value' => $data['start_date'],
-                'order' => 4
-            ]
-        ];
-        if ($templateID != '') $this->sendSMS($array,$templateID);
+        if ($data['player_1'] != 0)
+        {
+            $array = [
+                'player'   =>[
+                    'value' =>  $data['player_1'],
+                    'order' => 0
+                ],
+                'match_id' => [
+                    'value' => $data['match_id'],
+                    'order' => 1
+                ],
+                'round_number' => [
+                    'value' => $data['round_number'],
+                    'order' => 2
+                ],
+                'position' => [
+                    'value' =>  $data['player_1_position'],
+                    'order' => 3
+                ],
+                'time'     => [
+                    'value' => $data['start_date'],
+                    'order' => 4
+                ]
+            ];
+            if ($templateID != '') $this->sendSMS($array,$templateID);
+        }
 
-        $array = [
-            'match_id' => [
-                'value' => $data['match_id'],
-                'order' => 1
-            ],
-            'position' => [
-                'value' =>  $data['player_2_position'],
-                'order' => 3
-            ],
-            'round_number' => [
-                'value' => $data['round_number'],
-                'order' => 2
-            ],
-            'player'   =>[
-                'value' =>  $data['player_2'],
-                'order' => 0
-            ],
-            'time'     => [
-                'value' => $data['start_date'],
-                'order' => 4
-            ]
-        ];
-        if ($templateID != '') $this->sendSMS($array,$templateID);
+        if ($data['player_2'] != 0)
+        {
+            $array = [
+                'match_id' => [
+                    'value' => $data['match_id'],
+                    'order' => 1
+                ],
+                'position' => [
+                    'value' =>  $data['player_2_position'],
+                    'order' => 3
+                ],
+                'round_number' => [
+                    'value' => $data['round_number'],
+                    'order' => 2
+                ],
+                'player'   =>[
+                    'value' =>  $data['player_2'],
+                    'order' => 0
+                ],
+                'time'     => [
+                    'value' => $data['start_date'],
+                    'order' => 4
+                ]
+            ];
+            if ($templateID != '') $this->sendSMS($array,$templateID);
+        }
     }
     public function afterGameTimeIsSet($data)
     {
         $templateID = get_option('after-game-time-is-set') ?? '';
 
-        $array = [
-            'match_id' => [
-                'value' => $data['match_id'],
-                'order' => 1
-            ],
-            'player'   =>[
-                'value' =>  $data['player_1'],
-                'order' => 0
-            ],
-            'time'     => [
-                'value' => $data['start_date'],
-                'order' => 2
-            ]
-        ];
-        if ($templateID != '') $this->sendSMS($array,$templateID);
+        if ($data['player_1'] != 0)
+        {
+            $array = [
+                'match_id' => [
+                    'value' => $data['match_id'],
+                    'order' => 1
+                ],
+                'player'   =>[
+                    'value' =>  $data['player_1'],
+                    'order' => 0
+                ],
+                'time'     => [
+                    'value' => $data['start_date'],
+                    'order' => 2
+                ]
+            ];
+            if ($templateID != '') $this->sendSMS($array,$templateID);
+        }
 
-        $array = [
-            'match_id' => [
-                'value' => $data['match_id'],
-                'order' => 1
-            ],
-            'player'   =>[
-                'value' =>  $data['player_2'],
-                'order' => 0
-            ],
-            'time'     => [
-                'value' => $data['start_date'],
-                'order' => 2
-            ]
-        ];
-        if ($templateID != '') $this->sendSMS($array,$templateID);
+        if ($data['player_2'] != 0)
+        {
+            $array = [
+                'match_id' => [
+                    'value' => $data['match_id'],
+                    'order' => 1
+                ],
+                'player'   =>[
+                    'value' =>  $data['player_2'],
+                    'order' => 0
+                ],
+                'time'     => [
+                    'value' => $data['start_date'],
+                    'order' => 2
+                ]
+            ];
+            if ($templateID != '') $this->sendSMS($array,$templateID);
+        }
     }
 
     public function congratulationsWinningMatch($winner_id,$match_id)
@@ -312,61 +339,144 @@ class SMS
     public function sendSMS(array $info,$templateID = 1)
     {
 
-        if(  get_option('next-game-time') == $templateID) {
-            
-        }
-
         $textarray = [];
         $user_mobile = '';
+        $player = '';
+        $step = '';
+        $matchName = '';
+        $time = '';
+        $round_number = '';
+        $position = '';
+        $prev_rank = '';
+        $rank = '';
         if (isset($info['player']))
         {//in posts
             $user_id = get_post_meta((int) $info['player']['value'], 'user_id', true);
             $user    = get_user_by('ID', $user_id);
             $user_mobile = get_user_meta($user_id, 'user_mobile', true);
             $name = $user->display_name;
-            $textarray[] = $name;
+//            $textarray[] = $name;
+            $player = $name;
         }
         if (isset($info['player_id']))
         {//in users
             $user        = get_user_by('ID', $info['player_id']['value']);
             $user_mobile = get_user_meta($info['player_id']['value'], 'user_mobile', true);
             $name = $user->display_name;
-            $textarray[] = $name;
+//            $textarray[] = $name;
+            $player = $name;
         }
 
         if (isset($info['step']))
         {
             $step = $info['step']['value'];
-            $textarray[] = $step;
+//            $textarray[] = $step;
+            $step = $step;
         }
 
         if (isset($info['match_id']))
         {
             $post = get_post($info['match_id']['value']);
-            if ($post && $post->post_type === 'mo_match') $textarray[] = $post->post_title;
+            if ($post && $post->post_type === 'mo_match')
+            {
+//                $textarray[] = $post->post_title;
+                $matchName = $post->post_title;
+            }
         }
         if (isset($info['time']))
         {
-            $textarray[] = jdate('Y/m/d H:i:s',$info['time']['value']);
+//            $textarray[] = jdate('Y/m/d H:i:s',$info['time']['value']);
+            $time = jdate('Y/m/d H:i:s',$info['time']['value']);
         }
 
         if (isset($info['round_number']))
         {
-            $textarray[] = $info['round_number']['value'];
+//            $textarray[] = $info['round_number']['value'];
+            $round_number = $info['round_number']['value'];
         }
         if (isset($info['position']))
         {
-            $textarray[] = $info['position']['value'];
+//            $textarray[] = $info['position']['value'];
+            $position = $info['position']['value'];
         }
         if (isset($info['prev_rank']))
         {
-            $textarray[] = $info['prev_rank']['value'];
+//            $textarray[] = $info['prev_rank']['value'];
+            $prev_rank = $info['prev_rank']['value'];
         }
         if (isset($info['rank']))
         {
-            $textarray[] = $info['rank']['value'];
+//            $textarray[] = $info['rank']['value'];
+            $rank = $info['rank']['value'];
         }
 
+        if (get_option('change-rank') == $templateID)
+        {
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $matchName;
+            $textarray[] = $prev_rank;
+            $textarray[] = $rank;
+        }
+        if (get_option('after-player-approval') == $templateID || get_option('after-player-rejected') == $templateID)
+        {
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $matchName;
+        }
+        if (get_option('edit-game-time') == $templateID)
+        {
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $matchName;
+            $textarray[] = $round_number;
+            $textarray[] = $position;
+            $textarray[] = $time;
+        }
+        if (get_option('after-game-time-is-set') == $templateID)
+        {
+
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $matchName;
+            $textarray[] = $time;
+        }
+        if (get_option('congratulations-winning-match') == $templateID)
+        {
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $matchName;
+        }
+        if(get_option('next-game-time') == $templateID)
+        {
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $time;
+        }
+        if (get_option('loser-appreciation-sms') == $templateID)
+        {
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $matchName;
+        }
+        if (get_option('prepare-congrats-round16-onwards') == $templateID)
+        {
+            $textarray = [];
+            $textarray[] = $name;
+            $textarray[] = $step;
+            $textarray[] = $matchName;
+        }
+        if (get_option('successful-registration') == $templateID)
+        {
+           $textarray = [];
+           $textarray[] = $name;
+           $textarray[] = $matchName;
+        }
+        if (get_option('successful-registration-in-site') == $templateID)
+        {
+            $textarray   = [];
+            $textarray[] = $name;
+        }
         $cls = new sms_gatway();
 
         $data = [
@@ -377,8 +487,11 @@ class SMS
 
         $this->insert($data);
 
-        $res = $cls->send_sms_auto($data);
-        return $res ;
+//        if ($user_mobile == '09013608442')
+//        {
+//            $res = $cls->send_sms_auto($data);
+//            return $res ;
+//        }
     }
     public function insert($data)
     {

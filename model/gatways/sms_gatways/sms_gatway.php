@@ -54,6 +54,7 @@ class sms_gatway
             "edit-game-time"                           => get_option('edit-game-time'),
             "successful-registration"                  => get_option('successful-registration'),
             "change-rank"                              => get_option('change-rank'),
+            "successful-registration-in-site"          => get_option('successful-registration-in-site')
         );
     }
 

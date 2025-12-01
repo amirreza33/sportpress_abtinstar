@@ -23,7 +23,6 @@ function get_nearest_power_of_two(int $num): int {
 
 $round_size = get_nearest_power_of_two($team_count);
 $users = $data['users'] ?? [];
-var_dump($teams);
 
 ?>
 

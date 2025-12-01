@@ -53,6 +53,17 @@
     <input type="text" name="AS-sms-panel-password" value="<?php if (!is_null($data['sms-password'])){ echo $data['sms-password']; } ?>">
 
     <br><br><br><br>
+    <div x-data="{ show: <?php echo !empty($data['options']['successful-registration-in-site']) ? 'true' : 'false'; ?> }">
+        <label for="successful-registration-in-site">ارسال پیامک بعد از ثبت نام در سایت</label>
+        <br><br>
+        ارسال شود <input type="radio" name="opt[successful-registration-in-site][status]" value="1" @change="show=true" <?php echo !empty($data['options']['successful-registration-in-site']) ? 'checked' : ''; ?>>
+        ارسال نشود<input type="radio" name="opt[successful-registration-in-site][status]" value="0" @change="show=false" <?php echo empty($data['options']['successful-registration-in-site']) ? 'checked' : ''; ?>>
+        <br><br>
+        <div x-show="show">
+            آی‌دی تمپلیت: <input type="number" name="opt[successful-registration-in-site][template]" value="<?php echo $data['options']['successful-registration-in-site'] ?? ''?>">
+        </div>
+    </div>
+    <br><br>
     <div x-data="{ show: <?php echo !empty($data['options']['after-player-approval']) ? 'true' : 'false'; ?> }">
         <label for="after-player-approval">ارسال پیامک بعد از پذیرفته شدن شرکت‌کننده در مسابقه</label>
         <br><br>

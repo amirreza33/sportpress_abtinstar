@@ -397,4 +397,29 @@ class mo_game extends crud
 
         return get_posts($queryArgs);
     }
+
+    public function get_game_players_name($gameID)
+    {
+        $player1 = get_post_meta($gameID, 'player_1', true);
+        $post = get_post_meta($gameID, 'match_id', true);
+        $knockout_table_type = get_post_meta($post)['knockout_table_type'];
+        $player2 = get_post_meta($gameID, 'player_2', true);
+        $user = new user();
+        $player1 = $user->get_player_name($knockout_table_type,$player1);
+        $player2 = $user->get_player_name($knockout_table_type,$player2);
+        return [
+            'player1' => $player1,
+            'player2' => $player2,
+        ];
+    }
+
+    public function get_game_players_id($gameID)
+    {
+        $player1 = get_post_meta($gameID, 'player_1', true);
+        $player2 = get_post_meta($gameID, 'player_2', true);
+        return [
+            'player1' => $player1,
+            'player2' => $player2,
+        ];
+    }
 }

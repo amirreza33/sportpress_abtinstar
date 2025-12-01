@@ -3,6 +3,7 @@
 namespace App\controller;
 
 
+use App\inc\SMS;
 use App\model\mo_automatic_match_time;
 use App\model\mo_game;
 use App\model\mo_match;
@@ -455,8 +456,6 @@ class org_elimination_table extends dashboard
 
                  $insertData["player_id"] = $teamIdToSave ;
             }
-
-
 
             $insertedId = $this->round1Model->insert($insertData);
             if (!$insertedId) {

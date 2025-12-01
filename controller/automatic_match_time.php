@@ -1027,11 +1027,15 @@ class automatic_match_time extends dashboard
     {
         $model = new mo_automatic_match_time();
         foreach ($arrays as $data) {
-            if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted === 0)
+//            if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted === 0)
+//            {
+//               $this->sms->afterGameTimeIsSet($data);
+//            }
+            if (($data['player_1'] != 0 || $data['player_2'] != 0) && $deleted === 0)
             {
-               $this->sms->afterGameTimeIsSet($data);
+                $this->sms->afterGameTimeIsSet($data);
             }
-            else if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted !== 0)
+            else if (($data['player_1'] != 0 || $data['player_2'] != 0) && $deleted !== 0)
             {
                 $this->sms->editGameTime($data);
             }

@@ -2,7 +2,9 @@
 namespace App\controller;
 
 use App\inc\JalaliDatepicker;
+use App\inc\SMS;
 use App\model\mo_automatic_match_time;
+use App\model\mo_game;
 use App\model\user;
 use AsInc\form_validate;
 use AsInc\Helper;
@@ -12,6 +14,7 @@ class org_compelete_game_data extends dashboard
 
     protected $referees;
     protected $game_id;
+    protected $update = 0;
     protected $formData = [];
     protected $schedule = [];
     protected $model_match_time;
@@ -42,15 +45,33 @@ class org_compelete_game_data extends dashboard
             if ($validation === true) {
                 $this->saveMetaData();
                 $this->setSuccessNotice('اطلاعات بازی با موفقیت ذخیره شد.');
-//                $this->redirectToGamesList();
+                $this->redirectToGamesList();
             }
         }
 
         $this->get_schedule();
+        if ($this->update)
+        {
+            $sms       = new SMS();
+            $modelGame = new mo_game();
+            $players   = $modelGame->get_game_players_id($this->game_id);
+
+            $data = [
+                'match_id'     => $this->schedule['match_id'],
+                'round_number' => $this->schedule['round_number'],
+                'player_1'     => $players['player1'],
+                'player_2'     => $players['player2'],
+                'player_1_position' => $this->schedule['player_1_position'],
+                'player_2_position' => $this->schedule['player_2_position'],
+                'start_date'    => JalaliDatepicker::jalaliToTimestamp($this->schedule['start_date'],$this->schedule['start_time']),
+            ];
+            $sms->editGameTime($data);
+        }
 
 
         $this->renderView();
     }
+
 
     public function get_initial_schedule()
     {
@@ -272,6 +293,7 @@ class org_compelete_game_data extends dashboard
             'end_date' => JalaliDatepicker::jalaliToTimestamp($this->formData['end_date'],$this->formData['end_time']),
         ];
         $update = $this->model_match_time->update($this->formData['initialScheduleID'],$data);
+        $this->update = $update;
         if (!$update)
         {
             $this->notice->set_notice('error', 'مشکلی پیش امده است لطفا بعدا امتحان کنید', 'error');
