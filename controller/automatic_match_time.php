@@ -7,6 +7,7 @@ use App\inc\SMS;
 use App\model\mo_automatic_match_time;
 use App\model\round1MatchesModel;
 use App\model\user;
+use AsInc\form_validate;
 use AsInc\Helper;
 
 class automatic_match_time extends dashboard
@@ -42,7 +43,10 @@ class automatic_match_time extends dashboard
 
         if ($match['knockout_table_type'] == 'doubleElimination') $tableType = $this->createTableType($match,$typeSchedule);
 
-        if (isset($this->inputs["insertmatch"])) $this->handleInsertMatch($match,$typeSchedule);
+        if (isset($this->inputs["insertmatch"]))
+        {
+            $this->handleInsertMatch($match,$typeSchedule);
+        }
 
         $gamesData = $this->prepareGames($matchId, $typeSchedule);
 
@@ -50,7 +54,7 @@ class automatic_match_time extends dashboard
         $this->render_view('automatic_match_time', [
             'typeSchedule' => $typeSchedule,
             'tableType' => $tableType ?? [],
-            'formData' => $metas,
+            'formData' => !empty($this->formData) ? $this->formData : $metas,
             'match_type' => $gamesData['match_type'],
             'match_id' => $matchId,
             'games' => $gamesData['games'],
@@ -102,7 +106,7 @@ class automatic_match_time extends dashboard
 
     public function handleInsertMatch($match, $typeSchedule)
     {
-        $this->handleFormSubmission();
+        if (!$this->handleFormSubmission()) return;
         $inputs = $this->formData;
         $typeSchedule = $inputs['typeSchedule'];
         if ($match['mo_match_status'] == 'create_loser_table' && $typeSchedule == 'game_schedules')
@@ -598,13 +602,7 @@ class automatic_match_time extends dashboard
         $this->formData = $inputs;
         // اعتبارسنجی داده‌ها
         $validationResult = $this->validateCompetitionData($inputs);
-
-        if ($validationResult !== true) {
-
-            return;
-        }
-
-
+        return $validationResult;
 
     }
 
@@ -1066,6 +1064,7 @@ class automatic_match_time extends dashboard
     protected function validateCompetitionData(array $inputs)
     {
         $errors = [];
+        $validate = new form_validate();
         // تعداد داوران: حداقل 1
         if ($inputs['competition_table_count'] < 1) {
             $errors[] = 'تعداد میز ها باید حداقل 1 باشد.';
@@ -1082,6 +1081,15 @@ class automatic_match_time extends dashboard
 
         if (!$this->validateDate($inputs['start_date'], 'Y/m/d')) {
             $errors[] = 'فرمت تاریخ شروع صحیح نمی باشد. ';
+        }
+
+        $now = jdate('Y/m/d');
+        $now = Helper::convert_persian_numbers_to_english($now);
+
+        $compare_date = $validate->compare_jalali_dates($now,$this->formData['start_date']);
+        if (!$compare_date)
+        {
+            $errors[] = 'تاریخ شروع نباید از تاریخ الان کمتر باشد.';
         }
 
         if (empty($inputs['end_date'])) {
@@ -1109,7 +1117,7 @@ class automatic_match_time extends dashboard
             $errindex++;
         }
 
-        return empty($errors) ? true : $errors;
+        return empty($errors);
     }
 
     protected function validateCompetitionDataForMatchType(array $inputs)
@@ -1151,12 +1159,12 @@ class automatic_match_time extends dashboard
 
             // بررسی فرمت HH:MM:SS با regex
             if (!preg_match('/^\d{2}:\d{2}:\d{2}$/', $start_time)) {
-                $errors[] = "ردیف " . ($index + 1) . ": فرمت start_time اشتباه است.";
+                $errors[] = "ردیف " . ($index + 1) . ": فرمت زمان شروع اشتباه است.";
                 continue;
             }
 
             if (!preg_match('/^\d{2}:\d{2}:\d{2}$/', $end_time)) {
-                $errors[] = "ردیف " . ($index + 1) . ": فرمت end_time اشتباه است.";
+                $errors[] = "ردیف " . ($index + 1) . ": فرمت زمان پایان اشتباه است.";
                 continue;
             }
 
@@ -1165,7 +1173,7 @@ class automatic_match_time extends dashboard
             $end_ts = strtotime($end_time);
 
             if ($end_ts <= $start_ts) {
-                $errors[] = "ردیف " . ($index + 1) . ": end_time باید بعد از start_time باشد.";
+                $errors[] = "ردیف " . ($index + 1) . ": زمان پایان باید بعد از زمان شروع باشد.";
             }
         }
         return $errors;
