@@ -45,7 +45,7 @@ class org_compelete_game_data extends dashboard
             if ($validation === true) {
                 $this->saveMetaData();
                 $this->setSuccessNotice('اطلاعات بازی با موفقیت ذخیره شد.');
-                $this->redirectToGamesList();
+//                $this->redirectToGamesList();
             }
         }
 
@@ -65,7 +65,7 @@ class org_compelete_game_data extends dashboard
                 'player_2_position' => $this->schedule['player_2_position'],
                 'start_date'    => JalaliDatepicker::jalaliToTimestamp($this->schedule['start_date'],$this->schedule['start_time']),
             ];
-            $sms->editGameTime($data);
+//            $sms->editGameTime($data);
         }
 
 
@@ -223,6 +223,15 @@ class org_compelete_game_data extends dashboard
         }else if (!$validate->is_date($this->formData['start_date']))
         {
             $errors[] = 'فرمت تاریخ شروع معتبر نمی باشد.';
+        }
+
+        $now = jdate('Y/m/d');
+        $now = Helper::convert_persian_numbers_to_english($now);
+
+        $compare_date = $validate->compare_jalali_dates($now,$this->formData['start_date']);
+        if (!$compare_date)
+        {
+            $errors[] = 'تاریخ شروع نباید از تاریخ الان کمتر باشد.';
         }
 
         if (empty($this->formData['end_date']) ) {
