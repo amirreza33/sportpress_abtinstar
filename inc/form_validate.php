@@ -4,6 +4,7 @@
 namespace AsInc;
 
 
+use App\inc\JalaliDatepicker;
 use mo_App\from;
 
 class form_validate
@@ -94,8 +95,6 @@ class form_validate
 
         return ($mod < 2 && $check == $mod) || ($mod >= 2 && $check == 11 - $mod);
     }
-
-
     public function is_phone_unique($phone) {
         global $wpdb;
 
@@ -163,7 +162,20 @@ class form_validate
         return preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/', $time) === 1;
     }
 
+    public function compare_jalali_dates($date1, $date2)
+    {
+        // تابع تبدیل فارسی به انگلیسی
+        $t1 = JalaliDatepicker::jalaliToTimestamp($date1,'00:00:00');
+        $t2 = JalaliDatepicker::jalaliToTimestamp($date2,'00:00:00');
 
+        return ($t1 <= $t2) ? 1 : 0;
+    }
+    public function compare_jalali_times($time1, $time2)
+    {
+        $t1 = strtotime($time1);
+        $t2 = strtotime($time2);
 
+        return ($t1 < $t2) ? 1 : 0;
+    }
 
 }

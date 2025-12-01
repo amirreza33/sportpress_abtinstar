@@ -69,10 +69,9 @@ class mo_automatic_match_time extends crud
         return $inserted_id;
     }
 
-    function update($id, $data)
+    public function update($schedule, $data)
     {
 
-        var_dump($id,$data);
         $table = $this->table_name;
 
         // فقط بروزرسانی اگر داده‌ای وجود داشته باشد
@@ -81,11 +80,10 @@ class mo_automatic_match_time extends crud
         }
 
         // شرط WHERE بر اساس id
-        $where = ['id' => $id];
+        $where = ['id' => $schedule];
 
         // آپدیت رکورد
         $updated = $this->wpdb->update($table, $data, $where);
-        var_dump($updated);
 
         return $updated !== false; // true اگر موفق بود، false اگر خطا
     }

@@ -27,14 +27,16 @@ $schedule = $data["schedule"] ;
                     <div class="col-md-4">
                         <label for="startDate" class="form-label">تاریخ شروع مسابقه</label>
                         <input autocomplete="off" data-jdp class="form-control" id="startDate" name="start_date" placeholder="تاریخ شروع مسابقه" required
-                               value="<?php echo isset($schedule['start_date']) ? $schedule['start_date'] : ''; ?>">
+                               value="<?php echo isset($formData['start_date']) ? $formData['start_date'] : ''; ?>">
+<!--                               value="--><?php //echo isset($schedule['start_date']) ? $schedule['start_date'] : ''; ?><!--">-->
                     </div>
 
                     <!-- تاریخ پایان مسابقه -->
                     <div class="col-md-4">
                         <label for="endDate" class="form-label">تاریخ پایان مسابقه</label>
                         <input autocomplete="off" data-jdp class="form-control" id="endDate" name="end_date" placeholder="تاریخ پایان مسابقه" required
-                               value="<?php echo isset($schedule['end_date']) ? $schedule['end_date'] : ''; ?>">
+                               value="<?php echo isset($formData['end_date']) ? $formData['end_date'] : ''; ?>">
+<!--                               value="--><?php //echo isset($schedule['end_date']) ? $schedule['end_date'] : ''; ?><!--">-->
                     </div>
 
                 </div>
@@ -44,14 +46,15 @@ $schedule = $data["schedule"] ;
                             <div class="col-md-4">
                                 <label for="startDate" class="form-label">ساعت شروع مسابقه</label>
                                 <input autocomplete="off" data-jdp data-jdp-only-time class="form-control" id="startTime" name="start_time" placeholder="ساعت شروع مسابقه" required
-                                       value="<?php echo isset($schedule['start_time']) ? $schedule['start_time'] : ''; ?>">
+                                       value="<?php echo isset($formData['start_time']) ? $formData['start_time'] : ''; ?>">
+<!--                                       value="--><?php //echo isset($schedule['start_time']) ? $schedule['start_time'] : ''; ?><!--">-->
                             </div>
 
                             <!-- تاریخ پایان مسابقه -->
                             <div class="col-md-4">
                                 <label for="endTime" class="form-label">ساعت پایان مسابقه</label>
                                 <input data-jdp data-jdp-only-time class="form-control" id="endTime" name="end_time" placeholder="ساعت پایان مسابقه" required
-                                        autocomplete="off" value="<?php echo isset($schedule['end_time']) ? $schedule['end_time'] : ''; ?>">
+                                        autocomplete="off" value="<?php echo isset($formData['end_time']) ? $formData['end_time'] : ''; ?>">
                             </div>
 
                         </div>

@@ -48,7 +48,30 @@ class org_compelete_game_data extends dashboard
 
         $this->get_schedule();
 
-//        $this->renderView();
+
+        $this->renderView();
+    }
+
+    public function get_initial_schedule()
+    {
+        $result = [];
+        $meta = get_post_meta($this->game_id);
+        if ($meta['mo_game_status'][0] == 'pending')
+        {
+            $match_id                    = $meta['match_id'][0];
+            $filter['round_number']      = $meta['round_number'][0];
+            $filter['player_1_position'] = $meta['position_1'][0];
+            $filter['player_2_position'] = $meta['position_2'][0];
+            $result                      = $this->model_match_time->getAllWithTimestamp($match_id,$filter);
+            if (!empty($result)) $result = $result[0];
+            $start = $result['start_date'];
+            $end = $result['end_date'];
+            $result['start_date'] = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$start));
+            $result['end_date']   = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$end));
+            $result['start_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$start));
+            $result['end_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$end));
+        }
+        return $result;
     }
 
     public function get_schedule()
@@ -64,14 +87,13 @@ class org_compelete_game_data extends dashboard
             $filter['player_2_position'] = $meta['position_2'][0];
             $result                      = $this->model_match_time->getAllWithTimestamp($match_id,$filter);
             if (!empty($result)) $result = $result[0];
-            $start = jdate('H:i:s',$result['start_date']);
-            $end = jdate('H:i:s',$result['end_date']);
-            $result['start_date'] = jdate('Y/m/d',$start);
-            $result['end_date']   = jdate('Y/m/d',$end);
-            $result['start_time'] = jdate('H:i:s',$start);
-            $result['end_time'] = jdate('H:i:s',$end);
+            $start = $result['start_date'];
+            $end = $result['end_date'];
+            $result['start_date'] = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$start));
+            $result['end_date']   = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$end));
+            $result['start_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$start));
+            $result['end_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$end));
         }
-var_dump($result);
         $this->schedule = $result;
     }
 
@@ -123,10 +145,16 @@ var_dump($result);
      */
     protected function getInitialFormData(): array
     {
+        $schedule = $this->get_initial_schedule();
         return [
-            'address' => get_post_meta($this->game_id, 'address', true),
-            'referee' => get_post_meta($this->game_id, 'referee', true),
-            'time' => get_post_meta($this->game_id, 'time', true),
+            'address'            => get_post_meta($this->game_id, 'address', true),
+            'referee'            => get_post_meta($this->game_id, 'referee', true),
+            'time'               => get_post_meta($this->game_id, 'time', true),
+            'initialScheduleID'  => $schedule['id'],
+            'start_date'         => $schedule['start_date'],
+            'end_date'           => $schedule['end_date'],
+            'start_time'         => $schedule['start_time'],
+            'end_time'           => $schedule['end_time'],
         ];
     }
 
@@ -183,6 +211,14 @@ var_dump($result);
             $errors[] = 'فرمت تاریخ پایان معتبر نمی باشد.';
         }
 
+        $compare_date = $validate->compare_jalali_dates($this->formData['start_date'],$this->formData['end_date']);
+        if (!$compare_date)
+        {
+            $errors[] = 'تاریخ شروع نباید از تاریخ پایان بزرگ‌تر باشد.';
+        }
+
+
+
         if (empty($this->formData['start_time']) ) {
             $errors[] = 'ساعت شروع نباید خالی باشد.';
         }else if (!$validate->is_time($this->formData['start_time']))
@@ -195,6 +231,12 @@ var_dump($result);
         }else if (!$validate->is_time($this->formData['end_time']))
         {
             $errors[] = 'فرمت ساعت پایان معتبر نمی باشد.';
+        }
+
+        $compare_time = $validate->compare_jalali_times($this->formData['start_time'],$this->formData['end_time']);
+        if (!$compare_time)
+        {
+            $errors[] = 'ساعت شروع نباید از ساعت پایان بزرگ‌تر یا مساوی باشد.';
         }
 
         if (!empty($errors)) {
@@ -229,8 +271,11 @@ var_dump($result);
             'start_date' => JalaliDatepicker::jalaliToTimestamp($this->formData['start_date'],$this->formData['start_time']),
             'end_date' => JalaliDatepicker::jalaliToTimestamp($this->formData['end_date'],$this->formData['end_time']),
         ];
-        var_dump($this->schedule);
-        $update = $this->model_match_time->update($this->game_id,$data);
+        $update = $this->model_match_time->update($this->formData['initialScheduleID'],$data);
+        if (!$update)
+        {
+            $this->notice->set_notice('error', 'مشکلی پیش امده است لطفا بعدا امتحان کنید', 'error');
+        }
 
     }
 
