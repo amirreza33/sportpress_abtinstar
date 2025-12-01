@@ -487,11 +487,9 @@ class SMS
 
         $this->insert($data);
 
-//        if ($user_mobile == '09013608442')
-//        {
-//            $res = $cls->send_sms_auto($data);
-//            return $res ;
-//        }
+
+            $res = $cls->send_sms_auto($data);
+            return $res ;
     }
     public function insert($data)
     {
