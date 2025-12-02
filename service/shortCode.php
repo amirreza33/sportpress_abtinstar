@@ -57,4 +57,10 @@ class shortCode {
     public function mo_start_test_btn (){
         echo "test" ;
     }
+
+    public function home_shortcode (){
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/home.php';
+        return ob_get_clean();
+    }
 }

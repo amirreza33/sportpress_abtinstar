@@ -11,6 +11,7 @@ use AsService\CustomTaxonomy;
 use AsService\mo_Role;
 use AsService\Shortcode;
 
+
 class Init {
 
 	public static function boot(): void {
@@ -42,7 +43,9 @@ class Init {
        // create short codes
         */
 
-        //( new \AsService\shortCode() )->setup("mo_start_test_btn","start_test")->register() ;
+//        ( new \AsService\shortCode() )->setup("mo_start_test_btn","start_test")->register() ;
+
+        ( new \AsService\shortCode() )->setup("home_shortcode","home")->register() ;
 
         /*
          * create taxonomies
