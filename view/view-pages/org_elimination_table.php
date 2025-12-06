@@ -32,6 +32,6 @@ if ($matchId) {
 
 <div class="container mt-4">
     <?= $data["display_notice"] ?? '' ?>
-    <?php $controller->create_elimination_table($data_rounds_real, "single"); ?>
+    <?php var_dump($data_rounds_real['winners_final']); $controller->create_elimination_table($data_rounds_real, "single"); ?>
     <?php $controller->create_elimination_loser_table($data_rounds_real, "single"); ?>
 </div>
