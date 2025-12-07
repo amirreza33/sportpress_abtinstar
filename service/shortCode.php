@@ -63,4 +63,9 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/home.php';
         return ob_get_clean();
     }
+    public function list_of_games_shortcode (){
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/list-of-games.php';
+        return ob_get_clean();
+    }
 }
