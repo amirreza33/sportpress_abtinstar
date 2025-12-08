@@ -488,8 +488,8 @@ class SMS
         $this->insert($data);
 
 
-//            $res = $cls->send_sms_auto($data);
-//            return $res ;
+            $res = $cls->send_sms_auto($data);
+            return $res ;
     }
     public function insert($data)
     {
