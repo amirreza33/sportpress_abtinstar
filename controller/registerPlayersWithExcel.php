@@ -79,10 +79,10 @@ class registerPlayersWithExcel extends controller
         {
 
 
-            $user_login = $user[2];
-            $user_email = $user[7];
-            $user_mobile = $user[3];
-            $national_code = $user[2];
+            $user_login = $user["mobile"];
+            $user_email = $user["email"];
+            $user_mobile = $user["mobile"];
+            $national_code = $user["melicode"];
 
 // بررسی وجود کاربر با ایمیل یا نام کاربری
             $existing_user = false;
@@ -103,7 +103,7 @@ class registerPlayersWithExcel extends controller
 
 
 
-                $this->notice->set_notice('updateusermobile', 'موبایل کاربر با موفقیت به‌روزرسانی شد.', 'success');
+                $this->notice->set_notice('updateusermobile'.$user_id, 'موبایل کاربر با موفقیت به‌روزرسانی شد.', 'success');
 
             } else {
                 // کاربر جدید - ایجاد کاربر
