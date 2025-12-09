@@ -23,7 +23,7 @@ class Excel
         $players = [];
 
 // --- 1) بررسی ستون‌های موردنیاز ---
-        $required_columns = ['نام', 'نام خانوادگی','شماره تلفن','کد ملی','کشور','استان','شهر']; // بر اساس اکسل شما
+        $required_columns = ['نام', 'نام خانوادگی','شماره تلفن','کد ملی','کشور','استان','شهر','ایمیل']; // بر اساس اکسل شما
 
         $firstRow = [];
         foreach ($sheet->getRowIterator() as $i => $row) {
@@ -43,12 +43,33 @@ class Excel
 
                 // اعتبارسنجی هدر
                 foreach ($required_columns as $col) {
+
+                    if(in_array($col, $firstRow)){
+
+                        $index = array_search($col , $firstRow );
+
+                        $cells[$col] = $index ;
+
+
+                        if(isset($cells["نام"]) )$name_index = $cells["نام"] ;
+                        if(isset($cells["نام خانوادگی"]) )$last_name_index = $cells["نام خانوادگی"] ;
+                        if(isset($cells["شماره تلفن"]) )$mobile_index = $cells["شماره تلفن"] ;
+                        if(isset($cells["کد ملی"]) )$melicode_index = $cells["کد ملی"] ;
+                        if(isset($cells["کشور"]) )$country_index = $cells["کشور"] ;
+                        if(isset($cells["استان"]) )$province_index = $cells["استان"] ;
+                        if(isset($cells["شهر"]) )$city_index = $cells["شهر"] ;
+                        if(isset($cells["ایمیل"]) )$email_index = $cells["ایمیل"] ;
+
+                    }
                     if (!in_array($col, $firstRow)) {
                         $errors[] = "ستون «$col» در فایل اکسل وجود ندارد.";
                     }
                 }
+
                 continue;
             }
+
+
 
             // --- 2) پردازش ردیف‌ها ---
             if (empty(array_filter($cells))) {
@@ -59,36 +80,40 @@ class Excel
 //            $player = array_combine($firstRow, $cells);
 
 //            نام
-            if ($validate->is_empty($cells[0])) {
+
+
+
+
+            if ($validate->is_empty($cells[$name_index])) {
                 $errors[] = "ردیف $i : نام نمی‌تواند خالی باشد.";
             }
 
 //            نام خانوادگی
-            if ($validate->is_empty($cells[1])) {
+            if ($validate->is_empty($cells[$last_name_index])) {
                 $errors[] = "ردیف $i : نام خانوادگی خالی است.";
             }
 
 
 // شماره تلفن
-            if ($validate->is_empty($cells[2]))
+            if ($validate->is_empty($cells[$mobile_index]))
             {
                 $errors[] = "ردیف $i :شماره تلفن خالی است.";
             }else {
-                $cells[2] = Helper::normalize_phone($cells[2]);
-                if (!$validate->is_mobile($cells[2])) {
-                    $errors[] = "ردیف $i : شماره موبایل معتبر نیست. ({$cells[2]})";
-                }else if (!$validate->is_phone_unique($cells[2]))
+                $cells[$mobile_index] = Helper::normalize_phone($cells[$mobile_index]);
+                if (!$validate->is_mobile($cells[$mobile_index])) {
+                    $errors[] = "ردیف $i : شماره موبایل معتبر نیست. ({$cells[$mobile_index]})";
+                }else if (!$validate->is_phone_unique($cells[$mobile_index]))
                 {
                     //چک کردن یونیک بودن شماره تلفن
-                    $errors[] = "ردیف $i : شماره موبایل تکراری است. ({$cells[2]})";
+                    $errors[] = "ردیف $i : شماره موبایل تکراری است. ({$cells[$mobile_index]})";
                 }
             }
 
 //            کد ملی
 
-            if (!$validate->is_empty($cells[3]) && !$validate->is_national_code($cells[3]))
+            if (!$validate->is_empty($cells[$melicode_index]) && !$validate->is_national_code($cells[$melicode_index]))
             {
-                $errors[] = "ردیف $i: کد ملی معتبر نیست ({$cells[3]})";
+                $errors[] = "ردیف $i: کد ملی معتبر نیست ({$cells[$melicode_index]})";
             }
 
 //            if ($validate->is_empty($cells[4])) {
@@ -105,14 +130,23 @@ class Excel
 //            }
             //باید جز شهر های مورد نظر باشد
 
-            if ($validate->is_empty($cells[7])) {
-                $cells[7] = 'AmobileNumberB@gmail.com';
-            }else if (!$validate->is_email($cells[7]))
+            if ($validate->is_empty($cells[$email_index])) {
+                $cells[$email_index] = 'A'.$cells[$mobile_index].'B@gmail.com';
+            }else if (!$validate->is_email($cells[$email_index]))
             {
-                $errors[] = "ردیف $i : ایمیل معتبر نیست. ({$cells[7]})";
+                $errors[] = "ردیف $i : ایمیل معتبر نیست. ({$cells[$email_index]})";
             }
 
-            if (empty($errors)) $players[] = $cells;
+            if (empty($errors)) $players[] = array(
+                "name" => $cells[$name_index],
+                "last_name" => $cells[$last_name_index],
+                "mobile" => $cells[$mobile_index],
+                "melicode" => $cells[$melicode_index],
+                "country" => $cells[$melicode_index],
+                "province" => $cells[$province_index],
+                "city" => $cells[$city_index],
+                "email" => $cells[$email_index],
+            );
             else $errorsAll = array_merge($errorsAll, $errors);
         }
 

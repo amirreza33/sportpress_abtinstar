@@ -43,6 +43,19 @@ class registerPlayersWithExcel extends controller
         $this->renderForm();
     }
 
+    public function generateStrongPassword($length = 12) {
+        // کاراکترهای ممکن: حروف کوچک، بزرگ، اعداد و نمادها
+        $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_-+=[]{}|;:,.<>?';
+
+        $password = '';
+        for ($i = 0; $i < $length; $i++) {
+            // انتخاب تصادفی یک کاراکتر
+            $password .= $characters[random_int(0, strlen($characters) - 1)];
+        }
+
+        return $password;
+    }
+
     /**
      * پردازش ثبت نام: validation و ایجاد پست‌ها
      * Open/Closed: می‌توان validation را override کرد.
@@ -64,16 +77,55 @@ class registerPlayersWithExcel extends controller
 
         foreach ($users as $user)
         {
-            $user_id = wp_insert_user([
-                'user_login' => $user[0],
-                'user_pass'  => '123456',
-                'user_email' => $user[7],
-            ]);
-            if (!is_wp_error($user_id)) {
-                $this->notice->set_notice('success', 'کاربران با موفقیت ثبت شدند.', 'success');
-                // ذخیره متاهای کاربر
-                update_user_meta($user_id, 'phone', $user[3]);
-                update_user_meta($user_id, 'national_code', $user[2]);
+
+
+            $user_login = $user["mobile"];
+            $user_email = $user["email"];
+            $user_mobile = $user["mobile"];
+            $national_code = $user["melicode"];
+
+// بررسی وجود کاربر با ایمیل یا نام کاربری
+            $existing_user = false;
+
+// اول با ایمیل چک کنیم
+            if (!empty($user_email) && email_exists($user_email)) {
+                $existing_user = get_user_by('email', $user_email);
+            }
+// اگر با ایمیل پیدا نشد، با نام کاربری چک کنیم
+            elseif (!empty($user_login) && username_exists($user_login)) {
+                $existing_user = get_user_by('login', $user_login);
+            }
+
+            if ($existing_user) {
+                // کاربر موجود است - فقط موبایل را آپدیت می‌کنیم
+                $user_id = $existing_user->ID;
+                update_user_meta($user_id, 'user_mobile', $user_mobile);
+
+
+
+                $this->notice->set_notice('updateusermobile'.$user_id, 'موبایل کاربر با موفقیت به‌روزرسانی شد.', 'success');
+
+            } else {
+                // کاربر جدید - ایجاد کاربر
+                $user_id = wp_insert_user([
+                    'user_login' => $user_login,
+                    'user_pass'  => $this->generateStrongPassword(),
+                    'user_email' => $user_email,
+                    'role'       => 'mo_player',
+                ]);
+
+                if(is_wp_error($user_id)){
+                    foreach ($user_id->errors as $key => $value){
+                        $this->notice->set_notice($key, $value[0], 'error');
+                    }
+                }
+
+                if (!is_wp_error($user_id)) {
+                    $this->notice->set_notice('success', 'کاربر جدید با موفقیت ثبت شد.', 'success');
+                    // ذخیره متاهای کاربر
+                    update_user_meta($user_id, 'user_mobile', $user_mobile);
+                    update_user_meta($user_id, 'national_code', $national_code);
+                }
             }
         }
 
