@@ -1,7 +1,16 @@
+<?php
+
+$controller   = new \App\controller\matchesController();
+$result       =  $controller->get_matches();
+$matches      = $result['matches']['data'];
+$pagination      = $result['matches']['pagination'];
+$users        = $result['users'];
+
+?>
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?>">
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
-<section class="bg-black flex flex-column justify-center items-center !w-[100%]">
+<section class="!bg-black flex flex-column justify-center items-center !w-[100%]">
     <div class="bg-[#222128] [@media(max-width:680px)]:!px-7 flex flex-col-reverse md:flex-row justify-between w-[100%]">
         <div class=" max-w-[1438px] overflow-hidden mx-auto flex flex-col-reverse md:flex-row gap-10 w-full">
 
@@ -42,19 +51,20 @@
     <div class="section-main mt-3">
 
 
-        <div class="hidden md:grid mx-auto sm:w-full gap-5 justify-items-center pt-5
-<!--        [@media(max-width:680px)]:!px-7-->
+        <div class="hidden md:grid mx-auto w-full !space-x-1 justify-items-center pt-5
             grid-cols-2
            max-w-[1200px]
             md:grid-cols-4
             lg:grid-cols-5
-            xl:grid-cols-7
+            xl:grid-cols-8
+
            ">
 
-            <div class="relative w-[120px] sm:w-[150px]" x-data="{open:false}" x-on:click.away="open = false">
+
+            <div class="relative !mx-0 w-[90px] sm:w-[100px]" x-data="{open:false}" x-on:click.away="open = false">
                 <!-- دکمه انتخاب فعلی -->
-                <button @click="open = !open"  class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[50px] !border-2 !rounded-[67px] !border-[#CA0000] hover:!bg-[#CA0000]">
-                    <span>انتخاب کنید...</span>
+                <button @click="open = !open"  class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] hover:!bg-[#CA0000]">
+                    <span>جنسیت</span>
                     <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -67,10 +77,10 @@
                     <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۳</li>
                 </ul>
             </div>
-            <div class="relative w-[120px] sm:w-[150px]" x-data="{open:false}" x-on:click.away="open = false">
+            <div class="relative w-[90px] sm:w-[100px]" x-data="{open:false}" x-on:click.away="open = false">
                 <!-- دکمه انتخاب فعلی -->
-                <button @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[50px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
-                    <span>انتخاب کنید...</span>
+                <button @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
+                    <span>دسته بندی</span>
                     <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -83,12 +93,12 @@
                     <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۳</li>
                 </ul>
             </div>
-
-            <div class="!text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000] bg-[#CA0000]">بیلیارد</div>
-            <div class="!text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">اسنوکر</div>
-            <div class="!text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">پاکت</div>
-            <div class="!text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
-            <div class="!text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
+            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000] bg-[#CA0000]">همه</div>
+            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">بیلیارد</div>
+            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">اسنوکر</div>
+            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">پاکت</div>
+            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
+            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
 
         </div>
 
@@ -223,16 +233,25 @@
             [@media(min-width:1828px)]:grid-cols-4
             [@media(max-width:680px)]:!mx-7
             ">
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
+            <?php foreach ($matches as $match){  ?>
+
+                <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
+                    <div class="!w-[100%] !max-h-[254px] overflow-hidden">
+                        <?php
+                            $default_image = AS_DIR_VIEW_URL . 'assets/images/Screenshot 2025-12-03 161047.png' ;
+
+                            // اگر $match->thumbnail خالی (empty) بود، از تصویر پیش‌فرض استفاده کن.
+                            $image_src = empty( $match->thumbnail ) ? $default_image : $match->thumbnail;
+                        ?>
+                        <img class="!rounded-t-lg !w-full md:!w-[100%]"  src="<?= $image_src ?>" alt="<?= $match->title ?? '' ?>">
+
+                    </div>
+                <div class="flex justify-between items-center mx-auto
             bg-gradient-to-l from-red-700 via-red-800  to-black
             text-white ">
 
                     <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
+                       <?= $match->title ?? '' ?>
                     </h1>
 
                     <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
@@ -241,422 +260,91 @@
                 </div>
 
                 <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
+                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%] ">لیست برنده ها</div>
+                    <?php $i = 1; foreach ($users[$match->ID] as $user){
+                        foreach ($user as $round) {
+                        ?>
+                        <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
+                            <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
+                                <span class="!text-[12px] !font-bold bg-[#eaff00] <?php if ($i == 2){ ?> !bg-[#989898] <?php }elseif ($i==3){ ?> !bg-[#ff9500]<?php } ?> flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1"><?= $i++ ?></span>
+                                <a href="#"> <?= $round['name'] ?></a>
+                            </div>
 
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
+                            <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
+                               <?php if ($i == 2){ ?>  50 میلیون ریال
+                                <?php }elseif ($i == 4 ) $i=3 ?>
+                            </div>
                         </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
+                    <?php } } ?>
                 </div>
                 <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
+                    <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
                 </div>
             </div>
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
-                </div>
-            </div>
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
-                </div>
-            </div>
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
-                </div>
-            </div>
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
-                </div>
-            </div>
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
-                </div>
-            </div>
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
-                </div>
-            </div>
-            <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]" src="<?= AS_DIR_VIEW_URL.'assets/images/Screenshot 2025-12-03 161047.png' ?>" alt="">
-                </div>
-                <div class="flex justify-start items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                        مسابقات اسنوکر آقایان تهران کاپ
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">لیست برنده ها</div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                            50 میلیون ریال
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                    <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                        <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                            <span class="!text-[12px] !font-bold bg-[#eaff00] flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1">1</span>
-                            امیر سرخوش
-                        </div>
-
-                        <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <div class="!text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
-                </div>
-            </div>
+            <?php } ?>
         </div>
 
     </div>
 
+    <?php if ($pagination['total_pages'] > 1): ?>
+        <div  class=" !mt-6 flex justify-center items-center space-x-2 flex-wrap gap-2">
+
+            <!-- دکمه قبلی -->
+            <?php if ($pagination['current_page'] > 1): ?>
+                <a href="<?= add_query_arg('page_num', $pagination['current_page'] - 1) ?>"
+                   class="cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
+                    قبلی
+                </a>
+            <?php else: ?>
+                <span class="cursor-not-allowed !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-gray-700 bg-gray-800">
+                قبلی
+            </span>
+            <?php endif; ?>
+
+            <!-- شماره صفحات -->
+            <?php
+            $total = $pagination['total_pages'];
+            $current = $pagination['current_page'];
+            $range = 2; // تعداد صفحات قبل و بعد از صفحه فعلی
+            $pages = [];
+
+            for ($i = 1; $i <= $total; $i++) {
+                if ($i == 1 || $i == $total || ($i >= $current - $range && $i <= $current + $range)) {
+                    $pages[] = $i;
+                }
+            }
+
+            $last = 0;
+            foreach ($pages as $i):
+                if ($last && $i - $last > 1) {
+                    echo '<span class="cursor-default !text-white w-[40px] flex justify-center items-center h-[35px]">…</span>';
+                }
+                $last = $i;
+                if ($i == $current): ?>
+                    <span class="cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] bg-[#CA0000] font-bold"><?= $i ?></span>
+                <?php else: ?>
+                    <a href="<?= '?page_num=' . $i ?>"
+                       class="page-number cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
+                        <?= $i ?>
+                    </a>
+                <?php endif;
+            endforeach;
+            ?>
+
+            <!-- دکمه بعدی -->
+            <?php if ($pagination['current_page'] < $pagination['total_pages']): ?>
+                <a href="<?= add_query_arg('page_num', $pagination['current_page'] + 1) ?>"
+                   class="cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
+                    بعدی
+                </a>
+            <?php else: ?>
+                <span class="cursor-not-allowed !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-gray-700 bg-gray-800">
+                بعدی
+            </span>
+            <?php endif; ?>
+
+        </div>
+    <?php endif; ?>
+
 </section>
+

@@ -20,6 +20,12 @@ class Init {
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_match', 'مسابقه', 'توضیحات مسابقه',false )
+            ->with_taxonomies([
+                'gender' => 'جنسیت',               // Slug: gender, Label: جنسیت
+                'competition_type' => 'نوع مسابقه', // Slug: competition_type, Label: نوع مسابقه
+                // می‌توانید هر تعداد دیگری هم اضافه کنید:
+                // 'location' => 'مکان برگزاری',
+            ])
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_team', 'تیم', 'توضیحات تیم',false )

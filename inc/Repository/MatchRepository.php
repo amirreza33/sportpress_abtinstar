@@ -1,0 +1,80 @@
+<?php
+
+namespace App\inc\Repository;
+
+class MatchRepository
+{
+    private string $postType;
+    private string $statusKey;
+
+    public function __construct(
+        string $postType = 'mo_match',
+        string $statusKey = 'mo_match_status'
+    ) {
+        $this->postType = $postType;
+        $this->statusKey = $statusKey;
+    }
+
+    /**
+     * دریافت پست‌های پایان‌یافته به همراه پیجینیشن
+     *
+     * @return array{
+     *     data: array<object>,
+     *     pagination: array{current_page:int, total_pages:int, per_page:int}
+     * }
+     */
+    public function getFinishedMatches(
+        int $page = 1,
+        int $perPage = 10,
+        string $imageSize = 'full'
+    ): array {
+
+        $args = [
+            'post_type'      => $this->postType,
+            'posts_per_page' => $perPage,
+            'paged'          => $page,
+            'post_status'    => 'publish',
+            'fields'         => 'ids',
+            'meta_query'     => [
+                [
+                    'key'   => $this->statusKey,
+                    'value' => 'end_match',
+                ]
+            ]
+        ];
+
+        $query = new \WP_Query($args);
+        $post_ids = $query->posts;
+
+        $data = [];
+
+        foreach ($post_ids as $post_id) {
+
+            $thumbnail_url = '';
+
+            if (has_post_thumbnail($post_id)) {
+                $thumb_id    = get_post_thumbnail_id($post_id);
+                $thumb_array = wp_get_attachment_image_src($thumb_id, $imageSize);
+
+                if ($thumb_array && is_array($thumb_array)) {
+                    $thumbnail_url = $thumb_array[0];
+                }
+            }
+
+            $data[] = (object)[
+                'ID'        => $post_id,
+                'title'     => get_the_title($post_id),
+                'thumbnail' => $thumbnail_url,
+            ];
+        }
+
+        return [
+            'data' => $data,
+            'pagination' => [
+                'current_page' => $page,
+                'total_pages'  => (int) $query->max_num_pages,
+                'per_page'     => $perPage,
+            ]
+        ];
+    }
+}
