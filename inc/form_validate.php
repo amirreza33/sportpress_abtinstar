@@ -102,7 +102,7 @@ class form_validate
         $query = $wpdb->prepare(
             "SELECT user_id FROM {$wpdb->usermeta} 
          WHERE meta_key = %s AND meta_value = %s",
-            'phone',
+            'user_mobile',
             $phone
         );
 

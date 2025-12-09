@@ -106,7 +106,7 @@ class Excel
             //باید جز شهر های مورد نظر باشد
 
             if ($validate->is_empty($cells[7])) {
-                $cells[7] = 'AmobileNumberB@gmail.com';
+                $cells[7] = 'A'.$cells[2].'B@gmail.com';
             }else if (!$validate->is_email($cells[7]))
             {
                 $errors[] = "ردیف $i : ایمیل معتبر نیست. ({$cells[7]})";
