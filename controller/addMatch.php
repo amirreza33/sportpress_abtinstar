@@ -38,6 +38,7 @@ class addMatch extends dashboard
 
         $gameSchedule = $this->mapMatchIdsWithStatusAndLinks($ids);
 
+        $terms = $this->get_terms();
         $this->render_view("add_match", [
             "display_user_name" => $this->user->get_current_user_display_name(),
             "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
@@ -46,8 +47,16 @@ class addMatch extends dashboard
             "formData" => $this->formData, // ارسال داده‌های فرم به ویو
             "matches" => $userMatchesData['matches'],
             "pagination" => $userMatchesData['pagination'],
-            "gameSchedule" => $gameSchedule
+            "gameSchedule" => $gameSchedule,
+            'terms'     => $terms
         ]);
+    }
+
+    public function get_terms()
+    {
+        $taxonomies = ['gender', 'competition_type'];
+        $terms = $this->matchModel->get_terms($taxonomies);
+        return $terms;
     }
 
     public function mapMatchIdsWithStatusAndLinks($ids)
@@ -110,6 +119,8 @@ class addMatch extends dashboard
             'competition_cost' => isset($this->inputs['competition_cost']) ? intval($this->inputs['competition_cost']) : 0,
             'participants_count' => isset($this->inputs['participants_count']) ? intval($this->inputs['participants_count']) : 2,
             'framesPerGame' => isset($this->inputs['framesPerGame']) ? intval($this->inputs['framesPerGame']) : 2,
+            'competition_category' => isset($this->inputs['competition_category']) ? intval($this->inputs['competition_category']) : 2,
+            'gender' => isset($this->inputs['gender']) ? intval($this->inputs['gender']) : 0,
 
         ];
 
@@ -145,6 +156,23 @@ class addMatch extends dashboard
     public function is_match_after_create_table($match_id){
         return $this->matchModel->is_match_after_table_created($match_id) ;
     }
+
+
+    public function is_term_id_exists(array $tax_array,$key, int $id_to_check): bool
+    {
+        if (!isset($tax_array[$key]) || !is_array($tax_array[$key])) {
+            return false;
+        }
+
+        foreach ($tax_array[$key] as $item) {
+            if (isset($item['id']) && $item['id'] === $id_to_check) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * اعتبارسنجی داده‌های فرم مسابقه
      * @param array $inputs
@@ -157,6 +185,16 @@ class addMatch extends dashboard
         // نام مسابقه الزامی
         if (empty($inputs['competition_name'])) {
             $errors[] = 'نام مسابقه الزامی است.';
+        }
+
+        // سرداور: باید یک ID معتبر از داورها باشد
+        $terms = $this->get_terms();
+        if (!$this->is_term_id_exists($terms,'gender',$inputs['gender'])) {
+            $errors[] = 'جنسیت انتخاب شده معتبر نیست.';
+        }
+
+        if (!$this->is_term_id_exists($terms,'competition_type',$inputs['competition_category'])) {
+            $errors[] = 'نوع مسابقه انتخاب شده معتبر نیست.';
         }
 
         // سرداور: باید یک ID معتبر از داورها باشد
@@ -232,6 +270,11 @@ class addMatch extends dashboard
         update_post_meta($post_id, 'knockout_table_type', $inputs['knockout_table_type']);
         update_post_meta($post_id, 'framesPerGame', $inputs['framesPerGame']);
         //update_post_meta($post_id, 'double_final_mode', $inputs['double_final_mode']);
+
+// اختصاص دادن ترم‌ها به پست
+        var_dump($inputs);
+        wp_set_post_terms($post_id, $inputs['gender'], 'gender');
+        wp_set_post_terms($post_id, $inputs['competition_category'], 'competition_type');
 
         $this->notice->set_notice('add_match_success', 'مسابقه با موفقیت ثبت شد.', 'success');
     }

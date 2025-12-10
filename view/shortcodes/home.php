@@ -2,10 +2,15 @@
 
 $controller   = new \App\controller\matchesController();
 $result       =  $controller->get_matches();
-$matches      = $result['matches']['data'];
+$matches      = $result['matches']['data'] ?? [];
 $pagination      = $result['matches']['pagination'];
 $users        = $result['users'];
-
+$selected_category = 'all';
+$selected_gender = '';
+$selected_competition_type = '';
+if (isset($result['formData']['category'])) $selected_category = $result['formData']['category'];
+if (isset($result['formData']['gender'])) $selected_gender = $result['formData']['gender'];
+if (isset($result['formData']['competition_type'])) $selected_competition_type = $result['formData']['competition_type'];
 ?>
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?>">
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -51,56 +56,107 @@ $users        = $result['users'];
     <div class="section-main mt-3">
 
 
+        <form>
         <div class="hidden md:grid mx-auto w-full !space-x-1 justify-items-center pt-5
             grid-cols-2
+            gap-7
            max-w-[1200px]
             md:grid-cols-4
             lg:grid-cols-5
-            xl:grid-cols-8
+            xl:grid-cols-9
 
-           ">
+           " x-data="{selectedCategory: '<?= $selected_category ?>'}">
 
+                <div class="relative !mx-0 w-[90px] sm:w-[100px]" x-data="{open:false, selected: '<?= $selected_gender ?>' , selectedName: '<?= $result['selectedGender'] ?>'}" x-on:click.away="open = false"
+                >
+                    <!-- دکمه انتخاب فعلی -->
+                    <div @click="open = !open"  class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] hover:!bg-[#CA0000]">
+                        <span x-text="selectedName || 'جنسیت'"></span>
+                        <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <!-- لیست گزینه‌ها -->
+                    <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
+                        <?php if (isset($result['terms']['gender'])) { ?>
+                            <li data-id="" :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'جنسیت'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
+                            <?php foreach ($result['terms']['gender'] as $term) { ?>
+                            <li  data-id="<?= $term['id'] ?>" :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center"><?= $term['name'] ?? '' ?></li>
+                            <?php } } ?>
+                    </ul>
+                    <!-- input مخفی برای ارسال به سرور -->
+                    <input type="hidden" name="gender" :value="selected">
+                </div>
+                <div class="relative w-[90px] sm:w-[100px]" x-data="{open:false, selected: '<?= $selected_competition_type ?>', selectedName: '<?= $result['selectedCompetitionType'] ?>'}" x-on:click.away="open = false">
+                    <!-- دکمه انتخاب فعلی -->
+                    <div @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
+                       <span x-text="selectedName || 'نوع مسابقه'"></span>
+                        <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
 
-            <div class="relative !mx-0 w-[90px] sm:w-[100px]" x-data="{open:false}" x-on:click.away="open = false">
-                <!-- دکمه انتخاب فعلی -->
-                <button @click="open = !open"  class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] hover:!bg-[#CA0000]">
-                    <span>جنسیت</span>
-                    <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
+                    <!-- لیست گزینه‌ها -->
+                    <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
+                        <?php if (isset($result['terms']['competition_type'])) { ?>
+                            <li :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'نوع مسابقه'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
 
-                <!-- لیست گزینه‌ها -->
-                <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
-                    <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۱</li>
-                    <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۲</li>
-                    <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۳</li>
-                </ul>
+                            <?php foreach ($result['terms']['competition_type'] as $term) { ?>
+                            <li :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center text-[14px]"><?php echo $term['name'] ?? ''?></li>
+                        <?php } } ?>
+                    </ul>
+                    <input type="hidden" name="competition_type" :value="selected">
+                </div>
+
+            <?php foreach ($result['match_types'] as $key=>$type){  ?>
+                    <div @click="selectedCategory = '<?= $key ?>'"
+                         :class="selectedCategory === '<?= $key ?>' ? 'bg-[#ca0000]' : ''" class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]"><?= $type ?></div>
+
+                <?php }?>
+                <input type="hidden" name="category" :value="selectedCategory">
+               <button class="!bg-[#CA0000] cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]" name="apply-filter" type="submit">اعمال فیلتر</button>
             </div>
-            <div class="relative w-[90px] sm:w-[100px]" x-data="{open:false}" x-on:click.away="open = false">
-                <!-- دکمه انتخاب فعلی -->
-                <button @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
-                    <span>دسته بندی</span>
-                    <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
+        </form>
 
-                <!-- لیست گزینه‌ها -->
-                <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
-                    <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۱</li>
-                    <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۲</li>
-                    <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۳</li>
-                </ul>
-            </div>
-            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000] bg-[#CA0000]">همه</div>
-            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">بیلیارد</div>
-            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">اسنوکر</div>
-            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">پاکت</div>
-            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
-            <div class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
+        <!-- jQuery آخرین نسخه -->
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 
-        </div>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+        <script>
+
+            $(document).ready(function() {
+                // وقتی دکمه با name apply-filter کلیک شد
+                $('button[name="apply-filter"]').on('click', function(e) {
+                    e.preventDefault(); // جلوی submit شدن فرم و رفرش صفحه
+
+                    // گرفتن مقادیر فیلترها
+                    const gender = $('input[name="gender"]').val();
+                    const competitionType = $('input[name="competition_type"]').val();
+                    const category = $('input[name="category"]').val();
+
+                    // نمونه AJAX به سرور
+                    $.ajax({
+                        url: '<?= admin_url("admin-ajax.php") ?>', // آدرس سرور
+                        type: 'POST',
+                        data: {
+                            action: 'get_matches',
+                            gender: gender,
+                            competition_type: competitionType,
+                            category: category
+                        },
+                        success: function(response) {
+                            console.log('نتایج برگشتی:', response);
+                            // اینجا میتونی نتایج رو تو صفحه نمایش بدی
+                        },
+                        error: function(err) {
+                            console.error('خطا در ارسال:', err);
+                        }
+                    });
+                });
+            });
+        </script>
+
 
         <div x-data="{open:false}"
              x-effect="document.body.style.overflow = open ? 'hidden' : 'auto'"
@@ -109,7 +165,7 @@ $users        = $result['users'];
             <!-- دکمه همبرگری -->
             <button
                     @click="open = true"
-                    class="md:hidden flex items-center justify-center rounded-lg border-[#CA0000] z-[9999] relative flex justify-center items-center !bg-black !border-2 !text-white !border-[#CA0000]">
+                    class="md:hidden flex items-center justify-center rounded-lg border-[#CA0000] z-[9999] relative flex justify-center items-center !bg-black !border-2 !text-white !border-[#CA0000] px-3">
                 ☰
             </button>
 
@@ -141,79 +197,62 @@ $users        = $result['users'];
                             class="border-[#CA0000] z-[9999] relative flex justify-center items-center !bg-black !border-2 !text-white !border-[#CA0000]">
                         ✕
                     </button>
-
+                    <form action="" method="post">
                     <!-- گرید آیتم‌ها -->
                     <div class="grid mx-auto sm:w-full gap-5 justify-items-center pt-5
                 grid-cols-1
-                ">
+                " x-data="{selectedCategory: '<?= $selected_category ?>'}">
 
-                        <!-- آیتم ۱ -->
-                        <div class="relative w-[150px]" x-data="{open:false}" x-on:click.away="open = false">
+                                <div class="relative !mx-0 w-[120px] sm:w-[150px]" x-data="{open:false, selected: '<?= $selected_gender ?>' , selectedName: '<?= $result['selectedGender'] ?>'}" x-on:click.away="open = false"
+                                >
+                                    <!-- دکمه انتخاب فعلی -->
+                                    <div @click="open = !open"  class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] hover:!bg-[#CA0000]">
+                                        <span x-text="selectedName || 'جنسیت'"></span>
+                                        <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </div>
+                                    <!-- لیست گزینه‌ها -->
+                                    <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
+                                        <?php if (isset($result['terms']['gender'])) { ?>
+                                            <li data-id="" :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'جنسیت'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
+                                            <?php foreach ($result['terms']['gender'] as $term) { ?>
+                                                <li  data-id="<?= $term['id'] ?>" :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center"><?= $term['name'] ?? '' ?></li>
+                                            <?php } } ?>
+                                    </ul>
+                                    <!-- input مخفی برای ارسال به سرور -->
+                                    <input type="hidden" name="gender" :value="selected">
+                                </div>
+                                <div class="relative w-[120px] sm:w-[150px]" x-data="{open:false, selected: '<?= $selected_competition_type ?>', selectedName: '<?= $result['selectedCompetitionType'] ?>'}" x-on:click.away="open = false">
+                                    <!-- دکمه انتخاب فعلی -->
+                                    <div @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
+                                        <span x-text="selectedName || 'نوع مسابقه'"></span>
+                                        <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </div>
 
-                            <button @click="open = !open"
-                                    class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[150px]
-                                   flex justify-center items-center h-[50px] !border-2 !rounded-[67px]
-                                   !border-[#CA0000] hover:!bg-[#CA0000]">
-                                <span>انتخاب کنید...</span>
-                                <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300"
-                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                                          d="M19 9l-7 7-7-7"/>
-                                </svg>
-                            </button>
+                                    <!-- لیست گزینه‌ها -->
+                                    <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
+                                        <?php if (isset($result['terms']['competition_type'])) { ?>
+                                            <li :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'نوع مسابقه'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
 
-                            <ul x-show="open"
-                                x-transition:enter="transition duration-200 ease-out"
-                                x-transition:enter-start="opacity-0 -translate-y-2"
-                                x-transition:enter-end="opacity-100 translate-y-0"
-                                x-transition:leave="transition duration-150 ease-in"
-                                x-transition:leave-start="opacity-100 translate-y-0"
-                                x-transition:leave-end="opacity-0 -translate-y-2"
-                                class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000]
-                               rounded-lg z-10">
-                                <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۱</li>
-                                <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۲</li>
-                                <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۳</li>
-                            </ul>
-                        </div>
+                                            <?php foreach ($result['terms']['competition_type'] as $term) { ?>
+                                                <li :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-[13px] !text-center"><?php echo $term['name'] ?? ''?></li>
+                                            <?php } } ?>
+                                    </ul>
+                                    <input type="hidden" name="competition_type" :value="selected">
+                                </div>
 
-                        <!-- آیتم ۲ -->
-                        <div class="relative w-[150px]" x-data="{open:false}" x-on:click.away="open = false">
+                                <?php foreach ($result['match_types'] as $key=>$type){  ?>
+                                    <div @click="selectedCategory = '<?= $key ?>'"
+                                         :class="selectedCategory === '<?= $key ?>' ? 'bg-[#ca0000]' : ''" class="cursor-pointer !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]"><?= $type ?></div>
 
-                            <button @click="open = !open"
-                                    class="text-[13px] sm:text-[14px] !text-center !text-white w-[150px]
-                                   flex justify-center items-center h-[50px] !border-2 !rounded-[67px]
-                                   !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
-                                <span>انتخاب کنید...</span>
-                                <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300"
-                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                                          d="M19 9l-7 7-7-7"/>
-                                </svg>
-                            </button>
-
-                            <ul x-show="open"
-                                x-transition:enter="transition duration-200 ease-out"
-                                x-transition:enter-start="opacity-0 -translate-y-2"
-                                x-transition:enter-end="opacity-100 translate-y-0"
-                                x-transition:leave="transition duration-150 ease-in"
-                                x-transition:leave-start="opacity-100 translate-y-0"
-                                x-transition:leave-end="opacity-0 -translate-y-2"
-                                class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000]
-                               rounded-lg z-10">
-                                <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۱</li>
-                                <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۲</li>
-                                <li class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center">گزینه ۳</li>
-                            </ul>
-                        </div>
-
-                        <!-- آیتم‌های ثابت -->
-                        <div class="!text-white w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000] bg-[#CA0000]">بیلیارد</div>
-                        <div class="!text-white w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">اسنوکر</div>
-                        <div class="!text-white w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">پاکت</div>
-                        <div class="!text-white w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
-                        <div class="!text-white w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[67px] !border-[#CA0000]">هیبال</div>
-
+                                <?php }?>
+                                <input type="hidden" name="category" :value="selectedCategory">
+                                <button class="!bg-[#CA0000] cursor-pointer !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]" name="apply-filter" type="submit">اعمال فیلتر</button>
+                            </div>
+                        </form>
                     </div>
 
                 </div>

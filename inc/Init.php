@@ -83,7 +83,7 @@ class Init {
 		\AsInc\Router::boot();
 
 
-	}
+    }
 
 
 

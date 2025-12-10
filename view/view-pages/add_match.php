@@ -27,6 +27,36 @@ $referees = $data["referees"] ;
                                 <input type="text" class="form-control" id="competitionName" name="competition_name" placeholder="نام مسابقه را وارد کنید" required
                                        value="<?php echo isset($data['formData']['competition_name']) ? htmlspecialchars($data['formData']['competition_name']) : ''; ?>">
                             </div>
+                            <!-- نوع مسابقه -->
+                            <div class="col-md-4">
+                                <label for="competitionCategorySelect" class="form-label">نوع مسابقه</label>
+                                <select class="form-control select2" id="competitionCategorySelect" name="competition_category" required>
+                                    <option value="">انتخاب نوع مسابقه...</option>
+                                    <?php foreach ($data['terms']['competition_type'] as  $term): ?>
+                                        <option value="<?php echo esc_attr($term['id']); ?>"
+                                            <?php echo (isset($data['formData']['competition_category']) && $data['formData']['competition_category'] == $term['name']) ? 'selected' : ''; ?>
+                                        >
+                                            <?php echo esc_html($term['name']); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <!-- جنسیت -->
+                            <div class="col-md-4">
+                                <label for="genderSelect" class="form-label">انتخاب جنسیت</label>
+                                <select class="form-control select2" id="genderSelect" name="gender" required>
+                                    <option value="">انتخاب جنسیت...</option>
+                                    <?php foreach ($data['terms']['gender'] as  $term): ?>
+                                        <option value="<?php echo esc_attr($term['id']); ?>"
+                                            <?php echo (isset($data['formData']['gender']) && $data['formData']['gender'] == $term['name']) ? 'selected' : ''; ?>>
+                                            <?php echo esc_html($term['name']); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-3">
                             <!-- سرداور -->
                             <div class="col-md-4">
                                 <label for="refereeSelect" class="form-label">سرداور کیست</label>
@@ -51,15 +81,15 @@ $referees = $data["referees"] ;
                                     <option value="pocket" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'pocket') ? 'selected' : ''; ?>>پاکت</option>
                                 </select>
                             </div>
-                        </div>
 
-                        <div class="row g-3 mt-3">
                             <!-- هزینه شرکت در مسابقه -->
                             <div class="col-md-4">
                                 <label for="competitionCost" class="form-label">هزینه شرکت در مسابقه (تومان)</label>
                                 <input type="number" class="form-control" id="competitionCost" name="competition_cost" min="0" placeholder="هزینه به تومان" required
                                        value="<?php echo isset($data['formData']['competition_cost']) ? intval($data['formData']['competition_cost']) : '0'; ?>">
                             </div>
+                        </div>
+                        <div class="row g-3 mt-3">
                             <div class="col-md-4">
                                 <label for="knockout_table_type" class="form-label">نوع جدول حذفی</label>
                                 <select class="form-control" id="knockout_table_type" name="knockout_table_type" required>

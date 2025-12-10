@@ -12,26 +12,74 @@ class matchesController
 {
 
     protected $repo;
+    protected $matchModel;
     public function __construct()
     {
         $this->repo = new MatchRepository();
+        $this->matchModel = new mo_match();
     }
-    public function get_matches()
+
+    public function get_terms()
     {
+        $taxonomies = ['gender', 'competition_type'];
+        $terms = $this->matchModel->get_terms($taxonomies);
+        return $terms;
+    }
+    public function get_matches($filter = [])
+    {
+        $formData = [];
+        if (!empty($filter))
+        {
+            $formData = $_POST;
+        }
 
         $current_page = isset($_GET['page_num']) ? max(1, intval($_GET['page_num'])) : 1;
 // تعداد آیتم‌ها در هر صفحه
         $per_page = 10;
-        $matches = $this->repo->getFinishedMatches($current_page,$per_page);
+        $matches = $this->repo->getFinishedMatches($formData,$current_page,$per_page);
         $data['matches'] = $matches;;
         $match_ids = array_column($matches['data'], 'ID');
         $repo    = new round1MatchesModel();
-        $matches = $repo->getMatchesLast7ByTime($match_ids);
-        $users = $this->groupAndFilterUniquePlayers($matches);
+        $users   = [];
+        if (!empty($match_ids))
+        {
+            $matches = $repo->getMatchesLast7ByTime($match_ids);
+            $users = $this->groupAndFilterUniquePlayers($matches);
+        }
+        $data['terms'] = $this->get_terms();
 
-        $data['users'] = $users;
+        $data['users']    = $users;
+        $data['formData'] = $formData;
+
+        $data['match_types'] = [
+            'all' => 'همه',
+            'sportSnooker' => 'اسنوکر',
+            'sportFoosball' => 'فوتبال دستی',
+            'sportHibal' => 'هیبال',
+            'pocket' => 'پاکت',
+        ];
+
+        $data['selectedGender']          = $this->get_term_name($formData,$data,'gender');
+        $data['selectedCompetitionType'] = $this->get_term_name($formData,$data,'competition_type');
+
+
 //        $matches = $this->get_users($matches);
         return $data;
+    }
+
+    public function get_term_name($formData,$data,$key)
+    {
+        if (isset($formData[$key]) && isset($data['terms'][$key]))
+        {
+            foreach ($data['terms'][$key] as $term)
+            {
+                if ($term['id'] == $formData[$key])
+                {
+                    return $term['name'];
+                }
+            }
+        }
+        return '';
     }
 
     public function get_users($ids)
@@ -71,7 +119,6 @@ class matchesController
             $grouped_items[(string)$match->match_id][(string)$match->round_number][] = $playerId;
 
         }
-        var_dump($grouped_items);
 
         // 2. فاز فیلتر تکراری‌ها و ساخت آرایه نهایی
         foreach ($grouped_items as $match_id => $rounds) {

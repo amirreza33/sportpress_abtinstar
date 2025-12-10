@@ -236,4 +236,17 @@ class mo_match extends model
 
         return $matches_data;
     }
+
+    public function get_terms($taxonomies)
+    {
+        $terms = get_terms([
+            'taxonomy'   => $taxonomies,
+            'hide_empty' => false,
+        ]);
+
+        if (!is_wp_error($terms)) {
+            $terms = Helper::sort_terms($terms,$taxonomies);
+        }
+        return $terms;
+    }
 }

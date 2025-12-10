@@ -24,6 +24,7 @@ class MatchRepository
      * }
      */
     public function getFinishedMatches(
+        array $filter = [],
         int $page = 1,
         int $perPage = 10,
         string $imageSize = 'full'
@@ -42,9 +43,36 @@ class MatchRepository
                 ]
             ]
         ];
+        // اگر category در فیلتر بود، آن را با competition_type مقایسه کن .اگر هم مقدارش all بود ک فیلتر لازم نداره.
+        if (isset($filter['category']) && !empty($filter['category']) && $filter['category'] != 'all')
+        {
+            $args['meta_query'][] = [
+                'key'   => 'competition_type',
+                'value' => $filter['category'],
+            ];
+        }
+
+        if (!empty($filter['gender'])) {
+            $args['tax_query'][] = [
+                'taxonomy' => 'gender', // نام taxonomy که term ها در آن هستند
+                'field'    => 'id',              // یا 'term_id' اگر id داری
+                'terms'    => $filter['gender'],     // می‌تونه آرایه یا یک مقدار باشه
+                'operator' => 'IN',                // یا 'AND' بسته به نیاز
+            ];
+        }
+
+        if (!empty($filter['competition_type'])) {
+            $args['tax_query'][] = [
+                'taxonomy' => 'competition_type', // نام taxonomy که term ها در آن هستند
+                'field'    => 'id',              // یا 'term_id' اگر id داری
+                'terms'    => $filter['competition_type'],     // می‌تونه آرایه یا یک مقدار باشه
+                'operator' => 'IN',                // یا 'AND' بسته به نیاز
+            ];
+        }
 
         $query = new \WP_Query($args);
         $post_ids = $query->posts;
+//        var_dump($post_ids);
 
         $data = [];
 
@@ -67,6 +95,7 @@ class MatchRepository
                 'thumbnail' => $thumbnail_url,
             ];
         }
+//        var_dump($data);
 
         return [
             'data' => $data,
