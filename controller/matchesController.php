@@ -27,13 +27,15 @@ class matchesController
     }
     public function get_matches($filter = [])
     {
-        $formData = [];
+        $formData = $_POST;
+        $current_page = 1;
         if (!empty($filter))
         {
             $formData = $_POST;
+            $current_page = isset($filter['page_num']) ? max(1, intval($filter['page_num'])) : 1;
         }
+        $data['current_page'] = $current_page;
 
-        $current_page = isset($_GET['page_num']) ? max(1, intval($_GET['page_num'])) : 1;
 // تعداد آیتم‌ها در هر صفحه
         $per_page = 10;
         $matches = $this->repo->getFinishedMatches($formData,$current_page,$per_page);
