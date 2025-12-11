@@ -95,7 +95,7 @@ class MatchRepository
                 'thumbnail' => $thumbnail_url,
             ];
         }
-//        var_dump($data);
+
 
         return [
             'data' => $data,

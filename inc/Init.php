@@ -16,6 +16,7 @@ class Init {
 
 	public static function boot(): void {
 
+
         ( new \AsService\PostType )->setup( 'mo_r_match_user', 'ثبت نام در مسابقه', 'ثبت نام مسابقه',false )
             ->register();
 

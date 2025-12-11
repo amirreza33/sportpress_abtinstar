@@ -224,27 +224,6 @@ class round1MatchesModel extends crud
 //
         global $wpdb;
         $table = $this->table_name;
-//
-//        $matches = [];
-//
-//        foreach ($match_ids as $match_id) {
-//
-//            // گرفتن ۷ رکورد آخر بر اساس created_at
-//            $query = $wpdb->prepare("
-//            SELECT *
-//            FROM {$table}
-//            WHERE match_id = %d
-//            ORDER BY round_number DESC
-//            LIMIT 7
-//        ", $match_id);
-//
-//            $results = $wpdb->get_results($query);
-//
-//            // اضافه کردن به آرایه نهایی
-//            $matches = array_merge($matches, $results);
-//        }
-//
-//        return $matches;
         // اگر match_ids خالی نباشه
         if (!empty($match_ids)) {
 
@@ -253,11 +232,11 @@ class round1MatchesModel extends crud
 
             // آماده کردن کوئری
             $query = $wpdb->prepare("
-        SELECT *
-        FROM {$table}
-        WHERE match_id IN ($placeholders)
-        ORDER BY match_id, round_number DESC
-    ", ...$match_ids);
+            SELECT *
+            FROM {$table}
+            WHERE match_id IN ($placeholders)
+            ORDER BY match_id, round_number DESC
+          ", ...$match_ids);
 
             // گرفتن نتایج
             $matches = $wpdb->get_results($query);
@@ -276,6 +255,7 @@ class round1MatchesModel extends crud
 
             $matches = $final_results;
         }
+
         return $matches;
     }
 

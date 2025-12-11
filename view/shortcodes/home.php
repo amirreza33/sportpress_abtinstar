@@ -278,8 +278,8 @@ if (isset($result['formData']['competition_type']))
 
                 <div class="mx-2 mt-3 w-[100%]">
                     <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%] ">لیست برنده ها</div>
-                    <div class="!h-[158px]" id="playersContainer-<?= $match->ID ?? '' ?>">
-                        <?php $i = 1; foreach ($users[$match->ID] as $user){
+                    <div class="!h-[158px] !text-white" id="playersContainer-<?= $match->ID ?? '' ?>">
+                        <?php  $i = 1; foreach ($users[$match->ID] as $user){
                             foreach ($user as $round) {
                             ?>
                             <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
@@ -485,12 +485,6 @@ if (isset($result['formData']['competition_type']))
 `;
 
                     `</div>
-
-<!--                                    <div class="flex justify-center items-center mt-3">-->
-<!--                                        <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">-->
-<!--                                            مشاهده بیشتر-->
-<!--                                        </div>-->
-<!--                                    </div>-->
                                 </div>
                             `;
 
@@ -500,7 +494,7 @@ if (isset($result['formData']['competition_type']))
                     let i = 1;
                     let itemsObj = users[match.ID ?? ''] ?? {};
                     let items = Object.values(itemsObj).flat().reverse();
-                    if (items.length >= 2) {
+                    if (items.length > 3) {
                         let lastIndex = items.length - 1;
                         let temp = items[lastIndex];
                         items[lastIndex] = items[lastIndex - 1];

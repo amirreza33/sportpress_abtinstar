@@ -37,8 +37,9 @@ class matchesController
         $data['current_page'] = $current_page;
 
 // تعداد آیتم‌ها در هر صفحه
-        $per_page = 10;
+        $per_page = 12;
         $matches = $this->repo->getFinishedMatches($formData,$current_page,$per_page);
+
         $data['matches'] = $matches;;
         $match_ids = array_column($matches['data'], 'ID');
         $repo    = new round1MatchesModel();
@@ -112,42 +113,85 @@ class matchesController
         $grouped_items = [];
         $unique_player_ids = []; // استفاده از کلیدهای آرایه به جای in_array (بسیار سریع‌تر)
         $final_result = [];
+        $match_types = [];
 
+        $r = [];
         // 1. فاز گروه‌بندی اولیه (مشابه بخش اول کد شما)
         // گروه‌بندی بر اساس match_id و round_number
         foreach ($matches as $match) {
-            // اطمینان از اینکه player_id یک string/int معتبر است
             $playerId = (string)$match->player_id;
-            $grouped_items[(string)$match->match_id][(string)$match->round_number][] = $playerId;
-
+            $grouped_items[(string)$match->match_id][(string)$match->round_number][$match->table_type][] = $playerId;
+            if (!is_null($match->match_type)) $match_types[$match->match_id] = $match->match_type;
         }
 
         // 2. فاز فیلتر تکراری‌ها و ساخت آرایه نهایی
         foreach ($grouped_items as $match_id => $rounds) {
+            $unique_player_ids = [];//
             // **مرتب‌سازی موقت راندها:** این کار تضمین می‌کند که بازیکنان تکراری ابتدا در راندهای بالاتر (کلیدهای بزرگتر) چک شوند.
             // این یک مرحله اضافی است که فیلترینگ بازیکنان را دقیق‌تر می‌کند.
             krsort($rounds);
+            $number = 0;
+
             foreach ($rounds as $round_number => $player_ids) {
 
                 // فیلتر کردن player_id ها در این گروه
-                foreach ($player_ids as $player_id) {
+                foreach ($player_ids as $type=>$ids) {
 
-                    // چک کردن سریع با استفاده از isset به جای in_array
-                    if (!isset($unique_player_ids[$player_id])) {
-                        // اگر بازیکن قبلاً در هیچ جای دیگری از نتایج ثبت نشده باشد
-                        $name = $user->get_player_name('ddd',$player_id);
-                        $item = [
-                            'player_id' => $player_id,
-                            'name'      => $name
-                        ];
-                        $final_result[$match_id][$round_number][] = $item;
+                    foreach ($ids as $player_id)
+                    {
+                        // چک کردن سریع با استفاده از isset به جای in_array
+                        if ($type == 'loser' || !isset($unique_player_ids[$player_id])) {
+                            // ثبت بازیکن در لیست بازیکنان مشاهده شده
+                             $unique_player_ids[$player_id] = true;
+                            // اگر بازیکن قبلاً در هیچ جای دیگری از نتایج ثبت نشده باشد
+                            $name = $user->get_player_name('ddd', $player_id);
+                            if ($name == 'نامشخص')
+                            {
+                                continue ;
+                            }
 
+                            $item = [
+                                'player_id' => $player_id,
+                                'name'      => $name
+                            ];
 
-                        // ثبت بازیکن در لیست بازیکنان مشاهده شده
-                        $unique_player_ids[$player_id] = true;
+                            if (isset($match_types[$match_id]))
+                            {
+                                if ($match_types[$match_id] == 'Knockout' && $number <= 3)
+                                {
+                                    $final_result[$match_id][$round_number][] = $item;
+                                    $number++;
+                                }
+                                if ($match_types[$match_id] == 'Knockout' && $number >= 4)
+                                {
+                                    break 2;
+                                }
+                                if ($match_types[$match_id] == 'doubleElimination')
+                                {
+                                    if ($number == 0 && $type == 'winner')
+                                    {
+                                        $final_result[$match_id][$round_number][] = $item;
+                                        $number++;
+                                    }
+                                    else if ($number == 1 && $type == 'loser')
+                                    {
+                                        $final_result[$match_id][$round_number][] = $item;
+                                        $number++;
+                                    }
+                                    if ($number >=3 )
+                                    {
+                                        break 2;
+                                    }
+                                }
+
+                            }
+
+                        }
+
                     }
                 }
             }
+
         }
 
         return $final_result;
