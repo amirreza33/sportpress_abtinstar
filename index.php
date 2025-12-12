@@ -30,6 +30,7 @@ define( 'AS_DIR_inc', plugin_dir_path( __FILE__ ) . '/inc/' );
 
 
 include AS_DIR_inc."/actions.php" ;
+include AS_DIR_inc."/Ajax.php" ;
 
 include AS_DIR_VIEW."/wordpress_admin_panel/user.php" ;
 include AS_DIR_inc."/admin/column.php" ;
@@ -37,6 +38,7 @@ include AS_DIR_inc."/admin/column.php" ;
 if (!function_exists("jdate")){
     include AS_DIR_inc."/jdf.php" ;
 }
+
 //============================================
 // start menus
 //============================================
@@ -67,4 +69,7 @@ add_action('wp_loaded','AS_boot_session');
 // Router
 //============================================
 \AsInc\Init::boot();
+
+
+
 

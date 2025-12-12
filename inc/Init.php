@@ -16,10 +16,17 @@ class Init {
 
 	public static function boot(): void {
 
+
         ( new \AsService\PostType )->setup( 'mo_r_match_user', 'ثبت نام در مسابقه', 'ثبت نام مسابقه',false )
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_match', 'مسابقه', 'توضیحات مسابقه',false )
+            ->with_taxonomies([
+                'gender' => 'جنسیت',               // Slug: gender, Label: جنسیت
+                'competition_type' => 'نوع مسابقه', // Slug: competition_type, Label: نوع مسابقه
+                // می‌توانید هر تعداد دیگری هم اضافه کنید:
+                // 'location' => 'مکان برگزاری',
+            ])
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_team', 'تیم', 'توضیحات تیم',false )
@@ -77,7 +84,7 @@ class Init {
 		\AsInc\Router::boot();
 
 
-	}
+    }
 
 
 

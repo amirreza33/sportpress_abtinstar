@@ -190,5 +190,25 @@ class Helper {
         return $time;
     }
 
+     public static function sort_terms($terms,$taxonomies)
+    {
+        // مرتب‌سازی ترم‌ها داخل آرایه
+        foreach ($terms as $term) {
+            foreach ($taxonomies as $taxonomy)
+            {
+                if ($term->taxonomy === $taxonomy)
+                {
+                    $output[$taxonomy][] = [
+                        'id' => $term->term_id,
+                        'name' => $term->name,
+                        'slug' => $term->slug,
+                    ];
+                }
+            }
+        }
+        return $output;
+    }
+
+
 
 }

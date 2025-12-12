@@ -177,4 +177,76 @@ class mo_match extends model
 
         return (in_array($status,$confirmed_status)) ;
     }
+
+
+    /**
+     * Retrieves all published posts of 'mo_match' type, returning their ID, title, and thumbnail URL.
+     * * این تابع تمام پست‌های منتشر شده با نوع 'mo_match' را بازیابی می‌کند و داده‌های
+     * کلیدی (شناسه، عنوان و URL تصویر شاخص) را به صورت آرایه‌ای از اشیاء برمی‌گرداند.
+     *
+     * @param string $image_size سایز تصویر شاخص مورد نیاز (پیش‌فرض: 'full').
+     * @return array<object> آرایه‌ای از اشیاء با ساختار {ID: int, title: string, thumbnail: string}.
+     */
+    function get_matches_posts( string $image_size = 'full' ): array {
+
+        // آرگومان‌های کوئری برای بازیابی همه شناسه‌های پست‌های 'mo_match'
+        $args = [
+            'post_type'      => 'mo_match',
+            'posts_per_page' => -1,        // عدم محدودیت در تعداد
+            'post_status'    => 'publish',
+            'fields'         => 'ids',     // کوئری فقط ID‌ها را برمی‌گرداند (بهینه‌سازی عملکرد)
+        ];
+
+        // اجرای کوئری با استفاده از get_posts
+        $match_ids = get_posts( $args );
+
+        $matches_data = [];
+
+        if ( ! empty( $match_ids ) && ! is_wp_error( $match_ids ) ) {
+
+            foreach ( $match_ids as $post_id ) {
+
+                $thumbnail_url = '';
+
+                // چک کردن وجود تصویر شاخص
+                if ( has_post_thumbnail( $post_id ) ) {
+
+                    // گرفتن شناسه ضمیمه تصویر شاخص
+                    $thumbnail_id = get_post_thumbnail_id( $post_id );
+
+                    // گرفتن آرایه اطلاعات تصویر (شامل URL، عرض و ارتفاع)
+                    $thumbnail_array = wp_get_attachment_image_src( $thumbnail_id, $image_size );
+
+                    // مطمئن شدن از وجود URL در آرایه
+                    if ( $thumbnail_array && is_array( $thumbnail_array ) ) {
+                        $thumbnail_url = $thumbnail_array[0];
+                    }
+                }
+
+                // ساخت یک شیء (Object) استاندارد برای داده‌ها
+                $post_object = (object) [
+                    'ID'        => $post_id,
+                    'title'     => get_the_title( $post_id ),
+                    'thumbnail' => $thumbnail_url, // اگر تصویر نباشد، یک رشته خالی برمی‌گرداند
+                ];
+
+                $matches_data[] = $post_object;
+            }
+        }
+
+        return $matches_data;
+    }
+
+    public function get_terms($taxonomies)
+    {
+        $terms = get_terms([
+            'taxonomy'   => $taxonomies,
+            'hide_empty' => false,
+        ]);
+
+        if (!is_wp_error($terms)) {
+            $terms = Helper::sort_terms($terms,$taxonomies);
+        }
+        return $terms;
+    }
 }

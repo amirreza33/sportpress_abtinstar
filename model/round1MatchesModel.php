@@ -182,6 +182,7 @@ class round1MatchesModel extends crud
             }
             $sql .= " WHERE " . implode(" AND ", $conditions);
         }
+
         $sql .= " ORDER BY round_number ASC, position ASC";
 
         if (!empty($params)) {
@@ -214,4 +215,48 @@ class round1MatchesModel extends crud
 
         return $existing;
     }
+
+    public function getMatchesLast7ByTime($match_ids)
+    {
+//        if (empty($match_ids)) {
+//            return [];
+//        }
+//
+        global $wpdb;
+        $table = $this->table_name;
+        // اگر match_ids خالی نباشه
+        if (!empty($match_ids)) {
+
+            // ایجاد رشته‌ای برای placeholderهای %d
+            $placeholders = implode(',', array_fill(0, count($match_ids), '%d'));
+
+            // آماده کردن کوئری
+            $query = $wpdb->prepare("
+            SELECT *
+            FROM {$table}
+            WHERE match_id IN ($placeholders)
+            ORDER BY match_id, round_number DESC
+          ", ...$match_ids);
+
+            // گرفتن نتایج
+            $matches = $wpdb->get_results($query);
+
+            // اگر بخوای فقط ۷ رکورد آخر برای هر match_id نگه داری، می‌تونیم بعد از گرفتن نتایج آرایه رو گروه‌بندی کنیم
+            $final_results = [];
+            $grouped = [];
+
+            foreach ($matches as $row) {
+                $grouped[$row->match_id][] = $row;
+            }
+
+            foreach ($grouped as $match_id => $rows) {
+                $final_results = array_merge($final_results, array_slice($rows, 0, 7));
+            }
+
+            $matches = $final_results;
+        }
+
+        return $matches;
+    }
+
 }
