@@ -272,7 +272,7 @@ class addMatch extends dashboard
         //update_post_meta($post_id, 'double_final_mode', $inputs['double_final_mode']);
 
 // اختصاص دادن ترم‌ها به پست
-        var_dump($inputs);
+
         wp_set_post_terms($post_id, $inputs['gender'], 'gender');
         wp_set_post_terms($post_id, $inputs['competition_category'], 'competition_type');
 

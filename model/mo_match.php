@@ -239,6 +239,7 @@ class mo_match extends model
 
     public function get_terms($taxonomies)
     {
+
         $terms = get_terms([
             'taxonomy'   => $taxonomies,
             'hide_empty' => false,

@@ -192,6 +192,7 @@ class Helper {
 
      public static function sort_terms($terms,$taxonomies)
     {
+        $output = [] ;
         // مرتب‌سازی ترم‌ها داخل آرایه
         foreach ($terms as $term) {
             foreach ($taxonomies as $taxonomy)

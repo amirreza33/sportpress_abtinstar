@@ -33,7 +33,7 @@ $users = $data['users'] ?? [];
 <div class="container mt-4">
     <h3 class="mb-4">انتخاب تیم‌ها برای راند اول جدول حذفی مسابقه شماره <?= htmlspecialchars($match_id) ?></h3>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <form method="post">
         <input type="hidden" name="action" value="import_excel_players">
         <button type="button" id="fill_btn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#excelModal">پر کردن فیلد ها با اکسل</button>
@@ -44,7 +44,7 @@ $users = $data['users'] ?? [];
             <div class="modal-content">
 
                 <form id="excel_upload_form" action="" method="post" enctype="multipart/form-data">
-                    <input type="hidden" value="<?php echo $data['match_id'] ?>">
+                    <input type="hidden" value="<?php /*echo $data['match_id'] */?>">
                     <div class="modal-header">
                         <h5 class="modal-title" id="excelModalLabel">آپلود فایل اکسل</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -64,7 +64,7 @@ $users = $data['users'] ?? [];
 
             </div>
         </div>
-    </div>
+    </div>-->
 
     <script>
 
@@ -136,14 +136,39 @@ $users = $data['users'] ?? [];
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<script type="text/javascript" >
+
+<script type="text/javascript">
     jQuery(document).ready(function($){
 
-        $('#random_fill_btn').click(function(){
+        // اضافه کردن چک‌باکس کنار هر فیلد
+        $('#round1-form .form-group.col-md-3').each(function(){
+            var $select = $(this).find('select');
+            var selectId = $select.attr('id');
+            var $label = $(this).find('label');
 
+            // ایجاد چک‌باکس
+            var $checkbox = $('<input>', {
+                type: 'checkbox',
+                class: 'lock-field',
+                id: 'lock_' + selectId,
+                'data-target': selectId
+            });
+
+            // ایجاد لیبل برای چک‌باکس
+            var $checkboxLabel = $('<label>', {
+                for: 'lock_' + selectId,
+                text: ' قفل کردن',
+                style: 'margin-right: 10px; font-size: 12px; color: #666;'
+            });
+
+            // افزودن چک‌باکس به کنار لیبل اصلی
+            $label.after($checkboxLabel).after($checkbox);
+        });
+
+        // رویداد کلیک برای پر کردن رندوم
+        $('#random_fill_btn').click(function(){
             // لیست تیم‌ها (مقادیر option غیر خالی به جز "rest")
             var teams = [];
-            // از اولین سلکت گزینه‌ها را می‌گیریم چون همه سلکت‌ها یکسان هستند
             $('#round1-form select').first().find('option').each(function(){
                 var val = $(this).val();
                 if(val !== '' && val !== 'rest') {
@@ -154,72 +179,155 @@ $users = $data['users'] ?? [];
             var slots = $('#round1-form select').length;
             var teamCount = teams.length;
 
-            // کپی آرایه تیم‌ها و رندوم کردن
+            // فیلدهای قفل‌شده را شناسایی و از لیست تیم‌های قابل تخصیص حذف می‌کنیم
+            var lockedValues = {};
+            var lockedPositions = [];
+
+            $('#round1-form .lock-field:checked').each(function(){
+                var targetId = $(this).data('target');
+                var $select = $('#' + targetId);
+                var currentValue = $select.val();
+
+                if(currentValue && currentValue !== 'rest') {
+                    // حذف این تیم از لیست تیم‌های قابل تخصیص
+                    var index = teams.indexOf(currentValue);
+                    if(index !== -1) {
+                        teams.splice(index, 1);
+                    }
+                }
+
+                // ذخیره موقعیت و مقدار فیلد قفل شده
+                var position = $select.attr('name').match(/\[(\d+)\]/)[1];
+                lockedValues[position] = currentValue;
+                lockedPositions.push(parseInt(position));
+            });
+
+            // کپی آرایه تیم‌های باقی‌مانده و رندوم کردن
             var shuffled = teams.slice();
             for (let i = shuffled.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
 
-            var restCount = slots - teamCount;
+            var restCount = slots - teamCount - lockedPositions.length;
             var restVal = 'rest';
 
-            var finalArr = [];
+            // ایجاد آرایه نهایی
+            var finalArr = new Array(slots);
 
-            if(restCount <= 0){
-                finalArr = shuffled.slice(0, slots);
-            } else {
-                finalArr = shuffled.slice();
-                for(let i=0; i<restCount; i++){
-                    finalArr.push(restVal);
-                }
-
-                function shuffleNoConsecutiveRests(arr, restVal) {
-                    for(let attempt=0; attempt<100; attempt++){
-                        for (let i = arr.length - 1; i > 0; i--) {
-                            const j = Math.floor(Math.random() * (i + 1));
-                            [arr[i], arr[j]] = [arr[j], arr[i]];
-                        }
-                        let hasConsecutive = false;
-                        for(let k=0; k<arr.length-1; k++){
-                            if(arr[k] === restVal && arr[k+1] === restVal){
-                                hasConsecutive = true;
-                                break;
-                            }
-                        }
-                        if(!hasConsecutive) return arr;
-                    }
-                    return arr;
-                }
-
-                finalArr = shuffleNoConsecutiveRests(finalArr, restVal);
+            // اول مقادیر قفل‌شده را قرار می‌دهیم
+            for(var pos in lockedValues) {
+                finalArr[pos - 1] = lockedValues[pos];
             }
 
-            // پر کردن فیلدها
+            // سپس تیم‌های رندوم را در جایگاه‌های خالی قرار می‌دهیم
+            var teamIndex = 0;
+            for(let i = 0; i < slots; i++) {
+                if(!finalArr[i]) {
+                    if(teamIndex < shuffled.length) {
+                        finalArr[i] = shuffled[teamIndex++];
+                    } else {
+                        finalArr[i] = restVal;
+                    }
+                }
+            }
+
+            // بررسی برای جلوگیری از استراحت پشت سرهم (برای جایگاه‌های غیرقفل)
+            function adjustRestPositions(arr, lockedPositions) {
+                for(let attempt = 0; attempt < 100; attempt++) {
+                    let hasConsecutive = false;
+
+                    for(let k = 0; k < arr.length - 1; k++) {
+                        // اگر هر دو جایگاه قفل نیستند و هر دو rest هستند
+                        if(!lockedPositions.includes(k + 1) && !lockedPositions.includes(k + 2) &&
+                            arr[k] === restVal && arr[k + 1] === restVal) {
+                            hasConsecutive = true;
+
+                            // پیدا کردن جایگاه غیر rest برای جابجایی
+                            for(let j = 0; j < arr.length; j++) {
+                                if(!lockedPositions.includes(j + 1) && arr[j] !== restVal &&
+                                    (j === 0 || arr[j-1] !== restVal) &&
+                                    (j === arr.length - 1 || arr[j+1] !== restVal)) {
+                                    // جابجایی
+                                    [arr[k], arr[j]] = [arr[j], arr[k]];
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                    }
+
+                    if(!hasConsecutive) return arr;
+                }
+                return arr;
+            }
+
+            finalArr = adjustRestPositions(finalArr, lockedPositions);
+
             // پر کردن فیلدها
             $('#round1-form select').each(function(index){
+                // اگر فیلد قفل شده باشد، مقدار آن را تغییر نمی‌دهیم
+                var $checkbox = $('#lock_' + $(this).attr('id'));
+                if($checkbox.is(':checked')) {
+                    return true; // ادامه به فیلد بعدی
+                }
+
                 var val = finalArr[index] || restVal;
                 $(this).val(val).trigger('change');
 
-                // ساختن id کانتینر select2 بر اساس id سلکت فعلی
-                // فرض می‌کنیم id سلکت به شکل team_select_1, team_select_2, ... است
-                var selectId = $(this).attr('id'); // مثلا "team_select_3"
+                var selectId = $(this).attr('id');
                 if(selectId){
                     var select2ContainerId = 'select2-' + selectId + '-container';
                     $('#' + select2ContainerId).text(
-                        // اگر مقدار rest است، متن "استراحت" نشان داده شود، در غیر اینصورت متن گزینه انتخاب شده
                         val === restVal ? 'استراحت' : $(this).find('option[value="' + val + '"]').text()
                     );
                 }
 
-                // شبیه‌سازی کلیک روی گزینه انتخاب شده
                 var option = $(this).find('option[value="' + val + '"]');
                 if(option.length){
                     option.prop('selected', true).trigger('click');
                 }
             });
+        });
 
+        // رویداد تغییر چک‌باکس (تغییر ظاهر فیلد قفل شده)
+        $(document).on('change', '.lock-field', function(){
+            var targetId = $(this).data('target');
+            var $select = $('#' + targetId);
+            var $formGroup = $select.closest('.form-group.col-md-3');
+
+            if($(this).is(':checked')) {
+                $formGroup.addClass('locked-field');
+                $select.prop('disabled', true);
+                $select.css({
+                    'background-color': '#f0f0f0',
+                    'border-color': '#ccc'
+                });
+            } else {
+                $formGroup.removeClass('locked-field');
+                $select.prop('disabled', false);
+                $select.css({
+                    'background-color': '',
+                    'border-color': ''
+                });
+            }
         });
     });
-
 </script>
+
+<style>
+    .lock-field{
+        margin-right:10px;
+    }
+    .locked-field label {
+        color: #28a745 !important;
+        font-weight: bold;
+
+    }
+    .locked-field select {
+        float: right;
+
+        border: 2px solid #28a745 !important;
+
+    }
+</style>

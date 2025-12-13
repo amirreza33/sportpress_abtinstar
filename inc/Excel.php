@@ -105,7 +105,7 @@ class Excel
                 }else if (!$validate->is_phone_unique($cells[$mobile_index]))
                 {
                     //چک کردن یونیک بودن شماره تلفن
-                    $errors[] = "ردیف $i : شماره موبایل تکراری است. ({$cells[$mobile_index]})";
+                    //$errors[] = "ردیف $i : شماره موبایل تکراری است. ({$cells[$mobile_index]})";
                 }
             }
 

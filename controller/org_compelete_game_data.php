@@ -52,6 +52,7 @@ class org_compelete_game_data extends dashboard
         $this->get_schedule();
         if ($this->update)
         {
+
             $sms       = new SMS();
             $modelGame = new mo_game();
             $players   = $modelGame->get_game_players_id($this->game_id);
@@ -65,7 +66,7 @@ class org_compelete_game_data extends dashboard
                 'player_2_position' => $this->schedule['player_2_position'],
                 'start_date'    => JalaliDatepicker::jalaliToTimestamp($this->schedule['start_date'],$this->schedule['start_time']),
             ];
-//            $sms->editGameTime($data);
+            var_dump($sms->editGameTime($data));
         }
 
 
