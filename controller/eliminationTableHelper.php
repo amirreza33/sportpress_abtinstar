@@ -613,83 +613,6 @@ class eliminationTableHelper
 
     }
 
-    public function get_round_winners(array $prev_round, array $next_round): array
-    {
-        $winners = [];
-
-        foreach ($next_round as $i => $winner) {
-
-            $p1_index = $i * 2;
-            $p2_index = $p1_index + 1;
-
-            $player1 = $prev_round[$p1_index] ?? null;
-            $player2 = $prev_round[$p2_index] ?? null;
-
-            // اگر استراحت یا نامشخص بود
-            if ($winner === 'نامشخص' || $winner === 'استراحت') {
-                $winners[] = [
-                    'player_1' => $player1,
-                    'player_2' => $player2,
-                    'winner'   => null,
-                ];
-                continue;
-            }
-
-            // تشخیص برنده
-            if ($winner === $player1 || $winner === $player2) {
-                $winners[] = [
-                    'player_1' => $player1,
-                    'player_2' => $player2,
-                    'winner'   => $winner,
-                ];
-            } else {
-                // حالت غیرمنتظره
-                $winners[] = [
-                    'player_1' => $player1,
-                    'player_2' => $player2,
-                    'winner'   => 'نامعتبر',
-                ];
-            }
-        }
-
-        return $winners;
-    }
-
-    /**
-     * دریافت برنده‌های راند قبلی و جایگاهشون در راند بعدی
-     *
-     * @param array $prev_round آرایه راند قبلی
-     * @param array $next_round آرایه راند بعدی
-     * @return array آرایه حاوی ['prev_1' => ..., 'prev_2' => ..., 'winner' => ...]
-     */
-    function get_winners_from_previous_round(array $prev_round, array $next_round): array
-    {
-        $winners = [];
-
-        // آرایه اسم‌ها در راند قبلی
-        $prev_names = array_keys($prev_round);
-        $next_names = array_keys($next_round);
-
-
-        // برای هر جایگاه در راند بعدی
-        foreach ($next_names as $i => $winner_name) {
-
-            $p1_index = $i * 2; // جایگاه اول از راند قبلی
-            $p2_index = $p1_index + 1; // جایگاه دوم
-
-            $prev1 = $prev_names[$p1_index] ?? null;
-            $prev2 = $prev_names[$p2_index] ?? null;
-
-            $winners[] = [
-                'prev_1' => $prev1,
-                'prev_2' => $prev2,
-                'winner' => $winner_name,
-            ];
-        }
-
-        return $winners;
-    }
-
     public function create_elimination_table_new($data, $type_of_match = "single")
     {
         $winner_round_count = count($data["winners_tabel"]);
@@ -709,7 +632,7 @@ class eliminationTableHelper
         <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>dist/css/elimination_table.css">
         <style>
             .match::before {
-                background: #fff ;
+                background: #fff !important;
             }
         </style>
         <?php
@@ -755,8 +678,36 @@ class eliminationTableHelper
                     }
                     ?>
                     <div class="match-group" style="position: relative;">
+                        <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
                         <div class="match match-<?= $exist ?> <?= $last_match_lable ?> <?= $bg ?> !border-white  !text-white" style=""><?= $player_name ?>
+                            <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        " style="left:-35px;z-index: 20;
+                            <?php
+                            if ($status == 'winner'){
+                                echo 'background-color: #28A745;';
+                                echo 'border: 1px solid #28A745;';
+                            } elseif ($status == 'loser') {
+                                echo 'background-color: #E84141;';
+                                echo 'border: 1px solid #E84141;';
+                            } else {
+                                echo 'background-color: #FFA940;';
+                                echo 'border: 1px solid #FFA940;';
+                            }
+                            ?>
+                                    position: absolute;
+                                    color: white;
+                                    border-radius: 50%;
+                                    width: 24px;
+                                    height: 24px;
+                                    display: flex;
+                                    justify-content: center;
+                                    align-items: center;
+                                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                                    font-size: 14px;
+                                    font-weight: bold;
+                                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 
+                                   "><?php echo $data['winners_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?>
                         </div>
 
                         <?php if ($top != 0 && $height != 0 && !$is_last) {
@@ -810,7 +761,6 @@ class eliminationTableHelper
         ?>
         <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>dist/css/elimination_table.css">
         <?php
-//        echo '<div class="bracket" style="margin-top: ' . $margin_top . '">';
         echo '<div class="bracket">';
         $indexwinners = 1;
         foreach ($data["losers_tabel"] as $round) {
@@ -851,21 +801,137 @@ class eliminationTableHelper
                             }
                             ?>
 
-                                    color: white; /* White text for contrast */
-                                    border-radius: 50%; /* Makes it a perfect circle */
-                                    width: 24px; /* Adjust size as needed */
-                                    height: 24px; /* Adjust size as needed */
-                                    display: flex; /* For centering the number */
-                                    justify-content: center; /* Center horizontally */
-                                    align-items: center; /* Center vertically */
-                                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Modern, clean font */
+                                    position: absolute;
+                                    color: white;
+                                    border-radius: 50%;
+                                    width: 24px;
+                                    height: 24px;
+                                    display: flex;
+                                    justify-content: center;
+                                    align-items: center;
+                                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
                                     font-size: 14px;
                                     font-weight: bold;
-                                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Subtle shadow for depth */
-
+                                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
                                     "><?php echo $data['losers_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?> </div>
                         <?php if ($top != 0 && $height != 0 && !$is_last) { ?>
                             <div class="connector-vertical"
+                                 style="top: <?= $top ?>px; height: <?= $height ?>px; right: <?= $right ?>px;"></div>
+                        <?php } ?>
+
+                    </div>
+
+                    <?php
+                    $i++;
+                }
+                ?>
+
+
+            </div>
+            <?php
+
+            $indexwinners++;
+        }
+        echo '</div>';
+
+    }
+
+    public function create_elimination_loser_table_new($data, $type_of_match = "single")
+    {
+
+
+        $winner_round_count = count($data["losers_tabel"]);
+
+        $connectorStyles = [
+            1 => ['odd' => ['top' => 25, 'height' => 40], 'even' => ['top' => 9, 'height' => 17], 'right' => 244],
+            2 => ['odd' => ['top' => 25, 'height' => 46], 'even' => ['top' => -22, 'height' => 48], 'right' => 244],
+            3 => ['odd' => ['top' => 25, 'height' => 112], 'even' => ['top' => -92, 'height' => 116], 'right' => 244],
+            4 => ['odd' => ['top' => 24, 'height' => 252], 'even' => ['top' => -235, 'height' => 259], 'right' => 244],
+            5 => ['odd' => ['top' => 24, 'height' => 520], 'even' => ['top' => -526, 'height' => 553], 'right' => 244],
+            6 => ['odd' => ['top' => 25, 'height' => 1095], 'even' => ['top' => -1069, 'height' => 1095], 'right' => 244],
+            7 => ['odd' => ['top' => 25, 'height' => 2212], 'even' => ['top' => -2190, 'height' => 2214], 'right' => 244],
+            8 => ['odd' => ['top' => 25, 'height' => 4400], 'even' => ['top' => -4442, 'height' => 4465], 'right' => 244],
+            9 => ['odd' => ['top' => 0, 'height' => 0], 'even' => ['top' => 0, 'height' => 0], 'right' => 244],
+        ];
+        ?>
+        <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>dist/css/elimination_table.css">
+        <style>
+            .match::before {
+                background: #fff !important;
+            }
+        </style>
+        <?php
+        echo '<div class="bracket">';
+        $indexwinners = 1;
+        foreach ($data["losers_tabel"] as $round) {
+
+            $is_last = ($winner_round_count == $indexwinners);
+            $last_lable = $is_last ? " last " : " ";
+            $last_match_lable = $is_last ? " lastmatch " : " ";
+
+            ?>
+            <div class="round round-<?= $indexwinners ?> <?= $last_lable ?>">
+                <?php
+                $playerscount = count($round);
+                $i = 1;
+                foreach ($round as $player_name) {
+                    $exist = false;
+                    if ($player_name != 'نامشخص' && $player_name != 'rest' && $player_name != 'استراحت' && $last_lable === ' ' ) {
+                        $exist = in_array($player_name,$data['losers_tabel']['round_' . ($indexwinners+1)]);
+                    }
+                    $bg = ($exist) ? '!bg-red-500' : '!bg-black';
+                    $pos = ($i % 2 == 0) ? 'even' : 'odd';
+                    $top = $connectorStyles[$indexwinners][$pos]['top'];
+                    $height = $connectorStyles[$indexwinners][$pos]['height'];
+                    $right = $connectorStyles[$indexwinners]['right'];
+                    $set_hide_style = "" ;
+                    if ($exist)
+                    { ?>
+                        <style>
+                            .match-1::before {
+                                background: red !important;
+                            }
+                        </style>
+                    <?php }
+                    if($player_name == "استراحت" OR $player_name == "rest") {
+                        $set_hide_style = "border:transparent ; background:transparent ; color: transparent" ;
+                    }
+                    ?>
+                    <div class="match-group " style="position: relative;">
+                        <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
+                        <div class="match match-<?= $exist ?> <?= $last_match_lable ?> <?= $bg ?> !border-white" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        " style="left:-35px;z-index: 20;
+                            <?php
+                            if ($status == 'winner'){
+                                echo 'background-color: #28A745;';
+                                echo 'border: 1px solid #28A745;';
+                            } elseif ($status == 'loser') {
+                                echo 'background-color: #E84141;';
+                                echo 'border: 1px solid #E84141;';
+                            } else {
+                                echo 'background-color: #FFA940;';
+                                echo 'border: 1px solid #FFA940;';
+                            }
+                            ?>
+
+                                    position: absolute;
+                                    color: white;
+                                    border-radius: 50%;
+                                    width: 24px;
+                                    height: 24px;
+                                    display: flex;
+                                    justify-content: center;
+                                    align-items: center;
+                                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                                    font-size: 14px;
+                                    font-weight: bold;
+                                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+
+                                    "><?php echo $data['losers_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?> </div>
+                        <?php if ($top != 0 && $height != 0 && !$is_last) {
+                            $bg = ($exist) ? '!bg-red-500' : '!bg-white';
+                            ?>
+                            <div class="connector-vertical <?= $bg ?>"
                                  style="top: <?= $top ?>px; height: <?= $height ?>px; right: <?= $right ?>px;"></div>
                         <?php } ?>
 
