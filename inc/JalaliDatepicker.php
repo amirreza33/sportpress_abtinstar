@@ -58,4 +58,22 @@ class JalaliDatepicker
         return str_replace($persian, $english, $string);
     }
 
+    public static function timestampToJalaliFormatted(int $timestamp): array
+    {
+        $result = [];
+        // تنظیم منطقه زمانی ایران
+        date_default_timezone_set('Asia/Tehran');
+
+        // گرفتن اجزای تاریخ شمسی
+        $weekday = jdate('l', $timestamp);   // سه‌شنبه
+        $day     = jdate('j', $timestamp);   // 19
+        $month   = jdate('F', $timestamp);   // آذر
+        $time    = jdate('H:i', $timestamp); // 14:30
+
+        $result['date'] = $weekday . ' ' . $day . ' ' . $month;
+        $result['time'] = $time;
+
+        return $result;
+    }
+
 }

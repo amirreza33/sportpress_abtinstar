@@ -620,4 +620,256 @@ class rankingModel extends  model
         return $result ;
 
     }
+    public function display_ranking_bootstrap_new($max= 20 , $match_id= 0,  $competition_type = 'all',$cssid="rankingTable2"){
+        $result = "" ;
+        $i = 1;
+        $bg = [
+            1 => 'fffb00',
+            2 => '939393',
+            3 => 'e06100',
+            4 => 'ca0000',
+            5 => 'ca0000' ,
+            6 => 'ca0000' ,
+            8 => 'ca0000' ,
+            9 => 'ca0000' ,
+            10 => '4e9fa0' ,
+        ];
+        $result .= '<div class="flex !flex-col justify-center items-center">';
+
+        foreach ($this->get_rankings($match_id,$competition_type) as $rank) {
+            $height     = ($i == 1) ? 100 : 70;
+            $height_img = ($i == 1) ? ($height + 30) : 70;
+            $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] : AS_URl_assets."/avatar.jpg" ;
+            $result .= '
+            <div class="relative bg-white h-[' . ($height - 20) . 'px] sm:h-[' . $height . 'px] w-[100%] rounded-2xl flex   items-center !border-2 !border-[#' . $bg[$rank["rank"]] . '] mt-2">      
+               <div class=" !w-[60%] flex h-full gap-6 items-center over">
+                   <div class="!w-[50px] !bg-[#' . $bg[$rank["rank"]] . '] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">' . $rank["rank"] . '</div>
+                   <div class="bottom-0 right-[70px] flex justify-center items-center w-[10%] absolute h-[' . ($height_img) . '%]">
+                       <img class=" h-[100%] overflow-hidden  w-auto" src="'.$avatar.'" alt="">
+                   </div>
+               </div>
+                <div class="!w-[40%] !text-black !text-right !text-[18px] sm:!text-[20px] md:!text-[30px] lg:!text-[35px]  ">'.($rank["name"] ?? " ").'</div>
+            </div>    
+            ';
+            $i++;
+            }
+        $result .= '</div>';
+//        <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#939393] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#939393] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">2</div>
+//                    <div class="h-[90%]">
+/*                        <img class="mt-[6%] h-full w-auto" src="<?= AS_DIR_VIEW_URL ?>/assets/images/user1.png" alt="">*/
+//                    </div>
+//                </div>
+//                <div class="w-[40%] !text-right !text-[15px] md:!text-[20px] !text-bold">شاهین سبزی</div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#e06100] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#e06100] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">3</div>
+//                    <div class="h-[90%]">
+/*                        <img class="mt-[6%] h-full w-auto" src="<?= AS_DIR_VIEW_URL ?>/assets/images/user1.png" alt="">*/
+//                    </div>
+//                </div>
+//                <div class="w-[40%] !text-right text-[15px] md:text-[20px] !text-bold">شاهین سبزی</div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#ca0000] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#ca0000] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">4</div>
+//                    <div class="h-[90%]">
+/*                        <img class="mt-[6%] h-full w-auto" src="<?= AS_DIR_VIEW_URL ?>/assets/images/user1.png" alt="">*/
+//                    </div>
+//                </div>
+//                <div class="!text-bold w-[40%] !text-right text-[15px] md:text-[20px]">شاهین سبزی</div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#ca0000] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#ca0000] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">5</div>
+//                    <div class="h-[90%]">
+//                        <img class="mt-[6%] h-full w-auto" src="" alt="">
+//                    </div>
+//                </div>
+//                <div class="!text-bold w-[40%] !text-right text-[15px] md:text-[20px] !ml-2 md:!ml-[90px]"></div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#ca0000] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#ca0000] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">6</div>
+//                    <div class="h-[90%]">
+//                        <img class="mt-[6%] h-full w-auto" src="" alt="">
+//                    </div>
+//                </div>
+//                <div class="!text-bold w-[40%] !text-right text-[15px] md:text-[20px]"></div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#ca0000] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#ca0000] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">7</div>
+//                    <div class="h-[90%]">
+//                        <img class="mt-[6%] h-full w-auto" src="" alt="">
+//                    </div>
+//                </div>
+//                <div class="!text-bold w-[40%] !text-right text-[15px] md:text-[20px] !ml-2 md:!ml-[90px]"></div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#ca0000] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#ca0000] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">8</div>
+//                    <div class="h-[90%]">
+//                        <img class="mt-[6%] h-full w-auto" src="" alt="">
+//                    </div>
+//                </div>
+//                <div class="!text-bold w-[40%] !text-right text-[15px] md:text-[20px]"></div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#ca0000] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#ca0000] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">9</div>
+//                    <div class="h-[90%]">
+//                        <img class="mt-[6%] h-full w-auto" src="" alt="">
+//                    </div>
+//                </div>
+//                <div class="!text-bold w-[40%] !text-right text-[15px] md:text-[20px] "></div>
+//            </div>
+//            <div class="bg-white h-[60px] sm:h-[70px] w-full rounded-2xl flex justify-between  items-center  !border-2 !border-[#4e9fa0] mt-1">
+//                <div class="w-[60%] flex h-full gap-9 items-center over">
+//                    <div class="!w-[50px] !bg-[#4e9fa0] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">10</div>
+//                    <div class="h-[90%]">
+//                        <img class="mt-[6%] h-full w-auto" src="" alt="">
+//                    </div>
+//                </div>
+//                <div class="!text-bold w-[40%] !text-right !text-[15px] md:!text-[20px] "></div>
+//            </div>
+//        $result .= ' <div class="table-responsive">
+//            <table class="table ranktable !bg-green-500" id="'.$cssid.'">
+//                <tbody>' ;
+//
+//                $i = 0 ;
+//                foreach ($this->get_rankings($match_id,$competition_type) as $rank) {
+//                    $i++ ;
+//                    if($i >= $max) {
+//                        break ;
+//                    }
+//                    if (isset($rank["rank"]) && $rank["rank"] > 0) {  // چک rank معتبر (>0)
+//                        $rank_num = (int)$rank["rank"];
+//
+//                        // Logic رنگ بر اساس rank
+//                        if ($rank_num == 1) {
+//                            $bg_color = '#FFD700';  // طلا
+//                            $text_color = '#000';   // متن سیاه برای contrast
+//                        } elseif ($rank_num == 2) {
+//                            $bg_color = '#C0C0C0';  // نقره
+//                            $text_color = '#000';
+//                        } elseif ($rank_num == 3) {
+//                            $bg_color = '#CD7F32';  // برنز
+//                            $text_color = '#fff';   // متن سفید
+//                        } elseif ($rank_num >= 4 && $rank_num <= 10) {
+//                            // Gradient آبی: 4=تیره، 10=روشن
+//                            $gradient_step = (10 - $rank_num) / 6;  // 0 to 1
+//                            $r = 65 + (int)($gradient_step * (135 - 65));  // 65 to 135 (royal blue to sky blue R)
+//                            $g = 105 + (int)($gradient_step * (206 - 105));  // G
+//                            $b = 225 + (int)($gradient_step * (235 - 225));  // B
+//                            $bg_color = sprintf('#%02x%02x%02x', $r, $g, $b);  // hex
+//                            $text_color = '#000';
+//                        } else {  // >10
+//                            $bg_color = '#D3D3D3';  // خاکستری روشن
+//                            $text_color = '#000';
+//                        }
+//                    }
+//
+//                        $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] : AS_URl_assets."/avatar.jpg" ;
+//                    $result .= '<tr>
+//                    <td class="rank" style="width: 10%; background: '.$bg_color.'  ;  color:'.$text_color.' ">'.$rank["rank"].'</td>
+//
+//                    <td colspan="rankimage" style="width: 35%; padding: 3px;">
+//                        <img src="'.$avatar.'" style="width: 100px;" alt="'.$rank["name"].'" loading="lazy" >
+//
+//                         </td>
+//                    <td class="name">
+//                        <div class="first-name">
+//                        '.$rank["name"].'
+//                        </div>
+//
+//                    </td>
+//
+//                    <td class="score">
+//                    <span class="score px-2 text-info" >
+//                    '.number_format($rank["score"]). '
+//</span> '.
+//
+//
+//                        $this->check_prev_rank($rank["prev_rank"],$rank["rank"]) . '
+//                          </td>
+//                </tr>
+//                        '
+//
+//                         ;
+//
+//                }
+//
+//
+//        $result .= ' </tbody>
+//            </table>
+//        </div>' ;
+//
+        $result .= " <script>
+            var colors = {
+                0: 'black',
+                1: 'pink',
+                2: 'blue',
+                3: 'brown',
+                4: 'green',
+                5: 'yellow'
+            };
+            var rows = document.querySelectorAll('#rankingTable tbody tr');
+            rows.forEach((row, index) => {
+                const firstCell = row.querySelector('td:first-child');
+                let bgColor = colors[index] || 'red'; // رنگ ستون اول بر اساس ایندکس یا قرمز
+
+                firstCell.style.backgroundColor = bgColor;
+
+                // تنظیم رنگ متن برای خوانایی
+                if (['black', 'blue', 'brown', 'green'].includes(bgColor)) {
+                    firstCell.style.color = 'white';
+                } else if (bgColor === 'yellow' || bgColor === 'pink') {
+                    firstCell.style.color = 'black';
+                } else {
+                    firstCell.style.color = 'white';
+                }
+            });
+
+            var rows1 = document.querySelectorAll('#rankingTable2 tbody tr');
+            rows1.forEach((row, index) => {
+                const firstCell = row.querySelector('td:first-child');
+                let bgColor = colors[index] || 'red'; // رنگ ستون اول بر اساس ایندکس یا قرمز
+
+                firstCell.style.backgroundColor = bgColor;
+
+                // تنظیم رنگ متن برای خوانایی
+                if (['black', 'blue', 'brown', 'green'].includes(bgColor)) {
+                    firstCell.style.color = 'white';
+                } else if (bgColor === 'yellow' || bgColor === 'pink') {
+                    firstCell.style.color = 'black';
+                } else {
+                    firstCell.style.color = 'white';
+                }
+            });
+
+            var rows2 = document.querySelectorAll('#rankingTable3 tbody tr');
+            rows2.forEach((row, index) => {
+                const firstCell = row.querySelector('td:first-child');
+                let bgColor = colors[index] || 'red'; // رنگ ستون اول بر اساس ایندکس یا قرمز
+
+                firstCell.style.backgroundColor = bgColor;
+
+                // تنظیم رنگ متن برای خوانایی
+                if (['black', 'blue', 'brown', 'green'].includes(bgColor)) {
+                    firstCell.style.color = 'white';
+                } else if (bgColor === 'yellow' || bgColor === 'pink') {
+                    firstCell.style.color = 'black';
+                } else {
+                    firstCell.style.color = 'white';
+                }
+            });
+        </script>" ;
+
+
+        return $result ;
+
+    }
 }
