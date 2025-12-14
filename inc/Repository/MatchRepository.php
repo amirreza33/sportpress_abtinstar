@@ -2,10 +2,14 @@
 
 namespace App\inc\Repository;
 
+use App\model\mo_match;
+
 class MatchRepository
 {
     private string $postType;
     private string $statusKey;
+
+    public $match_model ;
 
     public function __construct(
         string $postType = 'mo_match',
@@ -13,6 +17,7 @@ class MatchRepository
     ) {
         $this->postType = $postType;
         $this->statusKey = $statusKey;
+        $this->match_model = new mo_match() ;
     }
 
     /**
@@ -39,7 +44,8 @@ class MatchRepository
             'meta_query'     => [
                 [
                     'key'   => $this->statusKey,
-                    'value' => 'end_match',
+                    'value' => $this->match_model->get_match_afther_table_created_status_array(),
+                    'compare' => 'IN',
                 ]
             ]
         ];

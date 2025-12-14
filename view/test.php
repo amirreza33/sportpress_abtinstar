@@ -1,103 +1,187 @@
-<!DOCTYPE html>
-<html lang="fa">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>چسباندن اسکرول به پایین صفحه</title>
-    <style>
-        body, html {
-            margin: 0; padding: 0; height: 100%;
-            overflow-x: hidden; /* جلوگیری از اسکرول افقی صفحه */
-        }
-        .container {
-            position: relative;
-            height: calc(100vh - 30px); /* ارتفاع صفحه منهای ارتفاع نوار اسکرول */
-            overflow-x: hidden; /* مخفی کردن اسکرول افقی */
-            padding: 10px;
-        }
-        .bracket {
-            display: flex;
-            gap: 20px;
-            /* عرض بزرگتر از صفحه برای فعال شدن اسکرول */
-            width: max-content;
-            height: 100%;
-            overflow-x: hidden; /* اسکرول خود را مخفی می‌کنیم */
-        }
-        /* نوار اسکرول پایین صفحه */
-        .scrollbar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 30px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            background: #f0f0f0;
-            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
-            z-index: 1000;
-        }
-        .scrollbar-content {
-            height: 1px; /* فقط برای فعال کردن اسکرول افقی */
-            width: 3000px; /* عرض بزرگتر از صفحه (باید برابر یا بیشتر از عرض .bracket باشد) */
-        }
-    </style>
-</head>
-<body>
+<script type="text/javascript">
+    jQuery(document).ready(function($){
 
-<div class="container">
-    <div class="bracket" id="bracket">
-        <!-- محتوای مسابقات شما اینجا -->
-        <div class="round round-1">
-            <?php
-            for ($i = 1; $i <= 256; $i++) {
-                ?>
-                <div class="match-group" style="position: relative;">
-                    <div class="match"><?= $i ?> تیم یک </div>
-                    <?php
-                    if ($i % 2 == 0) {
-                        ?>
-                        <div class="connector-vertical" style="top: 9px; height: 17px; right: 244px;"></div>
-                        <?php
-                    }else {
-                        ?>
-                        <div class="connector-vertical" style="top: 25px; height: 40px; right: 244px;"></div>
-                        <?php
+        // اضافه کردن چک‌باکس کنار هر فیلد
+        $('#round1-form .form-group.col-md-3').each(function(){
+            var $select = $(this).find('select');
+            var selectId = $select.attr('id');
+            var $label = $(this).find('label');
+
+            // ایجاد چک‌باکس
+            var $checkbox = $('<input>', {
+                type: 'checkbox',
+                class: 'lock-field',
+                id: 'lock_' + selectId,
+                'data-target': selectId
+            });
+
+            // ایجاد لیبل برای چک‌باکس
+            var $checkboxLabel = $('<label>', {
+                for: 'lock_' + selectId,
+                text: ' قفل کردن',
+                style: 'margin-right: 10px; font-size: 12px; color: #666;'
+            });
+
+            // افزودن چک‌باکس به کنار لیبل اصلی
+            $label.after($checkboxLabel).after($checkbox);
+        });
+
+        // رویداد کلیک برای پر کردن رندوم
+        $('#random_fill_btn').click(function(){
+            // لیست تیم‌ها (مقادیر option غیر خالی به جز "rest")
+            var teams = [];
+            $('#round1-form select').first().find('option').each(function(){
+                var val = $(this).val();
+                if(val !== '' && val !== 'rest') {
+                    teams.push(val);
+                }
+            });
+
+            var slots = $('#round1-form select').length;
+            var teamCount = teams.length;
+
+            // فیلدهای قفل‌شده را شناسایی و از لیست تیم‌های قابل تخصیص حذف می‌کنیم
+            var lockedValues = {};
+            var lockedPositions = [];
+
+            $('#round1-form .lock-field:checked').each(function(){
+                var targetId = $(this).data('target');
+                var $select = $('#' + targetId);
+                var currentValue = $select.val();
+
+                if(currentValue && currentValue !== 'rest') {
+                    // حذف این تیم از لیست تیم‌های قابل تخصیص
+                    var index = teams.indexOf(currentValue);
+                    if(index !== -1) {
+                        teams.splice(index, 1);
                     }
-                    ?>
-                </div>
-                <?php
+                }
+
+                // ذخیره موقعیت و مقدار فیلد قفل شده
+                var position = $select.attr('name').match(/\[(\d+)\]/)[1];
+                lockedValues[position] = currentValue;
+                lockedPositions.push(parseInt(position));
+            });
+
+            // کپی آرایه تیم‌های باقی‌مانده و رندوم کردن
+            var shuffled = teams.slice();
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
-            ?>
-        </div>
-        <!-- سایر راندها ... -->
-    </div>
-</div>
 
-<!-- نوار اسکرول چسبیده به پایین -->
-<div class="scrollbar" id="scrollbar">
-    <div class="scrollbar-content"></div>
-</div>
+            var restCount = slots - teamCount - lockedPositions.length;
+            var restVal = 'rest';
 
-<script>
-    const bracket = document.getElementById('bracket');
-    const scrollbar = document.getElementById('scrollbar');
+            // ایجاد آرایه نهایی
+            var finalArr = new Array(slots);
 
-    // تنظیم عرض scrollbar-content برابر با عرض bracket
-    const scrollbarContent = scrollbar.querySelector('.scrollbar-content');
-    function syncWidth() {
-        scrollbarContent.style.width = bracket.scrollWidth + 'px';
-    }
-    syncWidth();
-    window.addEventListener('resize', syncWidth);
+            // اول مقادیر قفل‌شده را قرار می‌دهیم
+            for(var pos in lockedValues) {
+                finalArr[pos - 1] = lockedValues[pos];
+            }
 
-    // همگام سازی اسکرول دو دیو
-    scrollbar.addEventListener('scroll', () => {
-        bracket.scrollLeft = scrollbar.scrollLeft;
-    });
-    bracket.addEventListener('scroll', () => {
-        scrollbar.scrollLeft = bracket.scrollLeft;
+            // سپس تیم‌های رندوم را در جایگاه‌های خالی قرار می‌دهیم
+            var teamIndex = 0;
+            for(let i = 0; i < slots; i++) {
+                if(!finalArr[i]) {
+                    if(teamIndex < shuffled.length) {
+                        finalArr[i] = shuffled[teamIndex++];
+                    } else {
+                        finalArr[i] = restVal;
+                    }
+                }
+            }
+
+            // بررسی برای جلوگیری از استراحت پشت سرهم (برای جایگاه‌های غیرقفل)
+            function adjustRestPositions(arr, lockedPositions) {
+                for(let attempt = 0; attempt < 100; attempt++) {
+                    let hasConsecutive = false;
+
+                    for(let k = 0; k < arr.length - 1; k++) {
+                        // اگر هر دو جایگاه قفل نیستند و هر دو rest هستند
+                        if(!lockedPositions.includes(k + 1) && !lockedPositions.includes(k + 2) &&
+                            arr[k] === restVal && arr[k + 1] === restVal) {
+                            hasConsecutive = true;
+
+                            // پیدا کردن جایگاه غیر rest برای جابجایی
+                            for(let j = 0; j < arr.length; j++) {
+                                if(!lockedPositions.includes(j + 1) && arr[j] !== restVal &&
+                                    (j === 0 || arr[j-1] !== restVal) &&
+                                    (j === arr.length - 1 || arr[j+1] !== restVal)) {
+                                    // جابجایی
+                                    [arr[k], arr[j]] = [arr[j], arr[k]];
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                    }
+
+                    if(!hasConsecutive) return arr;
+                }
+                return arr;
+            }
+
+            finalArr = adjustRestPositions(finalArr, lockedPositions);
+
+            // پر کردن فیلدها
+            $('#round1-form select').each(function(index){
+                // اگر فیلد قفل شده باشد، مقدار آن را تغییر نمی‌دهیم
+                var $checkbox = $('#lock_' + $(this).attr('id'));
+                if($checkbox.is(':checked')) {
+                    return true; // ادامه به فیلد بعدی
+                }
+
+                var val = finalArr[index] || restVal;
+                $(this).val(val).trigger('change');
+
+                var selectId = $(this).attr('id');
+                if(selectId){
+                    var select2ContainerId = 'select2-' + selectId + '-container';
+                    $('#' + select2ContainerId).text(
+                        val === restVal ? 'استراحت' : $(this).find('option[value="' + val + '"]').text()
+                    );
+                }
+
+                var option = $(this).find('option[value="' + val + '"]');
+                if(option.length){
+                    option.prop('selected', true).trigger('click');
+                }
+            });
+        });
+
+        // رویداد تغییر چک‌باکس (تغییر ظاهر فیلد قفل شده)
+        $(document).on('change', '.lock-field', function(){
+            var targetId = $(this).data('target');
+            var $select = $('#' + targetId);
+            var $formGroup = $select.closest('.form-group.col-md-3');
+
+            if($(this).is(':checked')) {
+                $formGroup.addClass('locked-field');
+                $select.prop('disabled', true);
+                $select.css({
+                    'background-color': '#f0f0f0',
+                    'border-color': '#ccc'
+                });
+            } else {
+                $formGroup.removeClass('locked-field');
+                $select.prop('disabled', false);
+                $select.css({
+                    'background-color': '',
+                    'border-color': ''
+                });
+            }
+        });
     });
 </script>
 
-</body>
-</html>
+<style>
+    .locked-field label {
+        color: #28a745 !important;
+        font-weight: bold;
+    }
+    .locked-field select {
+        border: 2px solid #28a745 !important;
+    }
+</style>

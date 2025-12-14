@@ -80,6 +80,8 @@ class registerPlayersWithExcel extends controller
 
 
             $user_login = $user["mobile"];
+            $first_name = $user["name"] ;
+            $last_name = $user["last_name"] ;
             $user_email = $user["email"];
             $user_mobile = $user["mobile"];
             $national_code = $user["melicode"];
@@ -99,6 +101,15 @@ class registerPlayersWithExcel extends controller
             if ($existing_user) {
                 // کاربر موجود است - فقط موبایل را آپدیت می‌کنیم
                 $user_id = $existing_user->ID;
+
+                $user_id_afther_update = wp_update_user([
+                    'ID'          => $user_id, // آیدی کاربر برای به‌روزرسانی
+                    'first_name'  => $first_name,
+                    'last_name'   => $last_name,
+                    'user_email'  => $user_email,
+                    // سایر فیلدها
+                ]);
+
                 update_user_meta($user_id, 'user_mobile', $user_mobile);
 
 
@@ -111,6 +122,8 @@ class registerPlayersWithExcel extends controller
                     'user_login' => $user_login,
                     'user_pass'  => $this->generateStrongPassword(),
                     'user_email' => $user_email,
+                    'first_name'  => $first_name,
+                    'last_name'   => $last_name,
                     'role'       => 'mo_player',
                 ]);
 

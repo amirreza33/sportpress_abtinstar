@@ -51,7 +51,7 @@ if (isset($result['formData']['competition_type']))
                 </div>
                 <div class="mt-6 sm:mt-0 h-[55%] grid grid-cols-1 [@media(max-width:767px)]:justify-items-center  md:grid-cols-2 !mt-6 w-[100%]">
                     <div class="!bg-white !w-[186px] md:!w-[93px]  lg:!w-[186px] !h-[43px] rounded-[50px] text-center flex justify-center items-center">
-                        <a href="home.php" class="!w-full">ثبت نام</a>
+                        <a href="<?php echo  \AsInc\Helper::route("register") ; ?>" class="!w-full">ثبت نام</a>
                     </div>
 
                     <div class="hidden md:block relative">
@@ -289,15 +289,25 @@ if (isset($result['formData']['competition_type']))
                                 </div>
 
                                 <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                                   <?php if ($i == 2){ ?>  50 میلیون ریال
+                                <?php if ($i == 4){ ?> سوم مشترک   <?php }
+
+                                if ($i == 3){ ?>  جام نایب قهرمانی
+                                <?php } ?>
+
+
+                                   <?php if ($i == 2){ ?>
                                     <?php }elseif ($i == 4 ) $i=3 ?>
+
+                                <?php if ($i == 2){ ?>  جام قهرمانی
+                                    <?php } ?>
+
                                 </div>
                             </div>
                         <?php } } ?>
                     </div>
                 </div>
                 <div class="flex justify-center items-center mt-3">
-                    <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
+                    <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">جزئیات مسابقه</div>
                 </div>
             </div>
             <?php } ?>
