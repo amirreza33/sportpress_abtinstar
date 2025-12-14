@@ -215,7 +215,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 
 
 <section class="!bg-black mb-50" x-data="{ active: 'bracket' }">
-    <div class="relative w-full h-[413px]">
+    <div class="relative z-2 w-full h-[413px]">
         <img
                 src="<?= AS_DIR_VIEW_URL ?>/assets/images/list_of_games"
                 class="w-full h-[413px] object-cover object-[50%_60%]"
@@ -361,7 +361,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         !leading-[100%]
         !tracking-[0%]
         !text-center">جدول مسابقات</h3>
-        <div class="absolute !-mt-25 -right-20">
+        <div class="absolute !-mt-54 z-1 -right-20">
             <img src="<?= AS_DIR_VIEW_URL ?>/assets/images/bracket.png" alt="">
         </div>
         <div id="panel-draw" role="tabpanel"  aria-labelledby="tab-draw" class="!text-white flex flex-col gap-10 justify-center items-center">
