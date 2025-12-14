@@ -386,28 +386,12 @@ if (isset($result['formData']['competition_type']))
 
 
 <script>
-    // $(document).ready(function() {
-    //     const current_page = $('input[name="current_page"]').val();
-    //     console.log('current_page:',current_page)
-    //     if (current_page != 1)
-    //     {
-    //         // بروزرسانی URL بدون reload
-    //         let url = new URL(window.location.href);
-    //         url.searchParams.set('page_num', current_page);
-    //         window.history.replaceState({}, '', url);
-    //     }
-    // });
     let currentFilters = {}; // فیلترهای فعال
     $(document).on('click', '.page-btn', function(e){
         e.preventDefault();
         let page = $(this).data('page');
 
         loadMatches(page,currentFilters)
-
-        // بروزرسانی URL بدون reload
-        // let url = new URL(window.location.href);
-        // url.searchParams.set('page_num', page);
-        // window.history.replaceState({}, '', url);
 
     });
 
