@@ -289,15 +289,25 @@ if (isset($result['formData']['competition_type']))
                                 </div>
 
                                 <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                                   <?php if ($i == 2){ ?>  50 میلیون ریال
+                                <?php if ($i == 4){ ?> سوم مشترک   <?php }
+
+                                if ($i == 3){ ?>  جام نایب قهرمانی
+                                <?php } ?>
+
+
+                                   <?php if ($i == 2){ ?>
                                     <?php }elseif ($i == 4 ) $i=3 ?>
+
+                                <?php if ($i == 2){ ?>  جام قهرمانی
+                                    <?php } ?>
+
                                 </div>
                             </div>
                         <?php } } ?>
                     </div>
                 </div>
                 <div class="flex justify-center items-center mt-3">
-                    <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">مشاهده بیشتر</div>
+                    <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">جزئیات مسابقه</div>
                 </div>
             </div>
             <?php } ?>
