@@ -199,6 +199,7 @@ add_action('init', 'register_ranking_shortcode');
 
 function register_ranking_shortcode() {
     add_shortcode('ranking', 'handle_ranking_shortcode');
+    add_shortcode('ranking_new', 'handle_ranking_shortcode_new');
 }
 
 function handle_ranking_shortcode($atts) {
@@ -224,7 +225,27 @@ function handle_ranking_shortcode($atts) {
 }
 
 
+function handle_ranking_shortcode_new($atts) {
+    // تنظیم ورودی‌های پیش‌فرض
+    $atts = shortcode_atts(array(
+        'competition_type' => 'all',  // پیش‌فرض: all
+        'max' => 10,                  // پیش‌فرض: 20
+        'match_id' => 0,              // پیش‌فرض: 0
+        'cssid' => 'rankingTable2',   // پیش‌فرض: rankingTable1
+    ), $atts);
 
+    // تبدیل ورودی‌ها به نوع مناسب (برای امنیت)
+    $max = intval($atts['max']);  // به عدد صحیح تبدیل کن
+    $match_id = intval($atts['match_id']);  // به عدد صحیح تبدیل کن
+    $competition_type = sanitize_text_field($atts['competition_type']);  // تمیز کردن رشته
+    $cssid = sanitize_text_field($atts['cssid']);  // تمیز کردن رشته
+
+    // ایجاد instance از کلاس rankingModel
+    $rankingModel = new \App\model\rankingModel();  // فرض بر اینکه namespace درست هست
+
+    // فراخوانی متد display_ranking_bootstrap و برگردوندن خروجی
+    return $rankingModel->display_ranking_bootstrap_new($max, $match_id, $competition_type, $cssid);
+}
 
 add_action('pre_get_posts', 'custom_search_mo_game');
 

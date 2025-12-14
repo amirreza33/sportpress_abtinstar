@@ -2,6 +2,8 @@
 
 namespace App\controller;
 
+use App\inc\JalaliDatepicker;
+use App\model\mo_automatic_match_time;
 use App\model\mo_match;
 use App\model\notice;
 use AsInc\Helper;
@@ -59,6 +61,10 @@ class matchGamesController
             return $games;  // []
         }
 
+
+        $model = new mo_automatic_match_time();
+        $times = $model->getAllWithTimestamp($match_id);
+
         // گام 1: گرفتن همه game posts مربوط به match_id (با WP_Query – رویکرد جدید)
         $game_posts = get_posts([
             'post_type' => 'mo_game',
@@ -97,6 +103,7 @@ class matchGamesController
             $status = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
             $date = get_the_date('Y-m-d H:i', $game_id) ?: 'نامشخص';
             $match_type = $this->model_match->get_match_table_type($match_id) ;
+//            var_dump($winner_id,$loser_id,$times);
             // نام و avatar با توابع جدید
             $winner_name = $this->get_player_name($match_type,$winner_id);
             $winner_avatar = $this->get_player_avatar($winner_id);
@@ -110,6 +117,10 @@ class matchGamesController
             $position_1 = get_post_meta($game_id, 'position_1', true);
             $position_2 = get_post_meta($game_id, 'position_2', true);
             $position = !empty($position_1) ? (int) $position_1 : (!empty($position_2) ? (int) $position_2 : 0);
+
+            $row = $this->find_scheduled_game_by_players($times,$position_1,$position_2,$round);
+            $start_date = $row['start_date'] ?? [];
+            if (!empty($start_date)) $start_date = JalaliDatepicker::timestampToJalaliFormatted($start_date);
 
             // اضافه به آرایه (indexed numeric)
             $games[] = [
@@ -130,8 +141,10 @@ class matchGamesController
                 'loser_name' => $loser_name,
                 'loser_avatar' => $loser_avatar,  // string|null
                 'status' => $status,
-                'date' => $date,
-                'time' => (new \App\model\mo_automatic_match_time())->get_game_time($game_id, $match_id, $round, (int)$position_1, (int)$position_2),  // تغییر: از مدل می‌گیرد
+//                'date' => $date,
+                'date' => $start_date['date'] ?? '',
+//                'time' => (new \App\model\mo_automatic_match_time())->get_game_time($game_id, $match_id, $round, (int)$position_1, (int)$position_2),  // تغییر: از مدل می‌گیرد
+                'time' => $start_date['time'] ?? '',
                 'address' => get_post_meta($game_id,"address",true),
                 'scores' => $game_scores,
                 'final_scores' => $this->get_match_players_final_scores($game_scores) ,
@@ -140,6 +153,7 @@ class matchGamesController
                 'position' => $position,
                 // اگر meta دیگه (مثل score, round) بخوای، اضافه کن
             ];
+
         }
 
         // مرتب‌سازی آرایه $games بر اساس round (صعودی) و سپس position (صعودی)
@@ -155,6 +169,24 @@ class matchGamesController
         $this->notice->set_notice('games_loaded', "تعداد {$game_count} بازی برای مسابقه {$match_id} بارگیری شد.", 'success');
 
         return $games;  // آرایه کامل مرتب‌شده
+    }
+
+    public function find_scheduled_game_by_players($times,$player_1,$player_2,$round)
+    {
+        $found_row = null;
+
+        foreach ($times as $row) {
+            if (
+                isset($row['player_1_position'], $row['player_2_position']) &&
+                (int)$row['player_1_position'] === (int)$player_1 &&
+                (int)$row['player_2_position'] === (int)$player_2 &&
+                (int)$row['round_number']      === (int)$round
+            ) {
+                $found_row = $row;
+                break; // به اولین نتیجه که رسیدیم کافیه
+            }
+        }
+        return $found_row;
     }
 
     public function get_games_array_old( $match_id): array
