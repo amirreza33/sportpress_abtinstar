@@ -71,7 +71,7 @@ $users = $data['users'] ?? [];
     </script>
         <br><br>
     <?php echo $data["display_notice"]; ?>
-    <form method="post" id="round1-form" action="">
+    <form method="post" id="round1-form" action="" onsubmit="enableDisabledFields(this)">
         <input type="hidden" name="match_id" value="<?= htmlspecialchars($match_id) ?>" />
 
         <div class="form-row">
@@ -313,6 +313,19 @@ $users = $data['users'] ?? [];
             }
         });
     });
+
+
+    function enableDisabledFields(form) {
+
+        // پیدا کردن تمام inputهای disabled و فعال کردن موقت آنها
+        const disabledInputs = form.querySelectorAll('input:disabled, select:disabled, textarea:disabled');
+
+        disabledInputs.forEach(input => {
+            input.disabled = false;
+        });
+
+        return true;
+    }
 </script>
 
 <style>

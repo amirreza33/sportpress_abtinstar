@@ -51,7 +51,7 @@ if (isset($result['formData']['competition_type']))
                 </div>
                 <div class="mt-6 sm:mt-0 h-[55%] grid grid-cols-1 [@media(max-width:767px)]:justify-items-center  md:grid-cols-2 !mt-6 w-[100%]">
                     <div class="!bg-white !w-[186px] md:!w-[93px]  lg:!w-[186px] !h-[43px] rounded-[50px] text-center flex justify-center items-center">
-                        <a href="home.php" class="!w-full">ثبت نام</a>
+                        <a href="<?php echo  \AsInc\Helper::route("register") ; ?>" class="!w-full">ثبت نام</a>
                     </div>
 
                     <div class="hidden md:block relative">

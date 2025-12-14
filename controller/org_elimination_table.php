@@ -1604,6 +1604,7 @@ class org_elimination_table extends dashboard
 
 
     public function validate_round1_teams(array $round1Teams,$teams): array {
+
         $errors = [];
         $teamcount = count($teams) ;
         $nearest_pwer_of_tow = $this->get_nearest_power_of_two($teamcount) ;
@@ -1659,7 +1660,9 @@ class org_elimination_table extends dashboard
             }
         }
 
+        var_dump($errors);
         if (!empty($errors)) {
+
             return [false, $errors];
         }
 
@@ -1946,8 +1949,13 @@ class org_elimination_table extends dashboard
                 $this->notice->set_notice("notsentdata", "اطلاعات بازیکن ها یا تیم ها ارسال نشده است", "error");
 
             }
-            if ($this->validate_round1_teams($this->inputs["round1_teams"], $players)[0]) {
 
+
+
+            if ($this->validate_round1_teams($this->inputs["round1_teams"], $players)[0]) {
+                //var_dump($this->inputs["round1_teams"]);
+                //var_dump($this->validate_round1_teams($this->inputs["round1_teams"], $players)[0]);
+                //wp_die("test stop");
                 $saved = $this->saveRound1($matchId, $round1Teams, 1, $this->get_match_type($matchId), $table_type);
 
                 if ($saved) {
@@ -2002,6 +2010,7 @@ class org_elimination_table extends dashboard
         if(isset($this->inputs["save_round1"])){
 
             if( $this->validate_round1_teams($this->inputs["round1_teams"],$teams)[0]  ){
+              wp_die("test stop ");
                 $saved = $this->saveRound1($matchId, $round1Teams, 1, $this->get_match_type($matchId));
 
                 if ($saved) {

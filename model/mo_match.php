@@ -144,10 +144,13 @@ class mo_match extends model
         return $current ;
     }
 
+    public function get_match_afther_table_created_status_array(){
+        return ["table_created","end_match","create_loser_table"] ;
+    }
     public function is_match_after_table_created($match_id){
         $current = get_post_meta($match_id, 'mo_match_status', true);
 
-        $confirmed_status = ["table_created","end_match"] ;
+        $confirmed_status = $this->get_match_afther_table_created_status_array() ;
 
         if (in_array($current, $confirmed_status)) {
 
