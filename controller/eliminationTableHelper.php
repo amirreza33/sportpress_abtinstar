@@ -634,6 +634,10 @@ class eliminationTableHelper
             .match::before {
                 background: #fff !important;
             }
+            .lastmatch::before
+            {
+                display: none;
+            }
         </style>
         <?php
 
@@ -663,12 +667,15 @@ class eliminationTableHelper
                     $height = $connectorStyles[$indexwinners][$pos]['height'];
                     $right = $connectorStyles[$indexwinners]['right'];
                     $bg = ($exist) ? '!bg-red-500' : '!bg-black';
-                    $border = ($exist) ? '!border-[#000]' : '!border-white';
+                    $border = ($exist) ? '!border-red-500' : '!border-white';
                     if ($exist)
                     { ?>
                         <style>
                             .match-1::before {
                                     background: red !important;
+                            }
+                            .match-1{
+                                border: 1px solid red !important;
                             }
                         </style>
                     <?php }
@@ -679,7 +686,7 @@ class eliminationTableHelper
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match match-<?= $exist ?> <?= $last_match_lable ?> <?= $bg ?> !border-white  !text-white" style=""><?= $player_name ?>
+                        <div class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?>  !text-white" style=""><?= $player_name ?>
                             <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
@@ -859,6 +866,10 @@ class eliminationTableHelper
             .match::before {
                 background: #fff !important;
             }
+            .lastmatch::before
+            {
+                display: none;
+            }
         </style>
         <?php
         echo '<div class="bracket">';
@@ -880,6 +891,7 @@ class eliminationTableHelper
                         $exist = in_array($player_name,$data['losers_tabel']['round_' . ($indexwinners+1)]);
                     }
                     $bg = ($exist) ? '!bg-red-500' : '!bg-black';
+                    $border = ($exist) ? '!border-red-500' : '!border-white';
                     $pos = ($i % 2 == 0) ? 'even' : 'odd';
                     $top = $connectorStyles[$indexwinners][$pos]['top'];
                     $height = $connectorStyles[$indexwinners][$pos]['height'];
@@ -899,7 +911,7 @@ class eliminationTableHelper
                     ?>
                     <div class="match-group " style="position: relative;">
                         <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match match-<?= $exist ?> <?= $last_match_lable ?> <?= $bg ?> !border-white" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        <div class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
                             if ($status == 'winner'){

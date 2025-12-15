@@ -1,6 +1,7 @@
 <?php
 $match_id = 1 ;
 $match_id = intval($_GET['match_id'] ?? 0);  // استخراج match_id از URL
+
 $controller = new \App\controller\matchGamesController();
 
 $match_id = sanitize_text_field($match_id) ;
@@ -214,7 +215,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
 
 
-<section class="!bg-black mb-50" x-data="{ active: 'bracket' }">
+<section class="!bg-black mb-50" x-data="{ active: 'games' }">
     <div class="relative z-2 w-full h-[413px]">
         <img
                 src="<?= AS_DIR_VIEW_URL ?>/assets/images/list_of_games"
@@ -258,55 +259,66 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
        <div id="panel-matches" role="tabpanel" aria-labelledby="tab-matches"  class="lg:px-48 flex flex-col gap-y-5">
            <div id="games-container">
                <?php foreach ($games as $game): ?>
-                   <div class="p-2 lg:p-10 border border-gray-200 rounded-xl bg-gray-50">
-                       <div class="flex flex-wrap items-center justify-between">
-                           <a href="<?= $game["player_1_url"] ?>" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
-                               <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                   <img src="<?= $game["player_1_avatar"] ?>" class="w-full h-full object-cover" alt="" loading="lazy" />
-                               </figure>
-                               <span class="!text-white text-lg font-bold"><?= $game["player_1_name"] ?></span>
-                           </a>
-                           <div class="w-1/3 flex flex-col items-center">
-                               <div ><?= $game["time"] ?></div>
-                               <div class="text-gray-500"><?= $game["address"] ?></div>
-                               <div class="mt-12 py-3 border border-gray-300 bg-gray-100 rounded-lg">
-                                   <div class="flex flex-wrap items-center divide-x divide-gray-300 font-bold">
-                                       <div class="w-12 text-xl text-center"><?= $game["final_scores"]["player1_wins"] ?></div>
-                                       <div class="w-12 text-xl text-center"><?= $game["final_scores"]["player2_wins"] ?></div>
-                                   </div>
-                               </div>
-                               <div>
-                                   <button class="!mt-5 !bg-red-500 !text-white !font-bold !rounded-lg" type="button">جزییات مسابقه</button>
-                               </div>
+                   <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15">
+                       <div class="!text-white text-center leading-[1.5]">
+                           <div><?= $game["date"] ?>
                            </div>
-                           <a href="<?= $game["player_2_url"] ?>" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
-                               <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                   <img src="<?= $game["player_2_avatar"] ?>" class="w-full h-full object-cover" alt="" loading="lazy" />
-                               </figure>
-                               <span class="!text-white text-lg font-bold"><?= $game["player_2_name"] ?></span>
-                           </a>
-                           <div class="mt-10 w-full">
-                               <div class="bg-gray-200 divide-y divide-gray-400 border border-gray-400 rounded-lg">
-                                   <div class="py-2 flex flex-wrap items-center justify-around font-bold text-center">
-                                       <div class="w-1/5">Break 50+</div>
-                                       <div class="w-1/5">Points</div>
-                                       <div class="w-1/5">Frame</div>
-                                       <div class="w-1/5">Points</div>
-                                       <div class="w-1/5">Break 50+</div>
-                                   </div>
-                                   <?php $i = 0; foreach ($game["frames_data"]["points1"] as $point): ?>
-                                       <div class="py-2 flex flex-wrap items-center justify-around text-center">
-                                           <div class="w-1/5"><?= $game["frames_data"]["plusfiftin1"] ?></div>
-                                           <div class="w-1/5"><?= $game["frames_data"]["points1"][$i] ?></div>
-                                           <div class="w-1/5"><?= $i + 1 ?></div>
-                                           <div class="w-1/5"><?= $game["frames_data"]["points2"][$i] ?></div>
-                                           <div class="w-1/5"><?= $game["frames_data"]["plusfiftin2"] ?></div>
-                                       </div>
-                                       <?php $i++; endforeach; ?>
-                               </div>
-                           </div>
+                           <div><?= $game["time"] ?></div>
+
                        </div>
+
+                       <div class="flex justify-center !mt-10 gap-4">
+                           <a href="<?= $game["player_1_url"] ?>">
+                               <div class="flex justify-center items-center flex-col gap-4">
+                                   <div class="
+                                        flex justify-center items-center w-[150px]
+                                        md:h-[100px]
+                                        h-[80px]
+                                       !border-[#CA0000]
+                                        rounded-[10px]
+                                        !border
+                                        !border-[1px]
+                                        relative
+
+                                       ">
+                                       <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                                   </div>
+                                   <span class="!text-white text-center text-lg font-bold"><?= $game["player_1_name"] ?> </span>
+                               </div>
+                           </a>
+                           <div class="flex justify-center items-center">
+                               <div class="flex p-1 justify-around items-center w-[70px] h-[39px] !border-[#CA0000] rounded-[5px] !font-bold !text-white !border !border-[1px] ">
+                                   <span><?= $game["final_scores"] ? $game['final_scores']['player1_wins'] : 0 ?></span>
+                                   <span class="h-[80%] my-auto border-l-[#CA0000] !border-l"></span>
+                                   <span><?= $game["final_scores"] ? $game['final_scores']['player2_wins'] : 0 ?></span>
+                               </div>
+
+                           </div>
+                           <a class="flex flex-col gap-3 justify-center items-center" href="<?= $game['player_2_url'] ?>">
+                               <div class="
+                                flex justify-center items-center w-[150px]
+                                md:h-[100px]
+                                h-[80px]
+                               !border-[#CA0000]
+                                rounded-[10px]
+                                !border
+                                !border-[1px]
+                                relative
+
+                            ">
+                                   <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
+                               </div>
+                               <span class="!text-white text-center text-lg font-bold"><?= $game['player_2_name'] ?> </span>
+                           </a>
+
+                       </div>
+
+                       <div class="flex justify-center items-center mt-5">
+                           <div class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">پخش زنده</div>
+                       </div>
+
                    </div>
+
                <?php endforeach; ?>
            </div>
        </div>
@@ -364,9 +376,9 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         <div class="absolute !-mt-54 z-1 -right-20">
             <img src="<?= AS_DIR_VIEW_URL ?>/assets/images/bracket.png" alt="">
         </div>
-        <div id="panel-draw" role="tabpanel"  aria-labelledby="tab-draw" class="!text-white flex flex-col gap-10 justify-center items-center">
-            <?php $elimination_controller->create_elimination_table_new($data_rounds_real, "single"); ?>
-            <?php $elimination_controller->create_elimination_loser_table_new($data_rounds_real, "single"); ?>
+        <div id="panel-draw" role="tabpanel"  aria-labelledby="tab-draw" class="!py-3 !text-white flex flex-col gap-10 justify-center items-center">
+            <?php if (count($data_rounds_real['winners_tabel'])) $elimination_controller->create_elimination_table_new($data_rounds_real, "single"); ?>
+            <?php if (count($data_rounds_real['losers_tabel'])) $elimination_controller->create_elimination_loser_table_new($data_rounds_real, "single"); ?>
         </div>
     </div>
 
