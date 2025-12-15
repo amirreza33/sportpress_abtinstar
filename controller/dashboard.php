@@ -281,7 +281,7 @@ class dashboard extends controller
                     'route' => 'exit',
                     'title' => 'خروج',
                     'active' => false,
-                    'url' => wp_logout_url(),
+                    'url' => wp_logout_url(get_home_url()),
                     'show' => true
                 ]
             ]

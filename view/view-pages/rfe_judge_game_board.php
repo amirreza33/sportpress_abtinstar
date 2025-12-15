@@ -234,7 +234,22 @@ $json = json_encode($game, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP
 
                 this.currentPoint = points;
 
-                Swal.fire({
+                this.applyPointsToPlayer(this.data.selectedPlayerId, points);
+                this.loading = true;
+
+                // ارسال درخواست به سرور
+                this.sendAjax().then(() => {
+                    Swal.fire({
+                        title: 'اعمال شد',
+                        icon: 'success',
+                        timer: 800,
+                        showConfirmButton: false
+                    });
+                }).finally(() => {
+                    this.loading = false;
+                });
+
+               /* Swal.fire({
                     title: `آیا امتیاز ${points} برای ${this.selectedPlayer.name} تأیید است؟`,
                     icon: 'question',
                     showCancelButton: true,
@@ -249,7 +264,7 @@ $json = json_encode($game, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP
                     }
                 }).finally(() => {
                     this.loading = false;
-                });
+                });*/
             },
 
 
@@ -287,7 +302,7 @@ $json = json_encode($game, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP
                             Swal.fire({
                                 title: data.data.message,
                                 icon: 'success',
-                                timer: 1000,
+                                timer: 500,
                                 showConfirmButton: false,
                             });
                         } else {
@@ -364,6 +379,11 @@ if($data["frame_status"] != "end_frame"){
                         <button id="item-pink" @click="submitScore('pink')">PINK</button>
                         <button id="item-black" @click="submitScore('black')">BLACK</button>
                         <button id="item-foul" @click="submitScore('foul')">FOUL</button>
+                    </div>
+                    <div class="items">
+                        <button id="item-red" @click="submitScore('red')">+1</button>
+                        <button id="item-yellow" @click="submitScore('yellowmin')">-1</button>
+
                     </div>
             <?php
 
