@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\model\mo_match;
 use App\model\rankingModel;
 use App\model\mo_game;
 use App\model\user;
@@ -53,6 +54,7 @@ class playerSingleController
         $player_info = $this->get_player_info($player_id, $player_type);
         $total_score = $this->calculate_user_score($player_id); // امتیاز کل
         $player_games = $this->get_player_games($player_id);
+        $player_games = $this->preparePlayerGames($player_games,$player_info['name'],$player_id);
 
         // return آرایه داده‌ها
         return [
@@ -62,6 +64,28 @@ class playerSingleController
         ];
     }
 
+    public function preparePlayerGames($player_games,$name,$player_id)
+    {
+        foreach ($player_games as &$game)
+        {
+            $result = 'در انتظار';
+            $rival = $name === $game['player_1_name']
+                ? $game['player_2_name']
+                : ($name === $game['player_2_name']
+                    ? $game['player_1_name']
+                    : 'نامشخص');
+            if ($game['status'] == 'mo_end')
+            {
+                if ($game['final_winner_id'] == $player_id) $result = 'برد';
+                if ($game['final_loser_id'] == $player_id) $result = 'باخت';
+            }
+
+            $game['rival'] = $rival;
+            $game['result'] = $result;
+
+        }
+        return $player_games;
+    }
     /**
      * تشخیص نوع بازیکن: 'team' برای mo_team، 'user' برای wp_users، false اگر هیچ‌کدام
      * @param int $player_id
@@ -253,6 +277,10 @@ class playerSingleController
         foreach ($games_posts as $game_post) {
             $game_id = $game_post->ID;
             $status = get_post_meta($game_id, 'mo_game_status', true);
+            $final_winner_name = get_post_meta($game_id, 'final_winner_name', true);
+            $final_winner_id = get_post_meta($game_id, 'final_winner_id', true);
+            $final_loser_name = get_post_meta($game_id, 'final_loser_name', true);
+            $final_loser_id = get_post_meta($game_id, 'final_loser_id', true);
             $player_1 = get_post_meta($game_id, 'player_1', true);
             $player_2 = get_post_meta($game_id, 'player_2', true);
             $position_1 = get_post_meta($game_id, 'position_1', true);
@@ -262,11 +290,40 @@ class playerSingleController
             $player_2_user_id = get_post_meta($player_2, 'user_id', true);
             $match_id = get_post_meta($game_id,"match_id",true) ;
             $match_type = get_post_meta($match_id,"knockout_table_type",true) ;
+            $competition_type = get_post_meta($match_id,"competition_type",true) ;
+            $match_name = get_post($match_id);
+            $match_name = $match_name->post_title;
+            $types = [
+                'sportSnooker' => 'اسنوکر',
+                'sportFoosball' => 'فوتبال دستی',
+                'sportHibal' => 'هیبال',
+                'pocket' => 'پاکت',
+            ];
+            $competition_type = $types[$competition_type] ?? '';
+
 
             // جزئیات بازی از matchGamesController
             $match_games_controller = new matchGamesController();
             $game_scores = $match_games_controller->get_game_scores($game_id, ''); // match_type خالی یا از meta بگیر
             $template_url = Helper::get_link_of_templates() ;
+            $competition_types = wp_get_post_terms($match_id, 'competition_type');
+            $term_name = '';
+            if (!empty($competition_types))
+            {
+                $term_name = $competition_types[0]->name;
+                $match_name = $match_name .'('.$term_name.')';
+            }
+
+            if ($player_1 == $final_winner_id)
+            {
+                $final_winner_id = $player_1_user_id;
+                $final_loser_id = $player_2_user_id;
+            }
+            if ($player_1 == $final_loser_id)
+            {
+                $final_loser_id = $player_1_user_id;
+                $final_winner_id = $player_2_user_id;
+            }
             // آماده‌سازی داده‌ها برای تمپلیت (مشابه کد موجود)
             $game_data = [
                 'game_id' => $game_id,
@@ -283,6 +340,12 @@ class playerSingleController
                 'player_2_avatar' => $match_games_controller->get_player_avatar($player_2),
                 'player_1_url' => $template_url."?player_id=$player_1_user_id",
                 'player_2_url' => $template_url."?player_id=$player_2_user_id",
+                'competition_type' => $competition_type,
+                'match_name'  => $match_name,
+                'final_winner_name' => $final_winner_name,
+                'final_loser_name' => $final_loser_name,
+                'final_winner_id' => $final_winner_id,
+                'final_loser_id' => $final_loser_id,
 
                 // سایر فیلدها مثل player_1_name و غیره از get_games_array اگر نیاز
             ];
