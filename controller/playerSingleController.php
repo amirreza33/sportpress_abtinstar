@@ -122,6 +122,10 @@ class playerSingleController
             'location' => 'نامشخص',
             'ranking' => 'نامشخص',
             'age' => 'نامشخص',
+            'province' => 'نامشخص',
+            'board_name' => 'نامشخص',
+            'win_count' => 0,
+            'description' => ''
         ];
 
         if ($player_type === 'user') {
@@ -133,6 +137,11 @@ class playerSingleController
                 $info['location'] = get_user_meta($player_id, 'country', true) ?: 'نامشخص'; // فرض meta
                 $info['ranking'] = get_user_meta($player_id, 'rank', true) ?: 'نامشخص';
                 $info['age'] = get_user_meta($player_id, 'age', true) ?: 'نامشخص'; // فرض meta
+                $info['province'] = get_user_meta($player_id, 'province', true) ?: 'نامشخص'; // فرض meta
+                $info['board_name'] = get_user_meta($player_id, 'board_name', true) ?: 'نامشخص'; // فرض meta
+                $info['win_count'] = $this->calculate_user_win_count($player_id);
+                $info['description'] = get_user_meta($player_id, 'description', true) ?: ''; // فرض meta
+                $info['player_videos'] = get_user_meta($player_id, 'player_videos', true) ?: ''; // فرض meta
             }
         } elseif ($player_type === 'team') {
             // تیم
@@ -160,6 +169,18 @@ class playerSingleController
 
         // مرحله 3: محاسبه امتیاز (برد × 3)
         return $this->calculate_score($win_count);
+    }
+
+    private function calculate_user_win_count(int $player_id): int
+    {
+        // مرحله 1: گرفتن IDهای ثبت‌نام (registration IDs)
+        $registration_ids = $this->get_registration_ids($player_id);
+
+        // مرحله 2: شمارش تعداد بردها
+        $win_count = $this->get_win_count($registration_ids);
+
+        // مرحله 3: محاسبه امتیاز (برد × 3)
+        return $win_count;
     }
 
     /**
@@ -237,7 +258,7 @@ class playerSingleController
      * @param int $player_id
      * @return array
      */
-    private function get_player_games(int $player_id): array
+    public function get_player_games(int $player_id): array
     {
         // مرحله 1: گرفتن registration IDs
         $registration_ids = $this->get_registration_ids($player_id);

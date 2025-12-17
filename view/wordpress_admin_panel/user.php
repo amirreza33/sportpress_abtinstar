@@ -82,6 +82,53 @@ function custom_show_extra_profile_fields($user) {
                 <span class="description">آدرس تصویر پروفایل کاربر</span>
             </td>
         </tr>
+        <tr>
+            <th><label for="avatar_url">افزودن ویدیو</label></th>
+            <td>
+                <input type="url" name="avatar_url" id="avatar_url" value="<?php echo esc_attr(get_user_meta($user->ID, 'avatar_url', true)); ?>" class="regular-text" /><br />
+                <span class="description">آدرس تصویر پروفایل کاربر</span>
+            </td>
+        </tr>
+
+        <tr>
+            <th>
+                <label>افزودن ویدیو</label>
+            </th>
+            <td>
+
+                <?php
+                $videos = (array) get_user_meta($user->ID, 'player_videos', true);
+                ?>
+
+                <div id="player-videos-wrapper">
+
+                    <?php foreach ($videos as $video): ?>
+                        <div class="player-video-item" style="margin-bottom:8px;">
+                            <input type="url"
+                                   name="player_videos[]"
+                                   value="<?php echo esc_attr($video); ?>"
+                                   class="regular-text" />
+
+                            <button type="button"
+                                    class="button remove-video btn-danger" style="">−</button>
+                        </div>
+                    <?php endforeach; ?>
+
+                </div>
+
+                <button type="button"
+                        class="button button-primary bg-blue-500"
+                        id="add-player-video">
+                    +
+                </button>
+
+                <p class="description">
+                    لینک ویدیوی Embed (حداکثر ۱۰ مورد)
+                </p>
+
+            </td>
+        </tr>
+
 
 
         <tr>
@@ -147,9 +194,53 @@ function custom_show_extra_profile_fields($user) {
                 jQuery('#your-profile').submit();
             });
         })(jQuery);
+
     </script>
+
+
     <?php
+    add_action('admin_footer-user-edit.php', 'player_videos_js');
+    add_action('admin_footer-profile.php', 'player_videos_js');
+
+    function player_videos_js() {
+        ?>
+        <script>
+            (function ($) {
+
+                const maxVideos = 10;
+
+                $('#add-player-video').on('click', function () {
+                    const count = $('.player-video-item').length;
+
+                    if (count >= maxVideos) {
+                        alert('حداکثر ۱۰ ویدیو مجاز است');
+                        return;
+                    }
+
+                    $('#player-videos-wrapper').append(`
+                    <div class="player-video-item" style="margin-bottom:8px;">
+                        <input type="url"
+                               name="player_videos[]"
+                               class="regular-text" />
+                        <button type="button"
+                                class="button remove-video">−</button>
+                    </div>
+                `);
+                });
+
+                $(document).on('click', '.remove-video', function () {
+                    $(this).parent().remove();
+                });
+
+            })(jQuery);
+        </script>
+        <?php
+    }
+
 }
+
+
+
 add_action('show_user_profile', 'custom_show_extra_profile_fields');
 add_action('edit_user_profile', 'custom_show_extra_profile_fields');
 
@@ -175,6 +266,28 @@ function custom_save_extra_profile_fields($user_id)
     update_user_meta($user_id, 'nationality', sanitize_text_field($_POST['nationality']));
     update_user_meta($user_id, 'avatar_url', esc_url_raw($_POST['avatar_url']));
     update_user_meta($user_id, 'mo_last_update', time() );
+
+    if (isset($_POST['player_videos']) && is_array($_POST['player_videos'])) {
+
+        // ۱. پاک‌سازی URLها
+        $videos =  $_POST['player_videos'];
+
+        // ۲. حذف مقادیر خالی
+        $videos = array_filter($videos, function($v) { return !empty($v); });
+
+        // ۳. محدود کردن به حداکثر ۱۰ تا
+        $videos = array_slice($videos, 0, 10);
+
+        // ۴. ذخیره در user_meta
+        if (!empty($videos)) {
+            update_user_meta($user_id, 'player_videos', $videos);
+        } else {
+            delete_user_meta($user_id, 'player_videos'); // اگر هیچ URL واقعی نداشت، پاک کن
+        }
+
+    }
+
+
 
     // مدیریت نقش‌های اصلی وردپرس (wp_capabilities) برای پشتیبانی از چند نقش
     global $wpdb;
@@ -229,7 +342,6 @@ function custom_save_extra_profile_fields($user_id)
     if (isset($_POST['custom_mo_user_status']) && in_array($_POST['custom_mo_user_status'], ['accept', 'reject'])) {
         update_user_meta($user_id, 'mo_user_status', $_POST['custom_mo_user_status']);
     }
-
 
 }
 

@@ -45,6 +45,17 @@ function get_games_ajax_callback() {
     wp_die();  // همیشه در Ajax callback استفاده کنید
 }
 
+add_action('wp_ajax_get_player_games', 'get_player_games_ajax_callback');
+add_action('wp_ajax_nopriv_get_player_games', 'get_player_games_ajax_callback');  // اگر بخواید برای کاربران غیر لاگین هم کار کنه
+
+function get_player_games_ajax_callback() {
+    $player_id = intval($_GET['player_id']);  // یا می‌تونید از $_POST استفاده کنید
+    $controller = new \App\controller\playerSingleController();
+    $games = $controller->index();  // حالا پارامتر می‌گیره
+    echo json_encode($games);  // برگردون داده‌ها به صورت JSON
+    wp_die();  // همیشه در Ajax callback استفاده کنید
+}
+
 
 
 

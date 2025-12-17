@@ -23,3 +23,4 @@ function ajax_get_matches()
 
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }
+

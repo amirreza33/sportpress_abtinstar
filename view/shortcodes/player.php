@@ -16,74 +16,6 @@ if(isset($player_info['age']) and $player_info['age'] != 'نامشخص') $player
 $total_score = $data['total_score'];
 $player_games = $data['player_games'];
 ?>
-<!doctype html>
-<html lang="fa_IR" dir="rtl">
-<head>
-    <meta charset="<?php bloginfo('charset'); ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?php if (is_singular() && pings_open()) : ?>
-        <link rel="pingback" href="<?php esc_url(get_bloginfo('pingback_url')); ?>">
-    <?php endif; ?>
-    <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
-
-    <?php wp_head(); ?>
-    <style>
-        @font-face {
-            font-family: "f-estedad";
-            src: url("<?= AS_URl_assets ?>/fonts/Estedad-Thin.ttf");
-            font-weight: 300;
-        }
-
-        @font-face {
-            font-family: "f-estedad";
-            src: url("<?= AS_URl_assets ?>/fonts/Estedad-Light.ttf");
-            font-weight: 400;
-        }
-
-        @font-face {
-            font-family: "f-estedad";
-            src: url("<?= AS_URl_assets ?>/fonts/Estedad-Bold.ttf");
-            font-weight: 700;
-        }
-
-        @font-face {
-            font-family: "f-estedad";
-            src: url("<?= AS_URl_assets ?>/fonts/Estedad-Black.ttf");
-            font-weight: 900;
-        }
-
-        * {
-            font-family: f-estedad, serif;
-            font-weight: lighter;
-        }
-        .icon {
-            width: 1em;
-            height: 1em;
-            background-image: url("<?= AS_URl_assets ?>/images/up.png");
-            background-position: center center;
-            background-size: cover;
-            background-repeat: no-repeat;
-            color: green;
-        }
-        .icon-down {
-            width: 1em;
-            height: 1em;
-            background-image: url("<?= AS_URl_assets ?>/images/down.png");
-            background-position: center center;
-            background-size: cover;
-            background-repeat: no-repeat;
-            color: green;
-        }
-        .icon-up {
-            width: 1em;
-            height: 1em;
-            background-image: url("<?= AS_URl_assets ?>/images/up.png");
-            background-position: center center;
-            background-size: cover;
-            background-repeat: no-repeat;
-            color: green;
-        }
-    </style>
 
     <!-- match details toggle script -->
     <script>
@@ -122,324 +54,90 @@ $player_games = $data['player_games'];
         });
     </script>
 
-    <!-- tab panels -->
-    <script>
-        function activateTab(name) {
-            const tabs = ['info', 'ranking', 'games'];
-            tabs.forEach(t => {
-                const tab = document.getElementById('tab-' + t);
-                const panel = document.getElementById('panel-' + t);
-                const isActive = t === name;
-                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                tab.classList.toggle('!bg-teal-600', isActive);
-                tab.classList.toggle('!text-white', isActive);
-                tab.classList.toggle('font-medium', isActive);
-                tab.classList.toggle('shadow-sm', isActive);
-                tab.classList.toggle('text-gray-600', !isActive);
-                if (isActive) tab.focus();
-                if (panel) panel.hidden = !isActive;
-            });
-        }
-
-        // keyboard navigation
-        document.querySelectorAll('[role="tab"]').forEach(tab => {
-            tab.addEventListener('keydown', e => {
-                const order = ['tab-info', 'tab-ranking', 'tab-games'];
-                const idx = order.indexOf(e.currentTarget.id);
-                if (e.key === 'ArrowRight') {
-                    const next = order[(idx + 1) % order.length];
-                    document.getElementById(next).click();
-                    e.preventDefault();
-                } else if (e.key === 'ArrowLeft') {
-                    const prev = order[(idx - 1 + order.length) % order.length];
-                    document.getElementById(prev).click();
-                    e.preventDefault();
-                } else if (e.key === 'Home') {
-                    document.getElementById(order[0]).click();
-                    e.preventDefault();
-                } else if (e.key === 'End') {
-                    document.getElementById(order[order.length - 1]).click();
-                    e.preventDefault();
-                }
-            });
-        });
-    </script>
 
     <!-- live update script for games tab -->
     <script>
+
         // اسکریپت لایو آپدیت (برای بازی‌های بازیکن)
         document.addEventListener('DOMContentLoaded', function() {
             const playerId = <?php echo intval($_GET['player_id'] ?? 0); ?>;  // پاس دادن player_id از PHP به JS
             const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';  // URL Ajax WordPress
 
+
             function fetchAndUpdateGames() {
-                // اضافه کردن player_id به URL Ajax
                 const url = ajaxUrl + '?action=get_player_games&player_id=' + playerId;
+
                 fetch(url)
                     .then(response => response.json())
                     .then(data => {
-                        const gamesContainer = document.getElementById('games-container');  // استفاده از ID
-                        if (gamesContainer) {
-                            let html = '';  // ساخت HTML جدید
-                            data.forEach(game => {
-                                // ساخت rows برای فریم‌ها (شبیه loop PHP)
-                                let framesHtml = '';
-                                if (game.frames_data && game.frames_data.points1 && game.frames_data.points1.length > 0) {
-                                    game.frames_data.points1.forEach((point, index) => {
-                                        framesHtml += `
-                                            <div class="py-2 flex flex-wrap items-center justify-around text-center">
-                                                <div class="w-1/5">${game.frames_data.plusfiftin1}</div>
-                                                <div class="w-1/5">${game.frames_data.points1[index]}</div>
-                                                <div class="w-1/5">${index + 1}</div>
-                                                <div class="w-1/5">${game.frames_data.points2[index]}</div>
-                                                <div class="w-1/5">${game.frames_data.plusfiftin2}</div>
-                                            </div>
-                                        `;
-                                    });
+                        const gamesContainer = document.getElementById('games-container');
+                        if (gamesContainer && data) {
+                            let html = ''; // متغیر برای کل محتوا
+
+                            // ۱. ابتدا هدر جدول را اضافه می‌کنیم (فقط یک بار)
+                            html += `
+                <tr class="!bg-[#5F5F5F] !border-y-[#CA0000] !border-1">
+                    <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">تاریخ</th>
+                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">رویداد</th>
+                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">حریف</th>
+                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نوع بازی</th>
+                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نتیجه</th>
+                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">وضعیت</th>
+                </tr>`;
+
+                            if (data.player_games && Array.isArray(data.player_games)) {
+                                // ۲. روی داده‌های دریافتی (data) حلقه می‌زنیم
+                                data.player_games.forEach(game => {
+                                console.log(game)
+                                // تعیین رنگ وضعیت
+                                let color;
+                                switch (game.result) {
+                                    case 'برد': color = '[#26D266]'; break;
+                                    case 'باخت': color = '[#CA0000]'; break;
+                                    default: color = '[#00BCD4]';
                                 }
 
+                                // محاسبه امتیازات نهایی
+                                const p1 = game.final_scores ? (game.final_scores.player1_wins ?? 0) : 0;
+                                const p2 = game.final_scores ? (game.final_scores.player2_wins ?? 0) : 0;
+
+                                // اضافه کردن سطر بازی به html
                                 html += `
-                                    <div class="p-2 lg:p-10 border border-gray-200 rounded-xl bg-gray-50">
-                                        <div class="flex flex-wrap items-center justify-between">
-                                            <a href="#" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
-                                                <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="${game.player_1_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
-                                                </figure>
-                                                <span class="text-lg font-bold">${game.player_1_name}</span>
-                                            </a>
-                                            <div class="w-1/3 flex flex-col items-center">
-                                                <div>${game.time || ''}</div>
-                                                <div class="text-gray-500">${game.address || ''}</div>
-                                                <div>${game.title || ''}</div>
-                                                <div class="mt-12 py-3 border border-gray-300 bg-gray-100 rounded-lg">
-                                                    <div class="flex flex-wrap items-center divide-x divide-gray-300 font-bold">
-                                                        <div class="w-12 text-xl text-center">${game.final_scores ? game.final_scores.player1_wins : 0}</div>
-                                                        <div class="w-12 text-xl text-center">${game.final_scores ? game.final_scores.player2_wins : 0}</div>
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <button class="!mt-5 !bg-red-500 !text-white !font-bold !rounded-lg" type="button">جزییات مسابقه</button>
-                                                </div>
-                                            </div>
-                                            <a href="#" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
-                                                <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="${game.player_2_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
-                                                </figure>
-                                                <span class="text-lg font-bold">${game.player_2_name}</span>
-                                            </a>
-                                            <div class="mt-10 w-full">
-                                                <div class="bg-gray-200 divide-y divide-gray-400 border border-gray-400 rounded-lg">
-                                                    <div class="py-2 flex flex-wrap items-center justify-around font-bold text-center">
-                                                        <div class="w-1/5">Break 50+</div>
-                                                        <div class="w-1/5">Points</div>
-                                                        <div class="w-1/5">Frame</div>
-                                                        <div class="w-1/5">Points</div>
-                                                        <div class="w-1/5">Break 50+</div>
-                                                    </div>
-                                                    ${framesHtml}  <!-- rows فریم‌ها -->
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `;
+                    <tr class="!border-y-[#CA0000] !border-1">
+                        <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">${game.time ?? ''}</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.match_name ?? ''}</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.rival ?? ''}</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.competition_type ?? ''}</th>
+                        <th class="!text-${color} !text-[12px] md:!text-[24px] !font-bold">${p1}-${p2}</th>
+                        <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-${color} md:!w-[90px] md:!h-[46px] rounded-[44px] flex !justify-center !items-center mx-auto">${game.result ?? ''}</div></th>
+                    </tr>`;
+
+                                // اگر نیاز داری framesHtml را هم جایی نشان دهی، باید اینجا مدیریت کنی
                             });
-                            gamesContainer.innerHTML = html;  // جایگزینی محتوای جدید
+                            }
+
+                            // ۳. جایگذاری کل HTML ساخته شده در کانتینر
+                            gamesContainer.innerHTML = html;
                         }
                     })
                     .catch(error => console.error('Error fetching games:', error));
             }
 
+
             fetchAndUpdateGames();  // فراخوانی اولیه
             setInterval(fetchAndUpdateGames, 60000);  // هر ۶۰ ثانیه
         });
     </script>
-</head>
-<body>
 
-<div class="mx-auto max-w-6xl">
-    <main class="py-20">
 
-        <div class="lg:px-48 flex flex-col gap-y-5">
-
-            <!-- profile -->
-            <div class="flex flex-col items-center justify-center">
-                <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                    <img src="<?= $player_info['avatar'] ?>" class="w-full h-full object-cover" alt="" loading="lazy"/>
-                </figure>
-                <h1 class="text-center text-4xl !font-bold"><?= $player_info['name'] ?></h1>
-            </div>
-
-            <!-- tabs -->
-            <div class="w-full max-w-3xl mx-auto" style="background: orange">
-                <!-- Tab list -->
-                <div role="tablist" style="margin-top: 15px"  aria-label="Sections" class="inline-flex gap-x-3">
-                    <div id="tab-info" role="tab" aria-selected="true" aria-controls="panel-info" class="px-4 py-2 !font-bold !rounded-lg !bg-teal-600 !text-white font-medium shadow-sm outline-none focus:ring-2 focus:ring-teal-200 cursor-pointer" onclick="activateTab('info')">
-                        جزئیات
-                    </div>
-                    <div id="tab-ranking" role="tab" aria-selected="false" aria-controls="panel-ranking" class="ml-1 px-4 py-2 !font-bold !rounded-lg text-gray-600 hover:text-gray-900 hover:bg-white outline-none focus:ring-2 focus:ring-teal-200 cursor-pointer" onclick="activateTab('ranking')">
-                        امتیاز کل
-                    </div>
-                    <div id="tab-games" role="tab" aria-selected="false" aria-controls="panel-games" class="ml-1 px-4 py-2 !font-bold !rounded-lg text-gray-600 hover:text-gray-900 hover:bg-white outline-none focus:ring-2 focus:ring-teal-200 cursor-pointer" onclick="activateTab('games')">
-                        بازی ها
-                    </div>
-                </div>
-
-                <!-- Tab panels -->
-                <div class="mt-4">
-                    <div id="panel-info" role="tabpanel" aria-labelledby="tab-info">
-                        <div class="p-4 bg-gray-50 border border-gray-200 rounded-md shadow">
-                            <h3 class="text-lg font-semibold">Info</h3>
-                            <div class="flex flex-wrap text-right">
-                                <div class="p-5 w-1/2">
-                                    <span>نام</span>
-                                    <p class="text-lg !font-bold"><?= $player_info['name'] ?></p>
-                                </div>
-                                <div class="p-5 w-1/2">
-                                    <span>موقعیت</span>
-                                    <p class="text-lg !font-bold"><?= $player_info['location'] ?></p>
-                                </div>
-                                <div class="p-5 w-1/2">
-                                    <span>امتیاز کل</span>
-                                    <p class="text-lg !font-bold"><?= $total_score ?></p>
-                                </div>
-                                <div class="p-5 w-1/2">
-                                    <span>سن</span>
-                                    <p class="text-lg !font-bold"><?= $player_info['age'] ?></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="panel-ranking" role="tabpanel" aria-labelledby="tab-ranking" hidden>
-                        <div class="p-4 bg-gray-50 border border-gray-200 rounded-md shadow">
-                            <h3 class="text-lg font-semibold">امتیاز کل</h3>
-                            <p>امتیاز کل شما: <?= $total_score ?></p>
-                        </div>
-                    </div>
-
-                    <div id="panel-games" role="tabpanel" aria-labelledby="tab-games" hidden>
-                        <div class="p-4 bg-white border border-gray-200 rounded-md shadow">
-                            <h3 class="text-lg font-semibold">Games</h3>
-                            <div id="games-container">
-                                <?php foreach ($player_games as $game): ?>
-                                    <div class="mb-5 p-2 lg:p-10 border border-gray-200 rounded-xl bg-gray-50">
-                                        <div class="flex flex-wrap items-center justify-between">
-                                            <!-- مشابه کد شما، اما دینامیک -->
-                                            <a href="<?= $game["player_1_url"] ?>" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
-                                                <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="<?= $game['player_1_avatar'] ?? AS_URl_assets . '/p1.jpeg' ?>" class="w-full h-full object-cover" alt="" loading="lazy" />
-                                                </figure>
-
-                                                <span class="text-lg font-bold"><?= $game['player_1_name'] ?? 'نامشخص' ?></span>
-
-                                            </a>
-                                            <div class="w-1/3 flex flex-col items-center">
-                                                <div><?= $game['time'] ?? '' ?></div>
-                                                <div class="text-gray-500"><?= $game['address'] ?? '' ?></div>
-                                                <div><?= $game['title'] ?? '' ?></div>
-                                                <div class="mt-12 py-3 border border-gray-300 bg-gray-100 rounded-lg">
-                                                    <div class="flex flex-wrap items-center divide-x divide-gray-300 font-bold">
-                                                        <div class="w-12 text-xl text-center"><?= $game['final_scores']['player1_wins'] ?? 0 ?></div>
-                                                        <div class="w-12 text-xl text-center"><?= $game['final_scores']['player2_wins'] ?? 0 ?></div>
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <button class="!mt-5 !bg-red-500 !text-white !font-bold !rounded-lg" type="button">جزییات مسابقه</button>
-                                                </div>
-                                            </div>
-                                            <a href="<?= $game["player_2_url"] ?>" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
-                                                <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="<?= $game['player_2_avatar'] ?? AS_URl_assets . '/p2.jpeg' ?>" class="w-full h-full object-cover" alt="" loading="lazy" />
-                                                </figure>
-
-                                                <span class="text-lg font-bold"><?= $game['player_2_name'] ?? 'نامشخص' ?></span>
-
-                                            </a>
-                                            <!-- match details -->
-                                            <div class="mt-10 w-full">
-                                                <div class="bg-gray-200 divide-y divide-gray-400 border border-gray-400 rounded-lg">
-                                                    <div class="py-2 flex flex-wrap items-center justify-around font-bold text-center">
-                                                        <div class="w-1/5">Break 50+</div>
-                                                        <div class="w-1/5">Points</div>
-                                                        <div class="w-1/5">Frame</div>
-                                                        <div class="w-1/5">Points</div>
-                                                        <div class="w-1/5">Break 50+</div>
-                                                    </div>
-                                                    <?php if (!empty($game['frames_data']['points1'])): ?>
-                                                        <?php for ($i = 0; $i < count($game['frames_data']['points1']); $i++): ?>
-                                                            <div class="py-2 flex flex-wrap items-center justify-around text-center">
-                                                                <div class="w-1/5"><?= $game['frames_data']['plusfiftin1'] ?? '-' ?></div>
-                                                                <div class="w-1/5"><?= $game['frames_data']['points1'][$i] ?? '-' ?></div>
-                                                                <div class="w-1/5"><?= $i + 1 ?></div>
-                                                                <div class="w-1/5"><?= $game['frames_data']['points2'][$i] ?? '-' ?></div>
-                                                                <div class="w-1/5"><?= $game['frames_data']['plusfiftin2'] ?? '-' ?></div>
-                                                            </div>
-                                                        <?php endfor; ?>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <script>
-                function activateTab(name) {
-                    const tabs = ['info', 'ranking', 'games'];
-                    tabs.forEach(t => {
-                        const tab = document.getElementById('tab-' + t);
-                        const panel = document.getElementById('panel-' + t);
-                        const isActive = t === name;
-                        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                        tab.classList.toggle('!bg-teal-600', isActive);
-                        tab.classList.toggle('!text-white', isActive);
-                        tab.classList.toggle('font-medium', isActive);
-                        tab.classList.toggle('shadow-sm', isActive);
-                        tab.classList.toggle('text-gray-600', !isActive);
-                        if (isActive) tab.focus();
-                        if (panel) panel.hidden = !isActive;
-                    });
-                }
-
-                // keyboard navigation
-                document.querySelectorAll('[role="tab"]').forEach(tab => {
-                    tab.addEventListener('keydown', e => {
-                        const order = ['tab-info', 'tab-ranking', 'tab-games'];
-                        const idx = order.indexOf(e.currentTarget.id);
-                        if (e.key === 'ArrowRight') {
-                            const next = order[(idx + 1) % order.length];
-                            document.getElementById(next).click();
-                            e.preventDefault();
-                        } else if (e.key === 'ArrowLeft') {
-                            const prev = order[(idx - 1 + order.length) % order.length];
-                            document.getElementById(prev).click();
-                            e.preventDefault();
-                        } else if (e.key === 'Home') {
-                            document.getElementById(order[0]).click();
-                            e.preventDefault();
-                        } else if (e.key === 'End') {
-                            document.getElementById(order[order.length - 1]).click();
-                            e.preventDefault();
-                        }
-                    });
-                });
-            </script>
-        </div>
-
-    </main>
-</div>
-
-<?php wp_footer(); ?>
-</body>
-</html>
 
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?>">
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
+<link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"
+/>
 <section class="">
     <div class="h-[1550px] sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
         <div class="absolute z-2 -top-30 xl:-top-25 -right-4 w-[100px] h-[103px] md:w-[217px] md:h-[220px] bg-black rounded-full flex items-center justify-center overflow-hidden ">
@@ -476,7 +174,7 @@ $player_games = $data['player_games'];
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/location.png" alt="">
                         <div class="!text-[#CA0000] text-bold text-[28px]">استان</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px]  flex justify-center items-center">تهران</div>
+                    <div class="!text-white text-bold text-[20px]  flex justify-center items-center"><?= $player_info['province'] ?></div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
@@ -496,8 +194,8 @@ $player_games = $data['player_games'];
 <!--            <div class="grid grid-cols-3 xl:grid-cols-4 gap-4 px-4 items-center">-->
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
-                        <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/score.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">جمع امتیازات</div>
+                        <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/ranking-icon.png" alt="">
+                        <div class="!text-[#CA0000] text-bold text-[28px]">رنکینگ</div>
                     </div>
                     <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $total_score ?></div>
                 </div>
@@ -506,34 +204,67 @@ $player_games = $data['player_games'];
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/board.png" alt="">
                         <div class="!text-[#CA0000] text-bold text-[28px]">هیبت</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"></div>
+                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['board_name'] ?></div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] justify-center !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/trophy.png" alt="">
                         <div class="!text-[#CA0000] text-bold text-[28px]">تعداد قهرمانی</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center">4</div>
+                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['win_count'] ?></div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] justify-center !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/prize.png" alt="">
                         <div class="!text-[#CA0000] text-bold text-[28px]">رتبه</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center">4</div>
+                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['ranking'] ?></div>
                 </div>
 
             </div>
         </div>
     </div>
 
-    <div class="w-[97%] !mt-[-35px] mx-auto ">
+    <div class="w-[97%] mx-auto relative z-[2]" x-data="{ showTab: 'bio' }">
 
-        <div class="flex items-center justify-start gap-3">
-            <div class="bg-[#ca0000] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center ">بیو </div>
-            <div class="!border-[#ca0000] !border-1 rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center ">ویدیو ها </div>
+        <div class="flex items-center  justify-start gap-3 z-[30]">
+            <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
+                 :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                 @click="showTab = 'bio'">بیو </div>
+            <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
+                 :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                 @click="showTab = 'videos'">ویدیو ها </div>
         </div>
-        <p class="!text-white mx-auto sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]">ابراهیم معصوم بابایی یکی از با استعدادترین و آرام‌ترین بازیکنان نسل جدید بیلیارد ایران است. از کودکی عاشق صدای برخورد توپ‌ها بود و در سالن‌های قدیمی تبریز چوب به دست گرفت. لقب «معصومِ سیاه» را به خاطر چهره معصومانه و در عین حال بازی مرگبار و بی‌رحمش روی میز سیاه‌رنگ به او دادند. او در سال ۱۴۰۱ با بریک ۱۴۴ در تورنمنت سراسری مشهد همه را شوکه کرد و یک سال بعد در فینال لیگ برتر ناین‌بال تهران با رن ۹ تایی قهرمان شد. طرفدارانش می‌گویند وقتی ابراهیم بالای میز می‌ایستد، انگار زمان متوقف می‌شود؛ فقط صدای نفس‌های عمیق و ضربه‌های دقیقش شنیده می‌شود. شعارش: «من با توپ‌ها حرف نمی‌زنم… اونا خودشون راهشون رو پیدا می‌کنن.»</p>
+        <p class="!text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
+           x-show="showTab === 'bio'"><?= $player_info['description'] ?></p>
+        <div class=" relative"  x-show="showTab === 'videos'">
+            <div class="swiper-button-prev-1 items-center justify-center absolute left-[5%] top-1/2  h-[53px] w-[53px] -translate-y-1/2 transform cursor-pointer rounded-full bg-[#fff] !border-[#CA0000] !border-1 !text-[#CA0000] p-1.5 md:block"><div class="flex items-center justify-center h-full w-full rounded-full bg-[#000] p-2 text-[#7E899B] shadow-[0px_5px_15px_0px_#CA0000] transition duration-300 hover:bg-[#E5E8EB]"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M752.145 0c8.685 0 17.572 3.434 24.237 10.099 13.33 13.33 13.33 35.143 0 48.473L320.126 515.03l449.591 449.591c13.33 13.33 13.33 35.144 0 48.474-13.33 13.33-35.142 13.33-48.472 0L247.418 539.268c-13.33-13.33-13.33-35.144 0-48.474L727.91 10.1C734.575 3.435 743.46.002 752.146.002z"></path></svg></div></div>
+
+            <!-- Slider main container -->
+            <div class="swiper mx-auto w-[80%]">
+                <!-- Additional required wrapper -->
+                <div class="swiper-wrapper">
+                    <!-- Slides -->
+                    <?php if(!empty($player_info['player_videos'])){
+                        foreach ($player_info['player_videos'] as $video){
+                            ?>
+                            <div class="swiper-slide">
+                                <?= htmlspecialchars_decode($video); ?>
+                            </div>
+
+                        <?php }
+                    } ?>
+                </div>
+
+                <!-- If we need scrollbar -->
+                <div class="swiper-scrollbar"></div>
+            </div>
+
+            <div class="swiper-button-next-1 items-center justify-center z-[999] absolute right-[5%] top-1/2  h-[53px] w-[53px] -translate-y-1/2 transform cursor-pointer rounded-full bg-[#FFFFFF] !border-[#CA0000] !border-1 !text-[#CA0000] p-1.5 md:block"><div class="flex items-center justify-center h-full w-full rounded-full bg-[#000] p-2 text-[#7E899B] shadow-[0px_5px_15px_0px_#CA0000] transition duration-300 hover:bg-[#E5E8EB]">
+                    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M271.653 1023.192c-8.685 0-17.573-3.432-24.238-10.097-13.33-13.33-13.33-35.144 0-48.474L703.67 508.163 254.08 58.573c-13.33-13.331-13.33-35.145 0-48.475 13.33-13.33 35.143-13.33 48.473 0L776.38 483.925c13.33 13.33 13.33 35.143 0 48.473l-480.492 480.694c-6.665 6.665-15.551 10.099-24.236 10.099z"></path></svg>
+                </div></div>
+
+        </div>
 
     </div>
     <div class="w-[97%] !mt-[-55px] md:!mt-[-35px] mx-auto">
@@ -543,15 +274,16 @@ $player_games = $data['player_games'];
                 <h2 class="!text-white !font-semibold !text-[20px] md:!text-[30px]">تاریخچه مسابقات</h2>
             </div>
             <div class="w-full overflow-x-auto !mt-[-80px] md:mt-0">
-                <table class="w-[100%] min-w-[700px]">
-                <tr class="!bg-[#5F5F5F] !border-y-[#CA0000] !border-1">
-                    <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">تاریخ</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">رویداد</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">حریف</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نوع بازی</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نتیجه</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"> وضعیت</th>
-                </tr>
+                <table class="w-[100%] min-w-[700px]" id="games-container">
+                    <tr class="!bg-[#5F5F5F] !border-y-[#CA0000] !border-1">
+                        <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">تاریخ</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">رویداد</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">حریف</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نوع بازی</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نتیجه</th>
+                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"> وضعیت</th>
+                    </tr>
+
                     <?php if (!empty($player_games)){
                         foreach ($player_games as $game) {
                             $color = match ($game['result']) {
@@ -559,19 +291,48 @@ $player_games = $data['player_games'];
                                 'باخت'     => '[#CA0000]',
                                 default    => '[#00BCD4]', // در انتظار
                             };
-                        ?>
-                        <tr class="!border-y-[#CA0000] !border-1">
-                            <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold"><?= $game['time'] ?></th>
-                            <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['match_name'] ?></th>
-                            <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['rival'] ?></th>
-                            <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['competition_type'] ?></th>
-                            <th class="!text-<?= $color ?> !text-[12px] md:!text-[24px] !font-bold"><?= $game['final_scores'] ? $game['final_scores']['player1_wins']: 0  ?>-<?= $game['final_scores'] ? $game['final_scores']['player2_wins']: 0  ?></th>
-                            <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-<?= $color ?> md:!w-[90px] md:!h-[46px] rounded-[44px] flex justify-center items-center mx-auto"><?= $game['result'] ?></div></th>
-                        </tr>
-                   <?php } }?>
-            </table>
+                            ?>
+                            <tr class="!border-y-[#CA0000] !border-1">
+                                <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold"><?= $game['time'] ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['match_name'] ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['rival'] ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['competition_type'] ?></th>
+                                <th class="!text-<?= $color ?> !text-[12px] md:!text-[24px] !font-bold"><?= $game['final_scores'] ? $game['final_scores']['player1_wins']: 0  ?>-<?= $game['final_scores'] ? $game['final_scores']['player2_wins']: 0  ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-<?= $color ?> md:!w-[90px] md:!h-[46px] rounded-[44px] flex justify-center items-center mx-auto"><?= $game['result'] ?></div></th>
+                            </tr>
+                        <?php } }?>
+                </table>
             </div>
         </div>
     </div>
-
 </section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+
+<script>
+    const swiper = new Swiper('.swiper', {
+        // Optional parameters
+        loop: true,
+        slidesPerView: 3, // در موبایل یک ویدیو
+        spaceBetween: 10,
+        // observer: true,
+        // observeParents: true,
+
+        // If we need pagination
+        pagination: {
+            el: '.swiper-pagination',
+        },
+
+        // Navigation arrows
+        navigation: {
+            nextEl: '.swiper-button-next-1',
+            prevEl: '.swiper-button-prev-1',
+        },
+
+        // And if we need scrollbar
+        scrollbar: {
+            el: '.swiper-scrollbar',
+        },
+    });
+</script>
