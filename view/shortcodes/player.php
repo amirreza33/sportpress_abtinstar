@@ -139,7 +139,7 @@ $player_games = $data['player_games'];
         href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"
 />
 <section class="">
-    <div class="h-[1550px] sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
+    <div class="h-[1550px] !bg-red-500 sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
         <div class="absolute z-2 -top-30 xl:-top-25 -right-4 w-[100px] h-[103px] md:w-[217px] md:h-[220px] bg-black rounded-full flex items-center justify-center overflow-hidden ">
             <img class="!w-[80%] !h-[80%]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player1" alt="">
         </div>
@@ -224,50 +224,29 @@ $player_games = $data['player_games'];
             </div>
         </div>
     </div>
-
-    <div class="w-[97%] mx-auto relative z-[2]" x-data="{ showTab: 'bio' }">
-
-        <div class="flex items-center  justify-start gap-3 z-[30]">
-            <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
-                 :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
-                 @click="showTab = 'bio'">بیو </div>
-            <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
-                 :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
-                 @click="showTab = 'videos'">ویدیو ها </div>
-        </div>
-        <p class="!text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
-           x-show="showTab === 'bio'"><?= $player_info['description'] ?></p>
-        <div class=" relative"  x-show="showTab === 'videos'">
-            <div class="swiper-button-prev-1 items-center justify-center absolute left-[5%] top-1/2  h-[53px] w-[53px] -translate-y-1/2 transform cursor-pointer rounded-full bg-[#fff] !border-[#CA0000] !border-1 !text-[#CA0000] p-1.5 md:block"><div class="flex items-center justify-center h-full w-full rounded-full bg-[#000] p-2 text-[#7E899B] shadow-[0px_5px_15px_0px_#CA0000] transition duration-300 hover:bg-[#E5E8EB]"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M752.145 0c8.685 0 17.572 3.434 24.237 10.099 13.33 13.33 13.33 35.143 0 48.473L320.126 515.03l449.591 449.591c13.33 13.33 13.33 35.144 0 48.474-13.33 13.33-35.142 13.33-48.472 0L247.418 539.268c-13.33-13.33-13.33-35.144 0-48.474L727.91 10.1C734.575 3.435 743.46.002 752.146.002z"></path></svg></div></div>
-
-            <!-- Slider main container -->
-            <div class="swiper mx-auto w-[80%]">
-                <!-- Additional required wrapper -->
-                <div class="swiper-wrapper">
-                    <!-- Slides -->
-                    <?php if(!empty($player_info['player_videos'])){
-                        foreach ($player_info['player_videos'] as $video){
-                            ?>
-                            <div class="swiper-slide">
-                                <?= htmlspecialchars_decode($video); ?>
-                            </div>
-
-                        <?php }
-                    } ?>
-                </div>
-
-                <!-- If we need scrollbar -->
-                <div class="swiper-scrollbar"></div>
+        <div class="w-[97%] mx-auto relative z-[2]" x-data="{ showTab: 'bio' }">
+            <div class="flex items-center  justify-start gap-3 z-[30]">
+                <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
+                     :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                     @click="showTab = 'bio'">بیو </div>
+                <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
+                     :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                     @click="showTab = 'videos'">ویدیو ها </div>
             </div>
-
-            <div class="swiper-button-next-1 items-center justify-center z-[999] absolute right-[5%] top-1/2  h-[53px] w-[53px] -translate-y-1/2 transform cursor-pointer rounded-full bg-[#FFFFFF] !border-[#CA0000] !border-1 !text-[#CA0000] p-1.5 md:block"><div class="flex items-center justify-center h-full w-full rounded-full bg-[#000] p-2 text-[#7E899B] shadow-[0px_5px_15px_0px_#CA0000] transition duration-300 hover:bg-[#E5E8EB]">
-                    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M271.653 1023.192c-8.685 0-17.573-3.432-24.238-10.097-13.33-13.33-13.33-35.144 0-48.474L703.67 508.163 254.08 58.573c-13.33-13.331-13.33-35.145 0-48.475 13.33-13.33 35.143-13.33 48.473 0L776.38 483.925c13.33 13.33 13.33 35.143 0 48.473l-480.492 480.694c-6.665 6.665-15.551 10.099-24.236 10.099z"></path></svg>
-                </div></div>
-
+            <div class="relative !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
+                 x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
+            <div class=" relative"  x-show="showTab === 'videos'" >
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        <?php if(!empty($player_info['player_videos'])){
+                            foreach ($player_info['player_videos'] as $video){
+                                ?>
+                                <div class=""><?= htmlspecialchars_decode($video); ?></div>
+                            <?php }
+                        } ?>
+                    </div>
+            </div>
         </div>
-
-    </div>
-    <div class="w-[97%] !mt-[-55px] md:!mt-[-35px] mx-auto">
+    <div class="w-[97%] mx-auto !bg-blue-500">
         <div class="rounded-[20px] !border-[#CA0000] !border-1">
             <div class="flex justify-start !mt-[-40px] items-center">
                 <img class="w-[90px] h-[90px] md:w-[117px] md:h-[117px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/trophy-1.png" alt="">
@@ -306,6 +285,7 @@ $player_games = $data['player_games'];
         </div>
     </div>
 </section>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
