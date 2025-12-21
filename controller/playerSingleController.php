@@ -142,6 +142,7 @@ class playerSingleController
                 $info['win_count'] = $this->calculate_user_win_count($player_id);
                 $info['description'] = get_user_meta($player_id, 'description', true) ?: ''; // فرض meta
                 $info['player_videos'] = get_user_meta($player_id, 'player_videos', true) ?: ''; // فرض meta
+                $info['direct_video_upload'] = get_user_meta($player_id, 'direct_video_upload', true) ?: ''; // فرض meta
             }
         } elseif ($player_type === 'team') {
             // تیم

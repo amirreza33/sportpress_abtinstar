@@ -139,7 +139,7 @@ $player_games = $data['player_games'];
         href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"
 />
 <section class="">
-    <div class="h-[1550px] !bg-red-500 sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
+    <div class="h-[1550px] sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
         <div class="absolute z-2 -top-30 xl:-top-25 -right-4 w-[100px] h-[103px] md:w-[217px] md:h-[220px] bg-black rounded-full flex items-center justify-center overflow-hidden ">
             <img class="!w-[80%] !h-[80%]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player1" alt="">
         </div>
@@ -147,15 +147,12 @@ $player_games = $data['player_games'];
             <div class="flex justify-end items-center h-[100%] z-2 top-0 -left-0 opacity-[20%]">
                 <img class="h-[200%] sm:h-[400%] !ml-[-100px] sm:!ml-[-200px] !mt-[100px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player.png" alt="">
             </div>
-
-
-            <div class="absolute top-[50px] left-1/2  -translate-x-1/2  flex flex-col items-center justify-center">
-                <div class="h-[200px] w-[200px] !border-3 !border-black !rounded-full relative">
-                    <img class="absolute bottom-0  h-[120%] min-h-[120%] object-cover " src="<?= $player_info['avatar'] ?>" alt="<?= $player_info['name'] ?>">
-
-                    <div class="absolute z-3 bottom-0  flex justify-center items-center !border-3 !bg-white !h-[73px] !w-[79px] !border-black !rounded-full">
-                        <img class="  h-[80%] w-[80%] " src="<?= AS_DIR_VIEW_URL ?>/assets/images/insta.png" alt="">
-                    </div>
+            <div class="absolute top-[50px] left-1/2  -translate-x-1/2  flex flex-col  items-center justify-center">
+                <div class="h-[200px] overflow-hidden flex items-center justify-center w-[200px] !border-3 !border-black !rounded-full relative">
+                    <img class="absolute bottom-0  h-[90%] min-h-[90%] object-cover " src="<?= $player_info['avatar'] ?>" alt="<?= $player_info['name'] ?>">
+                </div>
+                <div class="absolute z-3 top-1/2  -translate-y-1/2 right-[-20px]  flex justify-center items-center !border-3 !bg-white !h-[73px] !w-[79px] !border-black !rounded-full">
+                    <img class="  h-[80%] w-[80%] " src="<?= AS_DIR_VIEW_URL ?>/assets/images/insta.png" alt="">
                 </div>
                 <div class="mx-auto [text-shadow:6px_9px_4px_#000000CC!important] !text-white !text-[35px] md:!text-[45px] lg:!text-[54px] !text-center !flex !items-center !justify-center"><?= $player_info['name'] ?></div>
             </div>
@@ -235,18 +232,64 @@ $player_games = $data['player_games'];
             </div>
             <div class="relative !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
                  x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
-            <div class=" relative"  x-show="showTab === 'videos'" >
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <style>
+                /* این بخش حیاتی است: مجبور کردن تمام ویدیوهای خارجی به پر کردن قاب */
+                .iframe-wrapper iframe,
+                .iframe-wrapper embed,
+                .iframe-wrapper object,
+                .iframe-wrapper video {
+                    position: absolute;
+                    top: -100px !important;
+                    left: 0;
+                    width: 100% !important;
+                    height: 100% !important;
+                    border: 0;
+                }
+                .video-container-upload video {
+                    top: 0 !important;
+                }
+
+                .video-container {
+                    transition: all 0.3s ease;
+                    border: 1px solid #eee; /* یک خط نازک برای مشخص شدن مرز در پس‌زمینه سفید */
+                }
+
+                .video-container:hover {
+                    transform: scale(1.02);
+                    z-index: 10;
+                }
+            </style>
+            <div class="!mt-[-80px] relative"  x-show="showTab === 'videos'" >
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-17">
                         <?php if(!empty($player_info['player_videos'])){
                             foreach ($player_info['player_videos'] as $video){
                                 ?>
-                                <div class=""><?= htmlspecialchars_decode($video); ?></div>
+                                <div class="video-container shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
+                                    <div class="iframe-wrapper">
+                                        <?= htmlspecialchars_decode($video); ?>
+                                    </div>
+                                </div>
+                            <?php }
+                        } ?>
+                        <?php if(!empty($player_info['direct_video_upload'])){
+                            $upload_dir_url = content_url( '/uploads/sportpress/' );
+                            foreach ($player_info['direct_video_upload'] as $video){
+                                $video_url = $upload_dir_url . $video;
+                                ?>
+                                <div class="video-container video-container-upload shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
+                                    <div class="iframe-wrapper">
+                                        <video controls class="h-[100%]" style="border-radius: 8px; background: #000;">
+                                            <source src="<?php echo esc_url($video_url); ?>" type="video/mp4">
+                                            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                                        </video>
+                                    </div>
+                                </div>
                             <?php }
                         } ?>
                     </div>
             </div>
         </div>
-    <div class="w-[97%] mx-auto !bg-blue-500">
+    <div class="w-[97%] mx-auto !mt-[-100px]">
         <div class="rounded-[20px] !border-[#CA0000] !border-1">
             <div class="flex justify-start !mt-[-40px] items-center">
                 <img class="w-[90px] h-[90px] md:w-[117px] md:h-[117px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/trophy-1.png" alt="">

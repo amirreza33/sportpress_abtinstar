@@ -119,15 +119,20 @@ function custom_show_extra_profile_fields($user) {
 
                 <div id="player-videos-wrapper">
 
-                    <?php foreach ($videos as $video): ?>
-                        <div class="player-video-item" style="margin-bottom:8px;">
-                            <input type="url"
+                    <?php
+                    foreach ($videos as $video):
+                    ?>
+                        <div class="player-video-item" style="margin-bottom:8px;display: flex;align-items: center;gap: 10px">
+                            <input type="hidden"
                                    name="player_videos[]"
                                    value="<?php echo esc_attr($video); ?>"
                                    class="regular-text" />
+                            <div class="" style="width: 200px">
+                                <?= htmlspecialchars_decode($video); ?>
+                            </div>
 
                             <button type="button"
-                                    class="button remove-video btn-danger" style="">−</button>
+                                    class="button remove-video btn-danger" style="width: 30px;height: 30px">−</button>
                         </div>
                     <?php endforeach; ?>
 
@@ -140,7 +145,7 @@ function custom_show_extra_profile_fields($user) {
                 </button>
 
                 <p class="description">
-                    لینک ویدیوی Embed (حداکثر ۱۰ مورد)
+                    لینک ویدیوی Embed
                 </p>
 
             </td>
@@ -156,7 +161,7 @@ function custom_show_extra_profile_fields($user) {
                     // ۲. آدرس پایه برای پوشه ویدیوها (URL)
                     $upload_dir_url = content_url( '/uploads/sportpress/' );
 
-                    if (!empty($video_files) && is_array($video_files)) {var_dump($video_files);
+                    if (!empty($video_files) && is_array($video_files)) {
                         echo '<div class="user-videos-grid" style=" gap: 15px;">';
 
                         foreach ($video_files as $filename) {
@@ -169,7 +174,7 @@ function custom_show_extra_profile_fields($user) {
                                             مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
                                         </video>
                                     </div>
-                                    <p style="font-size: 12px; text-align: center;"><?php echo esc_html($filename); ?></p>
+                                    <p style="display:none;font-size: 12px; text-align: center;"><?php echo esc_html($filename); ?></p>
                                     <input type="hidden" name="upload_dir_url[]" value="<?= $filename ?>">
 
                                         <button type="button"
@@ -191,7 +196,7 @@ function custom_show_extra_profile_fields($user) {
                 </button>
 
                 <p class="description">
-                    آپلود ویدیو (حداکثر ۱۰ مورد)
+                    آپلود ویدیو
                 </p>
             </td>
         </tr>
@@ -279,13 +284,13 @@ function custom_show_extra_profile_fields($user) {
             })(jQuery);
             (function ($) {
 
-                const maxVideos = 10;
+                const maxVideos = 9;
 
                 $('#add-player-video').on('click', function () {
                     const count = $('.player-video-item').length;
 
                     if (count >= maxVideos) {
-                        alert('حداکثر ۱۰ ویدیو مجاز است');
+                        alert('حداکثر 9 ویدیو مجاز است');
                         return;
                     }
 
@@ -318,10 +323,11 @@ function custom_show_extra_profile_fields($user) {
             (function ($) {
 
 
-                const maxVideos = 10;
+                const maxVideos = 9;
 
                 $('#add-player-upload-video').on('click', function () {
-                    const count = $('.player-video-upload-item').length;
+                    // const count = $('.player-video-upload-item').length;
+                    const count = $('.player-video-item').length;
 
                     if (count >= maxVideos) {
                         alert('حداکثر ۱۰ ویدیو مجاز است');
@@ -329,7 +335,7 @@ function custom_show_extra_profile_fields($user) {
                     }
 
                     $('#player-videos-upload-wrapper').append(`
-                    <div class="player-video-upload-item" style="margin-bottom:8px;">
+                    <div class="player-video-item" style="margin-bottom:8px;">
                                                 <input type="file" name="video_upload[]" class="regular-text">
 
                                                 <button type="button"
@@ -421,7 +427,7 @@ function custom_save_extra_profile_fields($user_id)
                 continue; // این فایل خالی است، برو سراغ فایل بعدی
             }
             // محدودیت تعداد (حداکثر ۱۰ فایل)
-            if ($key >= 10) break;
+            if ($key >= 9) break;
 
             $tmp_name = $videos['tmp_name'][$key];
             $error    = $videos['error'][$key];
@@ -467,7 +473,7 @@ function custom_save_extra_profile_fields($user_id)
         $videos = array_filter($videos, function($v) { return !empty($v); });
 
         // ۳. محدود کردن به حداکثر ۱۰ تا
-        $videos = array_slice($videos, 0, 10);
+        $videos = array_slice($videos, 0, 9);
 
         // ۴. ذخیره در user_meta
         if (!empty($videos)) {
