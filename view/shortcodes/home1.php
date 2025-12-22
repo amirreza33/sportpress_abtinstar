@@ -239,7 +239,7 @@ if (isset($result['formData']['competition_type'])) $selected_competition_type =
             <div class="bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
                 <div class="!w-[100%] !max-h-[254px] overflow-hidden">
                     <?php
-                    $default_image = AS_DIR_VIEW_URL . 'assets/images/Screenshot 2025-12-03 161047.png' ;
+                    $default_image = AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ;
 
                     // اگر $match->thumbnail خالی (empty) بود، از تصویر پیش‌فرض استفاده کن.
                     $image_src = empty( $match->thumbnail ) ? $default_image : $match->thumbnail;

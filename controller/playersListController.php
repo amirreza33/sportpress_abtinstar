@@ -38,7 +38,8 @@ class playersListController
         foreach ($players as $player) {
             $player_id = $player->ID;
             $score = $this->calculate_user_score($player_id); // محاسبه امتیاز
-            $template_url = Helper::get_link_of_templates() ;
+            //$template_url = Helper::get_link_of_templates() ;
+            $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;  //TODO dinamic link
             $data[] = [
                 'id' => $player_id,
                 'name' => $player->display_name,

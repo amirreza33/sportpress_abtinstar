@@ -255,7 +255,7 @@ if (isset($result['formData']['competition_type']))
                 <div class=" bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
                     <div class="!w-[100%] !max-h-[254px] overflow-hidden">
                         <?php
-                            $default_image = AS_DIR_VIEW_URL . 'assets/images/Screenshot 2025-12-03 161047.png' ;
+                            $default_image = AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ;
 
                             // اگر $match->thumbnail خالی (empty) بود، از تصویر پیش‌فرض استفاده کن.
                             $image_src = empty( $match->thumbnail ) ? $default_image : $match->thumbnail;
@@ -281,11 +281,13 @@ if (isset($result['formData']['competition_type']))
                     <div class="!h-[158px] !text-white" id="playersContainer-<?= $match->ID ?? '' ?>">
                         <?php  $i = 1; foreach ($users[$match->ID] as $user){
                             foreach ($user as $round) {
+                                $user_id = get_post_meta($round["player_id"],"user_id",true) ;
                             ?>
                             <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
                                 <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
                                     <span class="!text-[12px] !font-bold bg-[#eaff00] <?php if ($i == 2){ ?> !bg-[#989898] <?php }elseif ($i==3){ ?> !bg-[#ff9500]<?php } ?> flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1"><?= $i++ ?></span>
-                                    <a href="#"> <?= $round['name'] ?></a>
+
+                                    <a href="https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/?player_id=<?= $user_id ?>"> <?= $round['name'] ?></a>
                                 </div>
 
                                 <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
@@ -307,7 +309,10 @@ if (isset($result['formData']['competition_type']))
                     </div>
                 </div>
                 <div class="flex justify-center items-center mt-3">
-                    <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">جزئیات مسابقه</div>
+                    <a href="https://billiardscore.com/%d8%b5%d9%81%d8%ad%d9%87-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d9%87-%d8%aa%da%a9%db%8c/?match_id=<?php echo $match->ID  ; ?>" >
+                        <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">جزئیات مسابقه</div>
+
+                    </a>
                 </div>
             </div>
             <?php } ?>
@@ -450,7 +455,7 @@ if (isset($result['formData']['competition_type']))
 
                     const imageSrc = match.thumbnail && match.thumbnail !== ""
                         ? match.thumbnail
-                        : "<?= AS_DIR_VIEW_URL . 'assets/images/Screenshot 2025-12-03 161047.png' ?>";
+                        : "<?= AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ?>";
 
                     const cardHtml = `
                                 <div class="bg-[#131313] w-[300px] !w-[100%] lg:!w-[389px] !rounded-lg pb-4">

@@ -386,7 +386,30 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 
 
 
+<script>
+    (function() {
+        // تنظیم تابع اسکرول هر 60 ثانیه (60000 میلی‌ثانیه)
+        const scrollInterval = setInterval(() => {
+            // اسکرول 100 پیکسل به پایین نسبت به موقعیت فعلی
+            window.scrollBy({
+                top: 100,
+                left: 0,
+                behavior: 'smooth' // برای اسکرول نرم. برای اسکرول فوری می‌توانید 'auto' بگذارید
+            });
 
+            // (اختیاری) چاپ موقعیت اسکرول در کنسول
+            console.log('Scrolled 100px down. Current position:', window.scrollY);
+        }, 60000); // 60000 میلی‌ثانیه = 1 دقیقه
+
+        // (اختیاری) تابع برای توقف اسکرول اتوماتیک
+        window.stopAutoScroll = function() {
+            clearInterval(scrollInterval);
+            console.log('Auto-scrolling stopped.');
+        };
+
+        console.log('Auto-scrolling started. Page will scroll 100px down every minute.');
+    })();
+</script>
 
 
 
