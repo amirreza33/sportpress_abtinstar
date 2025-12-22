@@ -82,13 +82,6 @@ function custom_show_extra_profile_fields($user) {
                 <span class="description">آدرس تصویر پروفایل کاربر</span>
             </td>
         </tr>
-        <tr>
-            <th><label for="avatar_url">افزودن ویدیو</label></th>
-            <td>
-                <input type="url" name="avatar_url" id="avatar_url" value="<?php echo esc_attr(get_user_meta($user->ID, 'avatar_url', true)); ?>" class="regular-text" /><br />
-                <span class="description">آدرس تصویر پروفایل کاربر</span>
-            </td>
-        </tr>
 
         <tr>
             <th>
