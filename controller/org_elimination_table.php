@@ -1659,8 +1659,7 @@ class org_elimination_table extends dashboard
                 $prevRest = false;
             }
         }
-
-        var_dump($errors);
+        
         if (!empty($errors)) {
 
             return [false, $errors];

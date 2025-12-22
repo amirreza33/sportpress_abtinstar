@@ -4,7 +4,7 @@ function custom_show_extra_profile_fields($user) {
     global $wpdb;
     ?>
     <h2>اطلاعات تکمیلی کاربر</h2>
-    <table class="form-table">
+    <table class="form-table" x-data="{ videoType: '' }">
 
         <tr>
             <th><label for="user_mobile">موبایل</label></th>
@@ -94,6 +94,23 @@ function custom_show_extra_profile_fields($user) {
             <th>
                 <label>افزودن ویدیو</label>
             </th>
+        </tr>
+        <tr>
+            <th scope="row">نوع ویدیو</th>
+            <td>
+                <label>
+                    <input type="radio" name="video_type" value="upload" @click="videoType = 'upload'">
+                    آپلود مستقیم
+                </label>
+                &nbsp;&nbsp;
+                <label>
+                    <input type="radio" name="video_type" value="embed" @click="videoType = 'embed'">
+                    Embed
+                </label>
+            </td>
+        </tr>
+        <tr x-show="videoType === 'embed'">
+            <th scope="row">لینک ویدیوی Embed</th>
             <td>
 
                 <?php
@@ -102,15 +119,20 @@ function custom_show_extra_profile_fields($user) {
 
                 <div id="player-videos-wrapper">
 
-                    <?php foreach ($videos as $video): ?>
-                        <div class="player-video-item" style="margin-bottom:8px;">
-                            <input type="url"
+                    <?php
+                    foreach ($videos as $video):
+                    ?>
+                        <div class="player-video-item" style="margin-bottom:8px;display: flex;align-items: center;gap: 10px">
+                            <input type="hidden"
                                    name="player_videos[]"
                                    value="<?php echo esc_attr($video); ?>"
                                    class="regular-text" />
+                            <div class="" style="width: 200px">
+                                <?= htmlspecialchars_decode($video); ?>
+                            </div>
 
                             <button type="button"
-                                    class="button remove-video btn-danger" style="">−</button>
+                                    class="button remove-video btn-danger" style="width: 30px;height: 30px">−</button>
                         </div>
                     <?php endforeach; ?>
 
@@ -123,12 +145,61 @@ function custom_show_extra_profile_fields($user) {
                 </button>
 
                 <p class="description">
-                    لینک ویدیوی Embed (حداکثر ۱۰ مورد)
+                    لینک ویدیوی Embed
                 </p>
 
             </td>
         </tr>
+        <tr x-show="videoType === 'upload'" class="video-upload-field">
+            <th scope="row">آپلود ویدیو</th>
+            <td>
+                <div id="player-videos-upload-wrapper">
+                    <?php
+                    // ۱. دریافت لیست نام فایل‌ها از متای کاربر
+                    $video_files = get_user_meta($user->ID, 'direct_video_upload', true);
 
+                    // ۲. آدرس پایه برای پوشه ویدیوها (URL)
+                    $upload_dir_url = content_url( '/uploads/sportpress/' );
+
+                    if (!empty($video_files) && is_array($video_files)) {
+                        echo '<div class="user-videos-grid" style=" gap: 15px;">';
+
+                        foreach ($video_files as $filename) {
+                            $video_url = $upload_dir_url . $filename;
+                            ?>
+                                <div class="" style="display: flex;align-items: center;gap: 12px">
+                                    <div class="video-item" style="">
+                                        <video width="100%" controls style="border-radius: 8px; background: #000;">
+                                            <source src="<?php echo esc_url($video_url); ?>" type="video/mp4">
+                                            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                                        </video>
+                                    </div>
+                                    <p style="display:none;font-size: 12px; text-align: center;"><?php echo esc_html($filename); ?></p>
+                                    <input type="hidden" name="upload_dir_url[]" value="<?= $filename ?>">
+
+                                        <button type="button"
+                                                class="button remove-video btn-danger" style="">−</button>
+                                </div>
+                            <?php
+                        }
+
+                        echo '</div>';
+                    } else {
+                        echo '<p>هیچ ویدیویی برای این کاربر یافت نشد.</p>';
+                    }
+                    ?>
+                </div>
+                <button type="button"
+                        class="button button-primary bg-blue-500"
+                        id="add-player-upload-video">
+                    +
+                </button>
+
+                <p class="description">
+                    آپلود ویدیو
+                </p>
+            </td>
+        </tr>
 
 
         <tr>
@@ -202,18 +273,24 @@ function custom_show_extra_profile_fields($user) {
     add_action('admin_footer-user-edit.php', 'player_videos_js');
     add_action('admin_footer-profile.php', 'player_videos_js');
 
+    add_action('admin_footer-user-edit.php', 'player_upload_videos_js');
+    add_action('admin_footer-profile.php', 'player_upload_videos_js');
+
     function player_videos_js() {
         ?>
         <script>
+            (function($){
+                $('#your-profile').attr('enctype','multipart/form-data');
+            })(jQuery);
             (function ($) {
 
-                const maxVideos = 10;
+                const maxVideos = 9;
 
                 $('#add-player-video').on('click', function () {
                     const count = $('.player-video-item').length;
 
                     if (count >= maxVideos) {
-                        alert('حداکثر ۱۰ ویدیو مجاز است');
+                        alert('حداکثر 9 ویدیو مجاز است');
                         return;
                     }
 
@@ -229,6 +306,46 @@ function custom_show_extra_profile_fields($user) {
                 });
 
                 $(document).on('click', '.remove-video', function () {
+                    $(this).parent().remove();
+                });
+
+            })(jQuery);
+        </script>
+        <?php
+    }
+
+    function player_upload_videos_js() {
+        ?>
+        <script>
+            (function($){
+                $('#your-profile').attr('enctype','multipart/form-data');
+            })(jQuery);
+            (function ($) {
+
+
+                const maxVideos = 9;
+
+                $('#add-player-upload-video').on('click', function () {
+                    // const count = $('.player-video-upload-item').length;
+                    const count = $('.player-video-item').length;
+
+                    if (count >= maxVideos) {
+                        alert('حداکثر ۱۰ ویدیو مجاز است');
+                        return;
+                    }
+
+                    $('#player-videos-upload-wrapper').append(`
+                    <div class="player-video-item" style="margin-bottom:8px;">
+                                                <input type="file" name="video_upload[]" class="regular-text">
+
+                                                <button type="button"
+                                                        class="button remove-video-upload btn-danger" style="">−</button>
+                                            </div>
+
+                `);
+                });
+
+                $(document).on('click', '.remove-video-upload', function () {
                     $(this).parent().remove();
                 });
 
@@ -267,6 +384,86 @@ function custom_save_extra_profile_fields($user_id)
     update_user_meta($user_id, 'avatar_url', esc_url_raw($_POST['avatar_url']));
     update_user_meta($user_id, 'mo_last_update', time() );
 
+    // ۱. دریافت فایل‌های موجود از دیتابیس
+    $current_videos = (array) get_user_meta($user_id, 'direct_video_upload', true);
+
+// ۲. مدیریت حذفیات (اگر کاربر فایلی را از لیست حذف کرده باشد)
+    if (isset($_POST['upload_dir_url'])) {
+        // ۱. حذف مقادیر خالی از آرایه ارسالی
+        $_POST['upload_dir_url'] = array_filter($_POST['upload_dir_url'], function($value) {
+            return !empty(trim($value)); // حذف فاصله‌های خالی و مقادیر تهی
+        });
+        error_log(print_r($_POST['upload_dir_url'],true));
+
+        $remaining_videos = (array) $_POST['upload_dir_url']; // فایل‌هایی که کاربر نگه داشته
+        $files_to_delete = array_diff($current_videos, $remaining_videos);
+
+        $upload_dir_path = WP_CONTENT_DIR . '/uploads/sportpress/';
+
+        foreach ($files_to_delete as $file_name) {
+            $full_path = $upload_dir_path . $file_name;
+            if (file_exists($full_path)) {
+                unlink($full_path);
+            }
+        }
+        // لیست فعلی را با لیست باقی‌مانده جایگزین می‌کنیم
+        $current_videos = $remaining_videos;
+    }
+
+    if (isset($_FILES['video_upload']) && is_array($_FILES['video_upload'])) {
+
+        $videos = $_FILES['video_upload'];
+
+        $upload_dir_path = WP_CONTENT_DIR . '/uploads/sportpress/';
+
+        // ۲. بررسی و ایجاد پوشه با استفاده از مسیر فیزیکی
+        if (!file_exists($upload_dir_path)) {
+            wp_mkdir_p($upload_dir_path);
+        }
+
+        foreach ($videos['name'] as $key => $filename) {
+            // ۱. فیلتر کردن فایل‌های خالی در اینجا انجام می‌شود
+            if (empty($filename) || $_FILES['video_upload']['error'][$key] === UPLOAD_ERR_NO_FILE) {
+                continue; // این فایل خالی است، برو سراغ فایل بعدی
+            }
+            // محدودیت تعداد (حداکثر ۱۰ فایل)
+            if ($key >= 9) break;
+
+            $tmp_name = $videos['tmp_name'][$key];
+            $error    = $videos['error'][$key];
+
+            if ($error === UPLOAD_ERR_OK && !empty($tmp_name)) {
+                $file_ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+                $allowed_ext = ['mp4','mov','avi','mkv','webm'];
+
+                if (in_array($file_ext, $allowed_ext)) {
+                    $timestamp = round(microtime(true) * 1000);
+                    $new_filename = 'video_' . $timestamp . '_' . uniqid() . '.' . $file_ext;
+
+                    // استفاده از PATH برای ذخیره فایل
+                    $destination = $upload_dir_path . $new_filename;
+
+                    if (move_uploaded_file($tmp_name, $destination)) {
+                        // ذخیره نام فایل یا URL کامل در آرایه برای دیتابیس
+                        $current_videos[] = $new_filename;
+                    }
+                }
+            }
+        }
+    }
+    // ۱. حذف مقادیر خالی، null، false و رشته‌های حاوی فضای خالی
+    $current_videos = array_filter($current_videos, function($value) {
+        return !empty(trim($value));
+    });
+// ۲. بازسازی ایندکس‌ها (بسیار مهم برای اینکه آرایه در دیتابیس به صورت تمیز ذخیره شود)
+    $current_videos = array_values($current_videos);
+// ۳. حالا ذخیره در دیتابیس
+
+    if (!empty($current_videos))
+    {
+        update_user_meta($user_id, 'direct_video_upload', $current_videos);
+    }
+
     if (isset($_POST['player_videos']) && is_array($_POST['player_videos'])) {
 
         // ۱. پاک‌سازی URLها
@@ -276,7 +473,7 @@ function custom_save_extra_profile_fields($user_id)
         $videos = array_filter($videos, function($v) { return !empty($v); });
 
         // ۳. محدود کردن به حداکثر ۱۰ تا
-        $videos = array_slice($videos, 0, 10);
+        $videos = array_slice($videos, 0, 9);
 
         // ۴. ذخیره در user_meta
         if (!empty($videos)) {
@@ -375,3 +572,7 @@ function set_custom_post_meta_after_user_register($user_id) {
     // ذخیره متا برای کاربر (اصلاح کامنت: این update_user_meta است، نه post)
     update_user_meta($user_id, $meta_key, $meta_value);
 }
+function enqueue_alpine_js() {
+    wp_enqueue_script('alpine-js', AS_DIR_VIEW_URL . 'assets/js/alpine.min.js', [], null, true);
+}
+add_action('admin_enqueue_scripts', 'enqueue_alpine_js');

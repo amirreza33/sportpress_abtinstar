@@ -46,6 +46,7 @@ class sms_gatway
     {
         return array(
             "after-player-rejected"                    => get_option('after-player-rejected'),
+            "after-player-rejected-status"             => get_option('after-player-rejected-status'),
             "after-player-approval"                    => get_option('after-player-approval'),
             "after-game-time-is-set"                   => get_option('after-game-time-is-set'),
             "loser-appreciation-sms"                   => get_option('loser-appreciation-sms'),
