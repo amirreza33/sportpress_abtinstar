@@ -221,7 +221,7 @@ $player_games = $data['player_games'];
             </div>
         </div>
     </div>
-        <div class="w-[97%] mx-auto relative z-[2]" x-data="{ showTab: 'bio' }">
+        <div class="w-[97%] mx-auto relative z-[2] mt-3 " style="min-height: 230px" x-data="{ showTab: 'bio' }">
             <div class="flex items-center  justify-start gap-3 z-[30]">
                 <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
                      :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
@@ -230,7 +230,7 @@ $player_games = $data['player_games'];
                      :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
                      @click="showTab = 'videos'">ویدیو ها </div>
             </div>
-            <div class="relative !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
+            <div class="relative mt-3 mb-3 !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
                  x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
             <style>
                 /* این بخش حیاتی است: مجبور کردن تمام ویدیوهای خارجی به پر کردن قاب */
@@ -259,7 +259,7 @@ $player_games = $data['player_games'];
                     z-index: 10;
                 }
             </style>
-            <div class="!mt-[-80px] relative"  x-show="showTab === 'videos'" >
+            <div class="mt-3 mb-3 relative"  x-show="showTab === 'videos'" >
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-17">
                         <?php if(!empty($player_info['player_videos'])){
                             foreach ($player_info['player_videos'] as $video){
@@ -289,9 +289,9 @@ $player_games = $data['player_games'];
                     </div>
             </div>
         </div>
-    <div class="w-[97%] mx-auto !mt-[-100px]">
+    <div class="w-[97%] mx-auto mt-2">
         <div class="rounded-[20px] !border-[#CA0000] !border-1">
-            <div class="flex justify-start !mt-[-40px] items-center">
+            <div class="flex justify-start  items-center">
                 <img class="w-[90px] h-[90px] md:w-[117px] md:h-[117px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/trophy-1.png" alt="">
                 <h2 class="!text-white !font-semibold !text-[20px] md:!text-[30px]">تاریخچه مسابقات</h2>
             </div>
