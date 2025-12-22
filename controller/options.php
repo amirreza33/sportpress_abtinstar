@@ -23,8 +23,6 @@ class options extends controller
 
     public function index(){
         if(isset($_POST["submit"])){
-
-
             foreach ( $_POST as $ket=> $value ){
                 update_option( $ket  , $value) ;
             }
@@ -57,8 +55,7 @@ class options extends controller
         $data['password'] = $_POST['AS-sms-panel-password'];
         $data['smsPanel'] = $_POST['AS-sms-panel'];
         $data['opt']      = $_POST['opt'];
-
-
+        
         $errors = SmsPanelValidator::validate($data);
         if (empty($errors))
         {

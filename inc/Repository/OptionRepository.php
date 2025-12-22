@@ -9,10 +9,18 @@ class OptionRepository
         foreach ($data as $key => $value) {
             if (isset($value['status']))
             {
-                if ($value['status'])  $value =  $value['template'];
-                else $value =  '';
+                $array = [
+                    'status'=>$value['status'],
+                    'value' => $value['template']
+                ];
+                update_option($key, $array);
+//                update_option($key.'-status', $value['status']);
+//                if ($value['status'])
+//                {
+//                    $value =  $value['template'];
+//                    update_option($key, $value);
+//                }
             }
-            update_option($key, $value);
         }
     }
 
