@@ -75,4 +75,11 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/player.php';
         return ob_get_clean();
     }
+
+    public function list_players_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/player-list.php';
+        return ob_get_clean();
+    }
 }

@@ -16,6 +16,7 @@ use AsInc\Helper;
 class playersListController
 {
     private $userModel;
+    private $per_page = 10; // تعداد بازیکن در هر صفحه
 
     public function __construct()
     {
@@ -29,9 +30,12 @@ class playersListController
     public function index(): array
     {
         $search = sanitize_text_field($_GET['search'] ?? '');
+        // دریافت شماره صفحه فعلی از URL
+        $current_page = max(1, intval($_GET['page_num'] ?? 1));
 
         // گرفتن لیست بازیکنان
-        $players = $this->get_players_list($search);
+        $players       = $this->get_players_list($search, $current_page);
+        $total_players = $this->get_total_players_count($search);
 
         // آماده‌سازی داده‌ها برای تمپلیت
         $data = [];
@@ -52,7 +56,31 @@ class playersListController
         return [
             'players' => $data,
             'search' => $search,
+            'pagination' => [
+                'current_page' => $current_page,
+                'total_pages'  => ceil($total_players / $this->per_page),
+                'total_items'  => $total_players
+            ]
         ];
+    }
+
+    /**
+     * تابع جدید برای محاسبه تعداد کل بازیکنان جهت صفحه‌بندی
+     */
+    private function get_total_players_count(string $search = ''): int
+    {
+        $args = [
+            'role'   => ['mo_player'],
+            'fields' => 'ID', // بهینه برای سرعت: فقط آی‌دی‌ها را بگیر
+        ];
+
+        if (!empty($search)) {
+            $args['search'] = '*' . esc_sql($search) . '*';
+            $args['search_columns'] = ['display_name'];
+        }
+
+        $users = get_users($args);
+        return count($users);
     }
 
     /**
@@ -60,13 +88,14 @@ class playersListController
      * @param string $search عبارت جستجو
      * @return array آرایه کاربران
      */
-    private function get_players_list(string $search = ''): array
+    private function get_players_list(string $search = '',int $current_page = 1): array
     {
         $args = [
-            'role' => ['mo_player'], // شامل کاربران با نقش 'player' (حتی چند نقش)
-            'number' => 20, // همه
+            'role'    => ['mo_player'], // شامل کاربران با نقش 'player' (حتی چند نقش)
+            'number'  => $this->per_page,
+            'paged'   => $current_page,
             'orderby' => 'display_name',
-            'order' => 'ASC',
+            'order'   => 'ASC',
         ];
 
         if (!empty($search)) {
