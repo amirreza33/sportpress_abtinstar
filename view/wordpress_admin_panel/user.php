@@ -330,7 +330,7 @@ function custom_show_extra_profile_fields($user) {
                     const count = $('.player-video-item').length;
 
                     if (count >= maxVideos) {
-                        alert('حداکثر ۱۰ ویدیو مجاز است');
+                        alert('حداکثر 9 ویدیو مجاز است');
                         return;
                     }
 
