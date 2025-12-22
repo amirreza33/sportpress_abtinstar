@@ -151,9 +151,9 @@ $player_games = $data['player_games'];
                 <div class="h-[200px] overflow-hidden flex items-center justify-center w-[200px] !border-3 !border-black !rounded-full relative">
                     <img class="absolute bottom-0  h-[90%] min-h-[90%] object-cover " src="<?= $player_info['avatar'] ?>" alt="<?= $player_info['name'] ?>">
                 </div>
-                <div class="absolute z-3 top-1/2  -translate-y-1/2 right-[-20px]  flex justify-center items-center !border-3 !bg-white !h-[73px] !w-[79px] !border-black !rounded-full">
+                <a href="" class="absolute z-3 top-1/2  -translate-y-1/2 right-[-20px]  flex justify-center items-center !border-3 !bg-white !h-[73px] !w-[79px] !border-black !rounded-full">
                     <img class="  h-[80%] w-[80%] " src="<?= AS_DIR_VIEW_URL ?>/assets/images/insta.png" alt="">
-                </div>
+                </a>
                 <div class="mx-auto [text-shadow:6px_9px_4px_#000000CC!important] !text-white !text-[35px] md:!text-[45px] lg:!text-[54px] !text-center !flex !items-center !justify-center"><?= $player_info['name'] ?></div>
             </div>
         </div>
