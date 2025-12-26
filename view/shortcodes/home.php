@@ -359,7 +359,7 @@ if (isset($result['formData']['competition_type']))
                         <span class="cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] bg-[#CA0000] font-bold"><?= $i ?></span>
                     <?php else: ?>
 
-                            <a type="submit" href="<?= '?page_num=' . $i ?>"
+                        <a type="submit" href="<?= add_query_arg('page_num', $i) ?>"
                                class="page-number page-btn cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]" data-page="<?= $i ?>">
                                 <?= $i ?>
                             </a>
