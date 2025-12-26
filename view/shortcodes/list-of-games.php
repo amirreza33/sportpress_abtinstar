@@ -386,30 +386,53 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 
 
 
+
 <script>
     (function() {
-        // تنظیم تابع اسکرول هر 60 ثانیه (60000 میلی‌ثانیه)
+        let direction = 'down'; // جهت اسکرول: 'down' یا 'up'
+        const scrollAmount = 100; // مقدار اسکرول در هر مرحله
+        const threshold = 150; // فاصله آستانه از پایین صفحه برای تغییر جهت
+
         const scrollInterval = setInterval(() => {
-            // اسکرول 100 پیکسل به پایین نسبت به موقعیت فعلی
-            window.scrollBy({
-                top: 100,
-                left: 0,
-                behavior: 'smooth' // برای اسکرول نرم. برای اسکرول فوری می‌توانید 'auto' بگذارید
-            });
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
 
-            // (اختیاری) چاپ موقعیت اسکرول در کنسول
-            console.log('Scrolled 100px down. Current position:', window.scrollY);
-        }, 60000); // 60000 میلی‌ثانیه = 1 دقیقه
+            // اگر در حال اسکرول به پایین هستیم و نزدیک انتهای صفحه رسیده‌ایم
+            if (direction === 'down' && scrollY + windowHeight >= documentHeight - threshold) {
+                direction = 'up'; // تغییر جهت به بالا
+            }
+            // اگر در حال اسکرول به بالا هستیم و به بالای صفحه رسیده‌ایم
+            else if (direction === 'up' && scrollY <= 0) {
+                direction = 'down'; // تغییر جهت به پایین
+            }
 
-        // (اختیاری) تابع برای توقف اسکرول اتوماتیک
+            // اجرای اسکرول بر اساس جهت
+            if (direction === 'down') {
+                window.scrollBy({
+                    top: scrollAmount,
+                    behavior: 'smooth'
+                });
+                console.log('Scrolled down. Current position:', scrollY);
+            } else {
+                window.scrollBy({
+                    top: -scrollAmount,
+                    behavior: 'smooth'
+                });
+                console.log('Scrolled up. Current position:', scrollY);
+            }
+
+            // نمایش وضعیت جهت
+            console.log('Current direction:', direction);
+        }, 10000);
+
+        // تابع برای توقف اسکرول اتوماتیک
         window.stopAutoScroll = function() {
             clearInterval(scrollInterval);
             console.log('Auto-scrolling stopped.');
         };
 
-        console.log('Auto-scrolling started. Page will scroll 100px down every minute.');
+        console.log('Auto-scrolling started. Page will scroll automatically every minute.');
     })();
 </script>
-
-
 
