@@ -385,10 +385,15 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 
 </section>
 
+
+
+
 <script>
     (function() {
+        let direction = 'down'; // جهت اسکرول: 'down' یا 'up'
+        const scrollAmount = 100; // مقدار اسکرول در هر مرحله
+        const threshold = 150; // فاصله آستانه از پایین صفحه برای تغییر جهت
         const scrollInterval = setInterval(() => {
-            // ارتفاع کل صفحه
             const scrollHeight = document.documentElement.scrollHeight; // اضاف شد
             // ارتفاع قابل مشاهده (پنجره)
             const clientHeight = document.documentElement.clientHeight; // اضاف شد
@@ -401,18 +406,19 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                 window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); // اضاف شد
                 console.log('Reached bottom. Returning to top.'); // اضاف شد
             } else {
-                // اسکرول 100 پیکسل به پایین
                 window.scrollBy({ top: 100, left: 0, behavior: 'smooth' });
                 console.log('Scrolled 100px down. Current position:', window.scrollY);
             }
-        }, 60000); // 1 دقیقه
 
-        // تابع توقف اسکرول
+            // نمایش وضعیت جهت
+            console.log('Current direction:', direction);
+        }, 10000);
         window.stopAutoScroll = function() {
             clearInterval(scrollInterval);
             console.log('Auto-scrolling stopped.');
         };
 
-        console.log('Auto-scrolling started. Page will scroll 100px down every minute.');
+        console.log('Auto-scrolling started. Page will scroll automatically every minute.');
     })();
 </script>
+

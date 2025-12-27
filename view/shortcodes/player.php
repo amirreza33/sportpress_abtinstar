@@ -224,7 +224,7 @@ $player_games = $data['player_games'];
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/board.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">هیبت</div>
+                        <div class="!text-[#CA0000] text-bold text-[28px]">هیئت</div>
                     </div>
                     <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['board_name'] ?></div>
                 </div>
