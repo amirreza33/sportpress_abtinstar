@@ -9,12 +9,27 @@ use App\model\rankingModel;
 
 class SMS
 {
+    public function is_template_id_empty($templateID) {
+
+        $res = true ;
+
+         if(is_array($templateID) AND $templateID["status"] == 0){
+             $res = true ;
+         }
+        if(is_array($templateID) AND $templateID["status"] == 1){
+            $res = false ;
+        }
+        return $res ;
+    }
 
     public function changeRank($match_id,$loser_id,$winner_id,$game_id)
     {
+      //  var_dump("this is in change rank");
         $templateID = get_option('change-rank') ?? '';
-        if ($templateID != '')
+
+        if (!$this->is_template_id_empty($templateID))
         {
+            //var_dump("this is in change rank if template id defined");
             $model = new rankingModel();
             $result = $model->get_rankings($match_id,'all',512);
             foreach ($result as $key=>$item)
@@ -45,7 +60,7 @@ class SMS
     public function successfulRegistrationInSite($user)
     {
         $templateID = get_option('successful-registration-in-site') ?? '';
-        if ($templateID != '')
+        if (!$this->is_template_id_empty($templateID))
         {
             $array = [
                 'player_id'   =>[
@@ -59,7 +74,7 @@ class SMS
 
     public function afterPlayerApproval($action,$match_id,$player)
     {
-
+       // var_dump("this is afther player aproval");
         $templateID = '';
 
         $array = [
@@ -76,10 +91,11 @@ class SMS
 
         else if($action == 'reject') $templateID = get_option('after-player-rejected') ?? '';
 
-        if ($templateID != '') $this->sendSMS($array,$templateID);
+        if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
     }
     public function editGameTime($data)
     {
+       // var_dump("this is afther edit game time");
         $templateID = get_option('edit-game-time') ?? '';
 
         if ($data['player_1'] != 0)
@@ -106,7 +122,7 @@ class SMS
                     'order' => 4
                 ]
             ];
-            if ($templateID != '') $this->sendSMS($array,$templateID);
+            if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
         }
 
         if ($data['player_2'] != 0)
@@ -133,11 +149,12 @@ class SMS
                     'order' => 4
                 ]
             ];
-            if ($templateID != '') $this->sendSMS($array,$templateID);
+            if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
         }
     }
     public function afterGameTimeIsSet($data)
     {
+       // var_dump("this is afther time is set");
         $templateID = get_option('after-game-time-is-set') ?? '';
 
         if ($data['player_1'] != 0)
@@ -156,7 +173,7 @@ class SMS
                     'order' => 2
                 ]
             ];
-            if ($templateID != '') $this->sendSMS($array,$templateID);
+            if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
         }
 
         if ($data['player_2'] != 0)
@@ -175,7 +192,7 @@ class SMS
                     'order' => 2
                 ]
             ];
-            if ($templateID != '') $this->sendSMS($array,$templateID);
+            if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
         }
     }
 
@@ -183,7 +200,7 @@ class SMS
     {
         $templateID = get_option('congratulations-winning-match') ?? '';
 
-        if ($templateID != '') {
+        if (!$this->is_template_id_empty($templateID)) {
             $array = [
                 'player' => [
                     'value' => $winner_id,
@@ -195,14 +212,16 @@ class SMS
                 ]
             ];
 
-            if ($templateID != '') $this->sendSMS($array, $templateID);
+            if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array, $templateID);
         }
     }
     public function prepareNextGameSMS($filter,$winner_id,$match_id)
     {
+        //var_dump("this is prepare to next game");
+
         $templateID = get_option('next-game-time') ?? '';
 
-        if ($templateID != '')
+        if (!$this->is_template_id_empty($templateID))
         {
 
             $model = new mo_automatic_match_time();
@@ -223,7 +242,7 @@ class SMS
                     ]
                 ];
 
-                if ($templateID != '') $this->sendSMS($array,$templateID);
+                if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
             }
 
         }
@@ -231,9 +250,10 @@ class SMS
 
     public function prepareLoserAppreciationSMS($loser_id,$match_id)
     {
+        //var_dump("this is prepare loser appreciation");
         $templateID = get_option('loser-appreciation-sms') ?? '';
 
-        if ($templateID != '')
+        if (!$this->is_template_id_empty($templateID))
         {
             $array = [
                 'match_id' => [
@@ -246,13 +266,14 @@ class SMS
                 ],
             ];
 
-            if ($templateID != '') $this->sendSMS($array,$templateID);
+            if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
 
         }
     }
 
     public function prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round = false,$table_type='winner')
     {
+        //var_dump("this is  1/16 congorats");
         if ($is_final_round)
         {
             $isStep16 = 1;
@@ -286,7 +307,7 @@ class SMS
            ];
 
 
-           if ($templateID != ''){
+           if (!$this->is_template_id_empty($templateID)){
 
                $res = $this->sendSMS($array,$templateID);
 
@@ -309,7 +330,7 @@ class SMS
                 'order' => 0
             ],
         ];
-        if ($templateID != '') $this->sendSMS($array,$templateID);
+        if (!$this->is_template_id_empty($templateID)) $this->sendSMS($array,$templateID);
     }
 
     public function isStep16($matchId,$nextRoundNumber,$type='winner')
@@ -338,6 +359,7 @@ class SMS
     }
     public function sendSMS(array $info,$templateID = 1)
     {
+
 
         $textarray = [];
         $user_mobile = '';
@@ -451,6 +473,7 @@ class SMS
         {
             $textarray = [];
             $textarray[] = $name;
+            $textarray[] = $matchName;
             $textarray[] = $time;
         }
         if (get_option('loser-appreciation-sms') == $templateID)
@@ -481,7 +504,7 @@ class SMS
 
         $data = [
             'mobile' => $user_mobile,
-            'pattern' => $templateID, // templateId ملی پیامک
+            'pattern' => $templateID["value"], // templateId ملی پیامک
             'textarray' => $textarray
         ];
 
@@ -489,6 +512,7 @@ class SMS
 
 
             $res = $cls->send_sms_auto($data);
+
             return $res ;
     }
     public function insert($data)
