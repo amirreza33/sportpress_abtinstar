@@ -45,6 +45,39 @@ function get_games_ajax_callback() {
     wp_die();  // همیشه در Ajax callback استفاده کنید
 }
 
+//get_game_frames
+add_action('wp_ajax_get_game_frames', 'get_game_frames_ajax_callback');
+add_action('wp_ajax_nopriv_get_game_frames', 'get_game_frames_ajax_callback');  // اگر بخواید برای کاربران غیر لاگین هم کار کنه
+function get_game_frames_ajax_callback() {
+    $game_id = intval($_GET['game_id'] ?? 0);  // استخراج game_id از URL
+    $controller = new \App\controller\gameController();
+    $result      = $controller->index($game_id);
+    $data = $result['frames'] ?? [];
+    $frameIDs = array_keys($data['player1']['frames'] ?? []);
+
+    $response = [];
+    $number = 1;
+
+    foreach ($frameIDs as $id) {
+        $response['frames'][] = [
+            'number'     => $number++,
+            'p1_breaks'  => $data['player1']['frames'][$id]['breaks'],
+            'p1_points'  => $data['player1']['frames'][$id]['points'],
+            'p2_points'  => $data['player2']['frames'][$id]['points'],
+            'p2_breaks'  => $data['player2']['frames'][$id]['breaks'],
+        ];
+    }
+    // اضافه کردن final_scores به پاسخ
+    $response['final_scores'] = [
+        'player1_wins' => $result['final_scores']['player1_wins'] ?? 0,
+        'player2_wins' => $result['final_scores']['player2_wins'] ?? 0,
+    ];
+
+
+    echo json_encode($response);  // برگردون داده‌ها به صورت JSON
+    wp_die();  // همیشه در Ajax callback استفاده کنید
+}
+//
 add_action('wp_ajax_get_player_games', 'get_player_games_ajax_callback');
 add_action('wp_ajax_nopriv_get_player_games', 'get_player_games_ajax_callback');  // اگر بخواید برای کاربران غیر لاگین هم کار کنه
 

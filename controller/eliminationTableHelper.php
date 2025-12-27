@@ -666,16 +666,16 @@ class eliminationTableHelper
                     $top = $connectorStyles[$indexwinners][$pos]['top'];
                     $height = $connectorStyles[$indexwinners][$pos]['height'];
                     $right = $connectorStyles[$indexwinners]['right'];
-                    $bg = ($exist) ? '!bg-red-500' : '!bg-black';
-                    $border = ($exist) ? '!border-red-500' : '!border-white';
+                    $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-black';
+                    $border = ($exist) ? '!border-[#ca0000]' : '!border-white';
                     if ($exist)
                     { ?>
                         <style>
                             .match-1::before {
-                                    background: red !important;
+                                    background: #ca0000 !important;
                             }
                             .match-1{
-                                border: 1px solid red !important;
+                                border: 1px solid #ca0000 !important;
                             }
                         </style>
                     <?php }
@@ -718,7 +718,7 @@ class eliminationTableHelper
                         </div>
 
                         <?php if ($top != 0 && $height != 0 && !$is_last) {
-                            $bg = ($exist) ? '!bg-red-500' : '!bg-white';
+                            $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-white';
                             ?>
                             <div class="connector-vertical <?= $bg ?>"
                                  style="top: <?= $top ?>px; height: <?= $height ?>px; right: <?= $right ?>px;"></div>
@@ -890,8 +890,8 @@ class eliminationTableHelper
                     if ($player_name != 'نامشخص' && $player_name != 'rest' && $player_name != 'استراحت' && $last_lable === ' ' ) {
                         $exist = in_array($player_name,$data['losers_tabel']['round_' . ($indexwinners+1)]);
                     }
-                    $bg = ($exist) ? '!bg-red-500' : '!bg-black';
-                    $border = ($exist) ? '!border-red-500' : '!border-white';
+                    $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-black';
+                    $border = ($exist) ? '!border-[#ca0000]' : '!border-white';
                     $pos = ($i % 2 == 0) ? 'even' : 'odd';
                     $top = $connectorStyles[$indexwinners][$pos]['top'];
                     $height = $connectorStyles[$indexwinners][$pos]['height'];
@@ -901,7 +901,7 @@ class eliminationTableHelper
                     { ?>
                         <style>
                             .match-1::before {
-                                background: red !important;
+                                background: #ca0000 !important;
                             }
                         </style>
                     <?php }
@@ -941,7 +941,7 @@ class eliminationTableHelper
 
                                     "><?php echo $data['losers_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?> </div>
                         <?php if ($top != 0 && $height != 0 && !$is_last) {
-                            $bg = ($exist) ? '!bg-red-500' : '!bg-white';
+                            $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-white';
                             ?>
                             <div class="connector-vertical <?= $bg ?>"
                                  style="top: <?= $top ?>px; height: <?= $height ?>px; right: <?= $right ?>px;"></div>

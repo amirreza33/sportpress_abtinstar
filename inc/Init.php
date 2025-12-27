@@ -56,6 +56,7 @@ class Init {
         ( new \AsService\shortCode() )->setup("list_of_games_shortcode","list_of_games")->register() ;
         ( new \AsService\shortCode() )->setup("player_shortcode","player")->register() ;
         ( new \AsService\shortCode() )->setup("list_players_shortcode","players_shortcode")->register() ;
+        ( new \AsService\shortCode() )->setup("player_details_shortcode","player_details")->register() ;
 
         /*
          * create taxonomies

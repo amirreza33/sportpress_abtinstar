@@ -125,7 +125,8 @@ class playerSingleController
             'province' => 'نامشخص',
             'board_name' => 'نامشخص',
             'win_count' => 0,
-            'description' => ''
+            'description' => '',
+            'instagram'  => '',
         ];
 
         if ($player_type === 'user') {
@@ -133,6 +134,7 @@ class playerSingleController
             $user_data = get_userdata($player_id);
             if ($user_data) {
                 $info['avatar'] = $this->userModel->get_avatar_url($player_id);
+                $info['instagram'] = get_user_meta($player_id, 'instagram', true) ?: ''; // فرض meta
                 $info['name'] = $user_data->display_name;
                 $info['location'] = get_user_meta($player_id, 'country', true) ?: 'نامشخص'; // فرض meta
                 $info['ranking'] = get_user_meta($player_id, 'rank', true) ?: 'نامشخص';

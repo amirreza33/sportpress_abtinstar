@@ -22,108 +22,108 @@ $data_rounds_real = [
 $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 
 ?>
-    <!-- match details toggle script -->
-    <script>
-        // Initialize: hide all details by adding Tailwind utility classes
-        document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('.mt-10.w-full').forEach(function (el) {
-                el.classList.add('origin-top', 'transform', 'transition-all', 'duration-300', 'ease-in-out');
-                el.classList.add('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0', 'overflow-hidden');
-            });
+<!-- match details toggle script -->
+<script>
+    // Initialize: hide all details by adding Tailwind utility classes
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.mt-10.w-full').forEach(function (el) {
+            el.classList.add('origin-top', 'transform', 'transition-all', 'duration-300', 'ease-in-out');
+            el.classList.add('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0', 'overflow-hidden');
         });
+    });
 
-        // Toggle on button click
-        document.addEventListener('click', function (e) {
-            const btn = e.target.closest('button');
-            if (!btn) return;
-            if (btn.textContent.trim() !== 'جزییات مسابقه') return;
+    // Toggle on button click
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.textContent.trim() !== 'جزییات مسابقه') return;
 
-            const matchCard = btn.closest('.p-2');
-            if (!matchCard) return;
-            const details = matchCard.querySelector('.mt-10.w-full');
-            if (!details) return;
+        const matchCard = btn.closest('.p-2');
+        if (!matchCard) return;
+        const details = matchCard.querySelector('.mt-10.w-full');
+        if (!details) return;
 
-            const isHidden = details.classList.contains('max-h-0');
+        const isHidden = details.classList.contains('max-h-0');
 
-            if (isHidden) {
-                details.classList.remove('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
-                details.classList.add('scale-y-100', 'opacity-100', 'max-h-[1000px]');
-                setTimeout(() => {
-                    details.classList.remove('overflow-hidden');
-                    details.classList.add('overflow-visible');
-                }, 300);
-            } else {
-                details.classList.remove('scale-y-100', 'opacity-100', 'max-h-[1000px]', 'overflow-visible');
-                details.classList.add('overflow-hidden', 'scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
+        if (isHidden) {
+            details.classList.remove('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
+            details.classList.add('scale-y-100', 'opacity-100', 'max-h-[1000px]');
+            setTimeout(() => {
+                details.classList.remove('overflow-hidden');
+                details.classList.add('overflow-visible');
+            }, 300);
+        } else {
+            details.classList.remove('scale-y-100', 'opacity-100', 'max-h-[1000px]', 'overflow-visible');
+            details.classList.add('overflow-hidden', 'scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
+        }
+    });
+</script>
+
+<!-- tab panels script -->
+<script>
+    function activateTab(name) {
+        const tabs = ['matches', 'draw', 'ranking'];  // اضافه کردن 'ranking'
+        tabs.forEach(t => {
+            const tab = document.getElementById('tab-' + t);
+            const panel = document.getElementById('panel-' + t);
+            const isActive = t === name;
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            tab.classList.toggle('!bg-teal-600', isActive);
+            tab.classList.toggle('!text-white', isActive);
+            tab.classList.toggle('font-medium', isActive);
+            tab.classList.toggle('shadow-sm', isActive);
+            tab.classList.toggle('text-gray-600', !isActive);
+            if (isActive) tab.focus();
+            if (panel) panel.hidden = !isActive;
+        });
+    }
+
+    // keyboard navigation
+    document.querySelectorAll('[role="tab"]').forEach(tab => {
+        tab.addEventListener('keydown', e => {
+            const order = ['tab-matches', 'tab-draw', 'tab-ranking'];  // اضافه کردن 'tab-ranking'
+            const idx = order.indexOf(e.currentTarget.id);
+            if (e.key === 'ArrowRight') {
+                const next = order[(idx + 1) % order.length];
+                document.getElementById(next).click();
+                e.preventDefault();
+            } else if (e.key === 'ArrowLeft') {
+                const prev = order[(idx - 1 + order.length) % order.length];
+                document.getElementById(prev).click();
+                e.preventDefault();
+            } else if (e.key === 'Home') {
+                document.getElementById(order[0]).click();
+                e.preventDefault();
+            } else if (e.key === 'End') {
+                document.getElementById(order[order.length - 1]).click();
+                e.preventDefault();
             }
         });
-    </script>
+    });
+</script>
 
-    <!-- tab panels script -->
-    <script>
-        function activateTab(name) {
-            const tabs = ['matches', 'draw', 'ranking'];  // اضافه کردن 'ranking'
-            tabs.forEach(t => {
-                const tab = document.getElementById('tab-' + t);
-                const panel = document.getElementById('panel-' + t);
-                const isActive = t === name;
-                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                tab.classList.toggle('!bg-teal-600', isActive);
-                tab.classList.toggle('!text-white', isActive);
-                tab.classList.toggle('font-medium', isActive);
-                tab.classList.toggle('shadow-sm', isActive);
-                tab.classList.toggle('text-gray-600', !isActive);
-                if (isActive) tab.focus();
-                if (panel) panel.hidden = !isActive;
-            });
-        }
+<!-- live update script for games tab -->
+<script>
+    // اسکریپت لایو آپدیت (اصلاح‌شده)
+    document.addEventListener('DOMContentLoaded', function() {
+        const matchId = <?php echo $match_id; ?>;  // پاس دادن match_id از PHP به JS
+        const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';  // URL Ajax WordPress
 
-        // keyboard navigation
-        document.querySelectorAll('[role="tab"]').forEach(tab => {
-            tab.addEventListener('keydown', e => {
-                const order = ['tab-matches', 'tab-draw', 'tab-ranking'];  // اضافه کردن 'tab-ranking'
-                const idx = order.indexOf(e.currentTarget.id);
-                if (e.key === 'ArrowRight') {
-                    const next = order[(idx + 1) % order.length];
-                    document.getElementById(next).click();
-                    e.preventDefault();
-                } else if (e.key === 'ArrowLeft') {
-                    const prev = order[(idx - 1 + order.length) % order.length];
-                    document.getElementById(prev).click();
-                    e.preventDefault();
-                } else if (e.key === 'Home') {
-                    document.getElementById(order[0]).click();
-                    e.preventDefault();
-                } else if (e.key === 'End') {
-                    document.getElementById(order[order.length - 1]).click();
-                    e.preventDefault();
-                }
-            });
-        });
-    </script>
-
-    <!-- live update script for games tab -->
-    <script>
-        // اسکریپت لایو آپدیت (اصلاح‌شده)
-        document.addEventListener('DOMContentLoaded', function() {
-            const matchId = <?php echo $match_id; ?>;  // پاس دادن match_id از PHP به JS
-            const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';  // URL Ajax WordPress
-
-            function fetchAndUpdateGames() {
-                // اضافه کردن match_id به URL Ajax
-                const url = ajaxUrl + '?action=get_games&match_id=' + matchId;
-                fetch(url)
-                    .then(response => response.json())
-                    .then(data => {
-                        const gamesContainer = document.getElementById('games-container');  // استفاده از ID (ساده و بدون خطا)
-                        if (gamesContainer) {
-                            let html = '';  // ساخت HTML جدید
-                            data.forEach(game => {
-                                // ساخت rows برای فریم‌ها (شبیه loop PHP)
-                                let framesHtml = '';
-                                if (game.frames_data && game.frames_data.points1 && game.frames_data.points1.length > 0) {
-                                    game.frames_data.points1.forEach((point, index) => {
-                                        framesHtml += `
+        function fetchAndUpdateGames() {
+            // اضافه کردن match_id به URL Ajax
+            const url = ajaxUrl + '?action=get_games&match_id=' + matchId;
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const gamesContainer = document.getElementById('games-container');  // استفاده از ID (ساده و بدون خطا)
+                    if (gamesContainer) {
+                        let html = '';  // ساخت HTML جدید
+                        data.forEach(game => {
+                            // ساخت rows برای فریم‌ها (شبیه loop PHP)
+                            let framesHtml = '';
+                            if (game.frames_data && game.frames_data.points1 && game.frames_data.points1.length > 0) {
+                                game.frames_data.points1.forEach((point, index) => {
+                                    framesHtml += `
                                             <div class="py-2 flex flex-wrap items-center justify-around text-center">
                                                 <div class="w-1/5">${game.frames_data.plusfiftin1}</div>
                                                 <div class="w-1/5">${game.frames_data.points1[index]}</div>
@@ -132,10 +132,10 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                                 <div class="w-1/5">${game.frames_data.plusfiftin2}</div>
                                             </div>
                                         `;
-                                    });
-                                }
+                                });
+                            }
 
-                                html += `
+                            html += `
                                  <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15">
            <div class="!text-white text-center leading-[1.5]">
                <div>
@@ -192,22 +192,22 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
            </div>
 
            <div class="flex justify-center items-center mt-5">
-               <div class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">پخش زنده</div>
+               <a href="${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">جزئیات مسابقه</a>
            </div>
 
        </div>
                                    `;
-                            });
-                            gamesContainer.innerHTML = html;  // جایگزینی محتوای جدید
-                        }
-                    })
-                    .catch(error => console.error('Error fetching games:', error));
-            }
+                        });
+                        gamesContainer.innerHTML = html;  // جایگزینی محتوای جدید
+                    }
+                })
+                .catch(error => console.error('Error fetching games:', error));
+        }
 
-            fetchAndUpdateGames();  // فراخوانی اولیه
-            setInterval(fetchAndUpdateGames, 60000);  // هر ۶۰ ثانیه
-        });
-    </script>
+        fetchAndUpdateGames();  // فراخوانی اولیه
+        setInterval(fetchAndUpdateGames, 60000);  // هر ۶۰ ثانیه
+    });
+</script>
 
 
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -247,8 +247,8 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         </div>
     </div>
 
-   <div class=" lg:px-auto !mb-10" x-show="active === 'games'">
-       <h3 class="!mt-15
+    <div class=" lg:px-auto !mb-10" x-show="active === 'games'">
+        <h3 class="!mt-15
         !font-bold
         !text-white
         md:!text-[40px]
@@ -256,21 +256,21 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         !leading-[100%]
         !tracking-[0%]
         !text-center">بازی ها</h3>
-       <div id="panel-matches" role="tabpanel" aria-labelledby="tab-matches"  class="lg:px-48 flex flex-col gap-y-5">
-           <div id="games-container">
-               <?php foreach ($games as $game): ?>
-                   <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15">
-                       <div class="!text-white text-center leading-[1.5]">
-                           <div><?= $game["date"] ?>
-                           </div>
-                           <div><?= $game["time"] ?></div>
+        <div id="panel-matches" role="tabpanel" aria-labelledby="tab-matches"  class="lg:px-48 flex flex-col gap-y-5">
+            <div id="games-container">
+                <?php foreach ($games as $game): ?>
+                    <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15">
+                        <div class="!text-white text-center leading-[1.5]">
+                            <div><?= $game["date"] ?>
+                            </div>
+                            <div><?= $game["time"] ?></div>
 
-                       </div>
+                        </div>
 
-                       <div class="flex justify-center !mt-10 gap-4">
-                           <a href="<?= $game["player_1_url"] ?>">
-                               <div class="flex justify-center items-center flex-col gap-4">
-                                   <div class="
+                        <div class="flex justify-center !mt-10 gap-4">
+                            <a href="<?= $game["player_1_url"] ?>">
+                                <div class="flex justify-center items-center flex-col gap-4">
+                                    <div class="
                                         flex justify-center items-center w-[150px]
                                         md:h-[100px]
                                         h-[80px]
@@ -281,21 +281,21 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                         relative
 
                                        ">
-                                       <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
-                                   </div>
-                                   <span class="!text-white text-center text-lg font-bold"><?= $game["player_1_name"] ?> </span>
-                               </div>
-                           </a>
-                           <div class="flex justify-center items-center">
-                               <div class="flex p-1 justify-around items-center w-[70px] h-[39px] !border-[#CA0000] rounded-[5px] !font-bold !text-white !border !border-[1px] ">
-                                   <span><?= $game["final_scores"] ? $game['final_scores']['player1_wins'] : 0 ?></span>
-                                   <span class="h-[80%] my-auto border-l-[#CA0000] !border-l"></span>
-                                   <span><?= $game["final_scores"] ? $game['final_scores']['player2_wins'] : 0 ?></span>
-                               </div>
+                                        <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                                    </div>
+                                    <span class="!text-white text-center text-lg font-bold"><?= $game["player_1_name"] ?> </span>
+                                </div>
+                            </a>
+                            <div class="flex justify-center items-center">
+                                <div class="flex p-1 justify-around items-center w-[70px] h-[39px] !border-[#CA0000] rounded-[5px] !font-bold !text-white !border !border-[1px] ">
+                                    <span><?= $game["final_scores"] ? $game['final_scores']['player1_wins'] : 0 ?></span>
+                                    <span class="h-[80%] my-auto border-l-[#CA0000] !border-l"></span>
+                                    <span><?= $game["final_scores"] ? $game['final_scores']['player2_wins'] : 0 ?></span>
+                                </div>
 
-                           </div>
-                           <a class="flex flex-col gap-3 justify-center items-center" href="<?= $game['player_2_url'] ?>">
-                               <div class="
+                            </div>
+                            <a class="flex flex-col gap-3 justify-center items-center" href="<?= $game['player_2_url'] ?>">
+                                <div class="
                                 flex justify-center items-center w-[150px]
                                 md:h-[100px]
                                 h-[80px]
@@ -306,23 +306,23 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                 relative
 
                             ">
-                                   <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
-                               </div>
-                               <span class="!text-white text-center text-lg font-bold"><?= $game['player_2_name'] ?> </span>
-                           </a>
+                                    <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
+                                </div>
+                                <span class="!text-white text-center text-lg font-bold"><?= $game['player_2_name'] ?> </span>
+                            </a>
 
-                       </div>
+                        </div>
 
-                       <div class="flex justify-center items-center mt-5">
-                           <div class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">پخش زنده</div>
-                       </div>
+                        <div class="flex justify-center items-center mt-5">
+                            <a href="#" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">جزئیات مسابقه</a>
+                        </div>
 
-                   </div>
+                    </div>
 
-               <?php endforeach; ?>
-           </div>
-       </div>
-   </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
 
 
     <!-- Tab panel for بازی ها (dynamic from backend) -->
@@ -346,6 +346,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
             <div id="panel-ranking" role="tabpanel" aria-labelledby="tab-ranking" class=" lg:px-48">
                 <?php echo do_shortcode('[ranking_new match_id="' . $match_id . '" max="512" competition_type="all" cssid="rankingTable2"]'); ?>
             </div>
+
 
             <div class="flex justify-center items-center gap-4 !mt-10">
                 <!-- براکت‌ها به‌صورت استایل شده نمایش داده می‌شوند -->
@@ -384,24 +385,29 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 
 </section>
 
-
-
 <script>
     (function() {
-        // تنظیم تابع اسکرول هر 60 ثانیه (60000 میلی‌ثانیه)
         const scrollInterval = setInterval(() => {
-            // اسکرول 100 پیکسل به پایین نسبت به موقعیت فعلی
-            window.scrollBy({
-                top: 100,
-                left: 0,
-                behavior: 'smooth' // برای اسکرول نرم. برای اسکرول فوری می‌توانید 'auto' بگذارید
-            });
+            // ارتفاع کل صفحه
+            const scrollHeight = document.documentElement.scrollHeight; // اضاف شد
+            // ارتفاع قابل مشاهده (پنجره)
+            const clientHeight = document.documentElement.clientHeight; // اضاف شد
+            // موقعیت فعلی اسکرول
+            const scrollTop = window.scrollY || window.pageYOffset; // اضاف شد
 
-            // (اختیاری) چاپ موقعیت اسکرول در کنسول
-            console.log('Scrolled 100px down. Current position:', window.scrollY);
-        }, 60000); // 60000 میلی‌ثانیه = 1 دقیقه
+            // بررسی رسیدن به پایین صفحه
+            if (scrollTop + clientHeight >= scrollHeight) { // اضاف شد
+                // اگر به پایین رسیدیم، دوباره از بالا شروع کنیم
+                window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); // اضاف شد
+                console.log('Reached bottom. Returning to top.'); // اضاف شد
+            } else {
+                // اسکرول 100 پیکسل به پایین
+                window.scrollBy({ top: 100, left: 0, behavior: 'smooth' });
+                console.log('Scrolled 100px down. Current position:', window.scrollY);
+            }
+        }, 60000); // 1 دقیقه
 
-        // (اختیاری) تابع برای توقف اسکرول اتوماتیک
+        // تابع توقف اسکرول
         window.stopAutoScroll = function() {
             clearInterval(scrollInterval);
             console.log('Auto-scrolling stopped.');
@@ -410,6 +416,3 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         console.log('Auto-scrolling started. Page will scroll 100px down every minute.');
     })();
 </script>
-
-
-

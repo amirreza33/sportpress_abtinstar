@@ -147,15 +147,40 @@ $player_games = $data['player_games'];
             <div class="flex justify-end items-center h-[100%] z-2 top-0 -left-0 opacity-[20%]">
                 <img class="h-[200%] sm:h-[400%] !ml-[-100px] sm:!ml-[-200px] !mt-[100px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player.png" alt="">
             </div>
-            <div class="absolute top-[50px] left-1/2  -translate-x-1/2  flex flex-col  items-center justify-center">
-                <div class="h-[200px] overflow-hidden flex items-center justify-center w-[200px] !border-3 !border-black !rounded-full relative">
-                    <img class="absolute bottom-0  h-[90%] min-h-[90%] object-cover " src="<?= $player_info['avatar'] ?>" alt="<?= $player_info['name'] ?>">
+            <div class="absolute top-[50px] left-1/2 -translate-x-1/2 flex flex-col items-center">
+                <!-- Container -->
+                <div class="relative w-[200px] h-[260px] flex justify-center">
+
+                    <!-- Image (آزاد برای بیرون زدن از بالا) -->
+                    <img decoding="async" src="http://localhost/sportpress1/wp-content/uploads/2025/12/setayesh.png" alt="user 27" class="absolute top-[-3px] rounded-b-full h-[260px] w-[200px] object-cover z-[2]">
+
+                    <!-- Circle Mask (فقط برای بریدن پایین) -->
+                    <div class="absolute bottom-0 h-[200px] w-[200px]
+                    !border-3 !border-black !rounded-full
+                    overflow-hidden z-[1]">
+                    </div>
+                    <!-- Instagram Button -->
+                    <a href="<?= $player_info['instagram'] ?>" class="absolute z-[5] top-[160px] right-[-27px]
+              flex items-center justify-center
+              !border-3 !border-black !bg-white
+              !h-[73px] !w-[79px] !rounded-full">
+                        <img decoding="async" src="http://localhost/sportpress1/wp-content/plugins/sportpress_abtinstar/view//assets/images/insta.png" alt="" class="h-[80%] w-[80%]">
+                    </a>
                 </div>
-                <a href="" class="absolute z-3 top-1/2  -translate-y-1/2 right-[-20px]  flex justify-center items-center !border-3 !bg-white !h-[73px] !w-[79px] !border-black !rounded-full">
-                    <img class="  h-[80%] w-[80%] " src="<?= AS_DIR_VIEW_URL ?>/assets/images/insta.png" alt="">
-                </a>
-                <div class="mx-auto [text-shadow:6px_9px_4px_#000000CC!important] !text-white !text-[35px] md:!text-[45px] lg:!text-[54px] !text-center !flex !items-center !justify-center"><?= $player_info['name'] ?></div>
+
+
+                <!-- Player Name -->
+                <div class="mt-4 mx-auto
+                [text-shadow:6px_9px_4px_#000000CC!important]
+                !text-white !text-[35px]
+                md:!text-[45px]
+                lg:!text-[54px]
+                text-center">
+                    <?= $player_info['name'] ?>
+                </div>
+
             </div>
+
         </div>
         <div class=" bg-[#180404] !my-4 lg:!my-auto xl:bottom-10 rounded-[20px] !border-[#CA0000] !border-1 w-[90%] mx-auto">
             <div class=" grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 px-4 items-center justify-items-center">

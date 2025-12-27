@@ -1,7 +1,7 @@
 <?php
 $controller = new \App\controller\playersListController();
 $data = $controller->index();
-$pagination = $data['pagination'];
+$pagination = $data['pagination'] ?? [];
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
@@ -14,7 +14,7 @@ $pagination = $data['pagination'];
         <div class="text-center mb-16 flex justify-center">
 
             <div class="relative w-full max-w-md group">
-                <div class="absolute -inset-0.5 bg-[#CA0000] rounded-[11px] opacity-20 group-focus-within:opacity-50 blur transition duration-300"></div>
+                <div class="absolute -inset-0.5 bg-[#CA0000] rounded-[11px] opacity-20 group-focus-within:opacity-30 blur transition duration-300"></div>
 
                 <div x-data="{
                         search: '<?php echo esc_js($data['search']); ?>',
@@ -29,17 +29,17 @@ $pagination = $data['pagination'];
                     <div class="relative w-full max-w-md group">
                         <div class="relative">
                             <input
-                                type="text"
-                                placeholder="نام بازیکن را جستجو کنید..."
-                                x-model="search"
-                                @keydown.enter="submitSearch()"
-                                class="w-full bg-[#0f111a] text-white px-5 py-4 !border-[#CA0000]/50 !border-[1px] rounded-[10px] outline-none transition-all duration-500 focus:!border-[#CA0000] focus:ring-0 placeholder:text-gray-500"
+                                    type="text"
+                                    placeholder="نام بازیکن را جستجو کنید..."
+                                    x-model="search"
+                                    @keydown.enter="submitSearch()"
+                                    class="w-full bg-[#0f111a] text-white px-5 py-4 !border-[#CA0000]/50 !border-[1px] rounded-[10px] outline-none transition-all duration-500 focus:!border-[#CA0000] focus:ring-0 placeholder:text-gray-500"
                             />
 
                             <div
-                                @click="submitSearch()"
-                                class="absolute left-4 top-1/2 -translate-y-1/2 text-[#CA0000] cursor-pointer hover:scale-110 transition-transform duration-300"
-                                title="جستجو"
+                                    @click="submitSearch()"
+                                    class="absolute left-4 top-1/2 -translate-y-1/2 text-[#CA0000] cursor-pointer hover:scale-110 transition-transform duration-300"
+                                    title="جستجو"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 drop-shadow-[0_0_8px_rgba(202,0,0,0.6)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -52,23 +52,25 @@ $pagination = $data['pagination'];
         </div>
 
         <!-- players list -->
-        <div class="lg:px-20 flex flex-wrap !mt-20">
+        <div class="lg:px-20 grid place-items-center grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 !mt-20
+
+">
             <?php foreach ($data['players'] as $player) { ?>
-                <div class="p-3 w-full sm:w-1/4 player-item !mb-10" >
+                <div class="p-3 w-full sm:w-1/4 player-item !mb-20" >
                     <a href="<?= $player['url'] ?>" class="group flex flex-col items-center gap-4 transition-transform duration-300 hover:scale-105">
                         <div class="!border-[#CA0000] rounded-[10px] !border-[1px] relative flex h-24 w-48 items-center justify-center rounded-xl border border-red-600 bg-gray-900/50 md:h-32 md:w-52">
                             <img
-                                src="<?= $player['avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>"
-                                alt="<?= esc_attr($player['name']); ?>"
-                                class="absolute bottom-0 h-[110%] w-full object-contain drop-shadow-lg"
+                                    src="<?= $player['avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>"
+                                    alt="<?= esc_attr($player['name']); ?>"
+                                    class="absolute bottom-0 h-[150%] w-full object-contain drop-shadow-lg"
                             >
                         </div>
-                        <div class="flex flex-col items-center gap-2">
-                            <h3 class="text-xl font-black text-white drop-shadow-md group-hover:text-red-500 transition-colors">
+                        <div class="w-48 md:w-52">
+                            <h3 class="w-[80%] text-center !mb-3 !mx-auto text-xl font-black text-white drop-shadow-md group-hover:text-red-500 transition-colors">
                                 <?= esc_html($player['name']); ?>
                             </h3>
 
-                            <div class="flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full border border-white/20 backdrop-blur-sm">
+                            <div class="w-[45%] !mx-auto flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full border border-white/20 backdrop-blur-sm">
                                 <span class="text-xs text-gray-400 font-medium">امتیاز:</span>
                                 <span class="text-base font-bold text-red-500 tracking-wider">
                                     <?= esc_html($player['ranking']); ?>
@@ -151,6 +153,8 @@ $pagination = $data['pagination'];
 
     </main>
 </div>
+
+
 
 
 
