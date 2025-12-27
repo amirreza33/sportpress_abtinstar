@@ -51,7 +51,7 @@ if (isset($result['formData']['competition_type']))
                 </div>
                 <div class="mt-6 sm:mt-0 h-[55%] grid grid-cols-1 [@media(max-width:767px)]:justify-items-center  md:grid-cols-2 !mt-6 w-[100%]">
                     <div class="!bg-white !w-[186px] md:!w-[93px]  lg:!w-[186px] !h-[43px] rounded-[50px] text-center flex justify-center items-center">
-                        <a href="<?php echo  \AsInc\Helper::route("register") ; ?>" class="!w-full">ثبت نام</a>
+                        <a href="<?php echo  \AsInc\Helper::route("register") ; ?>" class="!font-bold !text-[#222128] !w-full">ثبت نام</a>
                     </div>
 
                     <div class="hidden md:block relative">
@@ -72,7 +72,7 @@ if (isset($result['formData']['competition_type']))
 
 
         <form>
-        <div class="hidden md:grid mx-auto w-full !space-x-1 justify-items-center pt-5
+            <div class="hidden md:grid mx-auto w-full !space-x-1 justify-items-center pt-5
             grid-cols-2
             gap-7
            max-w-[1200px]
@@ -96,7 +96,7 @@ if (isset($result['formData']['competition_type']))
                         <?php if (isset($result['terms']['gender'])) { ?>
                             <li data-id="" :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'جنسیت'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
                             <?php foreach ($result['terms']['gender'] as $term) { ?>
-                            <li  data-id="<?= $term['id'] ?>" :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center"><?= $term['name'] ?? '' ?></li>
+                                <li  data-id="<?= $term['id'] ?>" :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center"><?= $term['name'] ?? '' ?></li>
                             <?php } } ?>
                     </ul>
                     <!-- input مخفی برای ارسال به سرور -->
@@ -105,7 +105,7 @@ if (isset($result['formData']['competition_type']))
                 <div class="relative w-[90px] sm:w-[100px]" x-data="{open:false, selected: '<?= $selected_competition_type ?>', selectedName: '<?= $result['selectedCompetitionType'] ?>'}" x-on:click.away="open = false">
                     <!-- دکمه انتخاب فعلی -->
                     <div @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
-                       <span x-text="selectedName || 'نوع مسابقه'"></span>
+                        <span x-text="selectedName || 'نوع مسابقه'"></span>
                         <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
                         </svg>
@@ -117,19 +117,19 @@ if (isset($result['formData']['competition_type']))
                             <li :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'نوع مسابقه'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
 
                             <?php foreach ($result['terms']['competition_type'] as $term) { ?>
-                            <li :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center text-[14px]"><?php echo $term['name'] ?? ''?></li>
-                        <?php } } ?>
+                                <li :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center text-[14px]"><?php echo $term['name'] ?? ''?></li>
+                            <?php } } ?>
                     </ul>
                     <input type="hidden" name="competition_type" :value="selected">
                 </div>
 
-            <?php foreach ($result['match_types'] as $key=>$type){  ?>
+                <?php foreach ($result['match_types'] as $key=>$type){  ?>
                     <div @click="selectedCategory = '<?= $key ?>'"
                          :class="selectedCategory === '<?= $key ?>' ? 'bg-[#ca0000]' : ''" class="cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]"><?= $type ?></div>
 
                 <?php }?>
                 <input type="hidden" name="category" :value="selectedCategory">
-               <button class="!bg-[#CA0000] cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]" name="apply-filter" type="submit">اعمال فیلتر</button>
+                <button class="!bg-[#CA0000] cursor-pointer !text-white w-[90px] sm:w-[100px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]" name="apply-filter" type="submit">اعمال فیلتر</button>
             </div>
         </form>
 
@@ -174,72 +174,72 @@ if (isset($result['formData']['competition_type']))
                         ✕
                     </button>
                     <form action="" method="post">
-                    <!-- گرید آیتم‌ها -->
-                    <div class="grid mx-auto sm:w-full gap-5 justify-items-center pt-5
+                        <!-- گرید آیتم‌ها -->
+                        <div class="grid mx-auto sm:w-full gap-5 justify-items-center pt-5
                 grid-cols-1
                 " x-data="{selectedCategory: '<?= $selected_category ?>'}">
 
-                                <div class="relative !mx-0 w-[120px] sm:w-[150px]" x-data="{open:false, selected: '<?= $selected_gender ?>' , selectedName: '<?= $result['selectedGender'] ?>'}" x-on:click.away="open = false"
-                                >
-                                    <!-- دکمه انتخاب فعلی -->
-                                    <div @click="open = !open"  class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] hover:!bg-[#CA0000]">
-                                        <span x-text="selectedName || 'جنسیت'"></span>
-                                        <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
-                                        </svg>
-                                    </div>
-                                    <!-- لیست گزینه‌ها -->
-                                    <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
-                                        <?php if (isset($result['terms']['gender'])) { ?>
-                                            <li data-id="" :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'جنسیت'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
-                                            <?php foreach ($result['terms']['gender'] as $term) { ?>
-                                                <li  data-id="<?= $term['id'] ?>" :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center"><?= $term['name'] ?? '' ?></li>
-                                            <?php } } ?>
-                                    </ul>
-                                    <!-- input مخفی برای ارسال به سرور -->
-                                    <input type="hidden" name="gender" :value="selected">
+                            <div class="relative !mx-0 w-[120px] sm:w-[150px]" x-data="{open:false, selected: '<?= $selected_gender ?>' , selectedName: '<?= $result['selectedGender'] ?>'}" x-on:click.away="open = false"
+                            >
+                                <!-- دکمه انتخاب فعلی -->
+                                <div @click="open = !open"  class="sm:text-[14px] text-[13px] !text-center !bg-black !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] hover:!bg-[#CA0000]">
+                                    <span x-text="selectedName || 'جنسیت'"></span>
+                                    <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
+                                    </svg>
                                 </div>
-                                <div class="relative w-[120px] sm:w-[150px]" x-data="{open:false, selected: '<?= $selected_competition_type ?>', selectedName: '<?= $result['selectedCompetitionType'] ?>'}" x-on:click.away="open = false">
-                                    <!-- دکمه انتخاب فعلی -->
-                                    <div @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
-                                        <span x-text="selectedName || 'نوع مسابقه'"></span>
-                                        <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
-                                        </svg>
-                                    </div>
-
-                                    <!-- لیست گزینه‌ها -->
-                                    <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
-                                        <?php if (isset($result['terms']['competition_type'])) { ?>
-                                            <li :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'نوع مسابقه'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
-
-                                            <?php foreach ($result['terms']['competition_type'] as $term) { ?>
-                                                <li :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-[13px] !text-center"><?php echo $term['name'] ?? ''?></li>
-                                            <?php } } ?>
-                                    </ul>
-                                    <input type="hidden" name="competition_type" :value="selected">
-                                </div>
-
-                                <?php foreach ($result['match_types'] as $key=>$type){  ?>
-                                    <div @click="selectedCategory = '<?= $key ?>'"
-                                         :class="selectedCategory === '<?= $key ?>' ? 'bg-[#ca0000]' : ''" class="cursor-pointer !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]"><?= $type ?></div>
-
-                                <?php }?>
-                                <input type="hidden" name="category" :value="selectedCategory">
-                                <button class="!bg-[#CA0000] cursor-pointer !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]" name="apply-filter" type="submit">اعمال فیلتر</button>
+                                <!-- لیست گزینه‌ها -->
+                                <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
+                                    <?php if (isset($result['terms']['gender'])) { ?>
+                                        <li data-id="" :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'جنسیت'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
+                                        <?php foreach ($result['terms']['gender'] as $term) { ?>
+                                            <li  data-id="<?= $term['id'] ?>" :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-center"><?= $term['name'] ?? '' ?></li>
+                                        <?php } } ?>
+                                </ul>
+                                <!-- input مخفی برای ارسال به سرور -->
+                                <input type="hidden" name="gender" :value="selected">
                             </div>
-                        </form>
-                    </div>
+                            <div class="relative w-[120px] sm:w-[150px]" x-data="{open:false, selected: '<?= $selected_competition_type ?>', selectedName: '<?= $result['selectedCompetitionType'] ?>'}" x-on:click.away="open = false">
+                                <!-- دکمه انتخاب فعلی -->
+                                <div @click="open = !open"  class="text-[13px] sm:text-[14px]  !text-center !text-white w-[100%] flex justify-center items-center h-[40px] !border-2 !rounded-[67px] !border-[#CA0000] !bg-black hover:!bg-[#CA0000]">
+                                    <span x-text="selectedName || 'نوع مسابقه'"></span>
+                                    <svg class="w-4 h-4 mr-2 text-white transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
 
+                                <!-- لیست گزینه‌ها -->
+                                <ul x-show="open" class="absolute top-full left-0 w-full mt-1 bg-black !border-2 !border-[#CA0000] rounded-lg  z-10">
+                                    <?php if (isset($result['terms']['competition_type'])) { ?>
+                                        <li :class="selected === '' ? 'bg-[#ca0000]' : ''"   @click="selectedName = 'نوع مسابقه'; selected = ''; open = false" class="py-2 hover:bg-red-600 cursor-pointer text-[13px] !text-white rounded-lg !text-center">انتخاب کنید</li>
+
+                                        <?php foreach ($result['terms']['competition_type'] as $term) { ?>
+                                            <li :class="selected === '<?= $term['id'] ?>' ? 'bg-[#ca0000]' : ''" @click="selectedName = '<?= $term['name'] ?>'; selected = '<?= $term['id'] ?>'; open = false" class="px-4 py-2 hover:bg-red-600 cursor-pointer !text-white rounded-lg !text-[13px] !text-center"><?php echo $term['name'] ?? ''?></li>
+                                        <?php } } ?>
+                                </ul>
+                                <input type="hidden" name="competition_type" :value="selected">
+                            </div>
+
+                            <?php foreach ($result['match_types'] as $key=>$type){  ?>
+                                <div @click="selectedCategory = '<?= $key ?>'"
+                                     :class="selectedCategory === '<?= $key ?>' ? 'bg-[#ca0000]' : ''" class="cursor-pointer !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]"><?= $type ?></div>
+
+                            <?php }?>
+                            <input type="hidden" name="category" :value="selectedCategory">
+                            <button class="!bg-[#CA0000] cursor-pointer !text-white w-[120px] sm:w-[150px] flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[#CA0000]" name="apply-filter" type="submit">اعمال فیلتر</button>
+                        </div>
+                    </form>
                 </div>
+
             </div>
         </div>
+    </div>
 
 
-        <div id="matchesLoader" class="hidden">
-            <img src="<?= AS_DIR_VIEW_URL ?>assets/images/load.gif" alt="loading" class="w-20 h-20">
-        </div>
-        <div id="matches" class=" grid items-center gap-10 justify-center pt-4
+    <div id="matchesLoader" class="hidden">
+        <img src="<?= AS_DIR_VIEW_URL ?>assets/images/load.gif" alt="loading" class="w-20 h-20">
+    </div>
+    <div id="matches" class=" grid items-center gap-10 justify-center pt-4
             justify-items-center
             md:gap-10
             sm:grid-cols-1
@@ -250,25 +250,29 @@ if (isset($result['formData']['competition_type']))
             [@media(min-width:1828px)]:grid-cols-4
             [@media(max-width:680px)]:!mx-7
             ">
-            <?php foreach ($matches as $match){  ?>
+        <?php foreach ($matches as $match){  ?>
 
-                <div class=" bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                    <div class="!w-[100%] !max-h-[254px] overflow-hidden">
-                        <?php
-                            $default_image = AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ;
+            <div class=" bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
+                <div class="!w-[100%] !max-h-[254px] overflow-hidden">
+                    <?php
+                    $default_image = AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ;
 
-                            // اگر $match->thumbnail خالی (empty) بود، از تصویر پیش‌فرض استفاده کن.
-                            $image_src = empty( $match->thumbnail ) ? $default_image : $match->thumbnail;
-                        ?>
-                        <img class="!rounded-t-lg !w-full md:!w-[100%]"  src="<?= $image_src ?>" alt="<?= $match->title ?? '' ?>">
+                    // اگر $match->thumbnail خالی (empty) بود، از تصویر پیش‌فرض استفاده کن.
+                    $image_src = empty( $match->thumbnail ) ? $default_image : $match->thumbnail;
+                    ?>
+                    <img class="!rounded-t-lg !w-full md:!w-[100%]"  src="<?= $image_src ?>" alt="<?= $match->title ?? '' ?>">
 
-                    </div>
+                </div>
                 <div class="flex justify-between items-center mx-auto
             bg-gradient-to-l from-red-700 via-red-800  to-black
             text-white ">
 
-                    <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                       <?= $match->title ?? '' ?>
+
+                    <h1
+                            class="sm:!text-[16px] !cursor-pointer !text-[12px] !font-bold ml-2 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"
+                            title="  <?= $match->title ?? '' ?>"
+                    >
+                        <?= $match->title ?? '' ?>
                     </h1>
 
                     <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
@@ -282,30 +286,30 @@ if (isset($result['formData']['competition_type']))
                         <?php  $i = 1; foreach ($users[$match->ID] as $user){
                             foreach ($user as $round) {
                                 $user_id = get_post_meta($round["player_id"],"user_id",true) ;
-                            ?>
-                            <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                                <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                                    <span class="!text-[12px] !font-bold bg-[#eaff00] <?php if ($i == 2){ ?> !bg-[#989898] <?php }elseif ($i==3){ ?> !bg-[#ff9500]<?php } ?> flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1"><?= $i++ ?></span>
+                                ?>
+                                <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
+                                    <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
+                                        <span class="!text-[12px] !font-bold bg-[#eaff00] <?php if ($i == 2){ ?> !bg-[#989898] <?php }elseif ($i==3){ ?> !bg-[#ff9500]<?php } ?> flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1"><?= $i++ ?></span>
 
-                                    <a href="https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/?player_id=<?= $user_id ?>"> <?= $round['name'] ?></a>
+                                        <a href="https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/?player_id=<?= $user_id ?>"> <?= $round['name'] ?></a>
+                                    </div>
+
+                                    <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
+                                        <?php if ($i == 4){ ?> سوم مشترک   <?php }
+
+                                        if ($i == 3){ ?>  جام نایب قهرمانی
+                                        <?php } ?>
+
+
+                                        <?php if ($i == 2){ ?>
+                                        <?php }elseif ($i == 4 ) $i=3 ?>
+
+                                        <?php if ($i == 2){ ?>  جام قهرمانی
+                                        <?php } ?>
+
+                                    </div>
                                 </div>
-
-                                <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                                <?php if ($i == 4){ ?> سوم مشترک   <?php }
-
-                                if ($i == 3){ ?>  جام نایب قهرمانی
-                                <?php } ?>
-
-
-                                   <?php if ($i == 2){ ?>
-                                    <?php }elseif ($i == 4 ) $i=3 ?>
-
-                                <?php if ($i == 2){ ?>  جام قهرمانی
-                                    <?php } ?>
-
-                                </div>
-                            </div>
-                        <?php } } ?>
+                            <?php } } ?>
                     </div>
                 </div>
                 <div class="flex justify-center items-center mt-3">
@@ -315,8 +319,8 @@ if (isset($result['formData']['competition_type']))
                     </a>
                 </div>
             </div>
-            <?php } ?>
-        </div>
+        <?php } ?>
+    </div>
 
     </div>
 
@@ -360,9 +364,9 @@ if (isset($result['formData']['competition_type']))
                     <?php else: ?>
 
                         <a type="submit" href="<?= add_query_arg('page_num', $i) ?>"
-                               class="page-number page-btn cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]" data-page="<?= $i ?>">
-                                <?= $i ?>
-                            </a>
+                           class="page-number page-btn cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]" data-page="<?= $i ?>">
+                            <?= $i ?>
+                        </a>
 
                     <?php endif;
                 endforeach;
@@ -466,10 +470,14 @@ if (isset($result['formData']['competition_type']))
                                     <div class="flex justify-between items-center mx-auto
                                         bg-gradient-to-l from-red-700 via-red-800 to-black
                                         text-white ">
+                                       <h1
+                      class="sm:!text-[16px] !cursor-pointer !text-[12px] !font-bold ml-4 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"
+                      title="${match.title ?? ''}"
+                    >
+                       ${match.title ?? ''}
+                    </h1>
 
-                                        <h1 class="sm:!text-[16px] !text-[12px] !font-bold ml-4 py-2 whitespace-nowrap px-2">
-                                            ${match.title ?? ''}
-                                        </h1>
+
 
                                         <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
                                             جوایز
@@ -538,9 +546,8 @@ if (isset($result['formData']['competition_type']))
 
                     });
                     const moreView = `<div class="mx-2 flex justify-center items-center mt-3">
-                            <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">
-                                مشاهده بیشتر
-                            </div>
+                              <a href="https://billiardscore.com/%d8%b5%d9%81%d8%ad%d9%87-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d9%87-%d8%aa%da%a9%db%8c/?match_id=<?php echo $match->ID  ; ?>" >
+                        <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">جزئیات مسابقه</div>
                         </div>`;
                     $(`#playersContainer-${match.ID ?? ''}`).after(moreView);
 

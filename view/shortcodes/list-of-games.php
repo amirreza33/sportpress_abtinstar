@@ -192,7 +192,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
            </div>
 
            <div class="flex justify-center items-center mt-5">
-               <a href="${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">جزئیات مسابقه</a>
+               <a href="https://billiardscore.com/%d8%ac%d8%b2%db%8c%db%8c%d8%a7%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86/?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">نمایش جزئیات</a>
            </div>
 
        </div>
@@ -218,7 +218,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 <section class="!bg-black mb-50" x-data="{ active: 'games' }">
     <div class="relative z-2 w-full h-[413px]">
         <img
-                src="<?= AS_DIR_VIEW_URL ?>/assets/images/list_of_games"
+                src="<?= AS_DIR_VIEW_URL ?>assets/images/list_of_games.jpg"
                 class="w-full h-[413px] object-cover object-[50%_60%]"
         />
         <div class="absolute inset-0 bg-black/80"></div>
@@ -314,7 +314,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                         </div>
 
                         <div class="flex justify-center items-center mt-5">
-                            <a href="#" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">جزئیات مسابقه</a>
+                            <a href="https://billiardscore.com/%d8%ac%d8%b2%db%8c%db%8c%d8%a7%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86/?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">نمایش جزئیات</a>
                         </div>
 
                     </div>
@@ -346,7 +346,6 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
             <div id="panel-ranking" role="tabpanel" aria-labelledby="tab-ranking" class=" lg:px-48">
                 <?php echo do_shortcode('[ranking_new match_id="' . $match_id . '" max="512" competition_type="all" cssid="rankingTable2"]'); ?>
             </div>
-
 
             <div class="flex justify-center items-center gap-4 !mt-10">
                 <!-- براکت‌ها به‌صورت استایل شده نمایش داده می‌شوند -->

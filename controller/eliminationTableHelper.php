@@ -694,8 +694,8 @@ class eliminationTableHelper
                                 echo 'background-color: #28A745;';
                                 echo 'border: 1px solid #28A745;';
                             } elseif ($status == 'loser') {
-                                echo 'background-color: #E84141;';
-                                echo 'border: 1px solid #E84141;';
+                                echo 'background-color: #ca0000;';
+                                echo 'border: 1px solid #ca0000;';
                             } else {
                                 echo 'background-color: #FFA940;';
                                 echo 'border: 1px solid #FFA940;';
@@ -918,8 +918,8 @@ class eliminationTableHelper
                                 echo 'background-color: #28A745;';
                                 echo 'border: 1px solid #28A745;';
                             } elseif ($status == 'loser') {
-                                echo 'background-color: #E84141;';
-                                echo 'border: 1px solid #E84141;';
+                                echo 'background-color: #ca0000;';
+                                echo 'border: 1px solid #ca0000;';
                             } else {
                                 echo 'background-color: #FFA940;';
                                 echo 'border: 1px solid #FFA940;';
