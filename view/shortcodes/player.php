@@ -17,66 +17,66 @@ $total_score = $data['total_score'];
 $player_games = $data['player_games'];
 ?>
 
-    <!-- match details toggle script -->
-    <script>
-        // Initialize: hide all details by adding Tailwind utility classes
-        document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('.mt-10.w-full').forEach(function (el) {
-                el.classList.add('origin-top', 'transform', 'transition-all', 'duration-300', 'ease-in-out');
-                el.classList.add('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0', 'overflow-hidden');
-            });
+<!-- match details toggle script -->
+<script>
+    // Initialize: hide all details by adding Tailwind utility classes
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.mt-10.w-full').forEach(function (el) {
+            el.classList.add('origin-top', 'transform', 'transition-all', 'duration-300', 'ease-in-out');
+            el.classList.add('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0', 'overflow-hidden');
         });
+    });
 
-        // Toggle on button click
-        document.addEventListener('click', function (e) {
-            const btn = e.target.closest('button');
-            if (!btn) return;
-            if (btn.textContent.trim() !== 'جزییات مسابقه') return;
+    // Toggle on button click
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.textContent.trim() !== 'جزییات مسابقه') return;
 
-            const matchCard = btn.closest('.p-2');
-            if (!matchCard) return;
-            const details = matchCard.querySelector('.mt-10.w-full');
-            if (!details) return;
+        const matchCard = btn.closest('.p-2');
+        if (!matchCard) return;
+        const details = matchCard.querySelector('.mt-10.w-full');
+        if (!details) return;
 
-            const isHidden = details.classList.contains('max-h-0');
+        const isHidden = details.classList.contains('max-h-0');
 
-            if (isHidden) {
-                details.classList.remove('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
-                details.classList.add('scale-y-100', 'opacity-100', 'max-h-[1000px]');
-                setTimeout(() => {
-                    details.classList.remove('overflow-hidden');
-                    details.classList.add('overflow-visible');
-                }, 300);
-            } else {
-                details.classList.remove('scale-y-100', 'opacity-100', 'max-h-[1000px]', 'overflow-visible');
-                details.classList.add('overflow-hidden', 'scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
-            }
-        });
-    </script>
-
-
-    <!-- live update script for games tab -->
-    <script>
-
-        // اسکریپت لایو آپدیت (برای بازی‌های بازیکن)
-        document.addEventListener('DOMContentLoaded', function() {
-            const playerId = <?php echo intval($_GET['player_id'] ?? 0); ?>;  // پاس دادن player_id از PHP به JS
-            const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';  // URL Ajax WordPress
+        if (isHidden) {
+            details.classList.remove('scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
+            details.classList.add('scale-y-100', 'opacity-100', 'max-h-[1000px]');
+            setTimeout(() => {
+                details.classList.remove('overflow-hidden');
+                details.classList.add('overflow-visible');
+            }, 300);
+        } else {
+            details.classList.remove('scale-y-100', 'opacity-100', 'max-h-[1000px]', 'overflow-visible');
+            details.classList.add('overflow-hidden', 'scale-y-95', 'opacity-0', 'pointer-events-none', 'max-h-0');
+        }
+    });
+</script>
 
 
-            function fetchAndUpdateGames() {
-                const url = ajaxUrl + '?action=get_player_games&player_id=' + playerId;
+<!-- live update script for games tab -->
+<script>
 
-                fetch(url)
-                    .then(response => response.json())
-                    .then(data => {
-                        const gamesContainer = document.getElementById('games-container');
-                        if (gamesContainer && data) {
-                            let html = ''; // متغیر برای کل محتوا
+    // اسکریپت لایو آپدیت (برای بازی‌های بازیکن)
+    document.addEventListener('DOMContentLoaded', function() {
+        const playerId = <?php echo intval($_GET['player_id'] ?? 0); ?>;  // پاس دادن player_id از PHP به JS
+        const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';  // URL Ajax WordPress
 
-                            // ۱. ابتدا هدر جدول را اضافه می‌کنیم (فقط یک بار)
-                            html += `
-                <tr class="!bg-[#5F5F5F] !border-y-[#CA0000] !border-1">
+
+        function fetchAndUpdateGames() {
+            const url = ajaxUrl + '?action=get_player_games&player_id=' + playerId;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const gamesContainer = document.getElementById('games-container');
+                    if (gamesContainer && data) {
+                        let html = ''; // متغیر برای کل محتوا
+
+                        // ۱. ابتدا هدر جدول را اضافه می‌کنیم (فقط یک بار)
+                        html += `
+                <tr class="!bg-[#5F5F5F] !border-[#CA0000] !border-1">
                     <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">تاریخ</th>
                     <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">رویداد</th>
                     <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">حریف</th>
@@ -85,9 +85,9 @@ $player_games = $data['player_games'];
                     <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">وضعیت</th>
                 </tr>`;
 
-                            if (data.player_games && Array.isArray(data.player_games)) {
-                                // ۲. روی داده‌های دریافتی (data) حلقه می‌زنیم
-                                data.player_games.forEach(game => {
+                        if (data.player_games && Array.isArray(data.player_games)) {
+                            // ۲. روی داده‌های دریافتی (data) حلقه می‌زنیم
+                            data.player_games.forEach(game => {
                                 console.log(game)
                                 // تعیین رنگ وضعیت
                                 let color;
@@ -103,7 +103,7 @@ $player_games = $data['player_games'];
 
                                 // اضافه کردن سطر بازی به html
                                 html += `
-                    <tr class="!border-y-[#CA0000] !border-1">
+                    <tr class="!border-[#CA0000] !border-1">
                         <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">${game.time ?? ''}</th>
                         <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.match_name ?? ''}</th>
                         <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.rival ?? ''}</th>
@@ -114,20 +114,20 @@ $player_games = $data['player_games'];
 
                                 // اگر نیاز داری framesHtml را هم جایی نشان دهی، باید اینجا مدیریت کنی
                             });
-                            }
-
-                            // ۳. جایگذاری کل HTML ساخته شده در کانتینر
-                            gamesContainer.innerHTML = html;
                         }
-                    })
-                    .catch(error => console.error('Error fetching games:', error));
-            }
+
+                        // ۳. جایگذاری کل HTML ساخته شده در کانتینر
+                        gamesContainer.innerHTML = html;
+                    }
+                })
+                .catch(error => console.error('Error fetching games:', error));
+        }
 
 
-            fetchAndUpdateGames();  // فراخوانی اولیه
-            setInterval(fetchAndUpdateGames, 60000);  // هر ۶۰ ثانیه
-        });
-    </script>
+        fetchAndUpdateGames();  // فراخوانی اولیه
+        setInterval(fetchAndUpdateGames, 60000);  // هر ۶۰ ثانیه
+    });
+</script>
 
 
 
@@ -139,51 +139,29 @@ $player_games = $data['player_games'];
         href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"
 />
 <section class="">
-    <div class="h-[1550px] sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
-        <div class="absolute z-2 -top-30 xl:-top-25 -right-4 w-[100px] h-[103px] md:w-[217px] md:h-[220px] bg-black rounded-full flex items-center justify-center overflow-hidden ">
+    <div class="h-[1550px] top-15 xl:top-0 sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
+        <div class="absolute z-2 -top-17 xl:-top-6 -right-6 w-[100px] h-[103px] md:w-[180px] md:h-[180px] bg-black rounded-full md:flex hidden items-center justify-center overflow-hidden  ">
             <img class="!w-[80%] !h-[80%]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player1.jpg" alt="">
         </div>
-        <div class="!bg-red-500 relative !mt-[-60px] xl:!mt-[0px] !rounded-t-[30px] w-[100%] h-[45%] !overflow-hidden z-1 ">
-            <div class="flex justify-end items-center h-[100%] z-2 top-0 -left-0 opacity-[20%]">
+        <div class="!bg-red-500 relative !mt-[-60px] xl:!mt-[0px] !rounded-t-[30px] w-[100%] h-[50%] !overflow-hidden z-1 ">
+            <div class=" flex justify-end items-center h-[100%] z-2 top-0 -left-0 opacity-[20%]">
                 <img class="h-[200%] sm:h-[400%] !ml-[-100px] sm:!ml-[-200px] !mt-[100px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player.png" alt="">
             </div>
-            <div class="absolute top-[50px] left-1/2 -translate-x-1/2 flex flex-col items-center">
-                <!-- Container -->
-                <div class="relative w-[200px] h-[260px] flex justify-center">
-
-                    <!-- Image (آزاد برای بیرون زدن از بالا) -->
-                    <img decoding="async" src="http://localhost/sportpress1/wp-content/uploads/2025/12/setayesh.png" alt="user 27" class="absolute top-[-3px] rounded-b-full h-[260px] w-[200px] object-cover z-[2]">
-
-                    <!-- Circle Mask (فقط برای بریدن پایین) -->
-                    <div class="absolute bottom-0 h-[200px] w-[200px]
-                    !border-3 !border-black !rounded-full
-                    overflow-hidden z-[1]">
-                    </div>
-                    <!-- Instagram Button -->
-                    <a href="<?= $player_info['instagram'] ?>" class="absolute z-[5] top-[160px] right-[-27px]
-              flex items-center justify-center
-              !border-3 !border-black !bg-white
-              !h-[73px] !w-[79px] !rounded-full">
-                        <img decoding="async" src="http://localhost/sportpress1/wp-content/plugins/sportpress_abtinstar/view//assets/images/insta.png" alt="" class="h-[80%] w-[80%]">
+            <div class="absolute top-[120px] md:top-[134px] h-[180px] w-[180px] md:h-[201px]  md:w-[201px] left-1/2  -translate-x-1/2  flex flex-col  items-center justify-center">
+                <div class="h-[100%] flex items-center justify-center w-[100%] !border-3 !border-black !rounded-full relative">
+                    <a href="" class="absolute z-3 top-2/3  -translate-y-1/2 right-[-34px]  flex justify-center items-center !border-3 !bg-white !h-[79px] !w-[79px] !border-black !rounded-full">
+                        <img decoding="async" class="  h-[80%] w-[80%] " src="<?php echo AS_DIR_VIEW_URL ?>assets/images/insta.png" alt="">
                     </a>
                 </div>
-
-
-                <!-- Player Name -->
-                <div class="mt-4 mx-auto
-                [text-shadow:6px_9px_4px_#000000CC!important]
-                !text-white !text-[35px]
-                md:!text-[45px]
-                lg:!text-[54px]
-                text-center">
-                    <?= $player_info['name'] ?>
+                <div class="absolute !h-[143%] !w-[98%] -top-20 md:-top-22 rounded-full overflow-hidden">
+                    <img decoding="async" class=" bottom-0  h-[110%] min-h-[90%] object-cover " src="<?php echo $player_info['avatar'] ?>" alt="<?php echo $player_info['name'] ?>">
                 </div>
 
             </div>
-
+            <div class="w-[100%] left-1/2  -translate-x-1/2  flex flex-col  items-center justify-center absolute top-[320px] md:top-[330px] mx-auto [text-shadow:6px_9px_4px_#000000CC!important] !text-white !text-[25px] md:!text-[25px] lg:!text-[34px] !text-center !flex !items-center !justify-center"><?php echo $player_info['name'] ?></div>
         </div>
         <div class=" bg-[#180404] !my-4 lg:!my-auto xl:bottom-10 rounded-[20px] !border-[#CA0000] !border-1 w-[90%] mx-auto">
-            <div class=" grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 px-4 items-center justify-items-center">
+            <div class="py-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 px-4 items-center justify-items-center">
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/icon-age.png" alt="">
@@ -212,8 +190,8 @@ $player_games = $data['player_games'];
                     </div>
                     <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $total_score ?></div>
                 </div>
-<!--            </div>-->
-<!--            <div class="grid grid-cols-3 xl:grid-cols-4 gap-4 px-4 items-center">-->
+                <!--            </div>-->
+                <!--            <div class="grid grid-cols-3 xl:grid-cols-4 gap-4 px-4 items-center">-->
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/ranking-icon.png" alt="">
@@ -246,83 +224,83 @@ $player_games = $data['player_games'];
             </div>
         </div>
     </div>
-        <div class="w-[97%] mx-auto relative z-[2] mt-3 " style="min-height: 230px" x-data="{ showTab: 'bio' }">
-            <div class="flex items-center  justify-start gap-3 z-[30]">
-                <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
-                     :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
-                     @click="showTab = 'bio'">بیو </div>
-                <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
-                     :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
-                     @click="showTab = 'videos'">ویدیو ها </div>
-            </div>
-            <div class="relative mt-3 mb-3 !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
-                 x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
-            <style>
-                /* این بخش حیاتی است: مجبور کردن تمام ویدیوهای خارجی به پر کردن قاب */
-                .iframe-wrapper iframe,
-                .iframe-wrapper embed,
-                .iframe-wrapper object,
-                .iframe-wrapper video {
-                    position: absolute;
-                    top: -100px !important;
-                    left: 0;
-                    width: 100% !important;
-                    height: 100% !important;
-                    border: 0;
-                }
-                .video-container-upload video {
-                    top: 0 !important;
-                }
+    <div class="w-[97%] mx-auto relative z-[2] mt-3 " style="min-height: 230px" x-data="{ showTab: 'bio' }">
+        <div class="flex items-center  justify-start gap-3 z-[30]">
+            <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
+                 :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                 @click="showTab = 'bio'">بیو </div>
+            <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
+                 :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                 @click="showTab = 'videos'">ویدیو ها </div>
+        </div>
+        <div class="relative mt-3 mb-3 !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
+             x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
+        <style>
+            /* این بخش حیاتی است: مجبور کردن تمام ویدیوهای خارجی به پر کردن قاب */
+            .iframe-wrapper iframe,
+            .iframe-wrapper embed,
+            .iframe-wrapper object,
+            .iframe-wrapper video {
+                position: absolute;
+                top: -100px !important;
+                left: 0;
+                width: 100% !important;
+                height: 100% !important;
+                border: 0;
+            }
+            .video-container-upload video {
+                top: 0 !important;
+            }
 
-                .video-container {
-                    transition: all 0.3s ease;
-                    border: 1px solid #eee; /* یک خط نازک برای مشخص شدن مرز در پس‌زمینه سفید */
-                }
+            .video-container {
+                transition: all 0.3s ease;
+                border: 1px solid #eee; /* یک خط نازک برای مشخص شدن مرز در پس‌زمینه سفید */
+            }
 
-                .video-container:hover {
-                    transform: scale(1.02);
-                    z-index: 10;
-                }
-            </style>
-            <div class="mt-3 mb-3 relative"  x-show="showTab === 'videos'" >
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-17">
-                        <?php if(!empty($player_info['player_videos'])){
-                            foreach ($player_info['player_videos'] as $video){
-                                ?>
-                                <div class="video-container shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
-                                    <div class="iframe-wrapper">
-                                        <?= htmlspecialchars_decode($video); ?>
-                                    </div>
-                                </div>
-                            <?php }
-                        } ?>
-                        <?php if(!empty($player_info['direct_video_upload'])){
-                            $upload_dir_url = content_url( '/uploads/sportpress/' );
-                            foreach ($player_info['direct_video_upload'] as $video){
-                                $video_url = $upload_dir_url . $video;
-                                ?>
-                                <div class="video-container video-container-upload shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
-                                    <div class="iframe-wrapper">
-                                        <video controls class="h-[100%]" style="border-radius: 8px; background: #000;">
-                                            <source src="<?php echo esc_url($video_url); ?>" type="video/mp4">
-                                            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
-                                        </video>
-                                    </div>
-                                </div>
-                            <?php }
-                        } ?>
-                    </div>
+            .video-container:hover {
+                transform: scale(1.02);
+                z-index: 10;
+            }
+        </style>
+        <div class="mt-3 mb-3 relative"  x-show="showTab === 'videos'" >
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-17">
+                <?php if(!empty($player_info['player_videos'])){
+                    foreach ($player_info['player_videos'] as $video){
+                        ?>
+                        <div class="video-container shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
+                            <div class="iframe-wrapper">
+                                <?= htmlspecialchars_decode($video); ?>
+                            </div>
+                        </div>
+                    <?php }
+                } ?>
+                <?php if(!empty($player_info['direct_video_upload'])){
+                    $upload_dir_url = content_url( '/uploads/sportpress/' );
+                    foreach ($player_info['direct_video_upload'] as $video){
+                        $video_url = $upload_dir_url . $video;
+                        ?>
+                        <div class="video-container video-container-upload shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
+                            <div class="iframe-wrapper">
+                                <video controls class="h-[100%]" style="border-radius: 8px; background: #000;">
+                                    <source src="<?php echo esc_url($video_url); ?>" type="video/mp4">
+                                    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                                </video>
+                            </div>
+                        </div>
+                    <?php }
+                } ?>
             </div>
         </div>
+    </div>
     <div class="w-[97%] mx-auto mt-2">
         <div class="rounded-[20px] !border-[#CA0000] !border-1">
             <div class="flex justify-start  items-center">
                 <img class="w-[90px] h-[90px] md:w-[117px] md:h-[117px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/trophy-1.png" alt="">
                 <h2 class="!text-white !font-semibold !text-[20px] md:!text-[30px]">تاریخچه مسابقات</h2>
             </div>
-            <div class="w-full overflow-x-auto !mt-[-80px] md:mt-0">
-                <table class="w-[100%] min-w-[700px]" id="games-container">
-                    <tr class="!bg-[#5F5F5F] !border-y-[#CA0000] !border-1">
+            <div class="w-full overflow-x-auto md:mt-0">
+                <table class="w-[100%] min-w-[700px] border-collapse !border-0 [&_td]:!border-0 [&_th]:!border-0 [&_tr]:!border-x-0" id="games-container">
+                    <tr class="!bg-[#5F5F5F] !border-[#CA0000] !border-1">
                         <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">تاریخ</th>
                         <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">رویداد</th>
                         <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">حریف</th>
@@ -339,7 +317,7 @@ $player_games = $data['player_games'];
                                 default    => '[#00BCD4]', // در انتظار
                             };
                             ?>
-                            <tr class="!border-y-[#CA0000] !border-1">
+                            <tr class="!border-[#CA0000] !border-1">
                                 <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold"><?= $game['time'] ?></th>
                                 <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['match_name'] ?></th>
                                 <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['rival'] ?></th>
