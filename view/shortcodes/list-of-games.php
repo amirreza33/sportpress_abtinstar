@@ -393,26 +393,41 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         let direction = 'down'; // جهت اسکرول: 'down' یا 'up'
         const scrollAmount = 100; // مقدار اسکرول در هر مرحله
         const threshold = 150; // فاصله آستانه از پایین صفحه برای تغییر جهت
-        const scrollInterval = setInterval(() => {
-            const scrollHeight = document.documentElement.scrollHeight; // اضاف شد
-            // ارتفاع قابل مشاهده (پنجره)
-            const clientHeight = document.documentElement.clientHeight; // اضاف شد
-            // موقعیت فعلی اسکرول
-            const scrollTop = window.scrollY || window.pageYOffset; // اضاف شد
 
-            // بررسی رسیدن به پایین صفحه
-            if (scrollTop + clientHeight >= scrollHeight) { // اضاف شد
-                // اگر به پایین رسیدیم، دوباره از بالا شروع کنیم
-                window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); // اضاف شد
-                console.log('Reached bottom. Returning to top.'); // اضاف شد
+        const scrollInterval = setInterval(() => {
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+
+            // اگر در حال اسکرول به پایین هستیم و نزدیک انتهای صفحه رسیده‌ایم
+            if (direction === 'down' && scrollY + windowHeight >= documentHeight - threshold) {
+                direction = 'up'; // تغییر جهت به بالا
+            }
+            // اگر در حال اسکرول به بالا هستیم و به بالای صفحه رسیده‌ایم
+            else if (direction === 'up' && scrollY <= 0) {
+                direction = 'down'; // تغییر جهت به پایین
+            }
+
+            // اجرای اسکرول بر اساس جهت
+            if (direction === 'down') {
+                window.scrollBy({
+                    top: scrollAmount,
+                    behavior: 'smooth'
+                });
+                console.log('Scrolled down. Current position:', scrollY);
             } else {
-                window.scrollBy({ top: 100, left: 0, behavior: 'smooth' });
-                console.log('Scrolled 100px down. Current position:', window.scrollY);
+                window.scrollBy({
+                    top: -scrollAmount,
+                    behavior: 'smooth'
+                });
+                console.log('Scrolled up. Current position:', scrollY);
             }
 
             // نمایش وضعیت جهت
             console.log('Current direction:', direction);
         }, 10000);
+
+        // تابع برای توقف اسکرول اتوماتیک
         window.stopAutoScroll = function() {
             clearInterval(scrollInterval);
             console.log('Auto-scrolling stopped.');
