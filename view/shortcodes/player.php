@@ -77,18 +77,18 @@ $player_games = $data['player_games'];
                         // ۱. ابتدا هدر جدول را اضافه می‌کنیم (فقط یک بار)
                         html += `
                 <tr class="!bg-[#5F5F5F] !border-[#CA0000] !border-1">
-                    <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">تاریخ</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">رویداد</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">حریف</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نوع بازی</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نتیجه</th>
-                    <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">وضعیت</th>
+                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !py-8 !font-bold">تاریخ</th>
+                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">رویداد</th>
+                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">حریف</th>
+                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نوع بازی</th>
+                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نتیجه</th>
+                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">وضعیت</th>
                 </tr>`;
 
                         if (data.player_games && Array.isArray(data.player_games)) {
                             // ۲. روی داده‌های دریافتی (data) حلقه می‌زنیم
                             data.player_games.forEach(game => {
-                                console.log(game)
+                               
                                 // تعیین رنگ وضعیت
                                 let color;
                                 switch (game.result) {
@@ -104,12 +104,12 @@ $player_games = $data['player_games'];
                                 // اضافه کردن سطر بازی به html
                                 html += `
                     <tr class="!border-[#CA0000] !border-1">
-                        <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">${game.time ?? ''}</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.match_name ?? ''}</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.rival ?? ''}</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">${game.competition_type ?? ''}</th>
-                        <th class="!text-${color} !text-[12px] md:!text-[24px] !font-bold">${p1}-${p2}</th>
-                        <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-${color} md:!w-[90px] md:!h-[46px] rounded-[44px] flex !justify-center !items-center mx-auto">${game.result ?? ''}</div></th>
+                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !py-8 !font-bold">${game.time ?? ''}</th>
+                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.match_name ?? ''}</th>
+                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.rival ?? ''}</th>
+                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.competition_type ?? ''}</th>
+                        <th class="!text-${color} !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${p1}-${p2}</th>
+                        <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-${color} !w-[60px] !h-[35px] lg:!w-[90px] lg:!h-[46px] rounded-[44px] flex !justify-center !items-center mx-auto">${game.result ?? ''}</div></th>
                     </tr>`;
 
                                 // اگر نیاز داری framesHtml را هم جایی نشان دهی، باید اینجا مدیریت کنی
@@ -158,73 +158,73 @@ $player_games = $data['player_games'];
                 </div>
 
             </div>
-            <div class="w-[100%] left-1/2  -translate-x-1/2  flex flex-col  items-center justify-center absolute top-[320px] md:top-[330px] mx-auto [text-shadow:6px_9px_4px_#000000CC!important] !text-white !text-[25px] md:!text-[25px] lg:!text-[34px] !text-center !flex !items-center !justify-center"><?php echo $player_info['name'] ?></div>
+            <div class="w-[100%] left-1/2  -translate-x-1/2  flex flex-col  items-center justify-center absolute top-[320px] md:top-[350px] mx-auto [text-shadow:6px_9px_4px_#000000CC!important] !text-white !text-[25px] md:!text-[25px] lg:!text-[34px] !text-center !flex !items-center !justify-center"><?php echo $player_info['name'] ?></div>
         </div>
         <div class=" bg-[#180404] !my-4 lg:!my-auto xl:bottom-10 rounded-[20px] !border-[#CA0000] !border-1 w-[90%] mx-auto">
             <div class="py-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 px-4 items-center justify-items-center">
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/icon-age.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">سن</div>
+                        <div class="!text-[#CA0000] text-bold text-[25px]  md:text-[20px] lg:text-[28px]">سن</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['age'] ?> </div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px] flex justify-center items-center"><?= $player_info['age'] ?> </div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/location.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">استان</div>
+                        <div class="!text-[#CA0000] text-bold text-[25px]  md:text-[20px] lg:text-[28px]">استان</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px]  flex justify-center items-center"><?= $player_info['province'] ?></div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px]  flex justify-center items-center"><?= $player_info['province'] ?></div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/winner.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">تعداد بازی</div>
+                        <div class="!text-[#CA0000] text-bold text-[25px]  md:text-[20px] lg:text-[28px]">تعداد بازی</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center">3</div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px] flex justify-center items-center">3</div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/score.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">جمع امتیازات</div>
+                        <div class="!text-[#CA0000] text-bold text-[25px]  md:text-[20px] lg:text-[28px]">جمع امتیازات</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $total_score ?></div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px] flex justify-center items-center"><?= $total_score ?></div>
                 </div>
                 <!--            </div>-->
                 <!--            <div class="grid grid-cols-3 xl:grid-cols-4 gap-4 px-4 items-center">-->
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/ranking-icon.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">رنکینگ</div>
+                        <div class="!text-[#CA0000] text-bold text-[25px]  md:text-[20px] lg:text-[28px]">رنکینگ</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $total_score ?></div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px] flex justify-center items-center"><?= $total_score ?></div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/board.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">هیئت</div>
+                        <div class="!text-[#CA0000] text-bold text-[25px]  md:text-[20px] lg:text-[28px]">هیئت</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['board_name'] ?></div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px] flex justify-center items-center"><?= $player_info['board_name'] ?></div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] justify-center !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/trophy.png" alt="">
-                        <div class="!text-[#CA0000] text-bold text-[28px]">تعداد قهرمانی</div>
+                        <div class="!text-[#CA0000] text-bold text-[25px]  md:text-[20px] lg:text-[28px]">تعداد قهرمانی</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['win_count'] ?></div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px] flex justify-center items-center"><?= $player_info['win_count'] ?></div>
                 </div>
                 <div class="bg-[#231212] !rounded-[20px] justify-center !pt-[20px] gap-2 !w-[100%] sm:w-[268px] h-[123px] flex flex-col items-center">
                     <div class="flex items-center justify-center gap-2 w-[100%] ">
                         <img class="w-[37px] h-[37px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/prize.png" alt="">
                         <div class="!text-[#CA0000] text-bold text-[28px]">رتبه</div>
                     </div>
-                    <div class="!text-white text-bold text-[20px] flex justify-center items-center"><?= $player_info['ranking'] ?></div>
+                    <div class="!text-white text-bold text-[17px]  md:text-[12px] lg:text-[20px] flex justify-center items-center"><?= $player_info['ranking'] ?></div>
                 </div>
 
             </div>
         </div>
     </div>
-    <div class="w-[97%] mx-auto relative z-[2] mt-3 " style="min-height: 230px" x-data="{ showTab: 'bio' }">
+    <div class="w-[97%] mx-auto relative z-[2] !mt-30 xl:!mt-15 " style="min-height: 230px" x-data="{ showTab: 'bio' }">
         <div class="flex items-center  justify-start gap-3 z-[30]">
             <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
                  :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
@@ -233,7 +233,7 @@ $player_games = $data['player_games'];
                  :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
                  @click="showTab = 'videos'">ویدیو ها </div>
         </div>
-        <div class="relative mt-3 mb-3 !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 text-justify leading-relaxed w-[95%]"
+        <div class="relative  !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 !my-10 text-justify leading-relaxed w-[95%]"
              x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
         <style>
             /* این بخش حیاتی است: مجبور کردن تمام ویدیوهای خارجی به پر کردن قاب */
@@ -242,7 +242,7 @@ $player_games = $data['player_games'];
             .iframe-wrapper object,
             .iframe-wrapper video {
                 position: absolute;
-                top: -100px !important;
+
                 left: 0;
                 width: 100% !important;
                 height: 100% !important;
@@ -267,7 +267,7 @@ $player_games = $data['player_games'];
                 <?php if(!empty($player_info['player_videos'])){
                     foreach ($player_info['player_videos'] as $video){
                         ?>
-                        <div class="video-container shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
+                        <div class="video-container !my-10 shadow-lg rounded-xl overflow-hidden bg-black aspect-video relative">
                             <div class="iframe-wrapper">
                                 <?= htmlspecialchars_decode($video); ?>
                             </div>
@@ -296,17 +296,17 @@ $player_games = $data['player_games'];
         <div class="rounded-[20px] !border-[#CA0000] !border-1">
             <div class="flex justify-start  items-center">
                 <img class="w-[90px] h-[90px] md:w-[117px] md:h-[117px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/trophy-1.png" alt="">
-                <h2 class="!text-white !font-semibold !text-[20px] md:!text-[30px]">تاریخچه مسابقات</h2>
+                <h2 class="!text-white !font-semibold !text-[18px] lg:!text-[20px] ">تاریخچه مسابقات</h2>
             </div>
             <div class="w-full overflow-x-auto md:mt-0">
-                <table class="w-[100%] min-w-[700px] border-collapse !border-0 [&_td]:!border-0 [&_th]:!border-0 [&_tr]:!border-x-0" id="games-container">
+                <table class="!mb-20 w-[100%] min-w-[886px] border-collapse !border-0 [&_td]:!border-0 [&_th]:!border-0 [&_tr]:!border-x-0" id="games-container">
                     <tr class="!bg-[#5F5F5F] !border-[#CA0000] !border-1">
-                        <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold">تاریخ</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">رویداد</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">حریف</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نوع بازی</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold">نتیجه</th>
-                        <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"> وضعیت</th>
+                        <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !py-8 !font-bold">تاریخ</th>
+                        <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">رویداد</th>
+                        <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">حریف</th>
+                        <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نوع بازی</th>
+                        <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نتیجه</th>
+                        <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold"> وضعیت</th>
                     </tr>
 
                     <?php if (!empty($player_games)){
@@ -318,12 +318,12 @@ $player_games = $data['player_games'];
                             };
                             ?>
                             <tr class="!border-[#CA0000] !border-1">
-                                <th class="!text-white !text-[12px] md:!text-[20px] !py-8 !font-bold"><?= $game['time'] ?></th>
-                                <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['match_name'] ?></th>
-                                <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['rival'] ?></th>
-                                <th class="!text-white !text-[12px] md:!text-[20px] !font-bold"><?= $game['competition_type'] ?></th>
-                                <th class="!text-<?= $color ?> !text-[12px] md:!text-[24px] !font-bold"><?= $game['final_scores'] ? $game['final_scores']['player1_wins']: 0  ?>-<?= $game['final_scores'] ? $game['final_scores']['player2_wins']: 0  ?></th>
-                                <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-<?= $color ?> md:!w-[90px] md:!h-[46px] rounded-[44px] flex justify-center items-center mx-auto"><?= $game['result'] ?></div></th>
+                                <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !py-8 !font-bold"><?= $game['time'] ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><?= $game['match_name'] ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold"><?= $game['rival'] ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold"><?= $game['competition_type'] ?></th>
+                                <th class="!text-<?= $color ?> !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold"><?= $game['final_scores'] ? $game['final_scores']['player1_wins']: 0  ?>-<?= $game['final_scores'] ? $game['final_scores']['player2_wins']: 0  ?></th>
+                                <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-<?= $color ?> md:!w-[90px] md:!h-[46px] !w-[60px] !h-[35px] rounded-[44px] flex justify-center items-center mx-auto"><?= $game['result'] ?></div></th>
                             </tr>
                         <?php } }?>
                 </table>
