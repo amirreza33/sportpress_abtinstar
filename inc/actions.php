@@ -60,11 +60,11 @@ function get_game_frames_ajax_callback() {
 
     foreach ($frameIDs as $id) {
         $response['frames'][] = [
-            'number'     => $number++,
-            'p1_breaks'  => $data['player1']['frames'][$id]['breaks'],
-            'p1_points'  => $data['player1']['frames'][$id]['points'],
-            'p2_points'  => $data['player2']['frames'][$id]['points'],
-            'p2_breaks'  => $data['player2']['frames'][$id]['breaks'],
+            'number' => $number++,
+            'p1_breaks' => $data['player1']['frames'][$id]['break50'],
+            'p1_points' => $data['player1']['frames'][$id]['points'],
+            'p2_points' => $data['player2']['frames'][$id]['points'],
+            'p2_breaks' => $data['player2']['frames'][$id]['break50'],
         ];
     }
     // اضافه کردن final_scores به پاسخ

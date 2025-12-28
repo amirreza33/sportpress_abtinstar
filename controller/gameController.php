@@ -9,6 +9,8 @@ class gameController
     public $notice;  // Notice class (init در constructor یا external)
     public $user ;
     public $model_match ;
+    public $break1_50 ;
+    public $break2_50;
 
     public function __construct()
     {
@@ -18,6 +20,8 @@ class gameController
         $this->notice = new notice() ;
         $this->user = \App\model\user::get_instance() ;
         $this->model_match = new mo_match() ;
+        $this->break1_50 = 0;
+        $this->break2_50 = 0;
     }
 
     public function index(int $game_id): array
@@ -139,17 +143,18 @@ class gameController
         $player_2_url = $template_url."?player_id=$player_2_user_id";
         if (empty($frames_posts)) {
             return [
-                'player1' => ['player_id' => (int) $player1_id,'url' => $player_1_url, 'avatar' => $avatar1, 'name' => $player1_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
-                'player2' => ['player_id' => (int) $player2_id,'url' => $player_2_url, 'avatar' => $avatar2, 'name' => $player2_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
+                'player1' => ['player_id' => (int) $player1_id,'url' => $player_1_url, 'avatar' => $avatar1, 'name' => $player1_name, 'frames' => [], 'total_points' => 0, 'break50' => $this->break1_50, 'total_breaks' => 0, 'max_high_break' => 0],
+                'player2' => ['player_id' => (int) $player2_id,'url' => $player_2_url, 'avatar' => $avatar2, 'name' => $player2_name, 'frames' => [], 'total_points' => 0, 'break50' => $this->break2_50, 'total_breaks' => 0, 'max_high_break' => 0],
             ];
         }
 
         $frame_ids = wp_list_pluck($frames_posts, 'ID');  // [frame1_id, ...]
         // قدم 2: آرایه stats init
         $player_stats = [
-            'player1' => ['player_id' => (int) $player1_id, 'url' => $player_1_url, 'avatar' => $avatar1, 'name' => $player1_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
-            'player2' => ['player_id' => (int) $player2_id, 'url' => $player_2_url, 'avatar' => $avatar2, 'name' => $player2_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
+            'player1' => ['player_id' => (int) $player1_id, 'url' => $player_1_url, 'avatar' => $avatar1, 'name' => $player1_name, 'frames' => [], 'total_points' => 0,'break50' => $this->break1_50, 'total_breaks' => 0, 'max_high_break' => 0],
+            'player2' => ['player_id' => (int) $player2_id, 'url' => $player_2_url, 'avatar' => $avatar2, 'name' => $player2_name, 'frames' => [], 'total_points' => 0,'break50' => $this->break2_50, 'total_breaks' => 0, 'max_high_break' => 0],
         ];
+
 
         // قدم 3: حلقه روی frame_ids – query scores و محاسبه (مثل prepareGameData در پنل)
         foreach ($frame_ids as $frame_id) {
@@ -162,15 +167,15 @@ class gameController
 
             if (empty($scores)) {
                 // frame بدون score
-                $player_stats['player1']['frames'][$frame_id] = ['points' => 0, 'breaks' => 0, 'high_break' => 0];
-                $player_stats['player2']['frames'][$frame_id] = ['points' => 0, 'breaks' => 0, 'high_break' => 0];
+                $player_stats['player1']['frames'][$frame_id] = ['points' => 0,'break50' => $this->break1_50, 'breaks' => 0, 'high_break' => 0];
+                $player_stats['player2']['frames'][$frame_id] = ['points' => 0,'break50' => $this->break2_50, 'breaks' => 0, 'high_break' => 0];
                 continue;
             }
 
             $number_frame = get_post_meta($frame_id,'frame_number',true);
             // محاسبه per frame (مثل پنل: score/break/highBreak)
-            $frame_data_p1 = ['number_frame' => $number_frame, 'points' => 0, 'breaks' => 0, 'high_break' => 0];
-            $frame_data_p2 = ['number_frame' => $number_frame, 'points' => 0, 'breaks' => 0, 'high_break' => 0];
+            $frame_data_p1 = ['number_frame' => $number_frame,'break50' => $this->break1_50, 'points' => 0, 'breaks' => 0, 'high_break' => 0];
+            $frame_data_p2 = ['number_frame' => $number_frame,'break50' => $this->break2_50, 'points' => 0, 'breaks' => 0, 'high_break' => 0];
             $last_active_id = null;  // مثل lastActivePlayerId در پنل
             $current_break_id = null;  // active player break جاری (null در start)
             $current_break_points = 0;
@@ -183,8 +188,19 @@ class gameController
                 // همیشه score + به active (حتی foul – مثل پنل)
                 if ($active_id == $player1_id) {
                     $frame_data_p1['points'] += $point;
+                    if ($frame_data_p1['points'] >= 50)
+                    {
+
+                        $this->break1_50 ++;
+                        $frame_data_p1['break50']++;
+                    }
                 } elseif ($active_id == $player2_id) {
                     $frame_data_p2['points'] += $point;
+                    if ($frame_data_p2['points'] >= 50)
+                    {
+                        $frame_data_p2['break50']++;
+                        $this->break2_50 ++;
+                    }
                 }
 
                 // Break logic: فقط 'ok' به break active (مثل پنل)

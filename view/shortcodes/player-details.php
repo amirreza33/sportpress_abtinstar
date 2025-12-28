@@ -7,15 +7,17 @@ $frameIDs = array_keys($data['player1']['frames'] ?? []);
 
 $number = 1;
 $rows  = [];
+
 foreach ($frameIDs as $id) {
     $rows[] = [
         'number' => $number++,
-        'p1_breaks' => $data['player1']['frames'][$id]['breaks'],
+        'p1_breaks' => $data['player1']['frames'][$id]['break50'],
         'p1_points' => $data['player1']['frames'][$id]['points'],
         'p2_points' => $data['player2']['frames'][$id]['points'],
-        'p2_breaks' => $data['player2']['frames'][$id]['breaks'],
+        'p2_breaks' => $data['player2']['frames'][$id]['break50'],
     ];
 }
+
 $finalScores = [];
 $finalScores['player1_wins'] = $result['final_scores']['player1_wins'];
 $finalScores['player2_wins'] = $result['final_scores']['player2_wins'];
