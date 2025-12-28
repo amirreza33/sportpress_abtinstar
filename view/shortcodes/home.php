@@ -269,7 +269,7 @@ if (isset($result['formData']['competition_type']))
 
 
                     <h1
-                            class="sm:!text-[16px] !cursor-pointer !text-[12px] !font-bold ml-2 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"
+                            class="sm:!text-[16px] !text-[12px] !font-bold ml-2 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"
                             title="  <?= $match->title ?? '' ?>"
                     >
                         <?= $match->title ?? '' ?>

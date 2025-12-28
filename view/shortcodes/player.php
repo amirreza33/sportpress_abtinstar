@@ -88,7 +88,7 @@ $player_games = $data['player_games'];
                         if (data.player_games && Array.isArray(data.player_games)) {
                             // ۲. روی داده‌های دریافتی (data) حلقه می‌زنیم
                             data.player_games.forEach(game => {
-                               
+
                                 // تعیین رنگ وضعیت
                                 let color;
                                 switch (game.result) {
