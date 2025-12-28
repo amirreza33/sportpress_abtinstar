@@ -638,21 +638,21 @@ class rankingModel extends  model
 
         foreach ($this->get_rankings($match_id,$competition_type) as $rank) {
             $height     = ($i == 1) ? 100 : 70;
-            $height_img = ($i == 1) ? ($height + 30) : 70;
+            $height_img = ($i == 1) ? ($height + 30) : 90;
             $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] : AS_URl_assets."/avatar.jpg" ;
             $result .= '
             <div class="relative bg-white h-[' . ($height - 20) . 'px] sm:h-[' . $height . 'px] w-[100%] rounded-2xl flex   items-center !border-2 !border-[#' . $bg[$rank["rank"]] . '] mt-2">      
                <div class=" !w-[60%] flex h-full gap-6 items-center over">
                    <div class="!w-[50px] !bg-[#' . $bg[$rank["rank"]] . '] !h-[100%] rounded-r-2xl !text-bold flex justify-center items-center !text-[30px] !text-white">' . $rank["rank"] . '</div>
-                   <div class="bottom-0 right-[70px] flex justify-center items-center w-[10%] absolute h-[' . ($height_img) . '%]">
-                       <img class=" h-[100%] overflow-hidden  w-auto" src="'.$avatar.'" alt="">
+                   <div class="bottom-0 right-[70px] flex justify-center items-center w-auto absolute h-[' . ($height_img) . '%]">
+                       <img class=" h-[100%] overflow-hidden " src="'.$avatar.'" alt="">
                    </div>
                </div>
-                <div class="!w-[40%] !text-black !text-right !text-[18px] sm:!text-[20px] md:!text-[30px] lg:!text-[35px]  ">'.($rank["name"] ?? " ").'</div>
+                <div class="!w-[40%] !text-black !text-right !font-bold !text-[15px] sm:!text-[18px] md:!text-[22px] lg:!text-[27px]   ">'.($rank["name"] ?? " ").'</div>
             </div>    
             ';
             $i++;
-            }
+        }
         $result .= '</div>';
         return $result;
 
