@@ -241,7 +241,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
             grid-cols-1 md:grid-cols-3
             justify-items-center gap-4">
 
-            <div class="!text-white cursor-pointer  w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000]" :class="active === 'games' ? 'bg-[#CA0000]' : ''"  @click="active = (active === 'games' ? '' : 'games')">بازی ها</div>
+            <div class="!text-white cursor-pointer  w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000]" :class="active === 'games' ? 'bg-[#CA0000]' : ''"  @click="active = (active === 'games' ? '' : 'games')">بازی ها  (<?= count($games) ?>)</div>
             <div class="!text-white cursor-pointer  w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000]" :class="active === 'bracket' ? 'bg-[#CA0000]' : ''"  @click="active = (active === 'bracket' ? '' : 'bracket')">جدول حذفی</div>
             <div class="!text-white cursor-pointer  w-[150px] flex justify-center items-center h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000]" :class="active === 'ranking' ? 'bg-[#CA0000]' : ''" @click="active = (active === 'ranking' ? '' : 'ranking')">رنکینگ</div>
         </div>

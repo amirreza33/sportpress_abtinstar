@@ -167,7 +167,7 @@ class matchGamesController
         });
 
         // Notice موفقیت (اختیاری)
-        $this->notice->set_notice('games_loaded', "تعداد {$game_count} بازی برای مسابقه {$match_id} بارگیری شد.", 'success');
+//        $this->notice->set_notice('games_loaded', "تعداد {$game_count} بازی برای مسابقه {$match_id} بارگیری شد.", 'success');
 
         return $games;  // آرایه کامل مرتب‌شده
     }
