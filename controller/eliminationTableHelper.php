@@ -672,7 +672,7 @@ class eliminationTableHelper
                     { ?>
                         <style>
                             .match-1::before {
-                                    background: #ca0000 !important;
+                                background: #ca0000 !important;
                             }
                             .match-1{
                                 border: 1px solid #ca0000 !important;
@@ -686,7 +686,11 @@ class eliminationTableHelper
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?>  !text-white" style=""><?= $player_name ?>
+                        <div  class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?>  !text-white" style="">
+                            <span class="p-2" style="max-width: 100%;
+                            overflow: hidden;
+                            white-space: nowrap;
+                            text-overflow: ellipsis;" title="<?= $player_name ?>"><?= $player_name ?></span>
                             <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
@@ -714,7 +718,7 @@ class eliminationTableHelper
                                     font-weight: bold;
                                     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 
-                                   "><?php echo $data['winners_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?>
+                                    "><?php echo $data['winners_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?>
                         </div>
 
                         <?php if ($top != 0 && $height != 0 && !$is_last) {
@@ -746,7 +750,6 @@ class eliminationTableHelper
         }
 
     }
-
 
     public function create_elimination_loser_table($data, $type_of_match = "single")
     {
@@ -793,7 +796,10 @@ class eliminationTableHelper
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        <div class="match <?= $last_match_lable ?>" style=""><span class="p-2" style="max-width: 100%;
+                            overflow: hidden;
+                            white-space: nowrap;
+                            text-overflow: ellipsis;" title="<?= $player_name ?>"><?= $player_name ?></span> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
                             if ($status == 'winner'){

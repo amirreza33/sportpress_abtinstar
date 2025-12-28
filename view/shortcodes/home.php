@@ -26,10 +26,10 @@ if (isset($result['formData']['competition_type']))
 
 }
 ?>
-<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?>">
+<!--<link rel="stylesheet" href="--><?php //= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?><!--">-->
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
-<section class="!bg-black flex flex-column justify-center items-center !w-[100%]" >
+<section class=" flex flex-column justify-center items-center !w-[100%]" >
     <input type="hidden" value="<?= $current_page ?>" name="current_page">
     <div class="bg-[#222128] [@media(max-width:680px)]:!px-7 flex flex-col-reverse md:flex-row justify-between w-[100%]">
         <div class=" max-w-[1438px] overflow-hidden mx-auto flex flex-col-reverse md:flex-row gap-10 w-full">
@@ -283,7 +283,9 @@ if (isset($result['formData']['competition_type']))
                 <div class="mx-2 mt-3 w-[100%]">
                     <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%] ">لیست برنده ها</div>
                     <div class="!h-[158px] !text-white" id="playersContainer-<?= $match->ID ?? '' ?>">
-                        <?php  $i = 1; foreach ($users[$match->ID] as $user){
+                        <?php
+                        if ($match->status == 'end_match'){
+                        $i = 1; foreach ($users[$match->ID] as $user){
                             foreach ($user as $round) {
                                 $user_id = get_post_meta($round["player_id"],"user_id",true) ;
                                 ?>
@@ -309,7 +311,7 @@ if (isset($result['formData']['competition_type']))
 
                                     </div>
                                 </div>
-                            <?php } } ?>
+                            <?php } } }?>
                     </div>
                 </div>
                 <div class="flex justify-center items-center mt-3">

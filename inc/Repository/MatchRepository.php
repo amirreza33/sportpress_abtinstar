@@ -99,6 +99,7 @@ class MatchRepository
                 'ID'        => $post_id,
                 'title'     => get_the_title($post_id),
                 'thumbnail' => $thumbnail_url,
+                'status'    => get_post_meta($post_id,'mo_match_status')[0] ?? ''
             ];
         }
 

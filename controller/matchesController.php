@@ -65,9 +65,9 @@ class matchesController
         $data['selectedGender']          = $this->get_term_name($formData,$data,'gender');
         $data['selectedCompetitionType'] = $this->get_term_name($formData,$data,'competition_type');
 
-
+var_dump($data['matches'],$data['users']['1064']);
 //        $matches = $this->get_users($matches);
-        return $data;
+//        return $data;
     }
 
     public function get_term_name($formData,$data,$key)
