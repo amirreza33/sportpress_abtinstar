@@ -195,32 +195,70 @@ $referees = $data["referees"] ;
                 <div class="card-footer clearfix">
                     <?php if (!empty($data['pagination'])): ?>
                         <nav aria-label="Page navigation">
-                            <ul class="pagination pagination-sm m-0 float-right">
+                            <ul class="pagination pagination-sm">
+
+                                <!-- قبلی -->
                                 <?php if ($data['pagination']['hasPrev']): ?>
                                     <li class="page-item">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?php echo $data['pagination']['prevPage']; ?>">«</a>
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['prevPage'] ?>">«</a>
                                     </li>
                                 <?php else: ?>
                                     <li class="page-item disabled"><span class="page-link">«</span></li>
                                 <?php endif; ?>
 
-                                <?php for ($i = 1; $i <= $data['pagination']['totalPages']; $i++): ?>
-                                    <li class="page-item <?php echo ($i == $data['pagination']['currentPage']) ? 'active' : ''; ?>">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?php echo $i; ?>"><?php echo $i; ?></a>
+                                <?php
+                                $current = $data['pagination']['currentPage'];
+                                $total   = $data['pagination']['totalPages'];
+                                $range   = 2; // تعداد صفحات اطراف
+                                ?>
+
+                                <!-- صفحه اول -->
+                                <?php if ($current > $range + 1): ?>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=1">1</a>
+                                    </li>
+                                    <?php if ($current > $range + 2): ?>
+                                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+
+                                <?php
+                                $start = max(1, $current - $range);
+                                $end   = min($total, $current + $range);
+
+                                for ($i = $start; $i <= $end; $i++):
+                                    ?>
+                                    <li class="page-item <?= ($i == $current) ? 'active' : '' ?>">
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $i ?>">
+                                            <?= $i ?>
+                                        </a>
                                     </li>
                                 <?php endfor; ?>
 
+                                <!-- صفحه آخر -->
+                                <?php if ($current < $total - $range): ?>
+                                    <?php if ($current < $total - ($range + 1)): ?>
+                                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                                    <?php endif; ?>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $total ?>">
+                                            <?= $total ?>
+                                        </a>
+                                    </li>
+                                <?php endif; ?>
+
+                                <!-- بعدی -->
                                 <?php if ($data['pagination']['hasNext']): ?>
                                     <li class="page-item">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?php echo $data['pagination']['nextPage']; ?>">»</a>
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['nextPage'] ?>">»</a>
                                     </li>
                                 <?php else: ?>
                                     <li class="page-item disabled"><span class="page-link">»</span></li>
                                 <?php endif; ?>
+
                             </ul>
                         </nav>
                     <?php endif; ?>
-
                 </div>
             </div>
         </div>
