@@ -459,65 +459,12 @@ class automatic_match_time extends dashboard
         return $matches;
     }
 
+    //change
     public function getGameScheduleMetaByMatchId($match_id, $type)
     {
-        global $wpdb;
-
-        // 1) گرفتن تمام post_id هایی که meta_key = match_id دارند
-        $post_ids = $wpdb->get_col(
-            $wpdb->prepare(
-                "SELECT post_id
-             FROM {$wpdb->postmeta}
-             WHERE meta_key = %s AND meta_value = %d",
-                'match_id',
-                $match_id
-            )
-        );
-
-        if (empty($post_ids)) {
-            return [];
-        }
-
-        // 2) گرفتن اولین پست با post_type = gameSchedule
-        $placeholders = implode(',', array_fill(0, count($post_ids), '%d'));
-
-        $query = $wpdb->prepare(
-            "
-        SELECT ID
-        FROM {$wpdb->posts}
-        WHERE ID IN ($placeholders)
-          AND post_type = %s
-        LIMIT 1
-        ",
-            [...$post_ids, $type]
-        );
-
-        $game_post_id = $wpdb->get_var($query);
-
-        if (!$game_post_id) {
-            return [];
-        }
-
-        // 3) گرفتن همه metaهای پست
-        $metas = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT meta_key, meta_value
-             FROM {$wpdb->postmeta}
-             WHERE post_id = %d",
-                $game_post_id
-            ),
-            ARRAY_A
-        );
-
-        // 4) تبدیل به آرایه key => value
-        $meta_array = [];
-        foreach ($metas as $m) {
-            $meta_array[$m['meta_key']] = maybe_unserialize($m['meta_value']);
-        }
-
-
-        return $meta_array;
+        return $this->matchTimeModel->getGameScheduleMetaByMatchId($match_id,$type);
     }
+    //end
 
     public function getUserMatches()
     {

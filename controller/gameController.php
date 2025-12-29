@@ -1,8 +1,12 @@
 <?php
 
 namespace App\controller;
+use App\model\mo_automatic_match_time;
 use App\model\mo_match;
 use App\model\notice;
+use App\model\round1MatchesModel;
+use App\model\user;
+
 class gameController
 {
     private $wpdb;
@@ -55,6 +59,85 @@ class gameController
         $data['frames'] = $game_scores;
 
         return $data;
+    }
+
+    public function print(int $game_id): array
+    {
+
+        $data = [];  // خروجی آرایه
+
+        // چک game_id الزامی
+        if ($game_id <= 0) {
+            $this->notice->set_notice('invalid_game_id', 'Game ID الزامی است و باید عدد مثبت باشد.', 'error');
+            return $data;  // []
+        }
+
+        // چک وجود game (اختیاری)
+        $game_post = get_post($game_id);
+        if (!$game_post || $game_post->post_type !== 'mo_game') {
+            $this->notice->set_notice('game_not_found', "بازی با ID {$game_id} یافت نشد یا معتبر نیست.", 'error');
+            return $data;  // []
+        }
+
+        $player_1 = get_post_meta($game_id, 'player_1', true);
+        $player_2 = get_post_meta($game_id, 'player_2', true);
+
+        $match_id   = get_post_meta($game_id, 'match_id', true);
+        $match_type = $this->model_match->get_match_table_type($match_id) ;
+
+        $data['winner']   =  get_post_meta($game_id, 'final_winner_name', true);
+        $item['player_1'] = $player_1;
+        $item['player_2'] = $player_2;
+        $game_scores = $this->get_game_scores($game_id,$match_type,$item) ;
+        $data['final_scores'] =  $this->get_match_players_final_scores($game_scores);
+        $data['frames'] = $game_scores;
+
+       $round_number = get_post_meta($game_id,'round_number',true);
+       $position_1 = get_post_meta($game_id,'position_1',true);
+       $position_2 = get_post_meta($game_id,'position_2',true);
+       $model = new mo_automatic_match_time();
+       $metas = $model->getGameScheduleMetaByMatchId($match_id, 'game_schedules');
+       $time = $model->get_game_info($game_id, $match_id, $round_number, $position_1, $position_2);
+       $data['time'] = $time;
+       $data['metas'] = $metas;
+       $data['currentDate'] = jdate('Y/m/d');
+
+
+        $repo    = new round1MatchesModel();
+        $users   = [];
+        $count = $repo->count_round_participants($match_id);
+        $result = $this->get_round_name_by_count($count,$round_number);
+        $data['step'] = $result;
+        return $data;
+    }
+    public function get_round_name_by_count($total_first_round, $current_round)
+    {
+        // ۱. محاسبه تعداد بازیکنان در راند فعلی
+        // فرمول: تعداد کل تقسیم بر (۲ به توانِ راند منهای یک)
+        $players_in_current_round = $total_first_round / pow(2, ($current_round - 1));
+
+        // ۲. تشخیص نام بر اساس تعداد باقی‌مانده
+        switch ($players_in_current_round) {
+            case 2:
+                return "فینال";
+            case 4:
+                return "نیمه نهایی";
+            case 8:
+                return "یک‌چهارم نهایی";
+            case 16:
+                return "یک‌هشتم نهایی";
+            case 32:
+                return "یک‌شانزدهم نهایی";
+            case 64:
+                return "یک‌سی‌ودوم ";
+            case 128:
+                return "یک‌شصت و چهارم ";
+            case 256:
+                return "یک‌صدو بیست وهشتم ";
+            default:
+                // اگر هنوز در مراحل اولیه با تعداد نفرات زیاد است
+                return "مرحله " . $current_round;
+        }
     }
     public function get_match_players_final_scores($game_scores){
 

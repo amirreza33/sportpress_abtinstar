@@ -243,6 +243,105 @@ class mo_automatic_match_time extends crud
         return $this->get_game_start_time($match_id, $round, $position_1, $position_2, $game_type);
     }
 
+    //add
+
+    public function getGameScheduleMetaByMatchId($match_id, $type)
+    {
+        global $wpdb;
+
+        // 1) گرفتن تمام post_id هایی که meta_key = match_id دارند
+        $post_ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT post_id
+             FROM {$wpdb->postmeta}
+             WHERE meta_key = %s AND meta_value = %d",
+                'match_id',
+                $match_id
+            )
+        );
+
+        if (empty($post_ids)) {
+            return [];
+        }
+
+        // 2) گرفتن اولین پست با post_type = gameSchedule
+        $placeholders = implode(',', array_fill(0, count($post_ids), '%d'));
+
+        $query = $wpdb->prepare(
+            "
+        SELECT ID
+        FROM {$wpdb->posts}
+        WHERE ID IN ($placeholders)
+          AND post_type = %s
+        LIMIT 1
+        ",
+            [...$post_ids, $type]
+        );
+
+        $game_post_id = $wpdb->get_var($query);
+
+        if (!$game_post_id) {
+            return [];
+        }
+
+        // 3) گرفتن همه metaهای پست
+        $metas = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT meta_key, meta_value
+             FROM {$wpdb->postmeta}
+             WHERE post_id = %d",
+                $game_post_id
+            ),
+            ARRAY_A
+        );
+
+        // 4) تبدیل به آرایه key => value
+        $meta_array = [];
+        foreach ($metas as $m) {
+            $meta_array[$m['meta_key']] = maybe_unserialize($m['meta_value']);
+        }
+
+
+        return $meta_array;
+    }
+    public function get_game_info($game_id, $match_id, $round, $position_1, $position_2) {
+        // تعیین game_type بر اساس وضعیت match
+        $match_status = get_post_meta($match_id, 'mo_match_status', true);
+        $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
+        $game_type = 'winner';  // پیش‌فرض
+        if ($match_status === 'create_loser_table') {
+            $game_type = 'loser';
+            if ($this->get_final_game_id_if_exists($match_id)) {
+                $game_type = 'final';
+            }
+        } elseif ($knockout_type === 'doubleElimination' && $match_status === 'end_match') {
+            $game_type = 'final';
+        }
+
+        // استفاده از تابع داخلی برای گرفتن زمان
+        return $this->get_game_info_time($match_id, $round, $position_1, $position_2, $game_type);
+    }
+
+    public function get_game_info_time($match_id, $round_number, $player_1_position, $player_2_position, $game_type = 'winner') {
+        $result = $this->wpdb->get_results(
+            $this->wpdb->prepare(
+                "SELECT * FROM {$this->table_name} 
+                 WHERE match_id = %d AND round_number = %d AND player_1_position = %d AND player_2_position = %d AND game_type = %s 
+                 LIMIT 1",
+                $match_id, $round_number, $player_1_position, $player_2_position, $game_type
+            )
+        );
+
+        $item = [];
+        if (!empty($result)) {
+            $result = $result[0];
+            $item['start_date'] = jdate('H:i:s Y/m/d ', $result->start_date);
+            $item['end_date'] = jdate('H:i:s Y/m/d ', $result->end_date);
+        }
+        return $item;
+    }
+
+    //end
     /**
      * گرفتن زمان شروع بازی بر اساس پارامترهای بازی
      * - ورودی: match_id, round_number, player_1_position, player_2_position, game_type

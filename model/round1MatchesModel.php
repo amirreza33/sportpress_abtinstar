@@ -258,5 +258,22 @@ class round1MatchesModel extends crud
 
         return $matches;
     }
+    //add
+    public function count_round_participants($match_id,$round_number  = 1)
+    {
+
+        global $wpdb;
+        $table = $this->table_name;
+
+        // کوئری بهینه برای راند اول
+        $query = $wpdb->prepare("
+        SELECT COUNT(*)
+        FROM {$table}
+        WHERE match_id = %d AND round_number = %d
+    ", $match_id,$round_number);
+
+        return (int) $wpdb->get_var($query);
+    }
+    //end
 
 }
