@@ -3,19 +3,19 @@ $game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
 
 $controller = new \App\controller\gameController();
 $data       = $controller->print($game_id);
-$result     = $data['frames'];
+$result     = $data['frames'] ?? [];
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <div class="w-[80%] mx-auto bg-white p-8 border">
 
     <div class=" mx-auto gap-4 border-gray-400 flex items-center justify-between text-xs text-center">
-        <div class="flex items-center justify-center text-center gap-4 !border-1 !border-[#ca0000] !p-3 !px-10 rounded-[30px]">
-            <img class="!w-[40px]" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-            <img class="!w-[40px]" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (3).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-            <img class="!w-[40px]" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (4).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-            <img class="!w-[40px]" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
+        <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-3 !px-10 rounded-[30px]">
+            <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
+            <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (3).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
+            <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (4).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
+            <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
         </div>
-        <div><img class="w-[100px]" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/logo-Billiard.jpg" alt=""></div>
+        <div class=""><img class="w-[140px] rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/logo-Billiard.jpg" alt=""></div>
     </div>
     <div class="flex justify-between items-start">
         <div class="w-24"></div> <div class="text-center flex-1">
@@ -59,22 +59,21 @@ $result     = $data['frames'];
                 <span class="mr-2 font-bold text-sm whitespace-nowrap">نام بازیکن:</span>
 
                 <span class="flex-1 font-bold text-sm px-2 text-right"><?= $result['player1']['name'] ?? '' ?></span>
-                <!--            <img class=" !h-[120%]" src="--><?php //=$result['player1']['avatar'] ?><!--" alt="--><?php //= $result['player1']['name'] ?? '' ?><!--" >-->
             </div>
             <div class="
                                         flex justify-center items-center w-[150px]
-                                        md:h-[100px]
-                                        h-[80px]
-                                       !border-[#CA0000]
+
+                                        h-[60px]
+
                                         rounded-[10px]
-                                        !border
-                                        !border-[1px]
-                                        top-[27px]
+
+
+                                        !top-[-2px]
                                         left-3
                                         absolute
 
                                        ">
-                <img class="absolute !rounded-[10px] !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                <img class="absolute !rounded-[10px] !bottom-[-70px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
             </div>
         </div>
         <div class="relative">
@@ -87,22 +86,20 @@ $result     = $data['frames'];
                 <span class="mr-2 font-bold text-sm whitespace-nowrap">نام بازیکن:</span>
 
                 <span class="flex-1 font-bold text-sm px-2 text-right"><?= $result['player2']['name'] ?? '' ?></span>
-                <!--            <img class=" !h-[120%]" src="--><?php //=$result['player1']['avatar'] ?><!--" alt="--><?php //= $result['player1']['name'] ?? '' ?><!--" >-->
             </div>
             <div class="
                                         flex justify-center items-center w-[150px]
-                                        md:h-[100px]
-                                        h-[80px]
-                                       !border-[#CA0000]
+
+                                        h-[60px]
+
                                         rounded-[10px]
-                                        !border
-                                        !border-[1px]
-                                        top-[27px]
+
+                                        top-[-3px]
                                         left-3
                                         absolute
 
                                        ">
-                <img class="absolute !rounded-[10px] !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                <img class="absolute !rounded-[10px] !bottom-[-70px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
             </div>
         </div>
     </div>
@@ -119,8 +116,8 @@ $result     = $data['frames'];
         </thead>
         <tbody>
         <?php
-        $count = count($result['player1']['frames']);
-        $keys  = array_keys($result['player1']['frames']);
+        $count = count($result['player1']['frames'] ?? []);
+        $keys  = array_keys($result['player1']['frames'] ?? []);
         foreach ($keys as $key){
             ?>
             <tr class="h-8 !border-1 !border-block">

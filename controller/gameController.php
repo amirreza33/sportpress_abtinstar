@@ -15,6 +15,8 @@ class gameController
     public $model_match ;
     public $break1_50 ;
     public $break2_50;
+    public $number_frames_1;
+    public $number_frames_2;
 
     public function __construct()
     {
@@ -26,6 +28,8 @@ class gameController
         $this->model_match = new mo_match() ;
         $this->break1_50 = 0;
         $this->break2_50 = 0;
+        $this->number_frames_1 = [];
+        $this->number_frames_2 = [];
     }
 
     public function index(int $game_id): array
@@ -92,6 +96,55 @@ class gameController
         $data['final_scores'] =  $this->get_match_players_final_scores($game_scores);
         $data['frames'] = $game_scores;
 
+        $round_number = get_post_meta($game_id,'round_number',true);
+        $position_1 = get_post_meta($game_id,'position_1',true);
+        $position_2 = get_post_meta($game_id,'position_2',true);
+        $model = new mo_automatic_match_time();
+        $metas = $model->getGameScheduleMetaByMatchId($match_id, 'game_schedules');
+        $time = $model->get_game_info($game_id, $match_id, $round_number, $position_1, $position_2);
+        $data['time'] = $time;
+        $data['metas'] = $metas;
+        $data['currentDate'] = jdate('Y/m/d');
+
+
+        $repo    = new round1MatchesModel();
+        $count = $repo->count_round_participants($match_id);
+        $result = $this->get_round_name_by_count($count,$round_number);
+        $data['step'] = $result;
+        return $data;
+    }
+    public function print_other_matches(int $game_id): array
+    {
+
+        $data = [];  // خروجی آرایه
+
+        // چک game_id الزامی
+        if ($game_id <= 0) {
+            $this->notice->set_notice('invalid_game_id', 'Game ID الزامی است و باید عدد مثبت باشد.', 'error');
+            return $data;  // []
+        }
+
+        // چک وجود game (اختیاری)
+        $game_post = get_post($game_id);
+        if (!$game_post || $game_post->post_type !== 'mo_game') {
+            $this->notice->set_notice('game_not_found', "بازی با ID {$game_id} یافت نشد یا معتبر نیست.", 'error');
+            return $data;  // []
+        }
+
+        $player_1 = get_post_meta($game_id, 'player_1', true);
+        $player_2 = get_post_meta($game_id, 'player_2', true);
+
+        $match_id   = get_post_meta($game_id, 'match_id', true);
+        $match_type = $this->model_match->get_match_table_type($match_id) ;
+
+        $data['winner']   =  get_post_meta($game_id, 'final_winner_name', true);
+        $data['loser']   =  get_post_meta($game_id, 'final_loser_name', true);
+        $item['player_1'] = $player_1;
+        $item['player_2'] = $player_2;
+        $game_scores = $this->get_game_scores($game_id,$match_type,$item) ;
+        $data['final_scores'] =  $this->get_match_players_final_scores($game_scores);
+        $data['frames'] = $game_scores;
+
        $round_number = get_post_meta($game_id,'round_number',true);
        $position_1 = get_post_meta($game_id,'position_1',true);
        $position_2 = get_post_meta($game_id,'position_2',true);
@@ -104,7 +157,6 @@ class gameController
 
 
         $repo    = new round1MatchesModel();
-        $users   = [];
         $count = $repo->count_round_participants($match_id);
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
@@ -240,7 +292,8 @@ class gameController
 
 
         // قدم 3: حلقه روی frame_ids – query scores و محاسبه (مثل prepareGameData در پنل)
-        foreach ($frame_ids as $frame_id) {
+        foreach ($frame_ids as $frame_id)
+        {
             // query scores برای frame (ORDER BY id ASC – مثل پنل)
             $scores_query = $wpdb->prepare(
                 "SELECT * FROM $scores_table WHERE frame_id = %d ORDER BY id ASC",
@@ -271,11 +324,12 @@ class gameController
                 // همیشه score + به active (حتی foul – مثل پنل)
                 if ($active_id == $player1_id) {
                     $frame_data_p1['points'] += $point;
-                    if ($frame_data_p1['points'] >= 50)
+                    if ($frame_data_p1['points'] >= 50 && !in_array($number_frame,$this->number_frames_1,true))
                     {
 
                         $this->break1_50 ++;
                         $frame_data_p1['break50']++;
+                        $this->number_frames_1[] = $number_frame;
                     }
                 } elseif ($active_id == $player2_id) {
                     $frame_data_p2['points'] += $point;

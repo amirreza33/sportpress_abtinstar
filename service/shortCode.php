@@ -96,4 +96,11 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/print.php';
         return ob_get_clean();
     }
+
+    public function print_page_of_other_matches_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/print-page-of-other-matches.php';
+        return ob_get_clean();
+    }
 }
