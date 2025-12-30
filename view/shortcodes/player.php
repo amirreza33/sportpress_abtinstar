@@ -154,7 +154,7 @@ $player_games = $data['player_games'];
                     </a>
                 </div>
                 <div class="absolute !h-[143%] !w-[98%] -top-20 md:-top-22 rounded-full overflow-hidden">
-                    <img decoding="async" class=" bottom-0  h-[110%] min-h-[90%] object-cover " src="<?php echo $player_info['avatar'] ?>" alt="<?php echo $player_info['name'] ?>">
+                    <img decoding="async" class=" bottom-0  h-[100%] min-h-[90%] object-cover " src="<?php echo $player_info['avatar'] ?>" alt="<?php echo $player_info['name'] ?>">
                 </div>
 
             </div>

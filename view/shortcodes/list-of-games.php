@@ -149,7 +149,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                <a href="${game.player_1_url}">
                    <div class="flex justify-center items-center flex-col gap-4">
                        <div class="
-                            flex justify-center items-center w-[150px]
+                            flex justify-center items-center w-[120px] sm:w-[150px]
                             md:h-[100px]
                             h-[80px]
                            !border-[#CA0000]
@@ -159,9 +159,9 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                             relative
 
                            ">
-                            <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="${game.player_1_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}"  alt="">
+                            <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_1_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}"  alt="">
                        </div>
-                       <span class="!text-white text-center text-lg font-bold">${game.player_1_name} </span>
+                       <span class="!text-white text-center text-sm md:text-lg font-bold">${game.player_1_name} </span>
                    </div>
                </a>
                <div class="flex justify-center items-center">
@@ -174,7 +174,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                </div>
                <a class="flex flex-col gap-3 justify-center items-center" href="${game.player_2_url}">
                    <div class="
-                        flex justify-center items-center w-[150px]
+                        flex justify-center items-center w-[120px] sm:w-[150px]
                         md:h-[100px]
                         h-[80px]
                        !border-[#CA0000]
@@ -184,15 +184,15 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                         relative
 
                     ">
-                       <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="${game.player_2_avatar || '<?php //= AS_URl_assets . '/avatar.jpg' ?>//'}" alt="">
+                       <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_2_avatar || '<?php //= AS_URl_assets . '/avatar.jpg' ?>//'}" alt="">
                     </div>
-                    <span class="!text-white text-center text-lg font-bold">${game.player_2_name} </span>
+                    <span class="!text-white text-center text-sm md:text-lg font-bold">${game.player_2_name} </span>
                </a>
 
            </div>
 
            <div class="flex justify-center items-center mt-5">
-               <a href="https://billiardscore.com/%d8%ac%d8%b2%db%8c%db%8c%d8%a7%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86/?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">نمایش جزئیات</a>
+               <a href="https://billiardscore.com/%d8%ac%d8%b2%db%8c%db%8c%d8%a7%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86/?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش جزئیات</a>
            </div>
 
        </div>
@@ -252,7 +252,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         !font-bold
         !text-white
         md:!text-[40px]
-        !text-[38px]
+        !text-[30px]
         !leading-[100%]
         !tracking-[0%]
         !text-center">بازی ها</h3>
@@ -271,7 +271,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                             <a href="<?= $game["player_1_url"] ?>">
                                 <div class="flex justify-center items-center flex-col gap-4">
                                     <div class="
-                                        flex justify-center items-center w-[150px]
+                                        flex justify-center items-center w-[120px] sm:w-[150px]
                                         md:h-[100px]
                                         h-[80px]
                                        !border-[#CA0000]
@@ -281,9 +281,9 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                         relative
 
                                        ">
-                                        <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                                        <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
                                     </div>
-                                    <span class="!text-white text-center text-lg font-bold"><?= $game["player_1_name"] ?> </span>
+                                    <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $game["player_1_name"] ?> </span>
                                 </div>
                             </a>
                             <div class="flex justify-center items-center">
@@ -296,7 +296,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                             </div>
                             <a class="flex flex-col gap-3 justify-center items-center" href="<?= $game['player_2_url'] ?>">
                                 <div class="
-                                flex justify-center items-center w-[150px]
+                                flex justify-center items-center w-[120px] sm:w-[150px]
                                 md:h-[100px]
                                 h-[80px]
                                !border-[#CA0000]
@@ -306,15 +306,15 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                 relative
 
                             ">
-                                    <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
+                                    <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
                                 </div>
-                                <span class="!text-white text-center text-lg font-bold"><?= $game['player_2_name'] ?> </span>
+                                <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $game['player_2_name'] ?> </span>
                             </a>
 
                         </div>
 
                         <div class="flex justify-center items-center mt-5">
-                            <a href="https://billiardscore.com/%d8%ac%d8%b2%db%8c%db%8c%d8%a7%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86/?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000]">نمایش جزئیات</a>
+                            <a href="https://billiardscore.com/%d8%ac%d8%b2%db%8c%db%8c%d8%a7%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86/?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش جزئیات</a>
                         </div>
 
                     </div>
@@ -330,13 +330,13 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
     <div class=" relative mx-auto md:px-auto !mb-10" x-show="active === 'ranking'">
         <!-- تصویر پشت محتوا -->
         <div class="absolute flex justify-end w-[70%] sm:w-[50%] lg:w-[40%] xl:w-auto left-[0px] sm:-left-[10px] -top-[50px]  sm:-top-[100px] -z-10 lg:z-999">
-            <img class="opacity-[50%] lg:opacity-[100%] w-full" src="<?= AS_DIR_VIEW_URL ?>/assets/images/ranking.png" alt="">
+            <img class="!opacity-30 md:!opacity-100 w-full" src="<?= AS_DIR_VIEW_URL ?>/assets/images/ranking.png" alt="">
         </div>
         <h3 class="!mt-15
         !font-bold
         !text-white
         lg:!text-[40px]
-        !text-[38px]
+        !text-[30px]
         !leading-[100%]
         !tracking-[0%]
         !text-center">رنکینگ</h3>
@@ -369,14 +369,14 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
         !font-bold
         !text-white
         md:!text-[40px]
-        !text-[38px]
+        !text-[30px]
         !leading-[100%]
         !tracking-[0%]
         !text-center">جدول مسابقات</h3>
         <div class="absolute !-mt-54 z-1 -right-20">
-            <img src="<?= AS_DIR_VIEW_URL ?>/assets/images/bracket.png" alt="">
+            <img class="!opacity-30 md:!opacity-100" src="<?= AS_DIR_VIEW_URL ?>/assets/images/bracket.png" alt="">
         </div>
-        <div id="panel-draw" role="tabpanel"  aria-labelledby="tab-draw" class="!py-3 !text-white flex flex-col gap-10 justify-center items-center">
+        <div id="panel-draw" role="tabpanel"  aria-labelledby="tab-draw" class=" !py-[-30px] sm:!py-3 !text-white flex flex-col gap-10 justify-center items-center">
             <?php if (count($data_rounds_real['winners_tabel'])) $elimination_controller->create_elimination_table_new($data_rounds_real, "single"); ?>
             <?php if (count($data_rounds_real['losers_tabel'])) $elimination_controller->create_elimination_loser_table_new($data_rounds_real, "single"); ?>
         </div>

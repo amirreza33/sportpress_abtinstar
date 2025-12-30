@@ -75,7 +75,7 @@ $finalScores['player2_wins'] = $result['final_scores']['player2_wins'];
                                        ">
                             <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $data['player1']['avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
                         </div>
-                        <span class="!text-white text-center text-lg font-bold"><?= $data["player1"]["name"] ?> </span>
+                        <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $data["player1"]["name"] ?> </span>
                     </div>
                 </a>
                 <div class="flex justify-center items-center">
@@ -104,17 +104,17 @@ $finalScores['player2_wins'] = $result['final_scores']['player2_wins'];
                             ">
                         <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $data['player2']['avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
                     </div>
-                    <span class="!text-white text-center text-lg font-bold"><?= $data['player2']['name'] ?> </span>
+                    <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $data['player2']['name'] ?> </span>
                 </a>
 
             </div>
         </div>
         <div x-data="{showTable : false}" class="!mb-3">
-            <div class="!border !border-[#CA0000] !mx-auto !border-[1px] !rounded-[10px] flex justify-center items-center cursor-pointer !text-white !w-[150px] !py-2 !px-6 hover:bg-[#CA0000]" @click="showTable = !showTable">جزئیات بیشتر</div>
+            <div class="!border !border-[#CA0000] !mx-auto !border-[1px] !rounded-[10px] flex justify-center items-center cursor-pointer !text-white !w-[130px] sm:!w-[150px] !py-2 !text-[12px] sm:!text-[16px] !px-6 hover:bg-[#CA0000] !mb-6" @click="showTable = !showTable">جزئیات بیشتر</div>
             <div x-show="showTable" class="flex justify-center items-center mx-auto !w-[90%] md:!w-[70%] overflow-x-auto">
                 <table class="!text-white !border-none !w-[100%] !mb-10"
-                       >
-                    <tr class="!text-bold !text-[20px] !border-[#ccc] !border-b-1">
+                >
+                    <tr class="!text-bold !text-[16px] md:!text-[20px] !border-[#ccc] !border-b-1">
                         <th>break+50</th>
                         <th>point</th>
                         <th>frame</th>
@@ -122,16 +122,16 @@ $finalScores['player2_wins'] = $result['final_scores']['player2_wins'];
                         <th>break+50</th>
                     </tr>
                     <tbody>
-                        <template x-for="row in rows" :key="row.number">
-                            <tr>
-                                <th x-text="row.p1_breaks"></th>
-                                <th x-text="row.p1_points"></th>
-                                <th x-text="row.number"></th>
-                                <th x-text="row.p2_points"></th>
-                                <th x-text="row.p2_breaks"></th>
-                            </tr>
-                        </template>
-                        </tbody>
+                    <template x-for="row in rows" :key="row.number">
+                        <tr>
+                            <th x-text="row.p1_breaks"></th>
+                            <th x-text="row.p1_points"></th>
+                            <th x-text="row.number"></th>
+                            <th x-text="row.p2_points"></th>
+                            <th x-text="row.p2_breaks"></th>
+                        </tr>
+                    </template>
+                    </tbody>
                 </table>
             </div>
         </div>
