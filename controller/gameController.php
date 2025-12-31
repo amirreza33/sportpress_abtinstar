@@ -68,6 +68,19 @@ class gameController
     public function print(int $game_id): array
     {
 
+        $match_id = get_post_meta($game_id, 'match_id', true);
+        $competition_type = '';
+        if ( ! empty($match_id) ) {
+            $competition_type = get_post_meta($match_id, 'competition_type', true);
+        }
+
+        if ($competition_type != 'sportSnooker')
+        {
+            //باید بره روت پرینت بقیه بازی ها
+            return [];
+        }
+
+
         $data = [];  // خروجی آرایه
 
         // چک game_id الزامی
