@@ -28,7 +28,6 @@ $schedule = $data["schedule"] ;
                         <label for="startDate" class="form-label">تاریخ شروع مسابقه</label>
                         <input autocomplete="off" data-jdp class="form-control" id="startDate" name="start_date" placeholder="تاریخ شروع مسابقه" required
                                value="<?php echo isset($formData['start_date']) ? $formData['start_date'] : ''; ?>">
-<!--                               value="--><?php //echo isset($schedule['start_date']) ? $schedule['start_date'] : ''; ?><!--">-->
                     </div>
 
                     <!-- تاریخ پایان مسابقه -->

@@ -172,11 +172,11 @@ class org_compelete_game_data extends dashboard
             'address'            => get_post_meta($this->game_id, 'address', true),
             'referee'            => get_post_meta($this->game_id, 'referee', true),
             'time'               => get_post_meta($this->game_id, 'time', true),
-            'initialScheduleID'  => $schedule['id'],
-            'start_date'         => $schedule['start_date'],
-            'end_date'           => $schedule['end_date'],
-            'start_time'         => $schedule['start_time'],
-            'end_time'           => $schedule['end_time'],
+            'initialScheduleID'  => $schedule['id'] ?? '',
+            'start_date'         => $schedule['start_date'] ?? '',
+            'end_date'           => $schedule['end_date'] ?? '',
+            'start_time'         => $schedule['start_time'] ?? '',
+            'end_time'           => $schedule['end_time'] ?? '',
         ];
     }
 
