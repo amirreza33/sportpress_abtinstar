@@ -142,6 +142,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                   ${game.date}
                </div>
                <div>${game.time}</div>
+              <div>${game.referee !== '' ? ` داور : ${game.referee}` : ''}</div>
 
            </div>
 
@@ -264,6 +265,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                             <div><?= $game["date"] ?>
                             </div>
                             <div><?= $game["time"] ?></div>
+                            <div><?php if ($game["referee"] != '') { echo ' داور : '. $game["referee"];} ?></div>
 
                         </div>
 

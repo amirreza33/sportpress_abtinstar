@@ -110,6 +110,12 @@ class matchGamesController
             $loser_name = $this->get_player_name($match_type,$loser_id);
             $loser_avatar = $this->get_player_avatar($loser_id);
             $game_scores = $this->get_game_scores($game_id,$match_type) ;
+
+            $referee_id = get_post_meta($game_id,"referee",true);
+            $referee_name = "" ;
+            if($referee_id){
+                $referee_name =  $this->user->get_user_display_name($referee_id) ;
+            }
            // $template_url = Helper::get_link_of_templates() ;
             $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;
 
@@ -147,6 +153,7 @@ class matchGamesController
 //                'time' => (new \App\model\mo_automatic_match_time())->get_game_time($game_id, $match_id, $round, (int)$position_1, (int)$position_2),  // تغییر: از مدل می‌گیرد
                 'time' => $start_date['time'] ?? '',
                 'address' => get_post_meta($game_id,"address",true),
+                'referee' => $referee_name,
                 'scores' => $game_scores,
                 'final_scores' => $this->get_match_players_final_scores($game_scores) ,
                 'frames_data' => $this->get_match_frames_data($game_scores),
