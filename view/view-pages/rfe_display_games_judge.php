@@ -185,23 +185,70 @@ $display_notice = $data["display_notice"] ;
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer">
-                <?php if (!empty($pagination) && $pagination['totalPages'] > 1): ?>
+            <div class="card-footer mx-auto">
+                <?php if (!empty($data['pagination']) && $data['pagination']['totalPages'] > 1): ?>
                     <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center">
-                            <li class="page-item <?php echo $pagination['hasPrev'] ? '' : 'disabled'; ?>">
-                                <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games_judge") ;?>&page_num=<?php echo $pagination['prevPage']; ?>&search=<?= $data["search"] ?>">«</a>
-                            </li>
+                        <ul class="pagination pagination-md">
 
-                            <?php for ($i = 1; $i <= $pagination['totalPages']; $i++): ?>
-                                <li class="page-item <?php echo ($i == $pagination['currentPage']) ? 'active' : ''; ?>">
-                                    <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games_judge") ;?>&page_num=<?php echo $i; ?>&search=<?= $data["search"] ?>"><?php echo $i; ?></a>
+                            <!-- قبلی -->
+                            <?php if ($data['pagination']['hasPrev']): ?>
+                                <li class="page-item">
+                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['prevPage'] ?>">«</a>
+                                </li>
+                            <?php else: ?>
+                                <li class="page-item disabled"><span class="page-link">«</span></li>
+                            <?php endif; ?>
+
+                            <?php
+                            $current = $data['pagination']['currentPage'];
+                            $total   = $data['pagination']['totalPages'];
+                            $range   = 2; // تعداد صفحات اطراف
+                            ?>
+
+                            <!-- صفحه اول -->
+                            <?php if ($current > $range + 1): ?>
+                                <li class="page-item">
+                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=1">1</a>
+                                </li>
+                                <?php if ($current > $range + 2): ?>
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                <?php endif; ?>
+                            <?php endif; ?>
+
+                            <?php
+                            $start = max(1, $current - $range);
+                            $end   = min($total, $current + $range);
+
+                            for ($i = $start; $i <= $end; $i++):
+                                ?>
+                                <li class="page-item <?= ($i == $current) ? 'active' : '' ?>">
+                                    <a class="page-link !text-[16px]" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $i ?>">
+                                        <?= $i ?>
+                                    </a>
                                 </li>
                             <?php endfor; ?>
 
-                            <li class="page-item <?php echo $pagination['hasNext'] ? '' : 'disabled'; ?>">
-                                <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games_judge") ;?>&page_num=<?php echo $pagination['nextPage']; ?>&search=<?= $data["search"] ?>">»</a>
-                            </li>
+                            <!-- صفحه آخر -->
+                            <?php if ($current < $total - $range): ?>
+                                <?php if ($current < $total - ($range + 1)): ?>
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                <?php endif; ?>
+                                <li class="page-item">
+                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $total ?>">
+                                        <?= $total ?>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
+                            <!-- بعدی -->
+                            <?php if ($data['pagination']['hasNext']): ?>
+                                <li class="page-item">
+                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['nextPage'] ?>">»</a>
+                                </li>
+                            <?php else: ?>
+                                <li class="page-item disabled"><span class="page-link">»</span></li>
+                            <?php endif; ?>
+
                         </ul>
                     </nav>
                 <?php endif; ?>

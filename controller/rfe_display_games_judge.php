@@ -533,7 +533,7 @@ class rfe_display_games_judge extends dashboard
         return [
             'matches' => $games,
             'pagination' => $pagination,
-            'pagination' => $pagination,
+//            'pagination' => $pagination,
         ];
     }
 
