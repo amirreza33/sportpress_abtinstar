@@ -5,8 +5,80 @@ $controller = new \App\controller\gameController();
 $data       = $controller->print($game_id);
 $result     = $data['frames'] ?? [];
 ?>
+<style>
+    /* حذف هدر و فوتر در برگه شماره 6320 */
+    .page-id-6320 header,
+    .page-id-6320 footer,
+    .page-id-6320 #site-header,
+    .page-id-6320 #site-footer,
+    .page-id-6320 .site-header,
+    .page-id-6320 .site-footer {
+        display: none !important;
+    }
+
+    /* حذف حاشیه‌های اضافی احتمالی */
+    .page-id-6320 {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        background-color: white;
+    }
+
+    body {
+        background-color: white;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+
+        padding: 40px 0;
+    }
+
+    .a4-container {
+        background-color: white;
+        width: 210mm;
+        margin: 0 auto;
+        position: absolute;
+        left: 50%;
+        top: 75%;
+        transform: translate(-50%, -50%);
+
+        padding: 15mm;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        box-sizing: border-box;
+        /* ا
+        ین خط باعث می‌شود در مانیتور بزرگتر دیده شود */
+
+        background-color: white;
+
+        /* ارتفاع ثابت را حذف کردیم */
+        min-height: 297mm;
+        padding: 15mm;
+        box-sizing: border-box;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        /* اجازه دهید ارتفاع بر اساس محتوا زیاد شود */
+        height: auto;
+        overflow: visible;
+
+
+    }
+
+    @media print {
+        body { background: none; padding: 0; }
+        .a4-container {
+            box-shadow: none;
+            margin: 0;
+            width: 210mm; /* دقیق برای پرینتر */
+        }
+
+        /* جلوگیری از نصف شدن ردیف‌های جدول در بین دو صفحه */
+        tr {
+            page-break-inside: avoid;
+        }
+    }
+
+
+</style>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
-<div class="w-[80%] mx-auto bg-white p-8 border">
+<div class="a4-container !text-black !mt-20  !mx-auto bg-white p-8 border">
 
     <div class=" mx-auto gap-4 border-gray-400 flex items-center justify-between text-xs text-center">
         <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-3 !px-10 rounded-[30px]">
@@ -18,10 +90,10 @@ $result     = $data['frames'] ?? [];
         <div class=""><img class="w-[140px] rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/logo-Billiard.jpg" alt=""></div>
     </div>
     <div class="flex justify-between items-start">
-        <div class="w-24"></div> <div class="text-center flex-1">
-            <h1 class="text-xl font-bold">فدراسیون بولینگ و بیلیارد جمهوری اسلامی ایران</h1>
-            <h2 class="text-lg font-semibold ">مسابقات انتخابی تیم ملی اسنوکر بزرگسالان آقایان جهت حضور در بازیهای آسیایی ۲۰۲۳</h2>
-            <h3 class="text-md ">اردیبهشت ماه ۱۴۰۲ - تهران</h3>
+        <div class="text-center !mt-10 !mb-5 flex-1">
+            <h1 class="!text-[18px] font-bold">فدراسیون بولینگ و بیلیارد جمهوری اسلامی ایران</h1>
+            <h2 class="!mt-3 !text-[18px] font-semibold ">مسابقات انتخابی تیم ملی اسنوکر بزرگسالان آقایان جهت حضور در بازیهای آسیایی ۲۰۲۳</h2>
+            <h3 class="!mt-3 !text-[18px] ">اردیبهشت ماه ۱۴۰۲ - تهران</h3>
         </div>
     </div>
 
@@ -48,17 +120,19 @@ $result     = $data['frames'] ?? [];
         </tr>
     </table>
 
-    <div class="grid grid-cols-2 gap-14 border-x border-t border-black mb-0">
+    <div class="grid grid-cols-2 !my-10  gap-14 border-x border-t border-black ">
         <div class="relative">
-            <div class="flex items-center !border-1 !border-black h-20 overflow-hidden">
+            <div class="flex items-start !border-1  !border-black h-20 overflow-hidden">
                 <div class="flex !border-l-1 !border-black flex-col justify-center items-center border-l border-black bg-gray-100 px-3 h-full w-[20%]">
                     <span class="text-xs font-bold">A</span>
                     <span class="text-xs font-bold">الف</span>
                 </div>
 
-                <span class="mr-2 font-bold text-sm whitespace-nowrap">نام بازیکن:</span>
+                <div class="flex flex-col !w-[65%] !overflow-hidden">
+                    <div class="mr-2 mt-2 font-bold text-sm whitespace-nowrap">نام بازیکن:</div>
 
-                <span class="flex-1 font-bold text-sm px-2 text-right"><?= $result['player1']['name'] ?? '' ?></span>
+                    <div class="flex-1 font-bold text-sm px-2 text-right"><?= $result['player1']['name'] ?? '' ?>  </div>
+                </div>
             </div>
             <div class="
                                         flex justify-center items-center w-[150px]
@@ -69,23 +143,26 @@ $result     = $data['frames'] ?? [];
 
 
                                         !top-[-2px]
-                                        left-3
+                                        left-[-25px]
                                         absolute
 
                                        ">
-                <img class="absolute !rounded-[10px] !bottom-[-70px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
             </div>
         </div>
         <div class="relative">
-            <div class="flex items-center !border-1 !border-black h-20 overflow-hidden">
+            <div class="flex items-start !border-1 !border-black h-20 overflow-hidden">
                 <div class="flex !border-l-1 !border-black flex-col justify-center items-center border-l border-black bg-gray-100 px-3 h-full w-[20%]">
                     <span class="text-xs font-bold">B</span>
                     <span class="text-xs font-bold">ب</span>
                 </div>
 
-                <span class="mr-2 font-bold text-sm whitespace-nowrap">نام بازیکن:</span>
 
-                <span class="flex-1 font-bold text-sm px-2 text-right"><?= $result['player2']['name'] ?? '' ?></span>
+                <div class="flex flex-col">
+                    <div class="mr-2 mt-2 font-bold text-sm whitespace-nowrap">نام بازیکن:</div>
+
+                    <div class="flex-1 font-bold text-sm px-2 text-right"><?= $result['player2']['name'] ?? '' ?></div>
+                </div>
             </div>
             <div class="
                                         flex justify-center items-center w-[150px]
@@ -94,12 +171,12 @@ $result     = $data['frames'] ?? [];
 
                                         rounded-[10px]
 
-                                        top-[-3px]
-                                        left-3
+                                        top-[-2px]
+                                        left-[-25px]
                                         absolute
 
                                        ">
-                <img class="absolute !rounded-[10px] !bottom-[-70px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_2_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
             </div>
         </div>
     </div>
@@ -146,12 +223,12 @@ $result     = $data['frames'] ?? [];
         </tfoot>
     </table>
 
-    <div class="mt-12 grid grid-cols-3 gap-y-12 text-sm font-bold">
+    <div class="!mt-16 grid grid-cols-3 gap-y-12 text-sm font-bold">
         <div class="text-center">امضاء بازیکن A</div>
         <div class="text-center"></div>
         <div class="text-center">امضاء بازیکن B</div>
     </div>
-    <div class="mt-12 grid grid-cols-3 gap-y-12 text-sm font-bold">
+    <div class="!mt-12 grid grid-cols-3 gap-y-12 text-sm font-bold">
         <div class="text-center">داور</div>
         <div class="text-center">سر داور</div>
         <div class="text-center">مسئول مسابقات</div>

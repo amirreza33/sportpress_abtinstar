@@ -76,8 +76,9 @@ $final_declared = !empty($final_winner_id) && $game_status == 'mo_end';
         <?php endif; ?>
 
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5>خلاصه نتایج فریم‌ها - مقایسه <?php echo htmlspecialchars($player_1_name); ?> vs <?php echo htmlspecialchars($player_2_name); ?></h5>
+                <a href="<?= $data['link'] ?>" class="btn-primary btn">پرینت</a>
             </div>
             <div class="card-body">
                 <table class="table table-bordered table-striped">

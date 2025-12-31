@@ -1303,6 +1303,16 @@ class rfe_display_frames extends dashboard
             $data['all_frames_ended'] = false;
         }
 
+        $match_id = get_post_meta($data['game_id'], 'match_id', true);
+        $competition_type = '';
+        if ( ! empty($match_id) ) {
+            $competition_type = get_post_meta($match_id, 'competition_type', true);
+        }
+
+        if ($competition_type == 'sportSnooker')
+        {
+            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c-%d8%a7%d8%b3%d9%86%d9%88%da%a9%d8%b1/?game_id='.$data['game_id'];
+        }
 
         $this->render_view('rfe_display_frames', $data);
     }
