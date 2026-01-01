@@ -76,6 +76,7 @@ class gameController
         }
 
 
+
         if ($competition_type != 'sportSnooker')
         {
             header('Location:https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$game_id);
@@ -83,7 +84,16 @@ class gameController
 
         }
 
+        $title_1 = get_post_meta($match_id, 'title1', true);
+        $title_2 = get_post_meta($match_id, 'title2', true);
+
+
         $data = [];  // خروجی آرایه
+
+        $data['season'] = $this->get_season();
+
+        $data['title1'] = $title_1 ?? '';
+        $data['title2'] = $title_2 ?? '';
 
         // چک game_id الزامی
         if ($game_id <= 0) {
@@ -145,8 +155,14 @@ class gameController
 
         }
 
+        $title_1 = get_post_meta($match_id, 'title1', true);
+        $title_2 = get_post_meta($match_id, 'title2', true);
+
         $data = [];  // خروجی آرایه
 
+        $data['season'] = $this->get_season();
+        $data['title1'] = $title_1 ?? '';
+        $data['title2'] = $title_2 ?? '';
         // چک game_id الزامی
         if ($game_id <= 0) {
             $this->notice->set_notice('invalid_game_id', 'Game ID الزامی است و باید عدد مثبت باشد.', 'error');
@@ -190,6 +206,22 @@ class gameController
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
         return $data;
+    }
+
+    public function get_season()
+    {
+        $date = jdate('Y/m/d');
+        $parts = explode('/', $date);
+        $jm=$parts[1];
+
+        $season = match (true) {
+            in_array($jm, [1, 2, 3])  => 'بهار',
+            in_array($jm, [4, 5, 6])  => 'تابستان',
+            in_array($jm, [7, 8, 9])  => 'پاییز',
+            default                   => 'زمستان',
+        };
+
+        return $season . ' ' . $parts[0];
     }
     public function get_round_name_by_count($total_first_round, $current_round)
     {

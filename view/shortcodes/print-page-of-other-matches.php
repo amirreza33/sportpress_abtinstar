@@ -100,8 +100,8 @@ $keys  = array_keys($result['player1']['frames'] ?? []);
     </div>
     <div class="!w-[70%] !mx-auto !mb-8 flex justify-center items-center">
         <div class="text-center">
-            <h1 class="text-2xl !text-black mb-2 italic ">جدول ثبت امتیازات مسابقات پاکت بیلیارد</h1>
-            <p class="text-lg !text-black font-bold border-b-2 border-black inline-block px-10">تهران کاپ - پاییز ۱۴۰۴</p>
+            <h1 class="text-2xl !text-black mb-2 italic "><?= $data['title1'] ?></h1>
+            <p class="text-lg !text-black font-bold border-b-2 border-black inline-block px-10"> <?= $data['title2'] ?> - <?= $data['season'] ?></p>
         </div>
     </div>
     <div class="!w-[70%] !mx-auto !mb-10">

@@ -269,6 +269,8 @@ class addMatch extends dashboard
         update_post_meta($post_id, 'participants_count', $inputs['participants_count']);
         update_post_meta($post_id, 'knockout_table_type', $inputs['knockout_table_type']);
         update_post_meta($post_id, 'framesPerGame', $inputs['framesPerGame']);
+        update_post_meta($post_id, 'title1','');
+        update_post_meta($post_id, 'title2','');
         //update_post_meta($post_id, 'double_final_mode', $inputs['double_final_mode']);
 
 // اختصاص دادن ترم‌ها به پست

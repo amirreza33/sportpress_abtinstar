@@ -38,7 +38,7 @@ $result     = $data['frames'] ?? [];
         margin: 0 auto;
         position: absolute;
         left: 50%;
-        top: 75%;
+        top: 50%;
         transform: translate(-50%, -50%);
 
         padding: 15mm;
@@ -91,9 +91,9 @@ $result     = $data['frames'] ?? [];
     </div>
     <div class="flex justify-between items-start">
         <div class="text-center !mt-10 !mb-5 flex-1">
-            <h1 class="!text-[18px] font-bold">فدراسیون بولینگ و بیلیارد جمهوری اسلامی ایران</h1>
-            <h2 class="!mt-3 !text-[18px] font-semibold ">مسابقات انتخابی تیم ملی اسنوکر بزرگسالان آقایان جهت حضور در بازیهای آسیایی ۲۰۲۳</h2>
-            <h3 class="!mt-3 !text-[18px] ">اردیبهشت ماه ۱۴۰۲ - تهران</h3>
+            <h1 class="!text-[18px] font-bold"><?= $data['title1'] ?></h1>
+            <h2 class="!mt-3 !text-[18px] font-semibold "> <?= $data['title2'] ?></h2>
+            <h3 class="!mt-3 !text-[18px] "><?= $data['season'] ?></h3>
         </div>
     </div>
 

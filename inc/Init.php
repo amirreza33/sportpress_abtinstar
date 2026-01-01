@@ -16,6 +16,29 @@ class Init {
 
 	public static function boot(): void {
 
+        $option = 'mo_match_title_1_and_title_2';
+        if (get_option($option) === false)
+        {
+            add_option($option, 0);
+        }else
+        {
+            $val = get_option($option);
+
+            if ($val == 0) {
+                $posts = get_posts([
+                    'post_type'      => 'mo_match',
+                    'posts_per_page' => -1,
+                    'post_status'    => 'publish',
+                ]);
+                foreach ($posts as $match) {
+                    update_post_meta($match->ID, 'title1', '');
+                    update_post_meta($match->ID, 'title2', '');
+                }
+                update_option($option, 1);
+
+            }
+        }
+
 
         ( new \AsService\PostType )->setup( 'mo_r_match_user', 'ثبت نام در مسابقه', 'ثبت نام مسابقه',false )
             ->register();
