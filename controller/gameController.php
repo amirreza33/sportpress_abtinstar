@@ -69,17 +69,19 @@ class gameController
     {
 
         $match_id = get_post_meta($game_id, 'match_id', true);
+
         $competition_type = '';
-        if ( ! empty($match_id) ) {
+        if (!empty($match_id) ) {
             $competition_type = get_post_meta($match_id, 'competition_type', true);
         }
 
+
         if ($competition_type != 'sportSnooker')
         {
-            //باید بره روت پرینت بقیه بازی ها
-            return [];
-        }
+            header('Location:https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$game_id);
+            exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
 
+        }
 
         $data = [];  // خروجی آرایه
 
@@ -128,6 +130,20 @@ class gameController
     }
     public function print_other_matches(int $game_id): array
     {
+        $match_id = get_post_meta($game_id, 'match_id', true);
+
+        $competition_type = '';
+        if (!empty($match_id) ) {
+            $competition_type = get_post_meta($match_id, 'competition_type', true);
+        }
+
+
+        if ($competition_type == 'sportSnooker')
+        {
+            header('Location:https://billiardscore.com/%D9%BE%D8%B1%DB%8C%D9%86%D8%AA-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%D8%B3%D9%86%D9%88%DA%A9%D8%B1/?game_id='.$game_id);
+            exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
+
+        }
 
         $data = [];  // خروجی آرایه
 
@@ -158,15 +174,15 @@ class gameController
         $data['final_scores'] =  $this->get_match_players_final_scores($game_scores);
         $data['frames'] = $game_scores;
 
-       $round_number = get_post_meta($game_id,'round_number',true);
-       $position_1 = get_post_meta($game_id,'position_1',true);
-       $position_2 = get_post_meta($game_id,'position_2',true);
-       $model = new mo_automatic_match_time();
-       $metas = $model->getGameScheduleMetaByMatchId($match_id, 'game_schedules');
-       $time = $model->get_game_info($game_id, $match_id, $round_number, $position_1, $position_2);
-       $data['time'] = $time;
-       $data['metas'] = $metas;
-       $data['currentDate'] = jdate('Y/m/d');
+        $round_number = get_post_meta($game_id,'round_number',true);
+        $position_1 = get_post_meta($game_id,'position_1',true);
+        $position_2 = get_post_meta($game_id,'position_2',true);
+        $model = new mo_automatic_match_time();
+        $metas = $model->getGameScheduleMetaByMatchId($match_id, 'game_schedules');
+        $time = $model->get_game_info($game_id, $match_id, $round_number, $position_1, $position_2);
+        $data['time'] = $time;
+        $data['metas'] = $metas;
+        $data['currentDate'] = jdate('Y/m/d');
 
 
         $repo    = new round1MatchesModel();
