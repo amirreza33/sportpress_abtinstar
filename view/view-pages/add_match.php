@@ -193,7 +193,7 @@ $referees = $data["referees"] ;
                     </table>
                 </div>
                 <div class="card-footer clearfix">
-                    <?php if (!empty($data['pagination'])): ?>
+                    <?php if (!empty($data['pagination']) && $data['pagination']['totalPages'] > 1): ?>
                         <nav aria-label="Page navigation">
                             <ul class="pagination pagination-sm">
 

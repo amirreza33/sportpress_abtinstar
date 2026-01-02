@@ -69,6 +69,10 @@ class gameController
     {
 
         $match_id = get_post_meta($game_id, 'match_id', true);
+        if (!$match_id) {
+            $this->notice->set_notice('invalid_match_id', 'مسابقه موجود نیست.', 'error');
+            return [];  // []
+        }
 
         $competition_type = '';
         if (!empty($match_id) ) {
@@ -142,6 +146,11 @@ class gameController
     {
         $match_id = get_post_meta($game_id, 'match_id', true);
 
+        if (!$match_id) {
+            $this->notice->set_notice('invalid_match_id', 'مسابقه موجود نیست.', 'error');
+            return [];  // []
+        }
+
         $competition_type = '';
         if (!empty($match_id) ) {
             $competition_type = get_post_meta($match_id, 'competition_type', true);
@@ -168,6 +177,7 @@ class gameController
             $this->notice->set_notice('invalid_game_id', 'Game ID الزامی است و باید عدد مثبت باشد.', 'error');
             return $data;  // []
         }
+
 
         // چک وجود game (اختیاری)
         $game_post = get_post($game_id);
@@ -472,7 +482,7 @@ class gameController
             // Total update (جمع frames)
             $player_stats['player1']['total_points'] += $frame_data_p1['points'];
             $player_stats['player1']['total_breaks'] += $frame_data_p1['breaks'];
-            if ($frame_data_p1['high_break'] > $player_stats['player1']['max_high_break']) {
+            if ($frame_data_p1['high_break'] >  $player_stats['player1']['max_high_break']) {
                 $player_stats['player1']['max_high_break'] = $frame_data_p1['high_break'];
             }
             $player_stats['player2']['total_points'] += $frame_data_p2['points'];

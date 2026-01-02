@@ -311,8 +311,12 @@ class addMatch extends dashboard
         $offset = ($page - 1) * $perPage;
 
         // گرفتن کل تعداد مسابقات کاربر
-        $totalMatches = (int) wp_count_posts('mo_match')->publish;
-
+//        $totalMatches = (int) wp_count_posts('mo_match')->publish;
+        $totalMatches = count_user_posts(
+            get_current_user_id(),
+            'mo_match',
+            true // فقط publish
+        );
         // گرفتن مسابقات کاربر با WP_Query
         $args = [
             'post_type' => 'mo_match',
