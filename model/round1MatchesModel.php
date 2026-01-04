@@ -194,6 +194,44 @@ class round1MatchesModel extends crud
         return $this->wpdb->get_results($prepared);
     }
 
+    public function getAllNew(array $where = [])
+    {
+        $sql = "SELECT * FROM {$this->table_name}";
+        $params = [];
+
+        if (!empty($where)) {
+            $conditions = [];
+            foreach ($where as $key => $value) {
+                if (is_array($value)) {
+                    // اگر مقدار آرایه بود (مثل لیست پلیرها)
+                    // ایجاد جایگاه‌های %d یا %s به تعداد اعضای آرایه
+                    $placeholders = implode(', ', array_fill(0, count($value), '%s'));
+                    $conditions[] = "`$key` IN ($placeholders)";
+
+                    // اضافه کردن تمام اعضای آرایه به لیست پارامترها
+                    foreach ($value as $item) {
+                        $params[] = $item;
+                    }
+                } else {
+                    // اگر مقدار تکی بود (مثل سابق)
+                    $conditions[] = "`$key` = %s";
+                    $params[] = $value;
+                }
+            }
+            $sql .= " WHERE " . implode(" AND ", $conditions);
+        }
+
+        $sql .= " ORDER BY round_number ASC, position ASC";
+
+        if (!empty($params)) {
+            $prepared = $this->wpdb->prepare($sql, ...$params);
+        } else {
+            $prepared = $sql;
+        }
+
+        return $this->wpdb->get_results($prepared);
+    }
+
     public function idsExistInTable($match_ids)
     {
         if (empty($match_ids)) {

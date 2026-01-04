@@ -844,6 +844,7 @@ class automatic_match_time extends dashboard
         $model = new mo_automatic_match_time();
         $deleted = $model->destroy($inputs['competition_id'], $type);
 
+        $overlappingGames = [];
         if ($deleted === false) {
             $this->notice->set_notice('automatic_match_time_errors', 'مشکلی پیش آمده است .بعدا تلاش کنید.', 'success');
             return;
@@ -897,7 +898,7 @@ class automatic_match_time extends dashboard
                     if ($type == 'final') {
                         $dataFinal = $this->getGamesByMatches($inputs['competition_id'],false);
                         $data = array_merge($dataFinal, $data);
-                        $readyDataForDB[] = $data;
+//                        $readyDataForDB[] = $data;
                         $finish = true;
                         break 3;
                     }
@@ -905,38 +906,116 @@ class automatic_match_time extends dashboard
 
                     $tableUsedCount = 0;
 
+
+                    $roundExist  = false;
                     foreach ($roundKeys as $roundKey) {
-                        $roundNumber = (int)str_replace('round_', '', $roundKey);
+                        if (empty($overlappingGames)) $roundNumber = (int)str_replace('round_', '', $roundKey);
                         $games = $gamesArray[$roundKey];
 
+                        if (empty($overlappingGames))
+                        {
+                            if ($roundNumber != $roundCurrent) {
+                                $indexGame = 0;
+                                $roundsCompleted[] = 'round_' . $roundCurrent;
+                                $roundCurrent = $roundNumber;
+                                if (!empty($dataForDay)) break;
+                            }
+                        }
                         // اگر وارد راند جدید شدیم
-                        if ($roundNumber != $roundCurrent) {
-                            $indexGame = 0;
-                            $roundsCompleted[] = 'round_' . $roundCurrent;
-                            $roundCurrent = $roundNumber;
-                            if (!empty($dataForDay)) break;
+
+                        if (!empty($overlappingGames))
+                        {
+                            foreach ($overlappingGames as $key => $game)
+                            {
+
+                                $game['start_date'] = $data['start_date'];
+                                $game['end_date'] = $data['end_date'];
+                                $data = $game;
+                                $exist = true;
+                                $roundCurrent = $data['round_number'];
+
+                                if ($data['player_1'] != 0 and $data['player_2'] != 0)
+                                {
+                                    $user_id             = get_post_meta($data['player_1'],"user_id",true) ;
+                                    $check = $this->has_schedule_conflict($data,'player_1');
+                                    if (!$check)
+                                    {
+                                        $user_id             = get_post_meta($data['player_2'],"user_id",true) ;
+                                        $check = $this->has_schedule_conflict($data,'player_2');
+                                        if (!$check)
+                                        {
+                                            $readyDataForDB[] = $data;
+                                            unset($overlappingGames[$key]);
+                                            $tableUsedCount++;
+                                        }
+
+                                        else
+                                        {
+                                            if (!$exist)  $overlappingGames[] = $data;
+                                        }
+
+                                    }else
+                                    {
+                                        if (!$exist) $overlappingGames[] = $data;
+                                    }
+                                }
+                            }
                         }
 
                         // تعیین بازی‌ها دو تا دو تا
                         for ($i = $indexGame; $i < count($games); $i += 2) {
-                            $j = $i + 1;
-                            $indexGame += 2;
+
+                                $j = $i + 1;
+                                $indexGame += 2;
 
                             // رد شدن در صورت استراحت
                             if ((isset($games[$i]['name']) && $games[$i]['name'] === 'استراحت') || (isset($games[$j]['name']) && $games[$j]['name'] === 'استراحت')) {
                                 continue;
                             }
 
-                            $data['player_1'] = $games[$i]['player_id'];
-                            $data['player_2'] = $games[$j]['player_id'];
-                            // تنظیم داده‌های بازی
-                            $data['round_number'] = $roundNumber;
-                            $data['player_1_position'] = $i + 1;
-                            $data['player_2_position'] = $i + 2;
-                            $data['game_type'] = $type;
-                            $tableUsedCount++;
+                                $data['player_1'] = $games[$i]['player_id'];
+                                $data['player_2'] = $games[$j]['player_id'];
+                                // تنظیم داده‌های بازی
+                                $data['round_number'] = $roundNumber;
+                                $data['player_1_position'] = $i + 1;
+                                $data['player_2_position'] = $i + 2;
+                                $data['game_type'] = $type;
 
-                            $readyDataForDB[] = $data;
+                                if ($data['player_1'] != 0 and $data['player_2'] != 0)
+                                {
+                                    $user_id             = get_post_meta($data['player_1'],"user_id",true) ;
+
+                                    $check = $this->has_schedule_conflict($data,'player_1');
+
+                                    if (!$check)
+                                    {
+                                        $user_id             = get_post_meta($data['player_2'],"user_id",true) ;
+
+                                        $check = $this->has_schedule_conflict($data,'player_2');
+
+                                        if (!$check)
+                                        {
+                                            $readyDataForDB[] = $data;
+                                            $tableUsedCount++;
+                                        }
+
+                                        else
+                                        {
+                                            $overlappingGames[] = $data;
+                                        }
+
+                                    }else
+                                    {
+                                        $overlappingGames[] = $data;
+                                    }
+                                }else
+                                {
+                                    $readyDataForDB[] = $data;
+                                    $tableUsedCount++;
+                                }
+
+
+
                             $dataForDay[] = $data;
                             if ($indexGame == count($games)) {
                                 $roundsCompleted[] = 'round_' . $roundCurrent;
@@ -950,9 +1029,15 @@ class automatic_match_time extends dashboard
 
                             // اگر ظرفیت میزها پر شد
                             if ($tableUsedCount == $tableCount) {
-                                $roundCurrent = $roundNumber;
-                                break 2; // خروج از دو حلقه
+
+                                    $roundCurrent = $roundNumber;
+                                    break 2;
+
                             }
+
+                            if (!empty($overlappingGames)) $roundExist = true;
+
+
                         }
                     }
                 }
@@ -966,23 +1051,59 @@ class automatic_match_time extends dashboard
             $this->notice->set_notice('automatic_match_time_success', 'زمان بندی با موفقیت ثبت شد.', 'success');
 
         }
+
+    }
+
+    public function has_schedule_conflict($data,$player)
+    {
+        $user_id             = get_post_meta($data[$player],"user_id",true) ;
+
+        $args = [
+            'post_type'  => 'mo_r_match_user', // یا هر Post Type دیگری که دارید
+            'fields'      => 'ids',             // فقط ID پست‌ها را برگردان (بسیار بهینه)
+            'posts_per_page' => -1,             // دریافت تمام موارد پیدا شده
+            'meta_query' => [
+                [
+                    'key'   => 'user_id',
+                    'value' => $user_id,
+                    'compare' => '='
+                ]
+            ]
+        ];
+
+        $post_ids = get_posts($args);
+
+        $model              = new round1MatchesModel();
+        if (empty($post_ids)) return false;
+        $where['player_id'] = $post_ids;
+//        $where['match_id']  = $data['match_id'];
+        $records            = $model->getAllNew($where);
+
+
+        $where              = [];
+        $model              = new mo_automatic_match_time();
+        foreach ($records as $record)
+        {
+            $where['round_number'] = $record->round_number;
+            $where['_or_position'] = $record->position;
+            $result                = $model->hasTimeOverlap($record->match_id,$data['start_date'],$data['end_date'],$where);
+            if ($result) return true;
+        }
+
+        return false;
     }
 
     protected function saveDataToDB($arrays,$deleted)
     {
         $model = new mo_automatic_match_time();
         foreach ($arrays as $data) {
-//            if ($data['player_1'] != 0 && $data['player_2'] != 0 && $deleted === 0)
-//            {
-//               $this->sms->afterGameTimeIsSet($data);
-//            }
             if (($data['player_1'] != 0 || $data['player_2'] != 0) && $deleted === 0)
             {
-                $this->sms->afterGameTimeIsSet($data);
+//                $this->sms->afterGameTimeIsSet($data);
             }
             else if (($data['player_1'] != 0 || $data['player_2'] != 0) && $deleted !== 0)
             {
-                $this->sms->editGameTime($data);
+//                $this->sms->editGameTime($data);
             }
             unset($data['player_1']);
             unset($data['player_2']);

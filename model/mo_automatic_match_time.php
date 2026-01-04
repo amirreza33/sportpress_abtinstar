@@ -69,6 +69,7 @@ class mo_automatic_match_time extends crud
         return $inserted_id;
     }
 
+
     public function update($schedule, $data)
     {
 
@@ -125,14 +126,6 @@ class mo_automatic_match_time extends crud
             ARRAY_A
         );
 //
-//// گرفتن همه رکوردها با match_id مشخص
-//        $results = $this->wpdb->get_results(
-//            $this->wpdb->prepare(
-//                "SELECT * FROM $table_name WHERE match_id = %d ORDER BY round_number ASC, start_date ASC, player_1_position ASC",
-//                $match_id
-//            ),
-//            ARRAY_A
-//        );
         foreach ($results as $key => &$r)
         {
             $r['start_date'] = jdate('Y/m/d H:i:s', $r['start_date']);
@@ -142,6 +135,91 @@ class mo_automatic_match_time extends crud
         return $results;
 
     }
+
+//    public function hasTimeOverlap($match_id, $new_start, $new_end, $filters = [])
+//    {
+//        $table_name = $this->table_name;
+//
+//        $where = ["match_id = %d"];
+//        $params = [$match_id];
+//
+//        foreach ($filters as $column => $value) {
+//            if ($column === '_or_position') {
+//                $where[] = "(player_1_position = %d OR player_2_position = %d)";
+//                $params[] = $value;
+//                $params[] = $value;
+//                continue;
+//            }
+//            $where[] = "$column = %s";
+//            $params[] = $value;
+//        }
+//
+//        // شرط تداخل
+//        $where[] = "(start_date < %s AND %s < end_date)";
+//        $params[] = (int)$new_end;
+//        $params[] = (int)$new_start;
+//
+//        $where_sql = implode(' AND ', $where);
+//
+//        $query = "
+//        SELECT EXISTS (
+//            SELECT 1
+//            FROM $table_name
+//            WHERE $where_sql
+//        )
+//    ";
+//
+//        return (int) $this->wpdb->get_var(
+//            $this->wpdb->prepare($query, ...$params)
+//        );
+//    }
+
+    public function hasTimeOverlap($match_id, $new_start, $new_end, $filters = [])
+    {
+        $table_name = $this->table_name;
+
+        $where = ["match_id = %d"];
+        $params = [(int)$match_id];
+
+        foreach ($filters as $column => $value) {
+            if ($column === '_or_position') {
+                // اگر مقدار ارسالی یک عدد تکی بود، آن را به آرایه تبدیل می‌کنیم تا کد یکپارچه بماند
+                $positions = is_array($value) ? $value : [$value];
+
+                if (!empty($positions)) {
+                    // ایجاد علامت‌های جایگاه به تعداد اعضای آرایه (مثلاً %d, %d, %d)
+                    $placeholders = implode(', ', array_fill(0, count($positions), '%d'));
+
+                    // شرط: پوزیشن ۱ در لیست باشد یا پوزیشن ۲ در لیست باشد
+                    $where[] = "(player_1_position IN ($placeholders) OR player_2_position IN ($placeholders))";
+
+                    // اضافه کردن مقادیر به پارامترها (دو بار اضافه می‌کنیم چون دو بار IN داریم)
+                    foreach ($positions as $p) $params[] = (int)$p;
+                    foreach ($positions as $p) $params[] = (int)$p;
+                }
+                continue;
+            }
+
+            // سایر فیلترهای معمولی
+            $format = is_numeric($value) ? "%d" : "%s";
+            $where[] = "$column = $format";
+            $params[] = $value;
+        }
+
+        // منطق تداخل زمان (Timestamp)
+        $where[] = "(start_date < %d AND end_date > %d)";
+        $params[] = (int)$new_end;
+        $params[] = (int)$new_start;
+
+        $where_sql = implode(' AND ', $where);
+
+        $query = "SELECT * FROM $table_name WHERE $where_sql";
+
+        return $this->wpdb->get_results(
+            $this->wpdb->prepare($query, ...$params)
+        );
+    }
+
 
     public function getAllWithTimestamp($match_id,$filters = [])
     {
