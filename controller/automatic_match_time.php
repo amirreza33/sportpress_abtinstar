@@ -51,6 +51,7 @@ class automatic_match_time extends dashboard
         $gamesData = $this->prepareGames($matchId, $typeSchedule);
 
         $metas = $this->getGameScheduleMetaByMatchId($matchId, $typeSchedule);
+        unset($this->formData['competition_type']);
         $this->render_view('automatic_match_time', [
             'typeSchedule' => $typeSchedule,
             'tableType' => $tableType ?? [],

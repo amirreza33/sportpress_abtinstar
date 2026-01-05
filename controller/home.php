@@ -14,6 +14,7 @@ class home extends dashboard
     public $title = "آبتین استار اسپرت پلاس"  ;
     public $user ;
     protected  $ranking ;
+    protected  $model_ranking ;
 
 
 
