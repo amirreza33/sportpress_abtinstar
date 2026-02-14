@@ -149,7 +149,7 @@ $player_games = $data['player_games'];
             </div>
             <div class="absolute top-[120px] md:top-[134px] h-[180px] w-[180px] md:h-[201px]  md:w-[201px] left-1/2  -translate-x-1/2  flex flex-col  items-center justify-center">
                 <div class="h-[100%] flex items-center justify-center w-[100%] !border-3 !border-black !rounded-full relative">
-                    <a href="" class="absolute z-3 top-2/3  -translate-y-1/2 right-[-34px]  flex justify-center items-center !border-3 !bg-white !h-[79px] !w-[79px] !border-black !rounded-full">
+                    <a href="<?php echo $player_info['instagram'] ?>" class="absolute z-3 top-2/3  -translate-y-1/2 right-[-34px]  flex justify-center items-center !border-3 !bg-white !h-[79px] !w-[79px] !border-black !rounded-full">
                         <img decoding="async" class="  h-[80%] w-[80%] " src="<?php echo AS_DIR_VIEW_URL ?>assets/images/insta.png" alt="">
                     </a>
                 </div>

@@ -155,8 +155,8 @@ $controller = new \App\controller\automatic_match_time();
                         </div>
 
                     </form>
-
-                    <table class="mt-3 table table-bordered table-responsive" style="display: inline-table">
+                    <div style="overflow-x:auto">
+                    <table class="mt-3 table table-bordered" style="display: inline-table">
                         <thead>
                         <tr>
                             <th>شماره راند</th>
@@ -190,7 +190,7 @@ $controller = new \App\controller\automatic_match_time();
                         <?php endif; ?>
                         </tbody>
                     </table>
-
+                    </div>
                 </div>
             </div>
         </div>

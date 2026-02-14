@@ -40,7 +40,7 @@ $display_notice = $data["display_notice"] ;
 
                 </div>
             </div>
-            <div class="card-body">
+            <div class="card-body"   style="overflow-x:auto">
                 <table class="table table-bordered table-striped">
                     <thead>
                     <tr>

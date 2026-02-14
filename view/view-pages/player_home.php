@@ -87,7 +87,7 @@ $controller = new \App\controller\playerHome() ;
                 <div class="card-header">
                     <h3 class="card-title">مسابقات</h3>
                 </div>
-                <div class="card-body">
+                <div class="card-body"  style="overflow-x:auto">
                     <table class="table table-bordered table-responsive" style="display: inline-table">
                         <thead>
                         <tr>

@@ -465,11 +465,26 @@ class rfe_display_games_judge extends dashboard
                 $match_afther_start = $this->model_match->is_match_after_start($postId) ;
 
                 $match_post = get_post(  get_post_meta($postId,"match_id",true)  );
-                $match_title = $match_post->post_title ;
-                $match_type = get_post_meta($match_post->ID,"competition_type",true) ;
-                $game_frames = get_post_meta($match_post->ID,"framesPerGame",true) ;
-                $game_status = get_post_meta($match_post->ID,"mo_game_status",true) ;
-                $knockout_table_type = get_post_meta($match_post->ID,"knockout_table_type",true) ;
+
+                $match_title = $match_post->post_title ?? '';
+                //add
+                $match_type = '';
+                $game_frames = '';
+                $knockout_table_type = '';
+                $game_status = '';
+                if(isset($match_post->ID) and !is_null($match_post->ID))
+                {
+                    $match_type = get_post_meta($match_post->ID,"competition_type",true) ;
+                    $game_frames = get_post_meta($match_post->ID,"framesPerGame",true) ;
+                    $game_status = get_post_meta($match_post->ID,"mo_game_status",true) ;
+                    $knockout_table_type = get_post_meta($match_post->ID,"knockout_table_type",true) ;
+                }
+
+                //  $match_type = get_post_meta($match_post->ID,"competition_type",true) ;
+                //     $game_frames = get_post_meta($match_post->ID,"framesPerGame",true) ;
+                //     $game_status = get_post_meta($match_post->ID,"mo_game_status",true) ;
+                //     $knockout_table_type = get_post_meta($match_post->ID,"knockout_table_type",true) ;
+
 
                 $player_1_id = get_post_meta($postId, 'player_1', true) ;
                 $player_2_id = get_post_meta($postId, 'player_2', true) ;

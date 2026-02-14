@@ -126,7 +126,7 @@ class playerSingleController
             'board_name' => 'نامشخص',
             'win_count' => 0,
             'description' => '',
-            'instagram'  => '',
+            'instagram'  => '#',
         ];
 
         if ($player_type === 'user') {
@@ -316,7 +316,7 @@ class playerSingleController
             $match_type = get_post_meta($match_id,"knockout_table_type",true) ;
             $competition_type = get_post_meta($match_id,"competition_type",true) ;
             $match_name = get_post($match_id);
-            $match_name = $match_name->post_title;
+            $match_name = $match_name->post_title ?? '';
             $types = [
                 'sportSnooker' => 'اسنوکر',
                 'sportFoosball' => 'فوتبال دستی',
