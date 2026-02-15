@@ -7,6 +7,14 @@ use AsInc\Helper;
 class mo_match extends model
 {
     public $post_type="mo_match" ;
+    protected $wpdb;
+
+    public function __construct()
+    {
+        global $wpdb;
+        $this->wpdb = $wpdb;
+    }
+
 
     public function validation_start_match(notice $notice,user $user) {
         // دریافت match_id از ورودی (GET یا inputs)
@@ -139,8 +147,6 @@ class mo_match extends model
 
     public function get_match_table_type($match_id){
         $current = get_post_meta($match_id, 'knockout_table_type', true);
-
-
         return $current ;
     }
 
@@ -253,4 +259,10 @@ class mo_match extends model
         }
         return $terms;
     }
+
+    public function getMetaValue($game_id,$key)
+    {
+        return get_post_meta($game_id, $key, true);
+    }
+
 }

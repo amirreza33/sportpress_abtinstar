@@ -314,4 +314,64 @@ class round1MatchesModel extends crud
     }
     //end
 
+    public function getMaxRoundNumber(array $whereConditions, array $params): int
+    {
+        // کوئری برای MAX(round_number)
+        $sql = "SELECT MAX(round_number) FROM $this->table_name WHERE " . implode(" AND ", $whereConditions);
+        $currentRound = $this->wpdb->get_var($this->wpdb->prepare($sql, ...$params));
+        $currentRound = (int) ($currentRound ?? 0);
+        return $currentRound;
+    }
+
+    public function countRecordsByConditions(array $conditions, array $params): int
+    {
+        $sql = "SELECT COUNT(*) FROM {$this->table_name} WHERE " . implode(' AND ', $conditions);
+        return (int) $this->wpdb->get_var(
+            $this->wpdb->prepare($sql, ...$params)
+        );
+    }
+
+//    public function firstRoundCount($matchId,$table_type)
+//    {
+//        // شمارش راند اول برای bracket مربوطه
+//        $firstRoundCount = $this->wpdb->get_var($this->wpdb->prepare(
+//            "SELECT COUNT(*) FROM $this->table WHERE match_id = %d AND round_number = 1 AND table_type = %s",
+//            $matchId,
+//            $table_type
+//        ));
+//        return $firstRoundCount;
+//    }
+
+    // محاسبه تعداد جایگاه‌های مورد انتظار در راند اول (برای محاسبه کل ساختار)
+//    public function getMatchFirstRoundCount($matchId)
+//    {
+//        $firstRoundCount = $this->wpdb->get_var($this->wpdb->prepare(
+//            "SELECT COUNT(*) FROM $this->table WHERE match_id = %d AND round_number = 1",
+//            $matchId
+//        ));
+//        return $firstRoundCount;
+//    }
+
+    public function countByConditions(array $whereConditions, array $params): int
+    {
+        $sql = "SELECT COUNT(*) FROM $this->table_name WHERE " . implode(" AND ", $whereConditions);
+        $actualPositions = $this->wpdb->get_var($this->wpdb->prepare($sql, ...$params));
+
+        return $actualPositions;
+    }
+
+    public function findOneBy(array $conditions, array $params): ?array
+    {
+        $sql = "SELECT * FROM {$this->table_name} WHERE " . implode(' AND ', $conditions) . " LIMIT 1";
+
+        $row = $this->wpdb->get_row(
+            $this->wpdb->prepare($sql, ...$params),
+            ARRAY_A
+        );
+        return $row ?: null;
+    }
+
+
+
+
 }

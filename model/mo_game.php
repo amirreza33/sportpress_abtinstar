@@ -422,4 +422,30 @@ class mo_game extends crud
             'player2' => $player2,
         ];
     }
+
+    public function findOneByMeta(array $meta_query): ?int
+    {
+        $query_args = [
+            'post_type'      => 'mo_game',
+            'posts_per_page' => 1,
+            'post_status'    => 'publish',
+            'meta_query'     => $meta_query,
+        ];
+
+        $game_query = new \WP_Query($query_args);
+        $target_game_id = 0;
+
+        if ($game_query->have_posts()) {
+            $target_game_post = $game_query->posts[0];
+            $target_game_id = $target_game_post->ID;
+            wp_reset_postdata();
+        }
+
+        return $target_game_id;
+    }
+
+    public function validateGame($game_id): bool
+    {
+        return $game_id && get_post_type($game_id) === 'mo_game';
+    }
 }
