@@ -27,6 +27,7 @@ class rfe_display_frames extends dashboard
         if ($matchId <= 0) {
             $this->notice->set_notice('no_match_id', 'شناسه مسابقه معتبر نیست.', 'error');
         }
+
         $type = $this->model_match->get_match_table_type($matchId);
         $handler = $this->helper->resolve_handler($type,$this->inputs);
         $handler->handle();

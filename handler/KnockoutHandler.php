@@ -151,7 +151,6 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
         }
 
         $this->match_id     = $this->matchModel->getMetaValue($this->game_id, 'match_id');
-        /****/
         $this->frames_count = $this->helper->loadFramesCount($this->match_id);
         $this->frames       = $this->helper->loadOrCreateFrames($this->frames_count,$this->game_id);
 

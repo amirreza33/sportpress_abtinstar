@@ -3,6 +3,7 @@
 namespace AsInc;
 
 use App\controller\dashboard;
+use App\handler\DoubleEliminationGroupHandler;
 use App\handler\DoubleEliminationHandler;
 use App\handler\KnockoutHandler;
 use App\inc\EliminationCalculator;
@@ -44,6 +45,8 @@ class EliminationHandlerHelper extends dashboard
         return match ($type) {
             'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs),
             'doubleElimination'          => new DoubleEliminationHandler($this->table,$type,$inputs),
+            'doubleEliminationGroup'     => new DoubleEliminationGroupHandler($this->table,$type,$inputs)
+
         };
     }
     public function validate_final_winner_btn($game_id)
