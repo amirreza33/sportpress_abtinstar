@@ -2,7 +2,7 @@
 /**
  * Plugin Name: billiard market
  * Description: this plugin is built to manage sports competitions and display results on a sports website
- * Version: 2.4.4 main 1404-09-17   main.back.front
+ * Version: 3.4.4 main 1404-09-17   main.back.front
  * Author: amirreza molodi , leila akbari
  * Author URI:https://abtinstar.com
  */

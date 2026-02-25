@@ -18,7 +18,7 @@ class rfe_display_frames extends dashboard
         parent::__construct() ;
         $this->model_match = new mo_match() ;
         $this->user        = user::get_instance();
-        $this->helper      = new EliminationHandlerHelper();
+        $this->helper      = new EliminationHandlerHelper($this->notice);
     }
     public function index()
     {

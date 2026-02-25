@@ -11,6 +11,7 @@ use App\inc\RoundMatchInputPreparer;
 use App\model\mo_frame;
 use App\model\mo_game;
 use App\model\mo_match;
+use App\model\notice;
 use App\model\round1MatchesModel;
 use App\model\user;
 
@@ -26,10 +27,11 @@ class EliminationHandlerHelper extends dashboard
     public $user;
     public $calculator;
 
-    public function __construct()
+    public function __construct(notice $notice)
     {
         global $wpdb;
         parent::__construct();
+        $this->notice = $notice ;
         $this->user       = user::get_instance();
         $this->wpdb       = $wpdb;
         $this->table      = $wpdb->prefix . 'round1_matches';
@@ -43,7 +45,7 @@ class EliminationHandlerHelper extends dashboard
     public function resolve_handler($type,$inputs)
     {
         return match ($type) {
-            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs),
+            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs,$this->notice),
             'doubleElimination'          => new DoubleEliminationHandler($this->table,$type,$inputs),
             'doubleEliminationGroup'     => new DoubleEliminationGroupHandler($this->table,$type,$inputs)
 

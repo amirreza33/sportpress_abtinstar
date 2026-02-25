@@ -6,6 +6,7 @@ use App\Handler\EliminationTableHandlerInterface;
 use App\inc\SMS;
 use App\model\mo_game;
 use App\model\mo_match;
+use App\model\notice;
 use AsInc\EliminationHandlerHelper;
 
 class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterface
@@ -21,15 +22,16 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
     public $gameModel;
     public $frames_count;
     public $frames = [];
-    public function __construct(string $table,string $type, array $inputs)
+    public function __construct(string $table,string $type, array $inputs , notice $notice)
     {
         parent::__construct();
+        $this->notice = $notice ;
         $this->type       = $type;
         $this->table      = $table;
         $this->inputs     = $inputs;
         $this->game_id    = $inputs['game_id'];
         $this->sms        = new SMS();
-        $this->helper     = new EliminationHandlerHelper();
+        $this->helper     = new EliminationHandlerHelper($this->notice);
         $this->matchModel = new mo_match();
         $this->gameModel =  new mo_game();
     }
@@ -181,6 +183,7 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
 
         if ($competition_type == 'sportSnooker')
         {
+            //use this short code for the  pages print_page_of_other_matches_shortcode
             $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c-%d8%a7%d8%b3%d9%86%d9%88%da%a9%d8%b1/?game_id='.$data['game_id'];
         }else
         {
