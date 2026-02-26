@@ -116,8 +116,10 @@ class matchGamesController
             if($referee_id){
                 $referee_name =  $this->user->get_user_display_name($referee_id) ;
             }
+            $page_id     = get_option('as_player_single_page_id');
+            $page_url    = get_permalink($page_id);
            // $template_url = Helper::get_link_of_templates() ;
-            $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;
+            $template_url = $page_url ;
 
             // اضافه کردن round و position
             $round = (int) (get_post_meta($game_id, 'round_number', true) ?: 0);

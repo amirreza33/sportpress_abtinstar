@@ -1280,6 +1280,7 @@ class rfe_display_frames_old extends dashboard
         }
 
         $this->loadMatchId();
+        var_dump($this->match_id);
         $this->loadFramesCount();
         $this->loadOrCreateFrames();
 

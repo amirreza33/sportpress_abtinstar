@@ -1,6 +1,5 @@
 <?php
 $game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
-
 $controller = new \App\controller\gameController();
 $data       = $controller->print_other_matches($game_id);
 if(count($data) != 0)

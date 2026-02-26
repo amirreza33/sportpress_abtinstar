@@ -5,6 +5,7 @@ namespace App\controller;
 use App\inc\Repository\OptionRepository;
 use App\inc\Validators\SmsPanelValidator;
 use App\model\gatways\sms_gatways\sms_gatway;
+use AsInc\form_validate;
 
 class options extends controller
 {
@@ -30,6 +31,16 @@ class options extends controller
         }
 
         if(isset($_POST["sms-submit"])) $this->handleSmsPanelSubmit();
+
+        if(isset($_POST["snooker-print-page-submit"])) $this->handleSnookerPrintPageSubmit();
+
+        if(isset($_POST["other-games-print-page-submit"])) $this->handleOtherGamesPrintPageSubmit();
+
+        if(isset($_POST["player-single-page-id-submit"])) $this->handlePlayerSinglePageIdSubmit();
+
+        if(isset($_POST["player-game-details-submit"])) $this->handlePlayerGameDetailsIdSubmit();
+
+        if(isset($_POST["games-match-page-submit"])) $this->handleGamesMatchPageSubmit();
 
         $userName = $this->repository->get('AS_sms_username');
         $password = $this->repository->get('AS_sms_password');
@@ -76,6 +87,118 @@ class options extends controller
                 $this->notice->set_notice($key,$error,"error") ;
             }
         }
+    }
+
+    private function handleGamesMatchPageSubmit()
+    {
+        $data['selected_page_id'] = isset($_POST['as_games_match_page_id']) ? intval($_POST['as_games_match_page_id']) : 0;
+        $errors                   = $this->selectedPageIdValidate($data);
+        if (empty($errors))
+        {
+            update_option('as_games_match_page_id', $data['selected_page_id']);
+
+            // می‌توانید یک پیام موفقیت هم برای نمایش در ویو آماده کنید
+            $data['display_notice'] = "تنظیمات با موفقیت بروزرسانی شد.";
+        }
+        else
+        {
+            foreach ($errors as $key=>$error)
+            {
+                $this->notice->set_notice($key,$error,"error") ;
+            }
+        }
+    }
+    private function handlePlayerGameDetailsIdSubmit()
+    {
+        $data['selected_page_id'] = isset($_POST['as_player_game_details_page_id']) ? intval($_POST['as_player_game_details_page_id']) : 0;
+        $errors                   = $this->selectedPageIdValidate($data);
+        if (empty($errors))
+        {
+            update_option('as_player_game_details_page_id', $data['selected_page_id']);
+
+            // می‌توانید یک پیام موفقیت هم برای نمایش در ویو آماده کنید
+            $data['display_notice'] = "تنظیمات با موفقیت بروزرسانی شد.";
+        }
+        else
+        {
+            foreach ($errors as $key=>$error)
+            {
+                $this->notice->set_notice($key,$error,"error") ;
+            }
+        }
+    }
+    private function handlePlayerSinglePageIdSubmit() : void
+    {
+        $data['selected_page_id'] = isset($_POST['as_player_single_page_id']) ? intval($_POST['as_player_single_page_id']) : 0;
+        $errors                   = $this->selectedPageIdValidate($data);
+        if (empty($errors))
+        {
+            update_option('as_player_single_page_id', $data['selected_page_id']);
+
+            // می‌توانید یک پیام موفقیت هم برای نمایش در ویو آماده کنید
+            $data['display_notice'] = "تنظیمات با موفقیت بروزرسانی شد.";
+        }
+        else
+        {
+            foreach ($errors as $key=>$error)
+            {
+                $this->notice->set_notice($key,$error,"error") ;
+            }
+        }
+    }
+
+    private function handleOtherGamesPrintPageSubmit() : void
+    {
+        $data['selected_page_id'] = isset($_POST['other_games_print_page_id']) ? intval($_POST['other_games_print_page_id']) : 0;
+        $errors                   = $this->selectedPageIdValidate($data);
+        if (empty($errors))
+        {
+            update_option('as_other_games_print_page_id', $data['selected_page_id']);
+
+            // می‌توانید یک پیام موفقیت هم برای نمایش در ویو آماده کنید
+            $data['display_notice'] = "تنظیمات با موفقیت بروزرسانی شد.";
+        }
+        else
+        {
+            foreach ($errors as $key=>$error)
+            {
+                $this->notice->set_notice($key,$error,"error") ;
+            }
+        }
+    }
+    private function handleSnookerPrintPageSubmit() : void
+    {
+        $data['selected_page_id'] = isset($_POST['snooker_print_page_id']) ? intval($_POST['snooker_print_page_id']) : 0;
+        $errors                   = $this->selectedPageIdValidate($data);
+        if (empty($errors))
+        {
+            update_option('as_snooker_print_page_id', $data['selected_page_id']);
+
+            // می‌توانید یک پیام موفقیت هم برای نمایش در ویو آماده کنید
+            $data['display_notice'] = "تنظیمات با موفقیت بروزرسانی شد.";
+        }
+        else
+        {
+            foreach ($errors as $key=>$error)
+            {
+                $this->notice->set_notice($key,$error,"error") ;
+            }
+        }
+    }
+
+    private function selectedPageIdValidate($data)
+    {
+        $errors                      = [];
+        $page_id                     = $data['selected_page_id'];
+
+        if ($page_id <= 0) {
+            $errors['selected_page_id'] = "لطفاً یک برگه را انتخاب کنید.";
+        }
+        // ۳. بررسی معتبر بودن ID در دیتابیس وردپرس
+        elseif (get_post_type($page_id) !== 'page') {
+            $errors['selected_page_id'] = 'برگه انتخاب شده معتبر نیست یا وجود ندارد.';
+        }
+        return $errors;
     }
 
     public function check_dependencies(){

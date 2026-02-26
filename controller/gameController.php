@@ -83,7 +83,12 @@ class gameController
 
         if ($competition_type != 'sportSnooker')
         {
-            header('Location:https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$game_id);
+            $page_id  = get_option('as_other_games_print_page_id');
+            $page_url = get_permalink($page_id);
+
+// استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
+            $link = add_query_arg('game_id', $game_id, $page_url);
+            header('Location:'.$link.'/?game_id='.$game_id);
             exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
 
         }
@@ -159,7 +164,11 @@ class gameController
 
         if ($competition_type == 'sportSnooker')
         {
-            header('Location:https://billiardscore.com/%D9%BE%D8%B1%DB%8C%D9%86%D8%AA-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%D8%B3%D9%86%D9%88%DA%A9%D8%B1/?game_id='.$game_id);
+            $page_id  = get_option('as_snooker_print_page_id');
+            $page_url = get_permalink($page_id);
+// استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
+            $link = add_query_arg('game_id', $game_id, $page_url);
+            header('Location:'.$link.'/?game_id='.$game_id);
             exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
 
         }
@@ -342,7 +351,10 @@ class gameController
         ]);
 
 
-        $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;
+        $page_id     = get_option('as_player_single_page_id');
+        $page_url    = get_permalink($page_id);
+        $template_url = $page_url ;
+//        $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;
         $avatar1 = $this->get_player_avatar($player_1_user_id);
         $avatar2 = $this->get_player_avatar($player_2_user_id);
         $player_1_url = $template_url."?player_id=$player_1_user_id";

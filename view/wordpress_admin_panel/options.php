@@ -170,3 +170,163 @@
         <input type="submit" name="sms-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
     </p>
 </form>
+
+<div class="wrap">
+    <h1>تنظیمات انتخاب برگه پرینت مربوط به بازی اسنوکر</h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای پرینت، لطفاً  <code>[print_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_snooker_print_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'snooker_print_page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="snooker-print-page-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
+<div class="wrap">
+    <h1>تنظیمات انتخاب برگه پرینت مربوط به همه ی بازی ها به جز اسنوکر</h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای پرینت، لطفاً  <code>[print_page_of_other_matches_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_other_games_print_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'other_games_print_page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="other-games-print-page-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
+<div class="wrap">
+    <h1>تنظیمات انتخاب برگه مربوط به صفحه ی تکی بازیکنان</h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای صفحه ی تکی بازیکنان، لطفاً  <code>[player_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_player_single_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'as_player_single_page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="player-single-page-id-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
+<div class="wrap">
+    <h1>  تنظیمات انتخاب برگه مربوط به جزییات بازیکنان یک بازی</h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای صفحه ، لطفاً  <code>[player_details_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_player_game_details_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'as_player_game_details_page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="player-game-details-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
+<div class="wrap">
+    <h1>  تنظیمات انتخاب برگه مربوط به لیست بازی های یک مسابقه</h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای صفحه ، لطفاً  <code>[list_of_games_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_games_match_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'as_games_match_page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="games-match-page-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>

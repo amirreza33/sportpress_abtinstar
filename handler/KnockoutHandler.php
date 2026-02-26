@@ -181,11 +181,15 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
 
         if ($competition_type == 'sportSnooker')
         {
-            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c-%d8%a7%d8%b3%d9%86%d9%88%da%a9%d8%b1/?game_id='.$data['game_id'];
+            $page_id  = get_option('as_snooker_print_page_id');
         }else
         {
-            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$data['game_id'];
+            $page_id  = get_option('as_other_games_print_page_id');
         }
+        $page_url = get_permalink($page_id);
+
+// استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
+        $data['link'] = add_query_arg('game_id', $data['game_id'], $page_url);
 
         $this->render_view('rfe_display_frames', $data);
 
