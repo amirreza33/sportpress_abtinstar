@@ -42,6 +42,8 @@ class options extends controller
 
         if(isset($_POST["games-match-page-submit"])) $this->handleGamesMatchPageSubmit();
 
+        if(isset($_POST["page_id-submit"])) $this->handlePageSubmit();
+
         $userName = $this->repository->get('AS_sms_username');
         $password = $this->repository->get('AS_sms_password');
         $smsPanel = $this->repository->get('AS_sms_active_gatway');
@@ -79,6 +81,27 @@ class options extends controller
             $this->repository->save($data['opt']);
 
             $this->notice->set_notice('success','تغییرات با موفقیت ثبت شد.',"success") ;
+        }
+        else
+        {
+            foreach ($errors as $key=>$error)
+            {
+                $this->notice->set_notice($key,$error,"error") ;
+            }
+        }
+    }
+
+    private function handlePageSubmit()
+    {
+        $as_page = isset($_POST['as_page']) ? $_POST['as_page'] : '';
+        $data['selected_page_id'] = isset($_POST['page_id']) ? intval($_POST['page_id']) : 0;
+        $errors                   = $this->selectedPageIdValidate($data);
+        if (empty($errors))
+        {
+             update_option($as_page, $data['selected_page_id']);
+
+            // می‌توانید یک پیام موفقیت هم برای نمایش در ویو آماده کنید
+            $data['display_notice'] = "تنظیمات با موفقیت بروزرسانی شد.";
         }
         else
         {

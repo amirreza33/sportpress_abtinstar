@@ -5,8 +5,7 @@
     "psr-4": {
       "App\\" : ".",
       "AsInc\\": "./inc",
-      "AsService\\": "./service",
-      "Amirreza\\airline_ticket\\": "src/"
+      "AsService\\": "./service"
     }
   },
   "authors": [

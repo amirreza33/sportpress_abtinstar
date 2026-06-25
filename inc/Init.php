@@ -39,6 +39,12 @@ class Init {
             }
         }
 
+        /*
+         * create taxonomies
+         */
+        // (new \AsService\CustomTaxonomy())->setup("mo_test_part","بخش آزمون",["mo_test"])->register() ;
+//        (new \AsService\CustomTaxonomy())->setup("mo_category_news","دسته بندی اخبار",["mo_category_news"])->register();
+
 
         ( new \AsService\PostType )->setup( 'mo_r_match_user', 'ثبت نام در مسابقه', 'ثبت نام مسابقه',false )
             ->register();
@@ -62,6 +68,30 @@ class Init {
             ->register();
 
 
+        ( new \AsService\PostType )->setup( 'mo_news', 'خبر', 'خبر',false )
+            ->with_taxonomies([
+                'mo_news_category' => 'دسته بندی اخبار',               // Slug: gender, Label: جنسیت
+            ])
+            ->with_default_terms([
+                'mo_news_category' => [
+                    'جنرال',
+                    'بازیکن',
+                    'تورنومنت',
+                    'قوانین و مقررات'
+                ],
+            ])
+            ->with_meta_fields([
+                // اینجا فیلد "نمایش در صفحه اصلی" را اضافه می‌کنیم
+                'show_on_home' => [
+                    'label' => 'نمایش در صفحه اصلی؟',
+                    'type'  => 'checkbox',
+                    'show_in_quick_edit' => true, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                ],
+
+            ])
+            ->register();
+
+
         round1MatchesMigration::up() ;
         ScoresMigration::up() ;
         LoserPoolMigration::up() ;
@@ -82,11 +112,9 @@ class Init {
         ( new \AsService\shortCode() )->setup("player_details_shortcode","player_details")->register() ;
         ( new \AsService\shortCode() )->setup("print_shortcode","print")->register() ;
         ( new \AsService\shortCode() )->setup("print_page_of_other_matches_shortcode","print-page-of-other-matches")->register() ;
-
-        /*
-         * create taxonomies
-         */
-       // (new \AsService\CustomTaxonomy())->setup("mo_test_part","بخش آزمون",["mo_test"])->register() ;
+        ( new \AsService\shortCode() )->setup("main_home_shortcode","main_home")->register() ;
+        ( new \AsService\shortCode() )->setup("news_shortcode","news")->register() ;
+        ( new \AsService\shortCode() )->setup("news_detail_shortcode","news_detail")->register() ;
 
 
         /*
@@ -110,6 +138,7 @@ class Init {
         add_action('init', array(__CLASS__, 'register_templates'));
 
 		\AsInc\Router::boot();
+
 
 
     }
@@ -138,6 +167,9 @@ class Init {
             ->title('Player Single Template')
             ->register();
     }
+
+
+
 
 
 }

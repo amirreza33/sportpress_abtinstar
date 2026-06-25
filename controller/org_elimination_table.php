@@ -71,6 +71,7 @@ class org_elimination_table extends dashboard
      */
     public function create_elimination_table($data, $type_of_match = "single")
     {
+        
         $winner_round_count = count($data["winners_tabel"]);
 
         $connectorStyles = [

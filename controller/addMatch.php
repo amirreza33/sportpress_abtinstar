@@ -277,7 +277,7 @@ class addMatch extends dashboard
 
         wp_set_post_terms($post_id, $inputs['gender'], 'gender');
         wp_set_post_terms($post_id, $inputs['competition_category'], 'competition_type');
-
+        
         $this->notice->set_notice('add_match_success', 'مسابقه با موفقیت ثبت شد.', 'success');
     }
 

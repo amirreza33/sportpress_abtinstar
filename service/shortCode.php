@@ -103,4 +103,24 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/print-page-of-other-matches.php';
         return ob_get_clean();
     }
+    public function main_home_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/mainHome.php';
+        return ob_get_clean();
+    }
+
+    public function news_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/news.php';
+        return ob_get_clean();
+    }
+
+    public function news_detail_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/news_detail.php';
+        return ob_get_clean();
+    }
 }

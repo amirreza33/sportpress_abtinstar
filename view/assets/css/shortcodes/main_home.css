@@ -1,0 +1,111 @@
+
+
+.flag {
+    width: 20px; /* Adjust flag size as needed */
+    height: auto;
+}
+.button-border:before {
+    background: var(--surface-box);
+    z-index: 2;
+    content: "";
+    position: absolute;
+    width: 40px;
+    height: 30px;
+    right: .5px;
+    top: 0;
+    opacity: 0;
+    clip-path: polygon(calc(100% - 5.7366px) 3.98616px, calc(100% - 5.7366px) 3.98616px, calc(100% - 6.20067px) 3.27515px, calc(100% - 6.73149px) 2.62441px, calc(100% - 7.32309px) 2.03736px, calc(100% - 7.96951px) 1.51744px, calc(100% - 8.66476px) 1.06809px, calc(100% - 9.4029px) .69274px, calc(100% - 10.17794px) .39482px, calc(100% - 10.98391px) .17776px, calc(100% - 11.81484px) .04501px, calc(100% - 12.66477px) 0, calc(100% - 15.33239px) 0, calc(100% - 18px) 0, 100% 18px, 100% 16.024px, 100% 16.024px, calc(100% - .01105px) 15.60506px, calc
+    calc(100% - .04407px)
+    (100% - .04407px) 15.18842px, calc(100% - .09881px) 14.77491px, calc(100% - .17507px) 14.36537px, calc(100% - .27261px) 13.96063px, calc(100% - .39122px) 13.5615px, calc(100% - .53067px) 13.16882px, calc(100% - .69073px) 12.78343px, calc(100% - .87118px) 12.40615px, calc(100% - 1.0718px) 12.0378px, calc(100% - 5.7366px) 3.98616px);
+}
+
+.swiper-button-next:after, .swiper-button-prev:after {
+    font-size: 20px !important;
+    font-weight: 700;
+    color: var(--primary-red);
+}
+
+.swiper-pagination-bullet
+{
+    width: 8px !important;
+    height: 8px !important;
+    border: 1px solid var(--primary-red) !important;
+    border-radius: 100% !important;
+    cursor: pointer !important;
+    background: var(--surface-section) !important;
+    opacity: 1 !important;
+}
+.swiper-pagination-bullet-active
+{
+    background:var(--primary-red) !important;
+}
+.swiper-shop .swiper-slide
+{
+    transform: scale(0.8);
+    transition: all 0.3s ease;
+}
+
+
+
+/* اسلایدهای کناری نصف عرض */
+.swiper-shop .swiper-slide-prev,
+.swiper-shop .swiper-slide-next {
+    width: 50% !important;
+}
+
+/* اسلایدهای وسط کامل */
+.swiper-shop .swiper-slide-active {
+    width: 100% !important;
+}
+
+/*.hide-mobile*/
+/*{*/
+/*    display: none;*/
+/*}*/
+
+.comparison-table td:first-child,.comparison-table td:last-child {
+    font-weight: bolder;
+    font-size: 24px;
+}
+.comparison-table td:nth-child(2)
+{
+   color: rgb(133 133 133);
+    font-size: 16px;
+}
+
+@media (max-width: 1500px) {
+    .post-entry {
+        padding: 15px 0;
+    }
+}
+
+/*scroll*/
+/* کل کانتینر */
+.scroll-container {
+    overflow-y: auto;
+    height: 600px;
+}
+
+/* استایل اسکرول بار */
+.scroll-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+/* مسیر اسکرول */
+.scroll-container::-webkit-scrollbar-track {
+    background: var(--surface-section);
+    border-radius: 2px;
+}
+
+/* وقتی موس روشه */
+.scroll-container::-webkit-scrollbar-thumb:hover {
+    background: var(--surface-section-hover);
+}
+.custom-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 8px;
+}
+

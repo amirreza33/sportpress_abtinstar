@@ -210,6 +210,43 @@ class Helper {
         return $output;
     }
 
+    public static function calculateBreakTotals($player_games,$registration_ids)
+    {
+        $total_breaks50 = 0;
+        $total_breaks100 = 0;
+        $total_breaks147 = 0;
 
+
+        foreach ($player_games as $game)
+        {
+            $player1 = $game['scores']['player1']['player_id'] ?? 0;
+            $player2 = $game['scores']['player2']['player_id'] ?? 0;
+            $is_1 = in_array($player1,$registration_ids);
+            $is_2 = in_array($player2,$registration_ids);
+            if ($is_1)
+            {
+                foreach($game['scores']['player1']['frames'] ?? 0 as $frame)
+                {
+                    if ($frame['points'] >= 50) $total_breaks50++;
+                    if ($frame['points'] >= 100) $total_breaks100++;
+                    if ($frame['points'] >= 147) $total_breaks147++;
+                }
+            }elseif ($is_2)
+            {
+                foreach($game['scores']['player2']['frames'] ?? 0 as $frame)
+                {
+                    if ($frame['points'] >= 50) $total_breaks50++;
+                    if ($frame['points'] >= 100) $total_breaks100++;
+                    if ($frame['points'] >= 147) $total_breaks147++;
+                }
+            }
+        }
+
+        return [
+            'total_breaks50' => $total_breaks50,
+            'total_breaks100' => $total_breaks100,
+            'total_breaks147' => $total_breaks147,
+        ];
+    }
 
 }

@@ -5,10 +5,12 @@ namespace App\inc;
 use App\controller\dashboard;
 use App\controller\org_create_round_1;
 use App\controller\orgDisPlayer;
+use App\handler\NewsHandler;
 use App\handler\orgEliminationTable\KnockoutHandler;
 use App\model\mo_frame;
 use App\model\mo_game;
 use App\model\mo_match;
+use App\model\mo_news;
 use App\model\round1MatchesModel;
 use App\model\user;
 use  App\handler\orgEliminationTable;
@@ -827,6 +829,16 @@ class OrgEliminationTableHelper extends dashboard
                 //wp_die("test stop");
                 $saved = $this->saveRound1($matchId, $round1Teams, 1, $knockout_table_type, $table_type);
                 if ($saved) {
+
+                    $handler = new NewsHandler();
+                    $action = mo_news::ACTIONS['START_TOURNAMENT'];
+                    $dataNews = [
+                        'match_id' => $matchId
+                    ];
+                    //ثبت خبر شروع تورنومنت
+                    $handler->handle($action,$dataNews);
+
+
                     $this->completeEliminationTable($matchId, 1, $table_type);
                     // در صورت نیاز می‌توانید وضعیت مسابقه را تغییر دهید یا ریدایرکت کنید
                     if ($table_type == "winner") {

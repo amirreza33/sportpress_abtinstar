@@ -43,6 +43,7 @@ class KnockoutHandler extends dashboard implements OrgEliminationTableInterface
 
             if(!$this->model_match->is_match_after_create_table($matchId)) {
                 $this->index_create_table();
+
             }
 
             if($this->model_match->validation_start_match($this->notice,$this->user) AND $matchId

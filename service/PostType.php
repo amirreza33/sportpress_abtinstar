@@ -6,6 +6,7 @@ class PostType {
 
 	protected string $post_type_name;
     protected array $taxonomies = [];
+    protected array $default_terms = []; // ذخیره ترم‌ها برای مرحله ثبت
 
 	protected string $label;
 
@@ -13,6 +14,7 @@ class PostType {
 
 	protected string $description;
 	protected string $public;
+    protected array $meta_fields = []; // ذخیره تنظیمات فیلدهای سفارشی
 
 	/**
 	 * @param string $post_type
@@ -96,7 +98,35 @@ class PostType {
         if ( ! empty( $this->taxonomies ) ) {
             add_action( 'init', [ $this, 'register_taxonomies' ], 0 );
         }
+        if ( ! empty( $this->default_terms ) ) {
+            add_action( 'init', [ $this, 'insert_default_terms' ], 0 );
+        }
+        // اگر فیلد سفارشی داشتیم، Meta Box را اضافه کن
+        if (!empty($this->meta_fields)) {
+            add_action('add_meta_boxes', [$this, 'add_custom_meta_boxes']);
+            add_action('save_post', [$this, 'save_custom_meta_fields']);
+            // اگر حداقل یک فیلد show_in_quick_edit داشته باشد، Quick Edit را فعال کن
+            if ($this->has_quick_edit_fields()) {
+                add_filter('manage_' . $this->post_type_name . '_posts_columns', [$this, 'add_quick_edit_columns']);
+                add_action('manage_' . $this->post_type_name . '_posts_custom_column', [$this, 'render_quick_edit_column'], 10, 2);
+                add_action('quick_edit_custom_box', [$this, 'render_quick_edit_fields'], 10, 2);
+                add_action('admin_footer-edit.php', [$this, 'quick_edit_js']);
+            }
+        }
+
 	}
+
+    /**
+     * بررسی اینکه آیا حداقل یک فیلد با show_in_quick_edit وجود دارد یا نه
+     */
+    protected function has_quick_edit_fields(): bool {
+        foreach ($this->meta_fields as $config) {
+            if (!empty($config['show_in_quick_edit'])) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /**
      * Define custom taxonomies to register with this post type.
@@ -150,4 +180,243 @@ class PostType {
             $this->register_single_taxonomy( $slug, $label );
         }
     }
+
+    /**
+     * متد  برای دریافت ترم‌های پیش‌فرض
+     * @param array $terms آرایه‌ای از ترم‌ها [ 'taxonomy_slug' => ['term1', 'term2'] ]
+     */
+    public function with_default_terms(array $terms): PostType {
+        $this->default_terms = $terms;
+        return $this;
+    }
+
+    public function insert_default_terms(): void {
+        // $this->default_terms یک آرایه دو بعدی است:
+        // [
+        //   'taxonomy_slug' => ['term1', 'term2'],
+        //   'taxonomy_slug_2' => ['term3', 'term4']
+        // ]
+
+        foreach ($this->default_terms as $taxonomy => $terms) {
+            // در دور اول: $taxonomy برابر است با 'mo_news_category'
+            // در دور دوم: $taxonomy برابر است با 'mo_news_tag'
+
+            foreach ($terms as $term) {
+                // اینجا برای هر ترم، چک می‌کند که آیا در آن تاکسونومی خاص وجود دارد یا خیر
+                if (!term_exists($term, $taxonomy)) {
+                    wp_insert_term($term, $taxonomy);
+                }
+            }
+        }
+    }
+
+    /**
+     * متد  برای تعریف فیلدهای سفارشی (Meta Boxes)
+     * @param array $fields [ 'id' => ['label' => 'نام فیلد', 'type' => 'checkbox/text'] ]
+     */
+    public function with_meta_fields(array $fields): PostType {
+        $this->meta_fields = $fields;
+        return $this;
+    }
+
+    // --- بخش جدید: مدیریت Meta Boxes (فیلدهای سفارشی) ---
+
+    public function add_custom_meta_boxes(): void {
+        foreach ($this->meta_fields as $field_id => $config) {
+            add_meta_box(
+                $field_id,              // ID باکس
+                $config['label'],      // عنوان باکس
+                [$this, 'render_meta_box'], // تابع نمایش
+                $this->post_type_name, // برای کدام پست تایپ
+                'side',                // مکان (side یا normal)
+                'default'
+            );
+
+            if ($config['show_in_quick_edit'])
+            {
+                add_action('render_quick_edit', [$this, 'render_quick_edit_fields']);
+            }
+        }
+    }
+
+    /**
+     * رندر فیلد ورودی داخل باکس Quick Edit برای هر ستونی که show_in_quick_edit دارد
+     */
+
+
+    public function render_meta_box($post, $meta_box): void {
+        // اضافه کردن nonce برای امنیت
+        wp_nonce_field('save_meta_box_data', 'meta_box_nonce');
+
+        foreach ($this->meta_fields as $field_id => $config) {
+            $value = get_post_meta($post->ID, '_' . $field_id, true);
+
+            echo '<div style="margin-bottom: 15px;">';
+            echo '<label style="display:block; font-weight:bold; margin-bottom:5px;">' . $config['label'] . '</label>';
+
+            if ($config['type'] === 'checkbox') {
+                echo '<input type="checkbox" name="' . $field_id . '" value="1" ' . checked($value, '1', false) . ' />';
+            } elseif ($config['type'] === 'text') {
+                echo '<input type="text" name="' . $field_id . '" value="' . esc_attr($value) . '" class="widefat" />';
+            }
+            echo '</div>';
+        }
+    }
+
+    public function save_custom_meta_fields($post_id): void {
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+        if (function_exists('wp_is_post_revision') && wp_is_post_revision($post_id)) return;
+        if (function_exists('wp_is_post_autosave') && wp_is_post_autosave($post_id)) return;
+        if (!current_user_can('edit_post', $post_id)) return;
+
+        // درخواست‌های Quick Edit فیلد '_inline_edit' را ارسال می‌کنند (نانس داخلی وردپرس
+        // که توسط خود هسته‌ی وردپرس قبل از رسیدن به اینجا بررسی می‌شود)
+        $is_quick_edit = isset($_POST['_inline_edit']);
+
+        if (!$is_quick_edit) {
+            // ذخیره از طریق ادیتور کلاسیک: نیاز به nonce اختصاصی خودمان
+            if (!isset($_POST['meta_box_nonce']) || !wp_verify_nonce($_POST['meta_box_nonce'], 'save_meta_box_data')) {
+                return;
+            }
+        }
+
+        foreach ($this->meta_fields as $field_id => $config) {
+            // در حالت Quick Edit فقط فیلدهایی پردازش شوند که show_in_quick_edit دارند
+            // (در غیر این صورت فیلدهای دیگر که در فرم Quick Edit حضور ندارند پاک می‌شوند)
+            if ($is_quick_edit && empty($config['show_in_quick_edit'])) {
+                continue;
+            }
+
+            if ($config['type'] === 'checkbox') {
+                $val = isset($_POST[$field_id]) ? '1' : '0';
+            } else {
+                $val = isset($_POST[$field_id]) ? sanitize_text_field(wp_unslash($_POST[$field_id])) : '';
+            }
+            update_post_meta($post_id, '_' . $field_id, $val);
+        }
+
+}
+
+    /**
+     * افزودن ستون مربوط به فیلدهای دارای show_in_quick_edit به لیست پست‌ها
+     */
+    public function add_quick_edit_columns( array $columns ): array {
+        foreach ( $this->meta_fields as $field_id => $config ) {
+            if ( ! empty( $config['show_in_quick_edit'] ) ) {
+                $columns[ $field_id ] = $config['label'];
+            }
+        }
+        return $columns;
+    }
+
+    /**
+     * نمایش مقدار فعلی در ستون لیست پست‌ها + یک span مخفی که جاوااسکریپت
+     * مقدار را از آن برای پر کردن فرم Quick Edit می‌خواند
+     */
+    public function render_quick_edit_column( string $column, int $post_id ): void {
+        if ( ! isset( $this->meta_fields[ $column ] ) ) {
+            return;
+        }
+
+        $config = $this->meta_fields[ $column ];
+
+        if ( empty( $config['show_in_quick_edit'] ) ) {
+            return;
+        }
+
+        $value = get_post_meta( $post_id, '_' . $column, true );
+
+        if ( $config['type'] === 'checkbox' ) {
+            echo $value === '1' ? '✔️' : '—';
+        } else {
+            echo esc_html( $value );
+        }
+
+        // مقدار خام برای استفاده‌ی جاوااسکریپت (مخفی از دید کاربر)
+        echo '<span class="hidden quick-edit-meta-value" id="quick-edit-' . esc_attr( $column ) . '-' . esc_attr( $post_id ) . '">' . esc_html( $value ) . '</span>';
+    }
+
+    /**
+     * رندر فیلد ورودی داخل باکس Quick Edit برای هر ستونی که show_in_quick_edit دارد
+     */
+    public function render_quick_edit_fields( string $column_name, string $post_type ): void {
+        if ( $post_type !== $this->post_type_name ) {
+            return;
+        }
+
+        if ( ! isset( $this->meta_fields[ $column_name ] ) ) {
+            return;
+        }
+
+        $config = $this->meta_fields[ $column_name ];
+
+        if ( empty( $config['show_in_quick_edit'] ) ) {
+            return;
+        }
+        ?>
+        <fieldset class="inline-edit-col-right inline-edit-<?php echo esc_attr( $this->post_type_name ); ?>">
+            <div class="inline-edit-col">
+                <label class="alignleft">
+                    <?php if ( $config['type'] === 'checkbox' ) : ?>
+                        <input type="checkbox" name="<?php echo esc_attr( $column_name ); ?>" value="1" class="quick-edit-field-<?php echo esc_attr( $column_name ); ?>" />
+                        <span class="checkbox-title"><?php echo esc_html( $config['label'] ); ?></span>
+                    <?php else : ?>
+                        <span class="title"><?php echo esc_html( $config['label'] ); ?></span>
+                        <span class="input-text-wrap">
+                            <input type="text" name="<?php echo esc_attr( $column_name ); ?>" class="quick-edit-field-<?php echo esc_attr( $column_name ); ?>" value="" />
+                        </span>
+                    <?php endif; ?>
+                </label>
+            </div>
+        </fieldset>
+        <?php
+    }
+
+    /**
+     * اسکریپت جاوااسکریپت برای پر کردن مقادیر فعلی داخل فرم Quick Edit
+     * (وردپرس به صورت پیش‌فرض مقدار فیلدهای سفارشی را پر نمی‌کند)
+     */
+    public function quick_edit_js(): void {
+        $quick_edit_fields = [];
+        foreach ( $this->meta_fields as $field_id => $config ) {
+            if ( ! empty( $config['show_in_quick_edit'] ) ) {
+                $quick_edit_fields[ $field_id ] = $config['type'];
+            }
+        }
+
+        if ( empty( $quick_edit_fields ) ) {
+            return;
+        }
+        ?>
+        <script type="text/javascript">
+            jQuery(function ($) {
+                var quickEditFields = <?php echo wp_json_encode( $quick_edit_fields ); ?>;
+                var wpInlineEditFn = inlineEditPost.edit;
+
+                inlineEditPost.edit = function (post) {
+                    wpInlineEditFn.apply(this, arguments);
+
+                    var id = (typeof post === 'object') ? inlineEditPost.getId(post) : post;
+                    if (!id) {
+                        return;
+                    }
+
+                    var editRow = $('#edit-' + id);
+
+                    $.each(quickEditFields, function (fieldId, type) {
+                        var rawValue = $('#quick-edit-' + fieldId + '-' + id).text().trim();
+                        var input = editRow.find('.quick-edit-field-' + fieldId);
+
+                        if (type === 'checkbox') {
+                            input.prop('checked', rawValue === '1');
+                        } else {
+                            input.val(rawValue);
+                        }
+                    });
+                };
+            });
+        </script>
+        <?php
+    }
+
 }

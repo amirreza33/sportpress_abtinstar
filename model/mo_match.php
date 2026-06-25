@@ -265,4 +265,22 @@ class mo_match extends model
         return get_post_meta($game_id, $key, true);
     }
 
+    /**
+     * دریافت پست مسابقه بر اساس آی‌دی با بررسی نوع پست
+     *
+     * @param int $id
+     * @return object|null
+     */
+    public static function getById(int $id): ?object
+    {
+        $post = get_post($id);
+
+        // چون داخل کلاس mo_match هستیم، چک می‌کنیم که حتماً از همین نوع باشد
+        if ($post && $post->post_type === 'mo_match') {
+            return $post;
+        }
+
+        return null;
+    }
+
 }

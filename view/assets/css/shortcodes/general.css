@@ -1,0 +1,48 @@
+:root {
+    --secondary-color: #858585;
+    --surface--base : #151515;
+    /*--surface--base : #fff;*/
+    --surface-section : #222222;
+    --surface-btn : #222222;
+    --surface-box : #030303;
+    --primary-red: #CA0000;
+    --primary-white: #fff;
+    --primary-pink : #ff80d0;
+    --surface-section-hover : #555;
+}
+
+body
+{
+    background-color: var(--surface--base) !important;
+}
+.sidebar,footer,#ahura-header-main-wrap,header
+{
+    display: none;
+}
+body .post-entry p {
+    margin-bottom: 0 !important;
+}
+body .post-entry h3 {
+    margin-top: 0 !important;
+}
+.post-box
+{
+    width: 100%;
+}
+.ahura-post-single
+{
+    margin-top: 0px;
+}
+.site-container, .topbar .topbar-main, .footer-center {
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.post-entry {
+    /*padding: 15px 4%;*/
+    padding: 15px 0 !important;
+    border: none;
+    box-shadow: none;
+    background: var(--surface--base) !important;;
+}
