@@ -8,6 +8,7 @@ use App\inc\SMS;
 use App\model\mo_game;
 use App\model\mo_match;
 use AsInc\EliminationHandlerHelper;
+use AsInc\Helper;
 
 class DoubleEliminationHandler extends dashboard implements RfeDisplayFramesHandlerInterface
 {
@@ -214,7 +215,7 @@ class DoubleEliminationHandler extends dashboard implements RfeDisplayFramesHand
             'frames' => $this->helper->prepareFramesForView($this->game_id, $this->match_id, $this->frames),
             'display_notice' => $this->notice->show_notices_bootrtrap($this->notice),
             'user_name' => $this->user->get_current_user_display_name(),
-            'user_avatar' => $this->user->get_avatar_url() ?: AS_URl_assets . "/avatar.jpg",
+            'user_avatar' => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             'game_id' => $this->game_id,
             'game_title' => get_the_title($this->game_id),
         ];

@@ -2,6 +2,8 @@
 
 namespace App\model;
 
+use AsInc\Helper;
+
 class user extends model
 {
 
@@ -62,7 +64,7 @@ class user extends model
 
             return $image ;
         }
-     return   AS_URl_assets."/avatar.jpg" ;
+     return   Helper::getAvatar('default_avatar_attachment_id') ;
     }
     public function get_confirmed_users_list_id(){
         $users = get_users(array(

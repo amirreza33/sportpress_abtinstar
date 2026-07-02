@@ -1,6 +1,6 @@
 
-const swiper = new Swiper('.swiper', {
-    loop: true,
+const swiper = new Swiper('.mySwiper', {
+    loop: false,
     navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
     slidesPerView: 1,
     breakpoints: {
@@ -22,7 +22,7 @@ const swiper = new Swiper('.swiper', {
 },
 }
 });
-    const swiperTop = new Swiper('.swiper-top', {
+const swiperTop = new Swiper('.swiper-top', {
     slidesPerView: 1,
     loop: true,
     autoplay: {
@@ -65,8 +65,7 @@ const swiperShop = new Swiper('.swiper-shop', {
         },
     }
 });
-
-    const swiperVideo = new Swiper('.swiper-video', {
+const swiperVideo = new Swiper('.swiper-video', {
     loop: true,
     navigation: { nextEl: '.swiper-video .swiper-button-next', prevEl: '.swiper-video .swiper-button-prev' },
     slidesPerView: 1,

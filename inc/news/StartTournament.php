@@ -16,19 +16,30 @@ class StartTournament
 
     protected function generateTitle(array $data): string
     {
-        return sprintf('تورنمنت %s شروع شد!!', $data['title']);
+        return sprintf('آغاز رقابت‌های تورنمنت بزرگ %s با حضور ستارگان اسنوکر', $data['title']);
     }
 
     protected function generateBody(array $data): string
     {
         $date = jdate('Y F d H:i:s', strtotime($data['date']));
+        $playersList = implode(' و ', $data['players']);
 
-        return sprintf(
-            "تورنمنت در تاریخ %s برگزار شد.\nبازیکنان: %s",
+        $body = sprintf(
+            "تورنمنت معتبر %s در تاریخ %s با شکوه و هیجان فراوان آغاز به کار کرد. 
+            این رویداد بزرگ که مورد انتظار هواداران و علاقه‌مندان به رشته اسنوکر بود، 
+            با حضور بازیکنان حرفه‌ای و بااستعدادی چون %s برگزار شد. 
+            در مراسم افتتاحیه، بازیکنان با نمایش مهارت‌های خود، جو مسابقات را پرشورتر کردند. 
+            این تورنمنت فرصتی عالی برای سنجش قدرت فنی و تاکتیکی شرکت‌کنندگان در سطح بین‌المللی است. 
+            انتظار می‌رود در روزهای آینده، رقابت‌های نفس‌گیری در این تورنمنت شاهد باشیم. 
+            نتایج اولیه و گزارش‌های کامل از این مسابقات به زودی در بخش اخبار منتشر خواهد شد.",
+            $data['title'],
             $date,
-            $data['players']
+            $playersList
         );
+
+        return $body;
     }
+
 
     public function registerNews(array $data): string
     {
@@ -45,12 +56,12 @@ class StartTournament
         }
 
         $players     = $this->getRegisteredPlayers($matchId, false, true);
-        $playerNames = implode(', ', $players);
 
         $title = $this->generateTitle(['title' => $matchPost->post_title]);
         $body  = $this->generateBody([
             'date'    => $matchPost->post_date_gmt,
-            'players' => $playerNames
+            'players' => $players,
+            'title' => $matchPost->post_title
         ]);
 
         $newsData = [

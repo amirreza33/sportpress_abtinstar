@@ -3,6 +3,9 @@
 Template Name: Matches Combined
 Template Post Type: page
 */
+
+use AsInc\Helper;
+
 $match_id = 1 ;
 $match_id = intval($_GET['match_id'] ?? 0);  // استخراج match_id از URL
 $controller = new \App\controller\matchGamesController();
@@ -154,7 +157,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                         <div class="flex flex-wrap items-center justify-between">
                                             <a href="${game.player_1_url}" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
                                                 <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="${game.player_1_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
+                                                    <img src="${game.player_1_avatar || '<?=  Helper::getAvatar('default_avatar_attachment_id') ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
                                                 </figure>
                                                 <span class="text-lg font-bold">${game.player_1_name}</span>
                                             </a>
@@ -174,7 +177,7 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
                                             </div>
                                             <a href="${game.player_2_url}" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
                                                 <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="${game.player_2_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
+                                                    <img src="${game.player_2_avatar || '<?=  Helper::getAvatar('default_avatar_attachment_id') ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
                                                 </figure>
                                                 <span class="text-lg font-bold">${game.player_2_name}</span>
                                             </a>

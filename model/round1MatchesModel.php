@@ -296,8 +296,9 @@ class round1MatchesModel extends crud
 
         return $matches;
     }
+
     //add
-    public function count_round_participants($match_id,$round_number  = 1)
+    public function count_round_participants($match_id, $round_number = 1)
     {
 
         global $wpdb;
@@ -308,10 +309,11 @@ class round1MatchesModel extends crud
         SELECT COUNT(*)
         FROM {$table}
         WHERE match_id = %d AND round_number = %d
-    ", $match_id,$round_number);
+    ", $match_id, $round_number);
 
-        return (int) $wpdb->get_var($query);
+        return (int)$wpdb->get_var($query);
     }
+
     //end
 
     public function getMaxRoundNumber(array $whereConditions, array $params): int
@@ -319,14 +321,14 @@ class round1MatchesModel extends crud
         // کوئری برای MAX(round_number)
         $sql = "SELECT MAX(round_number) FROM $this->table_name WHERE " . implode(" AND ", $whereConditions);
         $currentRound = $this->wpdb->get_var($this->wpdb->prepare($sql, ...$params));
-        $currentRound = (int) ($currentRound ?? 0);
+        $currentRound = (int)($currentRound ?? 0);
         return $currentRound;
     }
 
     public function countRecordsByConditions(array $conditions, array $params): int
     {
         $sql = "SELECT COUNT(*) FROM {$this->table_name} WHERE " . implode(' AND ', $conditions);
-        return (int) $this->wpdb->get_var(
+        return (int)$this->wpdb->get_var(
             $this->wpdb->prepare($sql, ...$params)
         );
     }
@@ -358,6 +360,24 @@ class round1MatchesModel extends crud
         $actualPositions = $this->wpdb->get_var($this->wpdb->prepare($sql, ...$params));
 
         return $actualPositions;
+    }
+
+    public function get_players_by_schedules($params,$conditions)
+    {
+        global $wpdb;
+
+        $where_clause = implode(' OR ', $conditions);
+
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT player_id, position, match_id
+                FROM $this->table_name
+                WHERE $where_clause",
+                        $params
+                )
+        );
+        return $results;
+
     }
 
     public function findOneBy(array $conditions, array $params): ?array

@@ -3,6 +3,9 @@
 Template Name: Player Single
 Template Post Type: page
 */
+
+use AsInc\Helper;
+
 $controller = new \App\controller\playersListController();
 $data = $controller->index();
 $pagination = $data['pagination'];
@@ -73,7 +76,7 @@ $pagination = $data['pagination'];
                     <a href="<?= $player['url'] ?>" class="group flex flex-col items-center gap-4 transition-transform duration-300 hover:scale-105">
                         <div class="!border-[#CA0000] rounded-[10px] !border-[1px] relative flex h-24 w-48 items-center justify-center rounded-xl border border-red-600 bg-gray-900/50 md:h-32 md:w-52">
                             <img
-                                    src="<?= $player['avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>"
+                                    src="<?= $player['avatar'] ??  Helper::getAvatar('default_avatar_attachment_id') ?>"
                                     alt="<?= esc_attr($player['name']); ?>"
                                     class="absolute bottom-0 h-[110%] w-full object-contain drop-shadow-lg"
                             >

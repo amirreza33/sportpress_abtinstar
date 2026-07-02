@@ -7,14 +7,13 @@ use AsInc\Migration\ScoresMigration;
 use AsInc\Migration\LoserPoolMigration;
 use AsInc\Migration\GameSchedulesMigration;
 use AsInc\Migration\SMSMigration;
-use AsService\CustomTaxonomy;
 use AsService\mo_Role;
-use AsService\Shortcode;
 
 
 class Init {
 
 	public static function boot(): void {
+
 
         $option = 'mo_match_title_1_and_title_2';
         if (get_option($option) === false)
@@ -74,7 +73,7 @@ class Init {
             ])
             ->with_default_terms([
                 'mo_news_category' => [
-                    'جنرال',
+                    'عمومی',
                     'بازیکن',
                     'تورنومنت',
                     'قوانین و مقررات'
@@ -86,9 +85,19 @@ class Init {
                     'label' => 'نمایش در صفحه اصلی؟',
                     'type'  => 'checkbox',
                     'show_in_quick_edit' => true, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'side'
                 ],
-
+                'link_aparat' => [
+                    'label' => 'کد iframe آپارات',
+                    'type'  => 'textarea',
+                    'show_in_quick_edit' => false, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'normal'
+                ]
             ])
+            ->register();
+
+
+        ( new \AsService\PostType )->setup( 'mo_video', 'ویدئو', 'ویدئو',false )
             ->register();
 
 
@@ -138,7 +147,6 @@ class Init {
         add_action('init', array(__CLASS__, 'register_templates'));
 
 		\AsInc\Router::boot();
-
 
 
     }

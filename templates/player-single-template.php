@@ -5,6 +5,8 @@ Template Post Type: page
 */
 
 // فرض: کنترلر را include کنی یا autoload
+use AsInc\Helper;
+
 $controller = new \App\controller\playerSingleController();
 $data = $controller->index(); // آرایه داده‌ها
 
@@ -206,7 +208,7 @@ $player_games = $data['player_games'];
                                         <div class="flex flex-wrap items-center justify-between">
                                             <a href="#" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
                                                 <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="${game.player_1_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
+                                                    <img src="${game.player_1_avatar || '<?=  Helper::getAvatar('default_avatar_attachment_id') ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
                                                 </figure>
                                                 <span class="text-lg font-bold">${game.player_1_name}</span>
                                             </a>
@@ -226,7 +228,7 @@ $player_games = $data['player_games'];
                                             </div>
                                             <a href="#" class="py-2 w-1/3 flex flex-col items-center hover:!bg-gray-200 rounded-xl">
                                                 <figure class="w-20 lg:w-32 h-20 lg:h-32 overflow-hidden rounded-full border border-gray-200">
-                                                    <img src="${game.player_2_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
+                                                    <img src="${game.player_2_avatar || '<?=  Helper::getAvatar('default_avatar_attachment_id') ?>'}" class="w-full h-full object-cover" alt="" loading="lazy">
                                                 </figure>
                                                 <span class="text-lg font-bold">${game.player_2_name}</span>
                                             </a>

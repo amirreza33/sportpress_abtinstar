@@ -1,4 +1,7 @@
 <?php
+
+use AsInc\Helper;
+
 $game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
 $controller = new \App\controller\gameController();
 $data       = $controller->print($game_id);
@@ -158,7 +161,7 @@ if(count($data) != 0)
                                         absolute
 
                                        ">
-                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_1_avatar'] ??   Helper::getAvatar('default_avatar_attachment_id') ?>"  alt="">
                 </div>
             </div>
             <div class="relative">
@@ -187,7 +190,7 @@ if(count($data) != 0)
                                         absolute
 
                                        ">
-                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_2_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_2_avatar'] ??   Helper::getAvatar('default_avatar_attachment_id') ?>"  alt="">
                 </div>
             </div>
         </div>

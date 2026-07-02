@@ -2,6 +2,7 @@
 
 namespace App\inc\news;
 
+use App\inc\MatchPlayers;
 use App\model\mo_match;
 use App\model\mo_news;
 use App\traits\NewsTrait;
@@ -16,24 +17,36 @@ class TournamentChampion
 
     protected function generateTitle(array $data): string
     {
-        return sprintf('%s قهرمان شد!!', $data['tournament_champion_name']);
+        // عنوان جذاب و کوتاه
+        return sprintf('تاج‌گذاری %s در تورنمنت %s', $data['tournament_champion_name'], $data['match_title']);
     }
 
     protected function generateBody(array $data): string
     {
-
         $date = jdate('Y F d H:i:s', strtotime($data['date']));
+        $playerCount = count($data['players']); // تعداد بازیکنان رو دقیق می‌گیریم
+        $playersList = implode(' و ', $data['players']);
 
-        return sprintf(
-            '%s در مسابقه %s که %s بازیکن‌ها بازی می‌کردند قهرمان شد. این مسابقه در تاریخ %s برگزار شد',
-            $data['tournament_champion_name'],
+        // متن بلند و توصیفی
+        $body = sprintf(
+            "تورنمنت بزرگ %s در تاریخ %s با حضور %d بازیکن حرفه‌ای و پرشور به پایان رسید. 
+            در این رقابت‌های نفس‌گیر که با مهارت‌های بالا و استراتژی‌های پیچیده همراه بود، 
+            بازیکنان %s به میدان رفتند تا بهترین خود را ارائه دهند. 
+            پس از روزها رقابت فشرده و نمایش درخشانی از توانایی‌های فنی، 
+            %s توانست با غلبه بر حریفان قدرتمند خود، جام قهرمانی را به گردن آویزد. 
+            این پیروزی نه تنها نتیجه‌ی تلاش‌های شبانه‌روزی، بلکه نشان‌دهنده‌ی تسلط کامل بر تکنیک‌های اسنوکر است. 
+            هواداران و تحلیلگران، این قهرمانی را یکی از درخشان‌ترین دوران‌های ورزشی این رشته می‌دانند. 
+            جشن پیروزی و اهدای جوایز با حضور مسئولین و هواداران با شکوه برگزار شد.",
             $data['match_title'],
-            implode(' و ', $data['players']),
-            $date
+            $date,
+            $playerCount,
+            $playersList,
+            $data['tournament_champion_name']
         );
 
-
+        return $body;
     }
+
 
     public function registerNews(array $data): string
     {
@@ -50,13 +63,12 @@ class TournamentChampion
         }
 
         $players     = $this->getRegisteredPlayers($matchId, false, true);
-        $playerNames = implode(', ', $players);
 
+        $data['match_title'] = $matchPost->post_title;
         $title = $this->generateTitle($data);
 
         $data['date'] = $matchPost->post_date_gmt;
         $data['players'] = $players;
-        $data['match_title'] = $matchPost->post_title;
 
         $body  = $this->generateBody($data);
 
@@ -70,6 +82,7 @@ class TournamentChampion
             'term'         => self::CATEGORY,
             'meta'         => [
                 'related_match_id' => $matchPost->ID,
+                'related_user_id' => $data['tournament_champion_id'],
             ],
         ];
 

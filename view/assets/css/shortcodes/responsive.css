@@ -1,0 +1,39 @@
+h3
+{
+    font-size: 20px !important;
+}
+h3
+{
+    font-size: 24px !important;
+}
+a
+{
+    font-size: 17px !important;
+}
+
+p,span
+{
+    font-size: 17px !important;
+}
+
+@media (max-width: 768px) {
+    h3
+    {
+        font-size: 17px !important;
+    }
+    .name-player
+    {
+        font-size: 15px;
+    }
+    a
+    {
+        font-size: 14px !important;
+    }
+
+    p,span
+    {
+        font-size: 14px !important;
+    }
+
+}
+

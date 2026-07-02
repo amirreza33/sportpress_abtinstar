@@ -29,10 +29,10 @@ add_action('wp_ajax_nopriv_get_news_ajax', 'get_news_ajax');
 function get_news_ajax()
 {
     $category = $_POST['category'] ?? 'all';
-    $page_num = $_POST['page_num'] ?? 10;
+    $page_num = $_POST['page_num'] ?? 1;
 
     $controller = new \App\controller\newsController();
-    $result = $controller->get_news($category,$page_num);
+    $result = $controller->get_news_paginated($category,$page_num);
 
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }
@@ -42,11 +42,8 @@ add_action('wp_ajax_nopriv_get_players_ajax', 'get_players_ajax');
 
 function get_players_ajax()
 {
-
-
     $controller = new \App\controller\playersListController();
     $result = $controller->index();
-
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }
 
@@ -57,9 +54,21 @@ add_action('wp_ajax_nopriv_get_player_single_ajax', 'get_player_single_ajax');
 function get_player_single_ajax()
 {
 
-
     $controller = new \App\controller\playerSingleController();
     $result = $controller->indexForJS();
+
+    wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
+}
+
+add_action('wp_ajax_get_games_for_slider_ajax', 'get_games_for_slider_ajax');
+add_action('wp_ajax_nopriv_get_games_for_slider_ajax', 'get_games_for_slider_ajax');
+
+function get_games_for_slider_ajax()
+{
+    $page_num = isset($_POST['page_num']) ? intval($_POST['page_num']) : 1;
+
+    $controller = new \App\controller\matchGamesController();
+    $result = $controller->getUpcomingGames(get_option('future_days', 3),$page_num);
 
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }

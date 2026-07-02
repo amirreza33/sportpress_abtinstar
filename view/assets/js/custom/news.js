@@ -1,5 +1,5 @@
 
-function loadNews(categorySlug = 'all') {
+function loadNews(categorySlug = 'all',page_num = 1) {
     const newsContainer = $('#news-container');
     const ajaxUrl = news_config.ajax_url;
 
@@ -10,7 +10,8 @@ function loadNews(categorySlug = 'all') {
         type: 'POST',
         data: {
             action: 'get_news_ajax',
-            category: categorySlug
+            category: categorySlug,
+            page_num : page_num
         },
         success: function(response) {
             newsContainer.css('opacity', '1');
@@ -20,32 +21,16 @@ function loadNews(categorySlug = 'all') {
                 return;
             }
 
-            const news = response.data;
+            const newsItems = response.data.news;
+            const pagination = response.data.pagination;
             newsContainer.empty();
 
-            news.forEach(function(item) {
-                const cardHtml = `
-                    <article class="flex flex-row items-stretch justify-start bg-top bg-no-repeat bg-cover overflow-hidden !rounded-2xl transition-shadow duration-[1200ms] !mb-20">
-                        <div  class="w-full">
-                            <div class="flex flex-col gap-0">
-                                <div class="w-full aspect-video overflow-hidden">
-                                    <img class="w-full h-full object-cover" src="${item.thumbnail_url}" alt="${item.post_title}">
-                                </div>
-                                <div class="!bg-[var(--surface-section)] !p-5 flex flex-col justify-between">
-                                    <h3 class="!text-white !text-[20px] !mb-[3vw]">${item.post_title}</h3>
-                                    <p class="text-sm flex items-center">
-                                        <span class="m-0 mr-2 px-2 text-[var(--primary-red)] text-[14px] font-normal">${item.categoryName}</span>
-                                        <span class="inline-block w-[2px] h-3 bg-[#fff] opacity-50"></span>
-                                        <span class="!font-bold p-0 text-[#fff] font-bold text-[14px] font-light opacity-50 px-2">${item.time_ago}</span>
-                                    </p>
-                                    <a href="" class="cursor-pointer !text-white w-auto px-4 flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[var(--primary-red)] !mt-5">مشاهده بیشتر</a>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                `;
-                newsContainer.append(cardHtml);
-            });
+            newsContainer.html(
+                newsItems.map(item => generateCartHtml(item, news_config.news_single_url)).join('')
+            );
+
+            // . رندر کردن صفحه‌بندی (با استفاده از تابع در فایل مجزا)
+            renderPagination(pagination, 'pagination')
         },
         error: function(err) {
             console.error('Error loading news:', err);
@@ -54,8 +39,95 @@ function loadNews(categorySlug = 'all') {
     });
 }
 
+/**
+ * تابع کمکی برای جایگزینی تابع PHP category_and_time_news
+ * این تابع دقیقاً همان ساختار HTML و استایل‌های شما را تولید می‌کند
+ */
+const renderCategoryAndTime = (category, time, categoryColor = 'var(--primary-red)', color = 'var(--primary-white)', opacity = 50) => {
+    const opacityDecimal = opacity / 100;
 
+    return `
+        <div class="text-sm flex flex-col md:flex-row md:items-center !mb-3 w-full">
+            <!-- بخش دسته‌بندی -->
+            <span class="block md:inline-block line-clamp-2 leading-tight mb-1 md:mb-0 md:mr-2 px-2 font-normal"
+                  style="color: ${categoryColor}; max-width: 80%;">
+                ${category || ''}
+            </span>
+
+            <!-- جداکننده -->
+            <span class="hidden md:inline-block w-[2px] h-3 mx-1"
+                  style="background-color: ${color}; opacity: ${opacityDecimal};">
+            </span>
+
+            <!-- بخش زمان -->
+            <span class="whitespace-nowrap font-light"
+                  style="color: ${color}; opacity: ${opacityDecimal};">
+                ${time || ''}
+            </span>
+        </div>
+    `;
+};
+
+/**
+ * تولید کارت خبر نهایی
+ */
+const generateCartHtml = (item, newsSingleUrl) => {
+    // ۱. تولید بخش دسته‌بندی و زمان با استفاده از تابع کمکی بالا
+    const categoryTimeHtml = renderCategoryAndTime(
+        item.categoryName,
+        item.time_ago,
+        'var(--primary-red)',
+        'var(--primary-white)',
+        50
+    );
+    console.log(item.thumbnail_url);
+    // ۲. ساخت کل کارت
+    return `
+        <article class="w-full !bg-[var(--surface-section)] relative !h-[450px] flex flex-col shadow-md overflow-hidden !rounded-2xl transition-shadow duration-[1200ms] !mb-2 md:!mb-20">
+
+            <!-- بخش تصویر -->
+            <div class="w-full aspect-video overflow-hidden">
+                ${item.thumbnail_url
+        ? `<img class="w-full h-full object-cover" src="${item.thumbnail_url}" alt="${item.post_title}">`
+        : `<div class="w-full h-full bg-gray-700 flex items-center justify-center">
+                        <span class="text-gray-400 text-sm">بدون تصویر</span>
+                       </div>`
+    }
+            </div>
+
+            <!-- بخش محتوا -->
+            <div class="!bg-[var(--surface-section)] !p-5 flex flex-col flex-grow">
+
+                <!-- عنوان خبر -->
+                <h3 class="!text-[var(--primary-white)] line-clamp-2 min-h-[3em] mb-auto">
+                    ${item.post_title}
+                </h3>
+
+                <!-- بخش پایین (دسته بندی + دکمه) -->
+                <div class="mt-4 w-full">
+                    
+                    <!-- استفاده از HTML تولید شده از تابع کمکی -->
+                    ${categoryTimeHtml}
+
+                    <!-- دکمه مشاهده بیشتر -->
+                    <a href="${newsSingleUrl}${item.post_name}"
+                       class="cursor-pointer !text-[var(--primary-white)] !w-full px-4 flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[var(--primary-red)] !mt-2">
+                        مشاهده بیشتر
+                    </a>
+                </div>
+            </div>
+        </article>
+    `;
+};
+let slug;
 $(document).on('click', '.category-item', function() {
-    const slug = $(this).data('slug');
+    slug = $(this).data('slug');
+    $('.category-item').removeClass('bg-[var(--primary-red)]');
+    // ۲. اضافه کردن کلاس فعال به آیتم کلیک شده
+    $(this).addClass('bg-[var(--primary-red)]');
     loadNews(slug);
+});
+$(document).on('click', '.page-btn', function() {
+    const pageNum = $(this).data('page');
+    loadNews(slug,pageNum);
 });

@@ -1,4 +1,7 @@
 <?php
+
+use AsInc\Helper;
+
 $game_id = intval($_GET['game_id'] ?? 0);  // استخراج game_id از URL
 $controller = new \App\controller\gameController();
 $result      = $controller->index($game_id);
@@ -73,7 +76,7 @@ $finalScores['player2_wins'] = $result['final_scores']['player2_wins'];
                                         relative
 
                                        ">
-                            <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $data['player1']['avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                            <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $data['player1']['avatar'] ??   Helper::getAvatar('default_avatar_attachment_id') ?>"  alt="">
                         </div>
                         <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $data["player1"]["name"] ?> </span>
                     </div>
@@ -102,7 +105,7 @@ $finalScores['player2_wins'] = $result['final_scores']['player2_wins'];
                                 relative
 
                             ">
-                        <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $data['player2']['avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
+                        <img class="absolute !bottom-[0px]  !w-full h-[109px]  md:h-[129px] object-contain" src="<?= $data['player2']['avatar'] ??  Helper::getAvatar('default_avatar_attachment_id') ?>" alt="">
                     </div>
                     <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $data['player2']['name'] ?> </span>
                 </a>

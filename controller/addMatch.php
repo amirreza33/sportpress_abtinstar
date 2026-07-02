@@ -2,7 +2,9 @@
 
 namespace App\controller;
 
+use App\handler\NewsHandler;
 use App\model\mo_automatic_match_time;
+use App\model\mo_news;
 use App\model\round1MatchesModel;
 use App\model\user;
 use App\model\mo_match;
@@ -41,7 +43,7 @@ class addMatch extends dashboard
         $terms = $this->get_terms();
         $this->render_view("add_match", [
             "display_user_name" => $this->user->get_current_user_display_name(),
-            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
+            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() :  Helper::getAvatar('default_avatar_attachment_id'),
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "referees" => $referees,
             "formData" => $this->formData, // ارسال داده‌های فرم به ویو
@@ -106,8 +108,6 @@ class addMatch extends dashboard
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return;
         }
-
-
         // دریافت داده‌ها و پاکسازی اولیه
         $inputs = [
             'competition_name' => isset($this->inputs['competition_name']) ? sanitize_text_field($this->inputs['competition_name']) : '',
@@ -121,7 +121,7 @@ class addMatch extends dashboard
             'framesPerGame' => isset($this->inputs['framesPerGame']) ? intval($this->inputs['framesPerGame']) : 2,
             'competition_category' => isset($this->inputs['competition_category']) ? intval($this->inputs['competition_category']) : 2,
             'gender' => isset($this->inputs['gender']) ? intval($this->inputs['gender']) : 0,
-
+            'competitionRules' => isset($_POST['competitionRules']) ? $_POST['competitionRules'] : '',
         ];
 
         $this->formData = $inputs ;
@@ -271,13 +271,29 @@ class addMatch extends dashboard
         update_post_meta($post_id, 'framesPerGame', $inputs['framesPerGame']);
         update_post_meta($post_id, 'title1','');
         update_post_meta($post_id, 'title2','');
+//        update_post_meta($post_id, 'competitionRules',nl2br($inputs['competitionRules'] ?? ''));
         //update_post_meta($post_id, 'double_final_mode', $inputs['double_final_mode']);
 
 // اختصاص دادن ترم‌ها به پست
 
         wp_set_post_terms($post_id, $inputs['gender'], 'gender');
         wp_set_post_terms($post_id, $inputs['competition_category'], 'competition_type');
-        
+
+
+        $action = mo_news::ACTIONS[mo_news::ACT_COMPETITION_RULES];
+        $data = [
+            'head_referee_id' => $inputs['head_referee'],
+            'rules'     => nl2br($inputs['competitionRules']),
+            'match_id' => $post_id,
+            'match_name' => $inputs['competition_name'],
+            'gender'     => $inputs['gender'],
+            'competition_type' => $inputs['competition_type'],
+            'frames' => $inputs['framesPerGame'],
+            'format' => $inputs['knockout_table_type'],
+        ];
+        $handler     = new NewsHandler();
+        $handler->handle($action,$data);
+
         $this->notice->set_notice('add_match_success', 'مسابقه با موفقیت ثبت شد.', 'success');
     }
 

@@ -73,7 +73,7 @@ class dashboard extends controller
     protected function render_view($view,  $data=[],$layout=1) {
         $route  = $view ;
         $data["menu"] = $this->get_menu_data() ;
-        $data["user_avatar"] =   $this->user->get_avatar_url()?  $this->user->get_avatar_url() : AS_URl_assets."/avatar.jpg" ;
+        $data["user_avatar"] =   $this->user->get_avatar_url()?  $this->user->get_avatar_url() :  Helper::getAvatar('default_avatar_attachment_id') ;
         $data["display_user_name"] =   $this->user->get_current_user_display_name() ;
         if($layout==1){
             include_once AS_DIR_VIEW."layout.php" ;

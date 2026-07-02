@@ -174,6 +174,8 @@ class mo_automatic_match_time extends crud
 //        );
 //    }
 
+
+
     public function hasTimeOverlap($match_id, $new_start, $new_end, $filters = [])
     {
         $table_name = $this->table_name;
@@ -418,6 +420,26 @@ class mo_automatic_match_time extends crud
         }
         return $item;
     }
+
+    public function get_upcoming_games($target_date)
+    {
+        global $wpdb;
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT *
+            FROM 
+                $this->table_name
+            WHERE 
+                start_date > %d
+            ORDER BY 
+                start_date ASC",
+                $target_date
+            )
+        );
+
+        return $results;
+    }
+
 
     //end
     /**

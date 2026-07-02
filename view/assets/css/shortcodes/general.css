@@ -9,6 +9,11 @@
     --primary-white: #fff;
     --primary-pink : #ff80d0;
     --surface-section-hover : #555;
+    --dispatch-red:    var(--primary-red, #d7263d);
+    --dispatch-ink:    var(--primary-white, #f5f3ee);
+    --dispatch-surface:var(--surface--base, #121214);
+    --dispatch-line:   color-mix(in srgb, var(--dispatch-ink) 14%, transparent);
+    --dispatch-muted:  color-mix(in srgb, var(--dispatch-ink) 60%, transparent);
 }
 
 body
@@ -46,3 +51,5 @@ body .post-entry h3 {
     box-shadow: none;
     background: var(--surface--base) !important;;
 }
+
+

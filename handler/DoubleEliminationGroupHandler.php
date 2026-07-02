@@ -8,6 +8,7 @@ use App\inc\SMS;
 use App\model\mo_game;
 use App\model\mo_match;
 use AsInc\EliminationHandlerHelper;
+use AsInc\Helper;
 
 class DoubleEliminationGroupHandler extends dashboard implements RfeDisplayFramesHandlerInterface
 {
@@ -127,6 +128,7 @@ class DoubleEliminationGroupHandler extends dashboard implements RfeDisplayFrame
                                 }
 
                             if($table_type == "winner"){
+
                                     $this->notice->set_notice('final_winner_round', 'این بازی اخرین بازی در راند برنده ها بود', 'success');
                                     $total_players = $this->helper->get_total_players_count($match_id) ;
                                     $total_players_array = $this->helper->get_total_players($match_id) ;
@@ -210,7 +212,7 @@ class DoubleEliminationGroupHandler extends dashboard implements RfeDisplayFrame
             'frames'         => $this->helper->prepareFramesForView($this->game_id, $this->match_id, $this->frames),
             'display_notice' => $this->notice->show_notices_bootrtrap($this->notice),
             'user_name' => $this->user->get_current_user_display_name(),
-            'user_avatar' => $this->user->get_avatar_url() ?: AS_URl_assets . "/avatar.jpg",
+            'user_avatar' => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             'game_id' => $this->game_id,
             'game_title' => get_the_title($this->game_id),
         ];

@@ -2,11 +2,12 @@
 namespace App\handler;
 
 use App\controller\dashboard;
-use App\Handler\EliminationTableHandlerInterface;
 use App\inc\SMS;
 use App\model\mo_game;
 use App\model\mo_match;
+use App\model\mo_news;
 use AsInc\EliminationHandlerHelper;
+use AsInc\Helper;
 
 class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterface
 {
@@ -104,6 +105,8 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
                                 $this->type, // matchType
                                 $table_type  // ADDED: table_type='winner'
                             );
+
+
                         }
 
                         if ($is_final_round) {
@@ -135,7 +138,8 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
                                 '_or_position' => $saved["next_pos"]
                             ];
                             $this->sms->prepareNextGameSMS($filter,$winner_id,$match_id);
-                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round,$table_type);
+                             $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round,$table_type);
+                            $this->getEliminationDataHelper($match_id,$table_type,$currentRoundNumber);
                         }
 
                     }
@@ -158,7 +162,7 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
             'frames'         => $this->helper->prepareFramesForView($this->game_id, $this->match_id, $this->frames),
             'display_notice' => $this->notice->show_notices_bootrtrap($this->notice),
             'user_name'      => $this->user->get_current_user_display_name(),
-            'user_avatar'    => $this->user->get_avatar_url() ?: AS_URl_assets . "/avatar.jpg",
+            'user_avatar'    => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             'game_id'        => $this->game_id,
             'game_title'     => get_the_title($this->game_id),
         ];
@@ -195,7 +199,40 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
 
 
     }
+    public function getEliminationDataHelper($matchId,$bracketType,$currentRoundNumber)
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'round1_matches';
+        ++$currentRoundNumber;
+        $firstRoundCount = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = 1 AND table_type = %s",
+            $matchId,
+            $bracketType
+        ));
 
+        if ($currentRoundNumber)
+        {
+            $count = $firstRoundCount / ((2) ** ($currentRoundNumber-1));
 
+            $roundCount = $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = $currentRoundNumber AND table_type = %s",
+                $matchId,
+                $bracketType
+            ));
+
+            if ($count == $roundCount)
+            {
+                $data                       = [];
+                $data['firstRoundCount']    = $firstRoundCount;
+                $data['match_id']           = $matchId;
+                $data['roundNumber']        = $currentRoundNumber;
+                $data['table_type']         = $bracketType;
+                $handler                    = new NewsHandler();
+                $action                     = mo_news::ACTIONS[mo_news::ACT_NEXT_ROUND];
+                $handler->handle($action, $data);
+            }
+
+        }
+    }
 
 }

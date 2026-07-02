@@ -1,4 +1,7 @@
 <?php
+
+use AsInc\Helper;
+
 $match_id = 1 ;
 $match_id = intval($_GET['match_id'] ?? 0);  // استخراج match_id از URL
 
@@ -161,7 +164,7 @@ $player_game_details_page_url         = get_permalink($page_id);
                             relative
 
                            ">
-                            <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_1_avatar || '<?= AS_URl_assets . '/avatar.jpg' ?>'}"  alt="">
+                            <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_1_avatar || '<?=  Helper::getAvatar('default_avatar_attachment_id') ?>'}"  alt="">
                        </div>
                        <span class="!text-white text-center text-sm md:text-lg font-bold">${game.player_1_name} </span>
                    </div>
@@ -186,7 +189,7 @@ $player_game_details_page_url         = get_permalink($page_id);
                         relative
 
                     ">
-                       <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_2_avatar || '<?php //= AS_URl_assets . '/avatar.jpg' ?>//'}" alt="">
+                       <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_2_avatar || '<?php //= Helper::getAvatar('default_avatar_attachment_id') ?>//'}" alt="">
                     </div>
                     <span class="!text-white text-center text-sm md:text-lg font-bold">${game.player_2_name} </span>
                </a>
@@ -285,7 +288,7 @@ $player_game_details_page_url         = get_permalink($page_id);
                                         relative
 
                                        ">
-                                        <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                                        <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_1_avatar'] ??   Helper::getAvatar('default_avatar_attachment_id') ?>"  alt="">
                                     </div>
                                     <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $game["player_1_name"] ?> </span>
                                 </div>
@@ -310,7 +313,7 @@ $player_game_details_page_url         = get_permalink($page_id);
                                 relative
 
                             ">
-                                    <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>" alt="">
+                                    <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="<?= $game['player_2_avatar'] ??  Helper::getAvatar('default_avatar_attachment_id') ?>" alt="">
                                 </div>
                                 <span class="!text-white text-center text-sm md:text-lg font-bold"><?= $game['player_2_name'] ?> </span>
                             </a>

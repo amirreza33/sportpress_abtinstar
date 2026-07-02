@@ -138,7 +138,7 @@ class rfe_judge_game_board extends dashboard
 
         $data = [
             "display_user_name" => $this->user->get_current_user_display_name(),
-            "user_avatar" => $this->user->get_avatar_url() ?: AS_URl_assets . "/avatar.jpg",
+            "user_avatar" => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "game" => $game_data,
             "frame_status" => get_post_meta($this->inputs["frame_id"],"mo_frame_status",true),

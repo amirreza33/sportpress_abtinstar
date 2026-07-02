@@ -190,6 +190,14 @@ class Helper {
         return $time;
     }
 
+    public static function convert_english_numbers_to_persian($time)
+    {
+        $persianNumbers = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+        $englishNumbers = ['0','1','2','3','4','5','6','7','8','9'];
+        $time = str_replace($englishNumbers, $persianNumbers, $time);
+        return $time;
+    }
+
      public static function sort_terms($terms,$taxonomies)
     {
         $output = [] ;
@@ -210,43 +218,73 @@ class Helper {
         return $output;
     }
 
-    public static function calculateBreakTotals($player_games,$registration_ids)
+    public static function calculateBreakTotals($player_games,$registration_ids,$player_id)
     {
         $total_breaks50 = 0;
         $total_breaks100 = 0;
         $total_breaks147 = 0;
+        $win             = 0;
+        $total           = 0;
+        $winRate         = 0 . '%';
 
 
         foreach ($player_games as $game)
         {
-            $player1 = $game['scores']['player1']['player_id'] ?? 0;
-            $player2 = $game['scores']['player2']['player_id'] ?? 0;
-            $is_1 = in_array($player1,$registration_ids);
-            $is_2 = in_array($player2,$registration_ids);
-            if ($is_1)
+            if($game['status'] == 'mo_end')
             {
-                foreach($game['scores']['player1']['frames'] ?? 0 as $frame)
+                $final_winner_id = $game['final_winner_id'];
+                $total++;
+                if ($final_winner_id == $player_id) $win++;
+
+
+                $player1 = $game['scores']['player1']['player_id'] ?? 0;
+                $player2 = $game['scores']['player2']['player_id'] ?? 0;
+
+                $is_1 = in_array($player1,$registration_ids);
+                $is_2 = in_array($player2,$registration_ids);
+
+                if ($is_1)
                 {
-                    if ($frame['points'] >= 50) $total_breaks50++;
-                    if ($frame['points'] >= 100) $total_breaks100++;
-                    if ($frame['points'] >= 147) $total_breaks147++;
-                }
-            }elseif ($is_2)
-            {
-                foreach($game['scores']['player2']['frames'] ?? 0 as $frame)
+
+                    foreach($game['scores']['player1']['frames'] ?? 0 as $frame)
+                    {
+                        if ($frame['points'] >= 50) $total_breaks50++;
+                        if ($frame['points'] >= 100) $total_breaks100++;
+                        if ($frame['points'] >= 147) $total_breaks147++;
+                    }
+                }elseif ($is_2)
                 {
-                    if ($frame['points'] >= 50) $total_breaks50++;
-                    if ($frame['points'] >= 100) $total_breaks100++;
-                    if ($frame['points'] >= 147) $total_breaks147++;
+                    foreach($game['scores']['player2']['frames'] ?? 0 as $frame)
+                    {
+                        if ($frame['points'] >= 50) $total_breaks50++;
+                        if ($frame['points'] >= 100) $total_breaks100++;
+                        if ($frame['points'] >= 147) $total_breaks147++;
+                    }
                 }
             }
         }
+
+        if ($total) $winRate = ceil(($win / $total) * 100) .'%';
 
         return [
             'total_breaks50' => $total_breaks50,
             'total_breaks100' => $total_breaks100,
             'total_breaks147' => $total_breaks147,
+            'winRate'         => $winRate,
         ];
+    }
+
+    public static function getAvatar($key)
+    {
+        $avatar_url = '';
+        $avatar_id  = get_option($key);
+        if ($avatar_id) $avatar_url = wp_get_attachment_image_src($avatar_id, 'thumbnail')[0];
+        return $avatar_url;
+    }
+
+    public static function e($value, $fallback = '') {
+        $value = $value ?? $fallback;
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
     }
 
 }

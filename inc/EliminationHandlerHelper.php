@@ -11,7 +11,6 @@ use App\inc\EliminationCalculator;
 use App\inc\RoundMatchInputPreparer;
 use App\model\mo_frame;
 use App\model\mo_game;
-use App\model\mo_match;
 use App\model\mo_news;
 use App\model\round1MatchesModel;
 use App\model\user;
@@ -396,7 +395,6 @@ class EliminationHandlerHelper extends dashboard
                 "جایگاه {$positionNextRound} در راند {$nextRoundNumber} قبلاً پر شده است.",
                 'error'
             );
-            var_dump('2');
             return false;
         }
 
@@ -450,7 +448,7 @@ class EliminationHandlerHelper extends dashboard
         update_post_meta($match_id, 'tournament_champion_name', $champion_name);
         update_post_meta($match_id, 'mo_match_status', 'end_match');
         $handler = new NewsHandler();
-        $action = mo_news::ACTIONS['Tournament_Champion'];
+        $action = mo_news::ACTIONS[mo_news::ACT_TOURNAMENT_CHAMPION];
         $dataNews = [
             'match_id'                 => $match_id,
             'tournament_champion_name' => $champion_name,

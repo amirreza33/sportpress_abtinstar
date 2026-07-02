@@ -77,6 +77,7 @@
     .post-entry {
         padding: 15px 0;
     }
+
 }
 
 /*scroll*/
@@ -109,3 +110,9 @@
     border-radius: 8px;
 }
 
+@media (max-width: 768px) {
+
+    .comparison-table td:first-child, .comparison-table td:last-child {
+        font-size: 18px;
+    }
+}

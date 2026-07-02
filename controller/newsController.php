@@ -4,6 +4,9 @@ namespace App\controller;
 
 use App\inc\JalaliDatepicker;
 use App\inc\OptionsManager;
+use App\model\mo_news;
+use App\model\user;
+use AsInc\Helper;
 
 class newsController
 {
@@ -26,6 +29,14 @@ class newsController
         $post = $this->attach_category($post);
         $post = $this->attach_time_ago($post);
         $post = $this->attach_thumbnail($post);
+        $post = $this->attach_video($post);
+        return $post;
+    }
+
+    public function attach_video(\WP_Post $post)
+    {
+        $video = get_post_meta($post->ID,'_link_aparat',true);
+        $post->link_aparat = $video;
         return $post;
     }
 
@@ -50,6 +61,66 @@ class newsController
         return ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms : [];
     }
 
+    public function get_news_paginated(?string $category_slug = 'all', int $page_num = 1): array
+    {
+        $per_page = 12;
+        // ۱. دریافت صفحه فعلی از URL
+        $current_page = max(1, intval($page_num ?? 1));
+
+        // ۲. محاسبه آفست
+        $offset = ($current_page - 1) * $per_page;
+
+        $args = [
+            'post_type'      => 'mo_news',
+            'post_status'    => 'publish',
+            'posts_per_page' => $per_page,
+            'offset'         => $offset,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ];
+
+        if ($category_slug !== 'all') {
+            $args['tax_query'] = [
+                [
+                    'taxonomy' => 'mo_news_category',
+                    'field'    => 'slug',
+                    'terms'    => $category_slug,
+                ],
+            ];
+        }
+
+        // ۳. اصلاح اصلی: استفاده از WP_Query به جای get_posts
+        $query = new \WP_Query($args);
+
+        // دریافت لینک صفحه اصلی برای متد attach_link
+        $page_id = get_option('as_news_detail_page_id');
+        $player_game_details_page_url = get_permalink($page_id);
+
+        // ۴. محاسبه تعداد کل صفحات (حالا چون $query تعریف شده، این خط درست کار می‌کند)
+        $total_posts = $query->found_posts;
+        $total_pages = ceil($total_posts / $per_page);
+
+        // ۵. آماده‌سازی دیتای پست‌ها
+        $news_items = array_map(function($post) use ($category_slug, $player_game_details_page_url) {
+            $post = $this->attach_category($post, $category_slug);
+            $post = $this->attach_time_ago($post);
+            $post = $this->attach_thumbnail($post);
+            $post = $this->attach_link($post, $player_game_details_page_url);
+            return $post;
+        }, $query->posts); // از $query->posts استفاده می‌کنیم
+
+        $pagination = [
+            'current_page' => $current_page,
+            'total_pages'  => $total_pages,
+            'total_posts'  => $total_posts
+        ];
+        return [
+            'news'         => $news_items,
+            'pagination'   => $pagination
+        ];
+    }
+
+
     /**
      * دریافت اخبار با دسته‌بندی
      *
@@ -57,7 +128,7 @@ class newsController
      * @param int $limit تعداد پست‌ها (پیش‌فرض: همه)
      * @return array
      */
-    public function get_news(?string $category_slug = 'all', int $limit = -1): array
+    public function get_news(?string $category_slug = 'all', int $limit = -1,$show_on_home = false): array
     {
 
         $args = [
@@ -79,25 +150,79 @@ class newsController
             ];
         }
 
+        if ($show_on_home)
+        {
+            $args['meta_query'] = [
+                [
+                    'key'     => '_show_on_home', // کلید متای شما
+                    'value'   => $show_on_home,           // یا 'true' بسته به اینکه چطور ذخیره کردید
+                    'compare' => '='
+                ]
+            ];
+        }
         $posts = get_posts($args);
+        $page_id = get_option('as_news_detail_page_id');
+        $player_game_details_page_url         = get_permalink($page_id);
 
-        return array_map(function($post) use ($category_slug) {
+        return array_map(function($post) use ($category_slug,$player_game_details_page_url) {
             $post = $this->attach_category($post, $category_slug);
             $post = $this->attach_time_ago($post);
             $post = $this->attach_thumbnail($post);
+            $post = $this->attach_link($post,$player_game_details_page_url);
             return $post;
         }, $posts);
+    }
+
+    public function attach_link(\WP_Post $post, string $page_url)
+    {
+        $url = add_query_arg('news', $post->post_name, $page_url);
+        $post->url = $url;
+        return $post;
     }
 
     public function attach_thumbnail(\WP_Post $post)
     {
         // استخراج تصویر شاخص
 
-        $thumbnail_url = get_the_post_thumbnail_url($post->ID, 'full'); // یا 'full' یا 'large'
+        $thumbnail_url = get_the_post_thumbnail_url($post->ID); // یا 'full' یا 'large'
 
         // اگر پستی تصویر نداشت، یک تصویر پیش‌فرض (Placeholder) نمایش بده
         if (!$thumbnail_url) {
-//            $thumbnail_url = 'https://your-site.com/path-to-default-image.jpg';
+            if($post->categoryName == mo_news::CATEGORIES[mo_news::CAT_PLAYER]) {
+                $post_meta = get_post_meta($post->ID, 'related_user_id', true);
+                if ($post_meta != '')
+                {
+                    $thumbnail_url = (new user())->get_avatar_url($post_meta);
+                    if (!$thumbnail_url)
+                    {
+                        $thumbnail_url = Helper::getAvatar('player_default_avatar_attachment_id');
+                    }
+                }
+            }
+            if($post->categoryName == mo_news::CATEGORIES[mo_news::CAT_TOURNAMENT])
+            {
+                $post_meta = get_post_meta($post->ID, 'related_match_id', true);
+                if ($post_meta != '')
+                {
+                    $thumbnail_url = get_the_post_thumbnail_url($post_meta);
+                    if (!$thumbnail_url)
+                    {
+                        $thumbnail_url = Helper::getAvatar('default_tournament_avatar_attachment_id');
+                    }
+                }
+            }
+            if($post->categoryName == mo_news::CATEGORIES[mo_news::CAT_RULES])
+            {
+                $post_meta = get_post_meta($post->ID, 'related_match_id', true);
+                if ($post_meta != '')
+                {
+                    $thumbnail_url = get_the_post_thumbnail_url($post_meta);
+                    if (!$thumbnail_url)
+                    {
+                        $thumbnail_url = Helper::getAvatar('default_rules_avatar_attachment_id');
+                    }
+                }
+            }
         }
         $post->thumbnail_url = $thumbnail_url;
         return $post;

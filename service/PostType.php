@@ -224,20 +224,57 @@ class PostType {
     public function add_custom_meta_boxes(): void {
         foreach ($this->meta_fields as $field_id => $config) {
             add_meta_box(
-                $field_id,              // ID باکس
-                $config['label'],      // عنوان باکس
-                [$this, 'render_meta_box'], // تابع نمایش
-                $this->post_type_name, // برای کدام پست تایپ
-                'side',                // مکان (side یا normal)
+                $field_id,
+                $config['label'],
+                [$this, 'render_single_meta_field'], // تغییر نام متد برای وضوح
+                $this->post_type_name,
+                $config['context'] ?? 'side',
                 'default'
             );
+        }
 
-            if ($config['show_in_quick_edit'])
-            {
-                add_action('render_quick_edit', [$this, 'render_quick_edit_fields']);
-            }
+        // بخش Quick Edit را جدا نگه می‌داریم
+        if ($this->has_quick_edit_fields()) {
+            add_action('render_quick_edit', [$this, 'render_quick_edit_fields']);
         }
     }
+
+    public function render_single_meta_field($post, $meta_box): void {
+
+        // دریافت ID باکس (که همان field_id ماست)
+        $field_id = $meta_box['id'];
+
+        // بررسی اینکه آیا این فیلد واقعاً در لیست متا فیلدها هست یا خیر
+        if (!isset($this->meta_fields[$field_id])) {
+            return;
+        }
+
+        $config = $this->meta_fields[$field_id];
+
+        // امنیت: نانس را فقط یک بار در کل صفحه (یا در اولین باکس) چاپ می‌کنیم
+        // اما برای سادگی، اینجا چک می‌کنیم اگر نانس چاپ نشده، چاپ شود
+        static $nonce_printed = false;
+        if (!$nonce_printed) {
+            wp_nonce_field('save_meta_box_data', 'meta_box_nonce');
+            $nonce_printed = true;
+        }
+
+        $value = get_post_meta($post->ID, '_' . $field_id, true);
+
+        echo '<div style="margin-bottom: 10px;">';
+
+        if ($config['type'] === 'checkbox') {
+            echo '<input type="checkbox" name="' . esc_attr($field_id) . '" value="1" ' . checked($value, '1', false) . ' />';
+            echo '<label style="display:inline; margin-right:5px;">' . esc_html($config['label']) . '</label>';
+        } elseif ($config['type'] === 'text') {
+            echo '<input type="text" name="' . esc_attr($field_id) . '" value="' . esc_attr($value) . '" class="widefat" />';
+        } elseif ($config['type'] === 'textarea') {
+            echo '<textarea name="' . esc_attr($field_id) . '" class="widefat" rows="5">' . esc_textarea($value) . '</textarea>';
+        }
+
+        echo '</div>';
+    }
+
 
     /**
      * رندر فیلد ورودی داخل باکس Quick Edit برای هر ستونی که show_in_quick_edit دارد
@@ -258,6 +295,9 @@ class PostType {
                 echo '<input type="checkbox" name="' . $field_id . '" value="1" ' . checked($value, '1', false) . ' />';
             } elseif ($config['type'] === 'text') {
                 echo '<input type="text" name="' . $field_id . '" value="' . esc_attr($value) . '" class="widefat" />';
+            }elseif($config['type'] === 'textarea')
+            {
+                echo '<textarea name="' . $field_id . '" class="widefat" rows="5">' . esc_textarea($value) . '</textarea>';
             }
             echo '</div>';
         }
@@ -289,7 +329,11 @@ class PostType {
 
             if ($config['type'] === 'checkbox') {
                 $val = isset($_POST[$field_id]) ? '1' : '0';
-            } else {
+            }
+            else if ($config['type'] === 'textarea') {
+                $val = wp_unslash($_POST[$field_id]);
+            }
+            else {
                 $val = isset($_POST[$field_id]) ? sanitize_text_field(wp_unslash($_POST[$field_id])) : '';
             }
             update_post_meta($post_id, '_' . $field_id, $val);
@@ -380,6 +424,10 @@ class PostType {
         $quick_edit_fields = [];
         foreach ( $this->meta_fields as $field_id => $config ) {
             if ( ! empty( $config['show_in_quick_edit'] ) ) {
+                $quick_edit_fields[ $field_id ] = $config['type'];
+            }
+
+            if ( ! empty( $config['link_aparat'] ) ) {
                 $quick_edit_fields[ $field_id ] = $config['type'];
             }
         }

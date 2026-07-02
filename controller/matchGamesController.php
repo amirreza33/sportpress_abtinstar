@@ -3,11 +3,11 @@
 namespace App\controller;
 
 use App\inc\JalaliDatepicker;
+use App\inc\MatchSummary;
 use App\model\mo_automatic_match_time;
 use App\model\mo_match;
 use App\model\notice;
 use AsInc\Helper;
-use http\Client\Curl\User;
 
 /**
  * MatchGamesController: کنترلر برای گرفتن آرایه بازی‌های یک مسابقه
@@ -583,6 +583,15 @@ class matchGamesController
 
         return $player_stats;
     }
+
+
+    public function getUpcomingGames($upcoming_days,$page_num)
+    {
+        $class = new MatchSummary($page_num);
+        $games = $class->getSummary($upcoming_days);
+        return $games;
+    }
+
 
 
 }

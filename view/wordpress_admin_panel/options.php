@@ -1,5 +1,7 @@
-
+<?php $component = new \App\inc\Component(); ?>
+<link href="<?php echo AS_DIR_VIEW_URL ?>assets/css/select2.min.css" rel="stylesheet" />
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
+<link href="<?php echo AS_DIR_VIEW_URL ?>assets/css/custom/option.css" rel="stylesheet">
 <form action="" method="post">
     <p>
        تنظیمات افزونه اسپرت پرس
@@ -432,3 +434,384 @@
         </p>
     </form>
 </div>
+
+<div class="wrap">
+    <h1>تنظیمات انتخاب برگه صفحه ی مسابقات </h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای صفحه اصلی سایت، لطفاً  <code>[home_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <input type="hidden" value="as_matches_page_id" name="as_page">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_matches_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="page_id-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
+<div class="ranking-manager">
+    <h2 class="ranking-title">🏆 مدیریت رنکینگ‌ها</h2>
+    <h4 class="ranking-title">انتخاب بازیکنان بر اساس رنکینگ (نمایش در صفحه اصلی سایت)</h4>
+
+
+    <?= $component->render_notification_options($data['rankingData']['errors'] ?? [],$data['rankingData']['success'] ?? false)  ?>
+
+    <form method="post">
+        <div id="rankings-container">
+            <?php for ($i = 1; $i <= $data['rankingData']['max_rank']; $i++): ?>
+                <div class="ranking-row" data-rank="<?= $i ?>">
+                    <div class="rank-label">رنکینگ <?= $i ?></div>
+                    <div class="players-container">
+                        <?php
+                        $rank_players = isset($data['rankingData']['saved_rankings'][$i]) ? $data['rankingData']['saved_rankings'][$i] : array(0);
+
+                        foreach ($rank_players as $index => $player_id):
+                            $is_last = ($index === count($rank_players) - 1);
+                            ?>
+                            <div class="player-select-wrapper">
+                                <select class="player-select" name="ranking[<?= $i ?>][]">
+                                    <option value="">انتخاب بازیکن...</option>
+                                    <?php foreach ($data['rankingData']['players'] as $player): ?>
+                                        <option value="<?= esc_attr($player->ID) ?>" <?= selected($player->ID, $player_id, false) ?>>
+                                            <?= esc_html($player->display_name) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+<!--                                <div class="btn-group">-->
+<!--                                    <button type="button" class="player-action-btn remove-player-btn" title="حذف بازیکن">−</button>-->
+<!--                                    --><?php //if ($is_last): ?>
+<!--                                        <button type="button" class="player-action-btn add-player-btn" title="افزودن بازیکن جدید">+</button>-->
+<!--                                    --><?php //endif; ?>
+<!--                                </div>-->
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endfor; ?>
+        </div>
+
+        <button type="button" class="add-ranking-btn">➕ افزودن رنکینگ جدید</button>
+        <button type="submit" name="save-ranking-btn" class="save-ranking-btn">💾 ذخیره رنکینگ‌ها</button>
+    </form>
+</div>
+
+<div class="cmp-admin-container">
+    <h2>⚖️ مقایسه بازیکنان</h2>
+    <p class="description">دو بازیکن را انتخاب کنید تا در صفحه اصلی سایت مقایسه شوند.</p>
+
+    <?= $component->render_notification_options($data['comparePlayers']['errors'] ?? '',$data['comparePlayers']['success'] ?? false)  ?>
+
+
+    <form method="post" action="">
+        <?php wp_nonce_field('cmp_save_action', 'cmp_save_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="cmp_player1">بازیکن اول</label>
+                </th>
+                <td>
+                    <select name="cmp_home_player1" id="cmp_player1" class="regular-text cmp_players">
+                        <option value="">-- انتخاب بازیکن --</option>
+                        <?php foreach ($data['rankingData']['players'] as $player): ?>
+                            <option value="<?= esc_attr($player->ID) ?>"
+                                <?= selected($data['comparePlayers']['player1'], $player->ID, false) ?>>
+                                <?= esc_html($player->display_name) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">
+                    <label for="cmp_player2">بازیکن دوم</label>
+                </th>
+                <td>
+                    <select name="cmp_home_player2" id="cmp_player2" class="regular-text cmp_players">
+                        <option value="">-- انتخاب بازیکن --</option>
+                        <?php foreach ($data['rankingData']['players'] as $player): ?>
+                            <option value="<?= esc_attr($player->ID) ?>"
+                                <?= selected($data['comparePlayers']['player2'], $player->ID, false) ?>>
+                                <?= esc_html($player->display_name) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="cmp_save_btn" class="save-ranking-btn" value="💾 ذخیره مقایسه">
+        </p>
+    </form>
+</div>
+
+<div class="cmp-admin-container">
+    <h2>🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای کاربران </h2>
+    <p class="description">تصویری که برای کاربران بدون آواتار نمایش داده می‌شود را اینجا آپلود کنید.</p>
+    <?= $component->render_notification_options($data['avatarDefault']['errors'] ?? [],$data['avatarDefault']['success'] ?? false)  ?>
+
+    <form method="post" action="" enctype="multipart/form-data">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="cmp_default_avatar">تصویر پیش‌فرض (آواتار)</label>
+                </th>
+                <td>
+                    <input type="file" name="default_avatar_file" id="cmp_default_avatar_file" class="regular-text" accept="image/*">
+                    <p class="description" style="margin-top: 5px;">فرمت‌های مجاز: JPG, PNG, WEBP</p>
+
+                    <?php
+                    // نمایش تصویر فعلی اگر وجود دارد
+                    $current_avatar_url = $data['avatarDefault']['default_avatar_file'];
+                    if ($current_avatar_url):
+                        ?>
+                        <div style="margin-top: 10px;">
+                            <img src="<?= esc_url($current_avatar_url) ?>" alt="پیش‌نمایش" style="max-width: 100px; border-radius: 8px; border: 1px solid #ddd;">
+                            <br>
+                        </div>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="default_avatar_btn" class="save-ranking-btn" value="💾 ذخیره تنظیمات">
+        </p>
+    </form>
+</div>
+
+
+<div class="cmp-admin-container">
+    <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای خبر های مربوط به دسته بندی تورنومنت  </h2>
+    <p class="description">تصویر پیش‌فرض اخبار تورنمنت را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
+    <?= $component->render_notification_options($data['defaultTournamentAvatar']['errors'] ?? [],$data['defaultTournamentAvatar']['success'] ?? false)  ?>
+
+    <form method="post" action="" enctype="multipart/form-data">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="default_tournament_avatar ">تصویر پیش‌فرض (تورنومنت)</label>
+                </th>
+                <td>
+                    <input type="file" name="default_tournament_avatar" id="default_tournament_avatar" class="regular-text" accept="image/*">
+                    <p class="description" style="margin-top: 5px;">فرمت‌های مجاز: JPG, PNG, WEBP</p>
+
+                    <?php
+                    // نمایش تصویر فعلی اگر وجود دارد
+                    $current_avatar_url = $data['defaultTournamentAvatar']['default_tournament_avatar'];
+
+                    if ($current_avatar_url):
+                        ?>
+                        <div style="margin-top: 10px;">
+                            <img src="<?= esc_url($current_avatar_url) ?>" alt="پیش‌نمایش" style="max-width: 100px; border-radius: 8px; border: 1px solid #ddd;">
+                            <br>
+                        </div>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="default_tournament_avatar_btn" class="save-ranking-btn" value="💾 ذخیره تنظیمات">
+        </p>
+    </form>
+</div>
+
+<div class="cmp-admin-container">
+    <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای خبرهای مربوط به دسته بندی قوانین و مقررات  </h2>
+    <p class="description">تصویر پیش‌فرض اخبار تورنمنت را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
+    <?= $component->render_notification_options($data['defaultRulesAvatar']['errors'] ?? [],$data['defaultRulesAvatar']['success'] ?? false)  ?>
+
+    <form method="post" action="" enctype="multipart/form-data">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="default_rules_avatar ">تصویر پیش‌فرض (قوانین و مقررات)</label>
+                </th>
+                <td>
+                    <input type="file" name="default_rules_avatar" id="default_rules_avatar" class="regular-text" accept="image/*">
+                    <p class="description" style="margin-top: 5px;">فرمت‌های مجاز: JPG, PNG, WEBP</p>
+
+                    <?php
+                    // نمایش تصویر فعلی اگر وجود دارد
+                    $current_avatar_url = $data['defaultRulesAvatar']['default_rules_avatar'] ?? '';
+
+                    if ($current_avatar_url):
+                        ?>
+                        <div style="margin-top: 10px;">
+                            <img src="<?= esc_url($current_avatar_url) ?>" alt="پیش‌نمایش" style="max-width: 100px; border-radius: 8px; border: 1px solid #ddd;">
+                            <br>
+                        </div>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="default_rules_avatar_btn" class="save-ranking-btn" value="💾 ذخیره تنظیمات">
+        </p>
+    </form>
+</div>
+
+<div class="cmp-admin-container">
+    <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای خبر ثبت راند جدید  </h2>
+    <p class="description">تصویر پیش‌فرض خبر ثبت راند جدید را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
+    <?= $component->render_notification_options($data['defaultNewRoundAvatar']['errors'] ?? [],$data['defaultRulesAvatar']['success'] ?? false)  ?>
+
+    <form method="post" action="" enctype="multipart/form-data">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="default_new_round_avatar ">تصویر پیش‌فرض (راند جدید)</label>
+                </th>
+                <td>
+                    <input type="file" name="default_new_round_avatar" id="default_new_round_avatar" class="regular-text" accept="image/*">
+                    <p class="description" style="margin-top: 5px;">فرمت‌های مجاز: JPG, PNG, WEBP</p>
+
+                    <?php
+                    // نمایش تصویر فعلی اگر وجود دارد
+                    $current_avatar_url = $data['defaultNewRoundAvatar']['default_new_round_avatar'] ?? '';
+
+                    if ($current_avatar_url):
+                        ?>
+                        <div style="margin-top: 10px;">
+                            <img src="<?= esc_url($current_avatar_url) ?>" alt="پیش‌نمایش" style="max-width: 100px; border-radius: 8px; border: 1px solid #ddd;">
+                            <br>
+                        </div>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="default_new_round_avatar_btn" class="save-ranking-btn" value="💾 ذخیره تنظیمات">
+        </p>
+    </form>
+</div>
+
+<div class="cmp-admin-container">
+    <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای اخبار مربوط به دسته بندی بازیکن  </h2>
+    <p class="description">تصویر پیش‌فرض خبر مربوط به دسته بندی بازیکن را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
+    <?= $component->render_notification_options($data['playerDefaultAvatar']['errors'] ?? [],$data['playerDefaultAvatar']['success'] ?? false)  ?>
+
+    <form method="post" action="" enctype="multipart/form-data">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="player_default_avatar ">تصویر پیش‌فرض (راند جدید)</label>
+                </th>
+                <td>
+                    <input type="file" name="player_default_avatar" id="player_default_avatar" class="regular-text" accept="image/*">
+                    <p class="description" style="margin-top: 5px;">فرمت‌های مجاز: JPG, PNG, WEBP</p>
+
+                    <?php
+                    // نمایش تصویر فعلی اگر وجود دارد
+                    $current_avatar_url = $data['playerDefaultAvatar']['player_default_avatar'] ?? '';
+
+                    if ($current_avatar_url):
+                        ?>
+                        <div style="margin-top: 10px;">
+                            <img src="<?= esc_url($current_avatar_url) ?>" alt="پیش‌نمایش" style="max-width: 100px; border-radius: 8px; border: 1px solid #ddd;">
+                            <br>
+                        </div>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="player_default_avatar_btn" class="save-ranking-btn" value="💾 ذخیره تنظیمات">
+        </p>
+    </form>
+</div>
+
+<div class="cmp-admin-container">
+    <h2>📅 تنظیمات نمایش بازی‌های آینده</h2>
+    <p class="description">تعداد روزی که بازی‌های آینده رو نمایش می‌دهید (مثلاً ۳ یعنی بازی‌های ۳ روز آینده).</p>
+
+    <?= $component->render_notification_options( [], $data['futureDays']['success'] ?? false) ?>
+
+    <form method="post" action="" enctype="multipart/form-data">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="cmp_future_days">تعداد روزهای آینده</label>
+                </th>
+                <td>
+                    <input type="number"
+                           name="future_days"
+                           id="cmp_future_days"
+                           class="regular-text"
+                           min="1"
+                           max="365"
+                           value="<?= esc_attr($data['futureDays']['future_days'] ?? '') ?>">
+
+                    <p class="description" style="margin-top: 5px;">
+                        بازی‌هایی که در این تعداد روز آینده برگزار می‌شن، در صفحه اصلی نمایش داده می‌شوند.
+                    </p>
+
+                    <?php if (!empty($data['futureDays']['future_days'])): ?>
+                        <p style="margin-top: 5px; font-size: 0.9em; color: #555;">
+                            تنظیم فعلی: <strong><?= esc_html($data['futureDays']['future_days']) ?></strong> روز آینده
+                        </p>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="future_days_btn" class="save-ranking-btn" value="💾 ذخیره تنظیمات">
+        </p>
+    </form>
+</div>
+
+
+
+<script>
+    // این شیء آدرس‌های مورد نیاز PHP را در اختیار جاوااسکریپت قرار می‌دهد-->
+    let configOption = {
+        rankCounter : '<?= $data['rankingData']['max_rank'] ?>',
+        player_options : `<?= $data['rankingData']['player_options'] ?>`
+    }
+</script>
+
+<script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/select2.min.js"></script>
+<script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/custom/option.js"></script>
+
+
+
+
+
+

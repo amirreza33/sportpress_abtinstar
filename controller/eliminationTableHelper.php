@@ -468,7 +468,7 @@ class eliminationTableHelper
      * @param array $row
      * @return string
      */
-    protected function getDisplayName(array $row): string
+    public function getDisplayName(array $row): string
     {
         if (!empty($row['team_id']) && $row['team_id'] != null) {
             $teamPost = get_post($row['team_id']);

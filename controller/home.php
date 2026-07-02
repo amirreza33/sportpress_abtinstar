@@ -2,8 +2,6 @@
 
 namespace App\controller;
 
-
-use App\model\mo_ticket;
 use App\model\user;
 use AsInc\Helper;
 use App\model\rankingModel ;
@@ -103,7 +101,7 @@ class home extends dashboard
 
         $this->render_view("home", array(
             "display_user_name" => $this->user->get_current_user_display_name(),
-            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
+            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() :  Helper::getAvatar('default_avatar_attachment_id'),
 
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "snooker_ranking" => $this->model_ranking->display_ranking_bootstrap(5,0,"sportSnooker"),

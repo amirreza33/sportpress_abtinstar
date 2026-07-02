@@ -313,7 +313,6 @@ class SMS
 
            }
        }
-
     }
 
     public function successfulRegistration($match_id,$player)

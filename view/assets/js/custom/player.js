@@ -46,12 +46,9 @@ function showPlayers(players) {
                     </div>
 
                     
-                    <div class="!mb-3 text-sm !font-bold  lg:leading10 font-primary text-clear !text-[var(--primary-white)] !text-right">${player.name}</div>
+                    <div class="!mb-5 text-sm !font-bold  lg:leading10 font-primary text-clear !text-[var(--primary-white)] !text-right !mt-3">${player.name}</div>
 
-                    <img class="!w-[17px] !h-[17px]" src="https://www.wst.tv/flags/4x3/gb-eng.svg" alt="">
-                    <div class="flex w-full flag-container justify-right">
-                        <span  class="relative flex flag-icon flag-icon flag-icon-au mt-2 flex"></span>
-                    </div>
+                   
                 </div>
         `;
     }).join(''); // تبدیل آرایه به یک رشته واحد
@@ -126,10 +123,7 @@ function appendPlayers(players) {
                     
                     <div class="!my-3 text-sm !font-bold  lg:leading10 font-primary text-clear !text-[var(--primary-white)] !text-right">${player.name}</div>
 
-                    <img class="!w-[17px] !h-[17px]" src="https://www.wst.tv/flags/4x3/gb-eng.svg" alt="">
-                    <div class="flex w-full flag-container justify-right">
-                        <span  class="relative flex flag-icon flag-icon flag-icon-au mt-2 flex"></span>
-                    </div>
+                   
                 </div>
         
         `;
@@ -182,16 +176,13 @@ function changePlayerInHome(data,activePlayerCard,newId)
     targetElement.attr('data-id', newId);
     targetElement.html(`
             <div class="text-left player-container flex flex-col gap-2">
-                <div class="image-container h-[86px] flex items-end justify-center relative rounded-2xl duration-300 border  lg:border-none bg-transparent lg:bg-[var(--surface-section)] w-[128px] h-[86px] lg:w-[292px] lg:h-[200px] rounded-lg w-[128px] image-container-left scale-x-[-1]  hover:bg-[var(--primary-red)] ">
-            <img decoding="async" src="${player_info.avatar}" alt="${player_info.name}" class="object-contain object-bottom image w-[160px] h-[160px] lg:h-[250px] lg:w-[250px] image-left">
-        </div>
-
-        <div class="!my-3 text-xl !font-bold lg:text-3xl lg:leading10 font-primary text-clear !text-[var(--primary-white)] !text-[26px] !text-right">${player_info.name}</div>
-
+                <div class="  image-container flex items-end justify-center relative rounded-2xl duration-300 border  border-none !bg-[var(--surface-box)] w-[120px] h-[84px] md:w-[292px] md:h-[200px]  rounded-lg image-container-left scale-x-[-1]  hover:!bg-[var(--primary-red)] ">
+                        <img decoding="async" src="${player_info.avatar}" alt="${player_info.name}" class="object-contain object-bottom image w-[160px] h-[160px] md:h-[250px] md:w-[250px] image-left">
+                    </div>
+    
+            <div class="!my-3 !font-bold lg:text-3xl lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-right">${player_info.name}</div>
       
-        <div class="flex w-full flag-container justify-right">
-            <span  class="relative flex flag-icon flag-icon flag-icon-au mt-2 flex"></span>
-        </div>
+        
                 <div class=" cursor-pointer flex items-center justify-right gap-1 mt-2 text-xs change-player-container change-player">
                     <div class=" lg:text-base !text-[var(--primary-white)] !text-[18px]">تغییر بازیکن</div>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class=" icon">
@@ -200,6 +191,7 @@ function changePlayerInHome(data,activePlayerCard,newId)
                 </div>
             </div>
     `);
+
 
     let dir = targetElement.data('dir');
     let child = $('.total-score').find('[data-dir='+dir+']');
@@ -217,6 +209,11 @@ function changePlayerInHome(data,activePlayerCard,newId)
     let breaks147 = $('.breaks147').find('[data-dir='+dir+']');
     if (breaks147.length > 0) {
         breaks147.text(formatNumberWithCommas(data.total_breaks.total_breaks147))
+    }
+
+    let winRate = $('.winRate').find('[data-dir='+dir+']');
+    if (winRate.length > 0) {
+        winRate.text(formatNumberWithCommas(data.total_breaks.winRate))
     }
 
     console.log(data)

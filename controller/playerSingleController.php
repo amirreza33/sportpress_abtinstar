@@ -64,9 +64,9 @@ class playerSingleController
         ];
     }
 
-    public function indexForJS()
+    public function indexForJS($player_id = 0)
     {
-        $player_id = intval($_GET['player_id'] ?? 0);
+        if ($player_id === 0) $player_id = intval($_GET['player_id'] ?? 0);
 
         if (!$player_id) {
             // خطا: player_id نامعتبر
@@ -90,7 +90,7 @@ class playerSingleController
         $player_games = $this->preparePlayerGames($player_games,$player_info['name'],$player_id);
 
         $registration_ids = $this->get_registration_ids($player_id);
-        $total_breaks = Helper::calculateBreakTotals($player_games,$registration_ids);
+        $total_breaks = Helper::calculateBreakTotals($player_games,$registration_ids,$player_id);
 
         // return آرایه داده‌ها
         return [
@@ -154,7 +154,7 @@ class playerSingleController
     private function get_player_info(int $player_id, string $player_type): array
     {
         $info = [
-            'avatar' => AS_URl_assets . '/p1.jpeg', // پیش‌فرض
+            'avatar' => Helper::getAvatar('default_avatar_attachment_id'), // پیش‌فرض
             'name' => 'نامشخص',
             'location' => 'نامشخص',
             'ranking' => 'نامشخص',

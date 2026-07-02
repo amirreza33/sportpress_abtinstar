@@ -5,7 +5,7 @@ namespace App\controller;
 use App\inc\Repository\OptionRepository;
 use App\inc\Validators\SmsPanelValidator;
 use App\model\gatways\sms_gatways\sms_gatway;
-use AsInc\form_validate;
+use AsInc\Helper;
 
 class options extends controller
 {
@@ -44,6 +44,24 @@ class options extends controller
 
         if(isset($_POST["page_id-submit"])) $this->handlePageSubmit();
 
+        if(isset($_POST["save-ranking-btn"])) $this->handleSaveRanking();
+
+        if(isset($_POST["cmp_save_btn"])) $this->handleComparePlayers();
+
+        if(isset($_POST["default_avatar_btn"])) $this->handleDefaultAvatar('default_avatar_file','default_avatar_attachment_id');
+
+        if(isset($_POST["future_days_btn"])) $this->handleFutureDays();
+
+//        if(isset($_POST["default_tournament_avatar_btn"])) $this->handleDefaultTournamentAvatar();
+        if(isset($_POST["default_tournament_avatar_btn"])) $this->handleDefaultAvatar('default_tournament_avatar','default_tournament_avatar_attachment_id');
+
+        if(isset($_POST["default_rules_avatar_btn"])) $this->handleDefaultAvatar('default_rules_avatar','default_rules_avatar_attachment_id');
+
+        if(isset($_POST["default_new_round_avatar_btn"])) $this->handleDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id');
+        if(isset($_POST["player_default_avatar_btn"])) $this->handleDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id');
+
+        $rankingData = $this->getDataRanking();
+
         $userName = $this->repository->get('AS_sms_username');
         $password = $this->repository->get('AS_sms_password');
         $smsPanel = $this->repository->get('AS_sms_active_gatway');
@@ -54,12 +72,306 @@ class options extends controller
         $this->set_inputs();
         $this->get_test_list();
         $this->render_view("wordpress_admin_panel/options",[
-            "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
-            'options'       => $options,
-            'sms-user-name' => $userName,
-            'sms-password'  => $password,
-            'sms-panel'     => $smsPanel
+            "display_notice"  => $this->notice->show_notices_bootrtrap($this->notice),
+            'options'         => $options,
+            'sms-user-name'   => $userName,
+            'sms-password'    => $password,
+            'sms-panel'       => $smsPanel,
+            'rankingData'     => $rankingData,
+            'comparePlayers'  => $this->getComparePlayers(),
+            'avatarDefault'   => $this->getDefaultAvatar('default_avatar_file','default_avatar_attachment_id'),
+            'futureDays'      => $this->getFutureDays(),
+            'defaultTournamentAvatar' => $this->getDefaultAvatar('default_tournament_avatar','default_tournament_avatar_attachment_id'),
+            'defaultRulesAvatar' => $this->getDefaultAvatar('default_rules_avatar','default_rules_avatar_attachment_id'),
+            'defaultNewRoundAvatar' => $this->getDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id'),
+            'playerDefaultAvatar' => $this->getDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id'),
         ],0);
+    }
+
+    private function getDefaultAvatar($key,$attachment_id)
+    {
+        $notice = $this->getNotice($key.'_errors', $key.'_success');
+        $notice[$key] = Helper::getAvatar($attachment_id);
+
+        return $notice;
+    }
+    private function getFutureDays()
+    {
+        $notice = $this->getNotice('future_days_errors', 'future_days_success');
+        $future_days = get_option('future_days', 3);
+        $notice['future_days'] = $future_days;
+
+        return $notice;
+    }
+
+
+    private function handleDefaultAvatar($avatar_name,$option_name)
+    {
+        $errors = $this->uploadFile($avatar_name,$option_name);
+
+        if (empty($errors)) {
+            set_transient($avatar_name.'_success', true, 30);
+        } else {
+            set_transient($avatar_name.'_errors', $errors, 30);
+        }
+    }
+
+    private function handleDefaultTournamentAvatar()
+    {
+        $errors = $this->uploadFile('default_tournament_avatar','default_tournament_avatar_attachment_id');
+
+        if (empty($errors)) {
+            set_transient('default_tournament_avatar_success', true, 30);
+        } else {
+            set_transient('default_tournament_avatar_errors', $errors, 30);
+        }
+    }
+
+    private function handleFutureDays()
+    {
+        $future_days = 3;
+        if (isset($_POST['future_days_btn'])) {
+
+            $future_days = intval($_POST['future_days']);
+        }
+        update_option('future_days', $future_days);
+
+        set_transient('future_days_success', true, 30);
+    }
+
+    private function getNotice($error_key, $success_key)
+    {
+        // 1. بررسی خطاها
+        $errors = get_transient($error_key);
+        $errors_array = array();
+        if ($errors) {
+            $errors_array = $errors;
+            delete_transient($error_key);
+        }
+
+        // 2. بررسی موفقیت
+        $success = get_transient($success_key);
+        $success_result = false;
+        if ($success) {
+            $success_result = true;
+            delete_transient($success_key);
+        }
+
+        // 3. بازگشت نتیجه
+        return [
+            'success' => $success_result,
+            'errors'  => $errors_array
+        ];
+    }
+
+//    private function getDefaultAvatar()
+//    {
+//        $notice = $this->getNotice('default_avatar_errors', 'default_avatar_success');
+//
+//        $notice['avatar_url'] = Helper::getAvatar('default_avatar_attachment_id');
+//
+//        return $notice;
+//
+//
+//    }
+
+    private function uploadFile($avatar_name,$option_name)
+    {
+        $errors = [];
+        if (!current_user_can('upload_files')) {
+            $errors[] = 'شما دسترسی آپلود فایل ندارید.';
+        }
+
+// 1. پردازش آپلود فایل
+        if (current_user_can('upload_files') && isset($_FILES[$avatar_name]) && $_FILES[$avatar_name]['error'] === UPLOAD_ERR_OK) {
+            $file = $_FILES[$avatar_name];
+
+            // بررسی نوع فایل
+            $allowed_types = array('image/jpeg', 'image/png', 'image/webp');
+            if (!in_array($file['type'], $allowed_types)) {
+                $errors[] = 'نوع فایل مجاز نیست. فقط JPG, PNG, WEBP.';
+            } else {
+                // بررسی سایز (مثلا حداکثر 2 مگابایت)
+                if ($file['size'] > 2 * 1024 * 1024) {
+                    $errors[] = 'حجم فایل نباید بیشتر از 2 مگابایت باشد.';
+                } else {
+                    // آپلود به وردپرس
+                    require_once(ABSPATH . 'wp-admin/includes/image.php');
+                    require_once(ABSPATH . 'wp-admin/includes/file.php');
+                    require_once(ABSPATH . 'wp-admin/includes/media.php');
+
+                    $attachment_id = media_handle_upload($avatar_name, 0);
+
+                    if (is_wp_error($attachment_id)) {
+                        $errors[] = 'خطا در آپلود فایل: ' . $attachment_id->get_error_message();
+                    } else {
+                        // دریافت URL تصویر
+                        $attachment_url = wp_get_attachment_url($attachment_id);
+                        $old_avatar_id = get_option($option_name);
+                        if ($old_avatar_id) {
+                            wp_delete_attachment($old_avatar_id, true); // حذف فایل قبلی
+                        }
+
+// بعد از آپلود جدید:
+                        update_option($option_name, $attachment_id);
+                    }
+                }
+            }
+        }
+        return $errors;
+    }
+
+
+    private function handleComparePlayers()
+    {
+        $player1 = isset($_POST['cmp_home_player1']) ? intval($_POST['cmp_home_player1']) : 0;
+        $player2 = isset($_POST['cmp_home_player2']) ? intval($_POST['cmp_home_player2']) : 0;
+
+        // اعتبارسنجی
+        $errors = array();
+
+        if ($player1 <= 0) {
+            $errors[] = 'لطفاً بازیکن اول را انتخاب کنید.';
+        }
+
+        if ($player2 <= 0) {
+            $errors[] = 'لطفاً بازیکن دوم را انتخاب کنید.';
+        }
+
+        if ($player1 == $player2 && $player1 > 0) {
+            $errors[] = 'بازیکن اول و دوم نمی‌توانند یکسان باشند.';
+        }
+
+        if (!empty($errors)) {
+            set_transient('cmp_save_errors', $errors, 30);
+        }else
+        {
+            // ذخیره در تنظیمات وردپرس
+            update_option('cmp_home_player1', $player1);
+            update_option('cmp_home_player2', $player2);
+            set_transient('cmp_save_success', true, 30);
+        }
+    }
+
+    private function getComparePlayers()
+    {
+        // دریافت مقادیر ذخیره شده
+        $saved_player1 = get_option('cmp_home_player1', 0);
+        $saved_player2 = get_option('cmp_home_player2', 0);
+
+        $notice = $this->getNotice('cmp_save_errors','cmp_save_success');
+
+        return [
+            'success'    => $notice['success'],
+            'errors'     => $notice['errors'],
+            'player1'        => $saved_player1,
+            'player2'        => $saved_player2
+        ];
+    }
+
+    private function getDataRanking()
+    {
+        $players = get_users(array(
+            'meta_query' => array(
+                array(
+                    'key'     => 'mo_capabilities',
+                    'value'   => '"mo_player"',
+                    'compare' => 'LIKE'
+                )
+            ),
+            'fields'     => array('ID', 'display_name'),
+            'orderby'    => 'display_name',
+            'order'      => 'ASC'
+        ));
+
+        // گرفتن کاربرایی که رنکینگ دارن
+        $ranked_users = get_users(array(
+            'meta_key' => 'mo_ranking',
+            'fields'   => array('ID', 'display_name')
+        ));
+
+        // ساختن آرایه رنکینگ‌ها
+        $saved_rankings = array();
+        foreach ($ranked_users as $user) {
+            $rank = get_user_meta($user->ID, 'mo_ranking', true);
+            $saved_rankings[$rank][] = $user->ID;
+        }
+
+        $max_rank = !empty($saved_rankings) ? max(array_keys($saved_rankings)) : 1;
+        $data['max_rank'] = $max_rank;
+
+        // ساختن آپشن‌های بازیکن برای استفاده توی JS
+        $player_options = '<option value="0">انتخاب بازیکن...</option>';
+        foreach ($players as $player) {
+            $player_options .= '<option value="' . esc_attr($player->ID) . '">' . esc_html($player->display_name) . '</option>';
+        }
+        $data['player_options'] = $player_options;
+        $data['players'] = $players;
+        $data['saved_rankings'] = $saved_rankings;
+
+        $notice = $this->getNotice('mo_ranking_errors','mo_ranking_success');
+
+        $data['success'] = $notice['success'];
+        $data['errors']  = $notice['errors'];
+
+        return $data;
+    }
+
+    private function handleSaveRanking()
+    {
+        $rankingData = isset($_POST['ranking']) ? $_POST['ranking'] : array();
+
+        if (empty($rankingData)) {
+            return;
+        }
+
+        // پاک کردن رنکینگ قبلی
+        $all_ranked_users = get_users(array(
+            'meta_key' => 'mo_ranking',
+            'fields'   => 'ID'
+        ));
+
+        foreach ($all_ranked_users as $user_id) {
+            delete_user_meta($user_id, 'mo_ranking');
+        }
+
+        // ذخیره رنکینگ جدید
+        $used_players = array();
+        $duplicate_errors = array();
+
+        foreach ($rankingData as $rank => $players) {
+            $rank = absint($rank);
+
+            if (!is_array($players)) {
+                continue;
+            }
+
+            foreach ($players as $playerId) {
+                $playerId = absint($playerId);
+
+                if ($playerId <= 0) {
+                    continue;
+                }
+
+                // بررسی تکراری بودن
+                if (in_array($playerId, $used_players)) {
+                    $player_name = get_userdata($playerId)->display_name;
+                    $duplicate_errors[] = "بازیکن «{$player_name}» در چند رنکینگ انتخاب شده!";
+                    continue;
+                }
+
+                $used_players[] = $playerId;
+                update_user_meta($playerId, 'mo_ranking', $rank);
+            }
+        }
+
+        // ذخیره خطاها در session برای نمایش
+        if (!empty($duplicate_errors)) {
+            set_transient('mo_ranking_errors', $duplicate_errors, 60);
+        }else
+        {
+            set_transient('mo_ranking_success', true, 30);
+        }
     }
 
     private function handleSmsPanelSubmit(): void
