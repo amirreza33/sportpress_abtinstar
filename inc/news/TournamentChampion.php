@@ -23,13 +23,18 @@ class TournamentChampion
 
     protected function generateBody(array $data): string
     {
-        $date = jdate('Y F d H:i:s', strtotime($data['date']));
         $playerCount = count($data['players']); // تعداد بازیکنان رو دقیق می‌گیریم
-        $playersList = implode(' و ', $data['players']);
+        $playersList = '';
+        if (!empty($data['players'])) {
+            $last = array_pop($data['players']);
+            $playersList = empty($data['players'])
+                ? $last
+                : implode(' , ', $data['players']) . ' و ' . $last;
+        }
 
         // متن بلند و توصیفی
         $body = sprintf(
-            "تورنمنت بزرگ %s در تاریخ %s با حضور %d بازیکن حرفه‌ای و پرشور به پایان رسید. 
+            "تورنمنت بزرگ %s با حضور %d بازیکن حرفه‌ای و پرشور به پایان رسید. 
             در این رقابت‌های نفس‌گیر که با مهارت‌های بالا و استراتژی‌های پیچیده همراه بود، 
             بازیکنان %s به میدان رفتند تا بهترین خود را ارائه دهند. 
             پس از روزها رقابت فشرده و نمایش درخشانی از توانایی‌های فنی، 
@@ -38,7 +43,6 @@ class TournamentChampion
             هواداران و تحلیلگران، این قهرمانی را یکی از درخشان‌ترین دوران‌های ورزشی این رشته می‌دانند. 
             جشن پیروزی و اهدای جوایز با حضور مسئولین و هواداران با شکوه برگزار شد.",
             $data['match_title'],
-            $date,
             $playerCount,
             $playersList,
             $data['tournament_champion_name']
@@ -67,7 +71,6 @@ class TournamentChampion
         $data['match_title'] = $matchPost->post_title;
         $title = $this->generateTitle($data);
 
-        $data['date'] = $matchPost->post_date_gmt;
         $data['players'] = $players;
 
         $body  = $this->generateBody($data);

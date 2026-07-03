@@ -13,8 +13,6 @@ use App\model\mo_match;
 use App\model\mo_news;
 use App\model\round1MatchesModel;
 use App\model\user;
-use  App\handler\orgEliminationTable;
-
 class OrgEliminationTableHelper extends dashboard
 {
     protected $wpdb ;

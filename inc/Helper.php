@@ -274,11 +274,11 @@ class Helper {
         ];
     }
 
-    public static function getAvatar($key)
+    public static function getAvatar($key,$size = 'full')
     {
         $avatar_url = '';
         $avatar_id  = get_option($key);
-        if ($avatar_id) $avatar_url = wp_get_attachment_image_src($avatar_id, 'thumbnail')[0];
+        if ($avatar_id) $avatar_url = wp_get_attachment_image_src($avatar_id, $size)[0];
         return $avatar_url;
     }
 

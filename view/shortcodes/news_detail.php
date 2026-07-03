@@ -29,33 +29,114 @@ $iframe = $post->link_aparat ?? '';
 
 <div id="read-progress"></div>
 
-<section class="dispatch-hero">
-    <div class="relative z-2 w-full h-[46vh] md:!h-[68vh]">
+<section class="dispatch-hero relative w-full h-[70vh] md:h-[85vh] overflow-hidden bg-[#0a0a0a]">
+
+    <!-- لایه تصویر پس‌زمینه با افکت پارالاکس -->
+    <div class="absolute inset-0 w-full h-full">
         <img
                 src="<?= e($thumbnail) ?>"
                 alt="<?= e($title) ?>"
-                class="w-full !h-full object-cover"
+                class="w-full h-full object-cover object-center scale-110"
                 loading="eager"
         />
-        <div class="absolute !h-full inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10"></div>
+        <!-- اوورلی تیره و رنگی -->
+        <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-[#0a3d0a]/40"></div>
+        <!-- بافت دات‌ماتریکس (شبیه به سطح میز بیلیارد) -->
+        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #22c55e 1px, transparent 1px); background-size: 30px 30px;"></div>
+    </div>
 
-        <!-- مهرهای دسته‌بندی: یکی برای هر دسته، بدون محدودیت تعداد -->
-        <div class="absolute top-4 md:top-6 right-4 md:right-6 z-3 flex flex-wrap gap-2.5 max-w-[calc(100%-2rem)]">
-            <?php foreach ($categories as $index => $category) { ?>
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 border-[1.5px] border-[var(--primary-white)] text-[var(--primary-white)] font-bold text-[13px] tracking-wide backdrop-blur-sm bg-[color-mix(in_srgb,var(--surface--base)_55%,transparent)] <?= $index % 2 === 0 ? '-rotate-3' : 'rotate-2' ?>">
-                    <span class="w-[7px] h-[7px] rounded-full bg-[var(--primary-red)] shrink-0"></span>
-                    <?= e($category) ?>
-                </span>
-            <?php } ?>
-        </div>
+    <!-- محتوای اصلی -->
+    <div class="relative z-10 w-full h-full flex items-end justify-center md:justify-start px-6 md:px-20">
 
-        <div class="absolute bottom-0 inset-x-0">
-            <div class="!px-5 md:!px-18 !pb-8 md:!pb-12 flex flex-col justify-start">
-                <h1 class="!text-[var(--primary-white)] !text-2xl md:!text-4xl !font-extrabold !leading-snug !mb-3">
-                    <?= e($title) ?>
-                </h1>
-                <?= $component->category_and_time($post->categoryName ?? '', $post->time_ago ?? '', 'var(--primary-red)', 'var(--primary-white)', 100) ?>
+        <!-- کارت شیشه‌ای (Glassmorphism Card) -->
+        <div class="w-full p-3 max-w-2xl backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 md:p-12 shadow-2xl shadow-black/50 hover:border-[var(--primary-green)]/30 transition-all duration-500">
+
+            <!-- عنوان خبر -->
+            <h1 class="text-white text-3xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">
+                <?= e($title) ?>
+            </h1>
+
+            <!-- خط جداکننده نئونی -->
+            <div class="w-20 my-3 h-1 bg-gradient-to-r from-[var(--primary-green)] to-[var(--primary-red)] rounded-full mb-6"></div>
+
+            <!-- اطلاعات خبر -->
+            <div class="flex items-center gap-4 text-gray-400 text-sm mb-8">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+                    <span class="text-[var(--primary-white)]"><?= $post->time_ago ?? 'لحظاتی پیش' ?></span>
+                </div>
+                <span class="w-1 h-1 bg-gray-600 rounded-full"></span>
+                <?php foreach ($categories as $category) : ?>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[var(--primary-red)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"></path></svg>
+                        <span class="text-white font-bold"><?= $category ?? 'بیلیارد' ?></span>
+                    </div>
+                <?php endforeach; ?>
             </div>
+
+        </div>
+    </div>
+
+    <!-- المان تزئینی: توپ بیلیارد (با CSS) -->
+    <div class="absolute top-3 left-10 w-20 h-20 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-white via-gray-200 to-gray-400 shadow-2xl opacity-60 z-100">
+        <div class="absolute inset-2 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center">
+            <span class="text-white font-black text-2xl md:text-4xl"><?= $categories[0] ?? 'بیلیارد' ?></span>
+        </div>
+    </div>
+</section>
+
+<section class="dispatch-hero relative w-full max-w-7xl mx-auto my-6 md:my-8 h-[55vh] md:h-[65vh] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-2xl">
+
+    <!-- لایه تصویر پس‌زمینه -->
+    <div class="absolute inset-0 w-full h-full">
+        <img
+                src="<?= e($thumbnail) ?>"
+                alt="<?= e($title) ?>"
+                class="w-full h-full object-cover object-center scale-110"
+                loading="eager"
+        />
+        <!-- اوورلی تیره و رنگی -->
+        <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-[#0a3d0a]/40"></div>
+        <!-- بافت دات‌ماتریکس -->
+        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #22c55e 1px, transparent 1px); background-size: 30px 30px;"></div>
+    </div>
+
+    <!-- محتوای اصلی -->
+    <div class="relative z-10 w-full h-full flex items-end justify-center md:justify-start px-6 md:px-16">
+
+        <!-- کارت شیشه‌ای -->
+        <div class="p-3 w-full max-w-xl backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 md:p-10 shadow-2xl shadow-black/50 hover:border-[var(--primary-green)]/30 transition-all duration-500">
+            <!-- عنوان خبر -->
+            <h1 class="text-white text-2xl md:text-4xl lg:text-5xl font-black leading-tight mb-4 ">
+                <?= e($title) ?>
+            </h1>
+
+            <!-- خط جداکننده نئونی -->
+            <div class="w-16 h-1 bg-gradient-to-r from-[var(--primary-green)] to-[var(--primary-red)] rounded-full mb-4"></div>
+
+            <!-- اطلاعات خبر -->
+            <div class="flex items-center gap-3 text-gray-400 text-xs md:text-sm mb-6 ">
+                <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+                    <span class="text-[var(--primary-white)]"><?= $post->time_ago ?? 'لحظاتی پیش' ?></span>
+                </div>
+                <span class="w-1 h-1 bg-gray-600 rounded-full"></span>
+                <?php foreach ($categories as $category) : ?>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[var(--primary-red)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"></path></svg>
+                        <span class="text-white font-bold"><?= $category ?? 'بیلیارد' ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- توپ بیلیارد تزئینی -->
+    <div class="absolute z-100 top-6 left-6 w-14 h-14 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-white via-gray-200 to-gray-400 shadow-2xl opacity-60 ">
+        <div class="absolute inset-1.5 md:inset-2 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center">
+            <span class="text-white font-black text-lg md:text-3xl"><?= $categories[0] ?? 'بیلیارد' ?></span>
         </div>
     </div>
 </section>

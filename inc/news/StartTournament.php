@@ -21,11 +21,25 @@ class StartTournament
 
     protected function generateBody(array $data): string
     {
-        $date = jdate('Y F d H:i:s', strtotime($data['date']));
-        $playersList = implode(' و ', $data['players']);
+        $playersList = '';
+        if (!empty($data['players'])) {
+            // کپی آرایه برای اینکه آرایه اصلی تغییر نکنه
+            $playersCopy = $data['players'];
+
+            // آخرین مورد رو جدا می‌کنیم
+            $last = array_pop($playersCopy);
+
+            // اگر فقط یک مورد بود
+            if (empty($playersCopy)) {
+                $playersList = $last;
+            } else {
+                // بقیه رو با کاما جدا می‌کنیم و آخرش «و» + آخرین مورد
+                $playersList = implode(' , ', $playersCopy) . ' و ' . $last;
+            }
+        }
 
         $body = sprintf(
-            "تورنمنت معتبر %s در تاریخ %s با شکوه و هیجان فراوان آغاز به کار کرد. 
+            "تورنمنت معتبر %s  با شکوه و هیجان فراوان آغاز به کار کرد. 
             این رویداد بزرگ که مورد انتظار هواداران و علاقه‌مندان به رشته اسنوکر بود، 
             با حضور بازیکنان حرفه‌ای و بااستعدادی چون %s برگزار شد. 
             در مراسم افتتاحیه، بازیکنان با نمایش مهارت‌های خود، جو مسابقات را پرشورتر کردند. 
@@ -33,7 +47,6 @@ class StartTournament
             انتظار می‌رود در روزهای آینده، رقابت‌های نفس‌گیری در این تورنمنت شاهد باشیم. 
             نتایج اولیه و گزارش‌های کامل از این مسابقات به زودی در بخش اخبار منتشر خواهد شد.",
             $data['title'],
-            $date,
             $playersList
         );
 

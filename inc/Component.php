@@ -58,8 +58,6 @@ class Component
         <div class="container w-[100%] !max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10">
             <div class="flex flex-col-reverse md:flex-row w-[100%] mt-4">
                 <div class="w-[100%] md:w-[40%] flex flex-col justify-between gap-2">
-
-
                     <?php for($i=1; $i < min(4, count($news)) ;$i++){  ?>
                         <a href="<?= $news[$i]->url ?>" class="flex w-full justify-center">
                             <div class="w-[47%] !bg-[var(--surface-box)] flex flex-col !text-black justify-between !text-4 !p-[12px] !h-[200px] overflow-hidden">

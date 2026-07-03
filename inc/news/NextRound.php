@@ -19,28 +19,35 @@ class NextRound
     protected function generateTitle(array $data): string
     {
         // عنوان ساده و خبری
-        return sprintf('گزارش کامل مرحله %s در تورنمنت %s', $data['step'], $data['title']);
+        return sprintf('گزارش  %s در تورنمنت %s', $data['step'], $data['title']);
     }
 
     protected function generateBody(array $data): string
     {
-        $date = jdate('Y F d H:i:s', strtotime($data['date']));
-        $playersList = implode(' و ', $data['players']);
+        // تبدیل آرایه جفت‌ها به رشته خوانا
+        // مثال ورودی: ["علی با مریم", "رضا با سارا"]
+        // خروجی: "علی با مریم و رضا با سارا"
+        $playersList = '';
+        if (!empty($data['players'])) {
+            $last = array_pop($data['players']);
+            $playersList = empty($data['players'])
+                ? $last
+                : implode(' , ', $data['players']) . ' و ' . $last;
+        }
+
 
         // متن بلندتر و با جزئیات بیشتر
         $body = sprintf(
-            "تورنمنت بزرگ %s در تاریخ %s با حضور بازیکنان حرفه‌ای و پرشور برگزار شد. 
-            در این مرحله که با هیجان و رقابت‌های نزدیک همراه بود، 
-            بازیکنان %s به میدان رفتند و تلاش خود را برای پیشرفت به کار بستند. 
-            این مسابقات نه تنها یک رویداد ورزشی، بلکه فرصتی برای نمایش مهارت‌ها و استراتژی‌های پیچیده بود. 
-            با پایان یافتن این مرحله، نتایج نهایی اعلام شد و بازیکنان موفق به کسب امتیازات لازم برای صعود شدند. 
-            هواداران می‌توانند در مراحل بعدی، شاهد درخشش بیشتر این ستاره‌ها باشند. 
-            گزارش تصویری و آماری دقیق از این مسابقات به زودی در دسترس خواهد بود.",
+            "تورنمنت بزرگ %s هم‌اکنون در حال برگزاری است.
+    در این مرحله ، بازیکنان %s به مصاف یکدیگر می‌روند.
+    این مسابقات فرصتی عالی برای نمایش مهارت‌ها و استراتژی‌های پیچیده است.
+    نتایج این مرحله پس از پایان بازی‌ها اعلام خواهد شد.
+    هواداران می‌توانند در مراحل بعدی، شاهد درخشش بیشتر این بازیکنان باشند.
+    گزارش تصویری و آماری دقیق از این مسابقات به زودی در دسترس عموم قرار خواهد گرفت.",
             $data['title'],
-            $date,
-            $playersList,
-            $data['step']
+            $playersList
         );
+
 
         return $body;
     }
@@ -67,7 +74,6 @@ class NextRound
         $data['step']  = $this->isStep16($data);
         $title = $this->generateTitle($data);
 
-        $data['date'] = $matchPost->post_date_gmt;
         $data['players'] = $players;
         $body  = $this->generateBody($data);
 
@@ -89,7 +95,7 @@ class NextRound
         return $saved ? 'خبر با موفقیت ثبت شد' : 'خطا در ثبت خبر';
     }
 
-    private function getRegisteredPlayers($matchId, $currentRoundNumber, $table_type = 'winner')
+    private function getRegisteredPlayers1($matchId, $currentRoundNumber, $table_type = 'winner')
     {
         global $wpdb;
         $table = $wpdb->prefix . 'round1_matches';
@@ -113,6 +119,53 @@ class NextRound
 
     }
 
+    private function getRegisteredPlayers($matchId, $currentRoundNumber, $table_type = 'winner')
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'round1_matches';
+
+        // FIXED: rows با فیلتر table_type
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM $table WHERE match_id = %d AND round_number = %d AND (table_type = %s )",
+            $matchId,
+            $currentRoundNumber,
+            $table_type
+        ), ARRAY_A);
+
+        return $this->getDisplayNameAndPosition($rows);
+    }
+
+    private function getDisplayNameAndPosition($rows)
+    {
+        $helper = new eliminationTableHelper();
+
+        $displayName = [];
+        foreach ($rows as $row)
+        {
+            $displayName[$row['position']] = $helper->getDisplayName($row);
+        }
+
+        return $this->createMatchPairs($displayName);
+    }
+
+    private function createMatchPairs(array $displayName): array
+    {
+        // مرتب‌سازی کلیدها (پوزیشن‌ها) از کوچک به بزرگ
+        ksort($displayName);
+
+        $matches = [];
+
+        for ($i=1;$i<count($displayName);$i += 2)
+        {
+            if (isset($displayName[$i+1])) $matches[] = $displayName[$i] . " مقابل " . $displayName[$i+1];
+
+        }
+        return $matches;
+    }
+
+
+
+
     private function isStep16($data)
     {
         if (!$data['firstRoundCount'] || $data['firstRoundCount'] < 1) {
@@ -130,10 +183,10 @@ class NextRound
         }
 
         $isStep16 = $count;
-        if ($isStep16 == 16) $text = 'یک شانزدهم';
-        if ($isStep16 == 8) $text = 'یک هشتم';
-        if ($isStep16 == 4) $text = 'یک چهارم';
-        if ($isStep16 == 2) $text = 'نیمه نهایی';
+        if ($isStep16 == 16) $text = 'مرحله ی یک شانزدهم';
+        if ($isStep16 == 8) $text = 'مرحله ی یک هشتم';
+        if ($isStep16 == 4) $text = ' مرحله ی یک چهارم';
+        if ($isStep16 == 2) $text = 'مرحله نیمه نهایی';
         if ($isStep16 == 1) $text = 'فینال';
 
         return $text;

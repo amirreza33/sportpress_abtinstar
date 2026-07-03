@@ -128,7 +128,7 @@ class newsController
      * @param int $limit تعداد پست‌ها (پیش‌فرض: همه)
      * @return array
      */
-    public function get_news(?string $category_slug = 'all', int $limit = -1,$show_on_home = false): array
+    public function get_news(?string $category_slug = 'all', int $limit = -1,$show_on_home = false,$size = 'full'): array
     {
 
         $args = [
@@ -180,46 +180,60 @@ class newsController
         return $post;
     }
 
-    public function attach_thumbnail(\WP_Post $post)
+    public function attach_thumbnail(\WP_Post $post,string $size = 'full')
     {
         // استخراج تصویر شاخص
 
-        $thumbnail_url = get_the_post_thumbnail_url($post->ID); // یا 'full' یا 'large'
-
+        $thumbnail_url = get_the_post_thumbnail_url($post->ID,$size); // یا 'full' یا 'large'
         // اگر پستی تصویر نداشت، یک تصویر پیش‌فرض (Placeholder) نمایش بده
         if (!$thumbnail_url) {
-            if($post->categoryName == mo_news::CATEGORIES[mo_news::CAT_PLAYER]) {
-                $post_meta = get_post_meta($post->ID, 'related_user_id', true);
-                if ($post_meta != '')
-                {
-                    $thumbnail_url = (new user())->get_avatar_url($post_meta);
-                    if (!$thumbnail_url)
+            $categories  = array_filter(array_map('trim', explode('،', $post->categoryName ?? '')));
+            foreach ($categories as $category){
+                if($category == mo_news::CATEGORIES[mo_news::CAT_PLAYER]) {
+                    $post_meta = get_post_meta($post->ID, 'related_user_id', true);
+                    if ($post_meta != '')
                     {
-                        $thumbnail_url = Helper::getAvatar('player_default_avatar_attachment_id');
+                        $thumbnail_url = (new user())->get_avatar_url($post_meta,$size);
+                        if (!$thumbnail_url)
+                        {
+                            $thumbnail_url = Helper::getAvatar('player_default_avatar_attachment_id',$size);
+                        }
+                    }
+                    if ($thumbnail_url)
+                    {
+                        break;
                     }
                 }
-            }
-            if($post->categoryName == mo_news::CATEGORIES[mo_news::CAT_TOURNAMENT])
-            {
-                $post_meta = get_post_meta($post->ID, 'related_match_id', true);
-                if ($post_meta != '')
+                if($category == mo_news::CATEGORIES[mo_news::CAT_TOURNAMENT])
                 {
-                    $thumbnail_url = get_the_post_thumbnail_url($post_meta);
-                    if (!$thumbnail_url)
+                    $post_meta = get_post_meta($post->ID, 'related_match_id', true);
+                    if ($post_meta != '')
                     {
-                        $thumbnail_url = Helper::getAvatar('default_tournament_avatar_attachment_id');
+                        $thumbnail_url = get_the_post_thumbnail_url($post_meta,$size);
+                        if (!$thumbnail_url)
+                        {
+                            $thumbnail_url = Helper::getAvatar('default_tournament_avatar_attachment_id',$size);
+                        }
+                    }
+                    if ($thumbnail_url)
+                    {
+                        break;
                     }
                 }
-            }
-            if($post->categoryName == mo_news::CATEGORIES[mo_news::CAT_RULES])
-            {
-                $post_meta = get_post_meta($post->ID, 'related_match_id', true);
-                if ($post_meta != '')
+                if($category == mo_news::CATEGORIES[mo_news::CAT_RULES])
                 {
-                    $thumbnail_url = get_the_post_thumbnail_url($post_meta);
-                    if (!$thumbnail_url)
+                    $post_meta = get_post_meta($post->ID, 'related_match_id', true);
+                    if ($post_meta != '')
                     {
-                        $thumbnail_url = Helper::getAvatar('default_rules_avatar_attachment_id');
+                        $thumbnail_url = get_the_post_thumbnail_url($post_meta,$size);
+                        if (!$thumbnail_url)
+                        {
+                            $thumbnail_url = Helper::getAvatar('default_rules_avatar_attachment_id',$size);
+                        }
+                    }
+                    if ($thumbnail_url)
+                    {
+                        break;
                     }
                 }
             }

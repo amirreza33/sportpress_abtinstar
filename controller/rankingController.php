@@ -10,6 +10,8 @@ class rankingController
     {
         $ranked_users = get_users(array(
             'meta_key' => 'mo_ranking',
+            'orderby'  => 'meta_value',
+            'order'    => 'ASC',
             'fields'   => array('ID', 'display_name')
         ));
 

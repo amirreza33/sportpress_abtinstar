@@ -271,18 +271,25 @@ class options extends controller
 
     private function getDataRanking()
     {
-        $players = get_users(array(
-            'meta_query' => array(
-                array(
-                    'key'     => 'mo_capabilities',
-                    'value'   => '"mo_player"',
-                    'compare' => 'LIKE'
-                )
-            ),
-            'fields'     => array('ID', 'display_name'),
-            'orderby'    => 'display_name',
-            'order'      => 'ASC'
-        ));
+//        $players = get_users(array(
+//            'meta_query' => array(
+//                array(
+//                    'key'     => 'mo_capabilities',
+//                    'value'   => '"mo_player"',
+//                    'compare' => 'LIKE'
+//                )
+//            ),
+//            'fields'     => array('ID', 'display_name'),
+//            'orderby'    => 'display_name',
+//            'order'      => 'ASC'
+//        ));
+        // لیست کاربران با نقش 'player'
+        $players = get_users([
+            'role' => 'mo_player', // فقط نقش player
+            'orderby' => 'display_name',
+            'order' => 'ASC',
+            'number' => -1, // همه
+        ]);
 
         // گرفتن کاربرایی که رنکینگ دارن
         $ranked_users = get_users(array(
