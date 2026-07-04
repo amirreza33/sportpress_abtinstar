@@ -103,13 +103,13 @@ if (!empty($initial_games)): ?>
                             <div class="swiper-slide !w-[320px]">
                                 <div class="flex overflow-x-auto px-6 pb-4 scrollbar-hide !text-[var(--primary-white)] gap-4">
                                     <!-- Match Card -->
-                                    <div class="flex-shrink-0 bg-[var(--surface-box)] rounded-lg py-4 px-3 shadow-xl w-[96%] h-[320px] flex flex-col">
+                                    <div class="flex-shrink-0 bg-[var(--surface-box)] rounded-lg py-4 px-3 shadow-xl w-[96%] h-[340px] flex flex-col">
 
                                         <!-- Header: Match Name & Date -->
                                         <div class="flex justify-between items-center mb-3 flex-shrink-0">
-                                            <span class="text-sm truncate max-w-[120px]"><?= $game['match_name'] ?></span>
+                                            <span class="text-sm truncate max-w-[120px] !text-[15px]"><?= $game['match_name'] ?></span>
 
-                                            <span class="text-sm font-semibold flex-shrink-0"><?= $game['date'] ?></span>
+                                            <span class="text-sm font-semibold flex-shrink-0 !text-[15px]"><?= $game['date'] ?></span>
                                         </div>
 
                                         <!-- Players Section -->
@@ -118,13 +118,13 @@ if (!empty($initial_games)): ?>
                                             <div class="flex flex-col items-center w-[33%]">
                                                 <img src="<?= $game['player_one']['avatar'] ?? '' ?>" alt="<?= $game['player_one']['display_name'] ?? '' ?>" class="w-[100%] h-auto rounded-md border border-[var(--primary-white)] object-cover flex-shrink-0">
                                                 <div dir="rtl" class="text-center mt-2 w-full">
-                                                    <p class="font-semibold  truncate w-full" title="<?= $game['player_one']['display_name'] ?? '' ?>"><?= $game['player_one']['display_name'] ?? '' ?></p>
+                                                    <p class="font-semibold  truncate w-full !text-[15px]" title="<?= $game['player_one']['display_name'] ?? '' ?>"><?= $game['player_one']['display_name'] ?? '' ?></p>
                                                 </div>
                                             </div>
 
                                             <!-- Time Badge -->
                                             <div class="flex-shrink-0 w-[33%] flex justify-center">
-                                        <span class="p-2 rounded-md border border-[var(--primary-white)] text-xs font-bold">
+                                        <span class="p-2 rounded-md border border-[var(--primary-white)] !text-[15px] font-bold">
                                             <?= $game['time'] ?>
                                         </span>
                                             </div>
@@ -133,7 +133,7 @@ if (!empty($initial_games)): ?>
                                             <div class="flex flex-col items-center w-[33%]">
                                                 <img src="<?= $game['player_two']['avatar'] ?? '' ?>" alt="<?= $game['player_two']['display_name'] ?? '' ?>" class="w-[100%] h-auto rounded-md border border-[var(--primary-white)] object-cover flex-shrink-0">
                                                 <div dir="ltr" class="text-center mt-2 w-full">
-                                                    <p class="font-semibold  truncate w-full" title="<?= $game['player_two']['display_name'] ?? '' ?>"><?= $game['player_two']['display_name'] ?? '' ?></p>
+                                                    <p class="font-semibold  truncate w-full !text-[15px]" title="<?= $game['player_two']['display_name'] ?? '' ?>"><?= $game['player_two']['display_name'] ?? '' ?></p>
                                                 </div>
                                             </div>
                                         </div>
@@ -142,11 +142,8 @@ if (!empty($initial_games)): ?>
                                         <?php if (isset($game['iframe']) && $game['iframe']) :
                                             ?>
                                         <a  href="<?= $game['live'] ?>" class="flex relative items-center justify-center button !bg-[var(--primary-red)] p-2 !pr-4 !rounded-md" >
-                                            <div class="flex relative items-center justify-center">
+                                            <div class="flex relative items-center justify-center !text-[15px]">
                                                 نمایش لایو بازی
-                                                <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="mr-2 button__icon w-3 h-3 rotate-180">
-                                                    <path d="M8.9374 0.316031L15.7175 7.26868C15.8202 7.37402 15.8932 7.48814 15.9363 7.61104C15.9788 7.73394 16 7.86562 16 8.00608C16 8.14653 15.9788 8.27821 15.9363 8.40111C15.8932 8.52401 15.8202 8.63814 15.7175 8.74348L8.9374 15.6961C8.74906 15.8893 8.51381 15.9904 8.23165 15.9995C7.94881 16.0079 7.70466 15.9068 7.4992 15.6961C7.29374 15.503 7.18656 15.2618 7.17766 14.9724C7.16944 14.6824 7.26806 14.432 7.47352 14.2213L12.5072 9.05951L1.02729 9.05951C0.736223 9.05951 0.492072 8.95873 0.294832 8.75718C0.0982774 8.55492 -6.56061e-07 8.30455 -6.81507e-07 8.00608C-7.06953e-07 7.70761 0.0982773 7.45759 0.294831 7.25604C0.492071 7.05378 0.736222 6.95265 1.02729 6.95265L12.5072 6.95265L7.47351 1.79083C7.28518 1.59771 7.18656 1.3519 7.17766 1.05343C7.16944 0.75496 7.26806 0.50916 7.47351 0.316031C7.66185 0.105345 7.90155 7.26007e-07 8.19262 6.99914e-07C8.48368 6.7382e-07 8.73194 0.105344 8.9374 0.316031Z" fill="currentColor"></path>
-                                                </svg>
                                             </div>
                                         </a>
                                         <?php endif; ?>
@@ -154,7 +151,7 @@ if (!empty($initial_games)): ?>
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                             </svg>
-                                            <span>اطلاعات بازی</span>
+                                            <span class="!text-[15px]">اطلاعات بازی</span>
                                         </a>
                                     </div>
 

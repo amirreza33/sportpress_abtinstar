@@ -19,7 +19,7 @@ body { font-family:'Vazirmatn',Tahoma,sans-serif; }
     padding: 0 20px 60px;
 }
 
-.ar-wrap { max-width: 1000px; margin:0 auto; }
+.ar-wrap { max-width: 1000px; margin:0 auto; padding-top: 45px }
 
 .ar-demo-switch { display:flex; gap:8px; justify-content:center; }
 .ar-demo-switch button {
@@ -30,13 +30,14 @@ body { font-family:'Vazirmatn',Tahoma,sans-serif; }
 
 .ar-eyebrow {
     text-align:center; font-size:11px; font-weight:800; letter-spacing:3px;
-    color: var(--primary-red); text-transform:uppercase;
+    color: var(--primary-red); text-transform:uppercase;padding-bottom: 20px;
 }
 
 /* dramatic matchup header */
 .ar-matchup {
     display:flex; align-items:center; justify-content:center; gap: 24px;
     flex-wrap:wrap;
+    margin-bottom: 25px;
 }
 .ar-side { flex:1; min-width:140px; text-align:center; }
 .ar-side.left { text-align:left; }
@@ -54,7 +55,7 @@ body { font-family:'Vazirmatn',Tahoma,sans-serif; }
 .ar-event-line b { color: var(--primary-white); }
 
 /* frame with spotlight border */
-.ar-frame-outer { padding: 2px; border-radius: 8px; background: linear-gradient(135deg, var(--primary-red), transparent 40%, transparent 60%, var(--primary-red)); }
+.ar-frame-outer { padding: 2px; margin-top: 25px; border-radius: 8px; background: linear-gradient(135deg, var(--primary-red), transparent 40%, transparent 60%, var(--primary-red)); }
 .ar-frame {
     position:relative; background: var(--surface-box); border-radius:7px; overflow:hidden;
     aspect-ratio:16/9;
@@ -81,7 +82,7 @@ body { font-family:'Vazirmatn',Tahoma,sans-serif; }
 .ar-ticket {
      background: var(--surface-section); border-radius: 8px;
     display:flex; align-items:center; justify-content:space-around; padding: 16px 10px;
-    position:relative; flex-wrap:wrap; gap:14px;
+    position:relative; flex-wrap:wrap; gap:14px;margin-top: 20px;
 }
 .ar-ticket::before, .ar-ticket::after {
     content:''; position:absolute; top:50%; width:22px; height:22px; background: var(--surface--base);
@@ -90,5 +91,5 @@ body { font-family:'Vazirmatn',Tahoma,sans-serif; }
 .ar-ticket::before { right:-11px; }
 .ar-ticket::after { left:-11px; }
 .ar-ticket-item { text-align:center; }
-.ar-ticket-item .k { font-size:10px; color: var(--secondary-color); letter-spacing:1px;  }
+.ar-ticket-item .k { font-size:10px; color: var(--secondary-color); letter-spacing:1px; margin-bottom: 10px }
 .ar-ticket-item .v { font-size:13.5px; font-weight:700; }
