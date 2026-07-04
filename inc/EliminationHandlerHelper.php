@@ -447,6 +447,7 @@ class EliminationHandlerHelper extends dashboard
         update_post_meta($match_id, 'tournament_champion_id', $final_winner_id);
         update_post_meta($match_id, 'tournament_champion_name', $champion_name);
         update_post_meta($match_id, 'mo_match_status', 'end_match');
+
         $handler = new NewsHandler();
         $action = mo_news::ACTIONS[mo_news::ACT_TOURNAMENT_CHAMPION];
         $dataNews = [
@@ -454,7 +455,13 @@ class EliminationHandlerHelper extends dashboard
             'tournament_champion_name' => $champion_name,
             'tournament_champion_id'   => $final_winner_id,
         ];
-        //ثبت خبر شروع تورنومنت
+        $handler->handle($action,$dataNews);
+
+        $handler = new NewsHandler();
+        $action = mo_news::ACTIONS[mo_news::ACT_RANKING];
+        $dataNews = [
+            'match_id'                 => $match_id,
+        ];
         $handler->handle($action,$dataNews);
 
         $this->notice->set_notice('champion_announced', "قهرمان مسابقه: {$champion_name} ! تورنمنت با موفقیت به پایان رسید.", 'success');

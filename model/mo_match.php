@@ -178,6 +178,16 @@ class mo_match extends model
 
         return false ;
     }
+
+    public function is_match_ended_table_winner($match_id):bool
+    {
+        $current = get_post_meta($match_id, 'tournament_champion_id', true);
+        if (!empty($current) && (int) $current > 0) {
+           return true;
+        }
+        return false;
+    }
+
     public function isMatchStarted($match_id): bool
     {
         $status = get_post_meta($match_id, 'mo_match_status', true);

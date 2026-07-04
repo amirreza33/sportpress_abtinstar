@@ -45,9 +45,14 @@ class MatchSummary
         $page_id  = get_option('as_player_game_details_page_id');
         $base_url = get_permalink($page_id);
 
+        $page_id_live                      = get_option('as_live_page_id');
+        $page_live_url                 = get_permalink($page_id_live);
+
         foreach ($schedules as $row) {
             // تمام اطلاعات مورد نیاز (title, match_id و غیره) از کوئری JOIN آمده است
             $game_post_id = $row->game_post_id;
+
+            $check_iframe = metadata_exists('post', $game_post_id, '_link_aparat');
 
             $p1_id        = get_post_meta($game_post_id, 'player_1', true);
             $p2_id       = get_post_meta($game_post_id, 'player_2', true);
@@ -64,7 +69,9 @@ class MatchSummary
                     'match_name' => $match_name,
                     'player_one' => $player1,
                     'player_two' => $player2,
-                    'link'       => add_query_arg('game_id', $game_post_id, $base_url)
+                    'link'       => add_query_arg('game_id', $game_post_id, $base_url),
+                    'live'       => add_query_arg('game_id', $game_post_id, $page_live_url),
+                    'iframe'     => $check_iframe
                 ];
             }
         }

@@ -9,6 +9,20 @@ class round1MatchesModel extends crud
     public $table_name;
     public $wpdb;
 
+    private const ALLOWED_FILTER_COLUMNS = [
+        'id',
+        'match_id',
+        'round_number',
+        'position',
+        'table_type',
+        'team_id',
+        'player_id',
+        'match_type',
+        'game_id',
+        'created_at',
+        'updated_at',
+    ];
+
     public function __construct()
     {
         global $wpdb;
@@ -392,6 +406,79 @@ class round1MatchesModel extends crud
     }
 
 
+    /**
+     * رکوردهای جدول mo_round1_matches را بر اساس یک آرایه فیلتر دلخواه واکشی می‌کند.
+     *
+     * مقدار هر فیلتر می‌تواند:
+     *  - یک مقدار ساده باشد (مثلاً 'match_id' => 12)  => تولید شرط "="
+     *  - یک آرایه باشد (مثلاً 'round_number' => [3, 4, 5]) => تولید شرط "IN (...)"
+     *
+     * @param array<string, mixed> $filters نگاشت ستون => مقدار یا آرایه مقادیر
+     * @param string                $orderBy ستون مرتب‌سازی (پیش‌فرض round_number)
+     * @param string                $order   جهت مرتب‌سازی ASC یا DESC
+     * @return array<int, object> لیست ردیف‌های نتیجه
+     */
+    public function get_matches_by_filters(
+        array $filters,
+        string $orderBy = 'round_number',
+        string $order = 'ASC'
+    ): array {
+        global $wpdb;
 
+        $table =  $this->table_name;
+
+        $whereClauses = [];
+        $params       = [];
+
+        foreach ($filters as $column => $value) {
+
+            // امنیت: فقط ستون‌های مجاز پردازش می‌شوند
+            if (!in_array($column, self::ALLOWED_FILTER_COLUMNS, true)) {
+                continue;
+            }
+
+            if (is_array($value)) {
+                if (empty($value)) {
+                    continue;
+                }
+
+                $placeholders   = implode(',', array_fill(0, count($value), $this->getPlaceholderType($column)));
+                $whereClauses[] = "{$column} IN ({$placeholders})";
+                $params         = array_merge($params, array_values($value));
+            } else {
+                $whereClauses[] = "{$column} = {$this->getPlaceholderType($column)}";
+                $params[]       = $value;
+            }
+        }
+
+        // امنیت: مرتب‌سازی هم باید از ستون‌های مجاز باشد
+        if (!in_array($orderBy, self::ALLOWED_FILTER_COLUMNS, true)) {
+            $orderBy = 'round_number';
+        }
+        $order = strtoupper($order) === 'ASC' ? 'ASC' : 'DESC';
+
+        $whereSql = !empty($whereClauses) ? 'WHERE ' . implode(' AND ', $whereClauses) : '';
+
+        $sql = "SELECT * FROM {$table} {$whereSql} ORDER BY {$orderBy} {$order}";
+
+        if (!empty($params)) {
+            $sql = $wpdb->prepare($sql, $params);
+        }
+
+        return $wpdb->get_results($sql);
+    }
+
+    /**
+     * نوع placeholder مناسب برای هر ستون را برمی‌گرداند (%d برای عددی، %s برای رشته‌ای).
+     *
+     * @param string $column
+     * @return string
+     */
+    private function getPlaceholderType(string $column): string
+    {
+        $integerColumns = ['id', 'match_id', 'round_number', 'position', 'team_id', 'player_id', 'game_id'];
+
+        return in_array($column, $integerColumns, true) ? '%d' : '%s';
+    }
 
 }

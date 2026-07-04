@@ -61,6 +61,14 @@ class Init {
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_game', 'بازی', 'توضیحات بازی',false )
+            ->with_meta_fields([
+                'link_aparat' => [
+                    'label' => '  کد iframe آپارات برای نمایش لایو بازی',
+                    'type'  => 'textarea',
+                    'show_in_quick_edit' => false, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'normal'
+                ]
+            ])
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_frame', 'فریم', 'فریم بازی',false )
@@ -123,7 +131,8 @@ class Init {
         ( new \AsService\shortCode() )->setup("print_page_of_other_matches_shortcode","print-page-of-other-matches")->register() ;
         ( new \AsService\shortCode() )->setup("main_home_shortcode","main_home")->register() ;
         ( new \AsService\shortCode() )->setup("news_shortcode","news")->register() ;
-        ( new \AsService\shortCode() )->setup("news_detail_shortcode","news_detail")->register() ;
+        ( new \AsService\shortCode() )->setup("news_detail_shortcode","news_detail")->register();
+        ( new \AsService\shortCode() )->setup("live_shortcode","live")->register();
 
 
         /*

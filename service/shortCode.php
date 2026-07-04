@@ -123,4 +123,11 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/news_detail.php';
         return ob_get_clean();
     }
+
+    public function live_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/live.php';
+        return ob_get_clean();
+    }
 }

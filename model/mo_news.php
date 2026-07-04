@@ -16,6 +16,8 @@ class mo_news extends model
     const ACT_NEXT_ROUND             = 'NEXT_ROUND';
     const ACT_COMPETITION_RULES      = 'COMPETITION_RULES';
 
+    const ACT_RANKING                = 'RANKING';
+
     const CATEGORIES         = [
         self::CAT_TOURNAMENT => 'تورنومنت',
         self::CAT_PLAYER     => 'بازیکن',
@@ -25,6 +27,8 @@ class mo_news extends model
         self::ACT_START_TOURNAMENT     => 'start_tournament',
         self::ACT_TOURNAMENT_CHAMPION  => 'tournament_champion',
         self::ACT_NEXT_ROUND           => 'next_round',
-        self::ACT_COMPETITION_RULES    =>  'competition_rules'
+        self::ACT_COMPETITION_RULES    =>  'competition_rules',
+        self::ACT_RANKING              =>  'ranking',
+
     ];
 }

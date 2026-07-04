@@ -128,8 +128,14 @@ class mo_automatic_match_time extends crud
 //
         foreach ($results as $key => &$r)
         {
+            $r['start_date_timestamp'] = $r['start_date'];
+
+            $r['start_date_format'] = jdate('Y F d H:i', $r['start_date']);
+            $r['end_date_format'] = jdate('Y F d H:i', $r['end_date']);
+
             $r['start_date'] = jdate('Y/m/d H:i:s', $r['start_date']);
             $r['end_date'] = jdate('Y/m/d H:i:s', $r['end_date']);
+
         }
 
         return $results;
