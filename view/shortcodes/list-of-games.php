@@ -138,6 +138,11 @@ $player_game_details_page_url         = get_permalink($page_id);
                                         `;
                                 });
                             }
+                            let link_iframe = ''
+                            if(game.iframe_code){
+                                link_iframe += `<a href="${game.live}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش لایو بازی</a>`
+                            }
+
 
                             html += `
                                  <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15">
@@ -196,9 +201,9 @@ $player_game_details_page_url         = get_permalink($page_id);
 
            </div>
 
-           <div class="flex justify-center items-center mt-5">
-
-               <a href="<?php echo esc_url($link) ?>?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش جزئیات</a>
+           <div class="flex justify-center items-center mt-5 ${game.iframe_code ? 'flex-col gap-3' : ''}">
+               ${link_iframe}
+               <a href="${game.link_show_details}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش جزئیات</a>
            </div>
 
        </div>
@@ -320,11 +325,13 @@ $player_game_details_page_url         = get_permalink($page_id);
 
                         </div>
 
-                        <div class="flex justify-center items-center mt-5">
+                        <div class="flex justify-center items-center mt-5  <?php if ($game['iframe_code']):  ?> flex-col gap-3 <?php endif; ?>">
                             <?php
                             $link1 = add_query_arg('game_id', $game['game_id'], $player_game_details_page_url);
                             ?>
-<!--                            <a href="https://billiardscore.com/%d8%ac%d8%b2%db%8c%db%8c%d8%a7%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86/?game_id=${game.game_id}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش جزئیات</a>-->
+                            <?php if ($game['iframe_code']):  ?>
+                                <a href="<?php echo $game['live'] ?>" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش لایو بازی</a>
+                            <?php endif; ?>
                             <a href="<?php echo $link1 ?>" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش جزئیات</a>
                         </div>
 

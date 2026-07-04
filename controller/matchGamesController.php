@@ -90,9 +90,19 @@ class matchGamesController
 
         // گام 2: حلقه روی game_ids – استخراج info و اضافه به آرایه (با توابع جدید name/avatar)
         $game_count = count($game_ids);  // مستقیم از posts
+        $page_id     = get_option('as_player_single_page_id');
+        $page_url    = get_permalink($page_id);
+
+        $page_id                              = get_option('as_player_game_details_page_id');
+        $player_game_details_page_url         = get_permalink($page_id);
+
+        $page_id_live                      = get_option('as_live_page_id');
+        $page_live_url                 = get_permalink($page_id_live);
+
         foreach ($game_ids as $game_id) {
             $player_1 = get_post_meta($game_id, 'player_1', true);
             $player_2 = get_post_meta($game_id, 'player_2', true);
+            $check_iframe = metadata_exists('post', $game_id, '_link_aparat');
 
             $player_1_user_id = get_post_meta($player_1, 'user_id', true);
             $player_2_user_id = get_post_meta($player_2, 'user_id', true);
@@ -116,9 +126,7 @@ class matchGamesController
             if($referee_id){
                 $referee_name =  $this->user->get_user_display_name($referee_id) ;
             }
-            $page_id     = get_option('as_player_single_page_id');
-            $page_url    = get_permalink($page_id);
-           // $template_url = Helper::get_link_of_templates() ;
+
             $template_url = $page_url ;
 
             // اضافه کردن round و position
@@ -161,6 +169,9 @@ class matchGamesController
                 'frames_data' => $this->get_match_frames_data($game_scores),
                 'round' => $round,
                 'position' => $position,
+                'iframe_code' => $check_iframe,
+                'live'       => add_query_arg('game_id', $game_id, $page_live_url),
+                'link_show_details'       => add_query_arg('game_id', $game_id, $player_game_details_page_url),
                 // اگر meta دیگه (مثل score, round) بخوای، اضافه کن
             ];
 
