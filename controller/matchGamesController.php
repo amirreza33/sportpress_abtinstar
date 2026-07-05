@@ -102,7 +102,10 @@ class matchGamesController
         foreach ($game_ids as $game_id) {
             $player_1 = get_post_meta($game_id, 'player_1', true);
             $player_2 = get_post_meta($game_id, 'player_2', true);
+            $status = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
+
             $check_iframe = metadata_exists('post', $game_id, '_link_aparat');
+            if ($status == 'mo_end') $check_iframe = false;
 
             $player_1_user_id = get_post_meta($player_1, 'user_id', true);
             $player_2_user_id = get_post_meta($player_2, 'user_id', true);
@@ -110,7 +113,6 @@ class matchGamesController
             // metaهای لازم
             $winner_id = get_post_meta($game_id, 'final_winner_id', true);
             $loser_id = get_post_meta($game_id, 'final_loser_id', true);
-            $status = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
             $date = get_the_date('Y-m-d H:i', $game_id) ?: 'نامشخص';
             $match_type = $this->model_match->get_match_table_type($match_id) ;
 //            var_dump($winner_id,$loser_id,$times);

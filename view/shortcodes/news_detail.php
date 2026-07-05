@@ -77,12 +77,6 @@ $iframe = $post->link_aparat ?? '';
         </div>
     </div>
 
-    <!-- المان تزئینی: توپ بیلیارد (با CSS) -->
-    <div class="absolute top-3 left-10 w-20 h-20 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-white via-gray-200 to-gray-400 shadow-2xl opacity-60 z-100">
-        <div class="absolute inset-2 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center">
-            <span class="text-white font-black text-2xl md:text-4xl"><?= $categories[0] ?? 'بیلیارد' ?></span>
-        </div>
-    </div>
 </section>
 
 <section class="dispatch-hero relative w-full max-w-7xl mx-auto my-6 md:my-8 h-[55vh] md:h-[65vh] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-2xl">
@@ -132,13 +126,6 @@ $iframe = $post->link_aparat ?? '';
 
         </div>
     </div>
-
-    <!-- توپ بیلیارد تزئینی -->
-    <div class="absolute z-100 top-6 left-6 w-14 h-14 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-white via-gray-200 to-gray-400 shadow-2xl opacity-60 ">
-        <div class="absolute inset-1.5 md:inset-2 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center">
-            <span class="text-white font-black text-lg md:text-3xl"><?= $categories[0] ?? 'بیلیارد' ?></span>
-        </div>
-    </div>
 </section>
 
 <div class="article-shell !px-5 md:!px-8 !py-10 md:!py-14">
@@ -168,7 +155,7 @@ $iframe = $post->link_aparat ?? '';
                 </span>
             </div>
 
-            <div class="lede article-body">
+            <div class="lede article-body text-justify">
                 <?= $bodyContent ?>
             </div>
             <?php if (!empty($iframe)) : ?>
