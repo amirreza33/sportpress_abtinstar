@@ -34,19 +34,19 @@ $matches_page_url         = get_permalink($page_id);
 
 <?php include 'components/modal-player.php'; ?>
 <?php if(!empty($news)) : ?>
-    <div class="container bg-[var(--surface-section)] md:pl-0 !max-w-[1560px] !mb-[50px]">
+    <div class="container md:pl-0 !max-w-[1560px] !mb-[50px]">
         <div class="swiper swiper-top ">
             <div class="swiper-wrapper !text-[var(--primary-white)]">
                 <?php foreach ($news as $item){ ?>
 
                     <div class="swiper-slide !w-full">
                         <!-- کل کارت را به یک لینک تبدیل کردیم برای تجربه کاربری بهتر -->
-                        <a href="<?= $item->url ?? '#' ?>" class="flex flex-col-reverse md:flex-row w-full overflow-hidden rounded-lg h-[500px] md:h-[500px] transition-transform hover:scale-[1.01]
-lg:min-h-[500px] md:min-h-[350px] min-h-[625px] w-full rounded-lg
-">
+                        <a href="<?= $item->url ?? '#' ?>" class="flex flex-col-reverse justify-start md:flex-row w-full overflow-hidden rounded-lg h-[500px] md:h-[500px] transition-transform hover:scale-[1.01]
+                        lg:min-h-[500px]  md:min-h-[350px] min-h-[390px] w-full rounded-lg gap-6
+                        ">
 
                             <!-- بخش متن -->
-                            <div class="w-[100%] md:w-[35%] p-4 !pt-3 md:!p-6 flex flex-col justify-between">
+                            <div class="w-[100%]  md:bg-[var(--surface-section)]  rounded-2xl md:w-[35%] pb-4 md:p-4 !pt-3 md:!p-6 flex flex-col justify-between">
                                 <div>
                                     <h3 class="text-[var(--primary-white)]">
                                         <?= $item->post_title ?? '' ?>
@@ -63,10 +63,10 @@ lg:min-h-[500px] md:min-h-[350px] min-h-[625px] w-full rounded-lg
                             </div>
 
                             <!-- بخش تصویر -->
-                            <div class="w-[100%] flex justify-center md:justify-end md:w-[65%] h-full !mb-10 md:mb-auto ">
+                            <div class="w-[100%] rounded-2xl overflow-hidden h-[274px] flex !justify-start !items-start md:!justify-end md:w-[65%] md:h-full ">
                                 <!-- استفاده از object-center و object-cover برای فیکس کردن مرکز تصویر -->
                                 <img
-                                    class="h-full w-auto object-cover object-center"
+                                    class="h-auto !w-full object-cover object-center"
                                     src="<?= $item->thumbnail_url ?? '' ?>"
                                     alt="<?= $item->post_title ?? '' ?>"
                                     loading="lazy"
@@ -77,7 +77,7 @@ lg:min-h-[500px] md:min-h-[350px] min-h-[625px] w-full rounded-lg
                 <?php } ?>
 
             </div>
-            <div class="swiper-pagination !text-right !pr-6"></div>
+            <div class="swiper-pagination !text-right md:!pr-6"></div>
 
             <!-- دایره‌های پایین -->
             <div class="swiper-pagination"></div>
