@@ -6,12 +6,19 @@
     $component       = new \App\inc\Component();
     $news_single_url = $controller->get_news_single_url();
     $pagination = $news_data['pagination'] ?? [];
-    ?>
+
+
+$controllerNews = new \App\controller\newsController();
+$newsHome           = $controllerNews->get_news('all',4,1,'full');
+
+?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css' ?>">
 
-<nav id="category-nav" class="!text-[var(--primary-white)] gap-4 relative z-[5] flex flex-row justify-center items-center flex-wrap py-3 px-0 md:p-3 w-full mx-auto">
+<?php echo $component->render_category_features($newsHome)?>
+
+<nav id="category-nav" class="container !w-[92%] mx-auto mt-5 !text-[var(--primary-white)] gap-4 relative z-[5] flex flex-row justify-center items-center flex-wrap py-3 px-0 md:p-3 w-full mx-auto">
     <div class="cursor-pointer category-item cursor-pointer !text-[var(--primary-white)] px-4 w-auto flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[var(--primary-red)]" data-slug="all">همه</div>
     <?php foreach ($categories as $category){ ?>
         <div class="category-item cursor-pointer cursor-pointer !text-[var(--primary-white)] w-auto px-4 flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[var(--primary-red)]" data-slug="<?= $category->slug ?>"><?= $category->name ?></div>

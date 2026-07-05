@@ -10,12 +10,12 @@ class Component
     public static function escape( string $text ): string {
         return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
     }
-    public function category_and_time( string $category, string $time , string $categoryColor = 'var(--primary-red)', string $color='var(--primary-white)',$opacity = 50): void {
+    public function category_and_time( string $category, string $time , string $categoryColor = 'var(--primary-red)', string $color='var(--primary-white)',$opacity = 50,$flex = 'flex-col'): void {
         ?>
-        <p class="text-sm flex flex-col md:flex-row items-start  md:items-center !mb-3">
-            <span class="m-0 md:mr-2 px-2 text-[<?= $categoryColor ?>] font-normal"><?php echo self::escape( $category ); ?></span>
-            <span class="hidden md:inline-block w-[2px] h-3 bg-[<?= $color ?>] opacity-<?= $opacity ?>"></span>
-            <span class="!font-bold p-0 text-[<?= $color ?>] font-bold font-light opacity-<?= $opacity ?> px-2"><?php echo self::escape( $time ); ?></span>
+        <p class="text-sm flex <?= $flex ?> md:flex-row items-start  md:items-center !mb-3">
+            <span class="m-0 md:mr-2 px-2 !text-[12px] text-[<?= $categoryColor ?>] font-normal"><?php echo self::escape( $category ); ?></span>
+            <span class="<?php if ($flex != 'flex'){ ?> hidden <?php } else{ ?> inline-block <?php }  ?> md:inline-block w-[2px] h-3 bg-[<?= $color ?>] opacity-<?= $opacity ?>"></span>
+            <span class="!font-bold p-0 !text-[12px] text-[<?= $color ?>] font-bold font-light opacity-<?= $opacity ?> px-2"><?php echo self::escape( $time ); ?></span>
         </p>
         <?php
     }
@@ -55,46 +55,58 @@ class Component
 
     public function render_category_features($news)
     { ?>
-        <div class="container w-[100%] !max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10">
-            <div class="flex flex-col-reverse md:flex-row w-[100%] mt-4">
-                <div class="w-[100%] md:w-[40%] flex flex-col justify-between gap-2">
-                    <?php for($i=1; $i < min(4, count($news)) ;$i++){  ?>
-                        <a href="<?= $news[$i]->url ?>" class="flex w-full justify-center">
-                            <div class="w-[47%] !bg-[var(--surface-box)] flex flex-col !text-black justify-between !text-4 !p-[12px] !h-[200px] overflow-hidden">
-                                <h4 class="!text-[var(--primary-white)]"><?= $news[$i]->post_title ?? '' ?></h4>
-                                <?= $this->category_and_time($news[$i]->categoryName ?? '',$news[$i]->time_ago ?? '') ?>
+
+        <div class="container !w-[92%] mx-auto md:!w-[100%]  md:!h-[507px] !max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10">
+            <div class="flex flex-col-reverse !h-full md:flex-row w-[100%] gap-4 md:gap-1 mt-4">
+
+                <!-- بخش کناری (3 خبر کوچک) -->
+                <!-- flex-1 باعث می‌شود این بخش تمام فضای خالی را پر کند -->
+                <div class="!w-[100%] md:!w-[35%] flex flex-col gap-4 md:gap-3 rounded-lg overflow-hidden h-full">
+                    <?php
+                    // اصلاح حلقه: از 0 تا تعداد کل اخبار (به جز اولی که بزرگ است)
+                    // اگر می‌خواهید دقیقاً 3 تا باشد، min(3, count($news) - 1) را چک کنید
+                    $limit = min(3, count($news) - 1);
+                    for($i = 1; $i <= $limit; $i++){
+                        ?>
+                        <a href="<?= $news[$i]->url ?>" class="flex w-full !h-[110px]  md:!h-[32%] !rounded-lg !overflow-hidden">
+                            <!-- هدر: flex-1 باعث می‌شود متن‌ها ارتفاع را پر کنند -->
+                            <div class="w-[60%] md:w-[50%] !bg-[var(--surface-box)] flex flex-col !text-black justify-between !text-4 !px-[12px] h-full">
+                                <h4 class="!text-[var(--primary-white)] !mt-[14px] md:!mt-auto !text-[13px] md:!text-[16px] line-clamp-2"><?= $news[$i]->post_title ?? '' ?></h4>
+                                <div class="text-xs mt-auto">
+                                    <?= $this->category_and_time($news[$i]->categoryName ?? '', $news[$i]->time_ago ?? '','var(--primary-red)', 'var(--primary-white)', 50,'flex') ?>
+                                </div>
                             </div>
-                            <div class="w-[47%] !h-[200px]">
-                                <img class="rounded-lg rounded-r-none w-full !h-full object-contain" src="<?= $news[$i]->thumbnail_url ?? '' ?>" alt="<?= $news[$i]->post_title ?? '' ?>">
+
+                            <!-- عکس: object-cover باعث می‌شود عکس دفرمه نشود و کادر را پر کند -->
+                            <div class="w-[40%] md:w-[50%] !h-[192px] md:!h-full ">
+                                <img class="w-auto !h-full object-cover !rounded-lg !rounded-r-none"
+                                     src="<?= $news[$i]->thumbnail_url ?? '' ?>"
+                                     alt="<?= $news[$i]->post_title ?? '' ?>">
                             </div>
                         </a>
+
                     <?php } ?>
                 </div>
 
+                <!-- بخش اصلی (عکس بزرگ) -->
                 <?php if (!empty($news)) : ?>
-                    <!-- بخش اصلی عکس -->
-                    <a href="<?= $news[0]->url ?>" class="relative w-[100%] md:w-[60%] mb-2">
-                    <!-- عکس -->
-                    <img src="<?= $news[0]->thumbnail_url ?? '' ?>" alt="<?= $news[0]->post_title ?? '' ?>" class="!rounded-lg w-auto !h-[468px] block">
+                    <a href="<?= $news[0]->url ?>" class="!h-[192px] md:!h-full  relative !w-[100%] md:!w-[65%] mb-2 rounded-lg overflow-hidden">
+                        <img src="<?= $news[0]->thumbnail_url ?? '' ?>"
+                             alt="<?= $news[0]->post_title ?? '' ?>"
+                             class="w-full h-full object-cover block">
 
-                    <!-- لایه Overlay (برده یا پوشش) -->
-                    <div class="absolute inset-0 bg-[var(--surface-box)]/70 rounded-none md:!rounded-lg"></div>
-
-                    <!-- متن (باید بعد از overlay باشد تا روی آن قرار بگیرد) -->
-                    <div class="absolute bottom-1 right-[5%] md:left-[5%] !text-[var(--primary-white)] z-10 ">
-                        <h3>
-                            <?= $news[0]->post_title ?? '' ?>
-                        </h3>
-                        <?= $this->category_and_time($news[0]->categoryName ?? '',$news[0]->time_ago ?? '','var(--primary-white)','var(--primary-white)') ?>
-                    </div>
-                </a>
+                        <!-- متن روی عکس -->
+                        <div class="absolute bottom-1 right-[5%] md:left-[5%] !text-[var(--primary-white)] z-10 p-2">
+                            <h3 class="text-lg md:text-xl font-bold line-clamp-2"><?= $news[0]->post_title ?? '' ?></h3>
+                            <div class="text-xs mt-1">
+                                <?= $this->category_and_time($news[0]->categoryName ?? '', $news[0]->time_ago ?? '', 'var(--primary-white)', 'var(--primary-white)') ?>
+                            </div>
+                        </div>
+                    </a>
                 <?php endif; ?>
             </div>
-
-            <div>
-
-            </div>
         </div>
+
     <?php }
 
     public function render_season_stats()
