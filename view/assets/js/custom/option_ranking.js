@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="rank-label">رنکینگ ${nextRankNumber}</div>
                 <div class="players-container">
                     <div class="player-select-wrapper">
-                        <select class="player-select" name="${rankingClass}[${nextRankNumber}][]">
+                        <select class="player-select" name="${rankingClass}[${nextRankNumber}][]" style="max-width: 100%">
                             <option value="">انتخاب بازیکن...</option>
                         </select>
                     </div>

@@ -26,7 +26,7 @@ $matches_page_url         = get_permalink($page_id);
 $page_id_ranking          = get_option('as_ranking_page_id');
 $ranking_page_url         = get_permalink($page_id_ranking);
 
-$rankingDB                = $controllerRanking->ranking_db('sportHibal',8,'اقا');
+$rankingDB                = $controllerRanking->ranking_db('sportHibal',8,'آقایان');
 
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -38,9 +38,9 @@ $rankingDB                = $controllerRanking->ranking_db('sportHibal',8,'اق�
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/banner.css' ?>">
 
 <?php if(!empty($news)) : ?>
-<section class="mb-5">
-    <?php echo $component->render_category_features($news); ?>
-</section>
+    <section class="mb-5">
+        <?php echo $component->render_category_features($news); ?>
+    </section>
 <?php endif; ?>
 <?php echo $component->render_banner(); ?>
 
@@ -78,10 +78,10 @@ $rankingDB                = $controllerRanking->ranking_db('sportHibal',8,'اق�
                             <div class="w-[100%] rounded-2xl overflow-hidden h-[274px] flex !justify-start !items-start md:!justify-end md:w-[65%] md:h-full ">
                                 <!-- استفاده از object-center و object-cover برای فیکس کردن مرکز تصویر -->
                                 <img
-                                    class="h-auto !w-full object-cover object-center"
-                                    src="<?= $item->thumbnail_url ?? '' ?>"
-                                    alt="<?= $item->post_title ?? '' ?>"
-                                    loading="lazy"
+                                        class="h-auto !w-full object-cover object-center"
+                                        src="<?= $item->thumbnail_url ?? '' ?>"
+                                        alt="<?= $item->post_title ?? '' ?>"
+                                        loading="lazy"
                                 >
                             </div>
                         </a>
@@ -177,11 +177,11 @@ if (!empty($initial_games)): ?>
                                         <!-- Button -->
                                         <?php if (isset($game['iframe']) && $game['iframe']) :
                                             ?>
-                                        <a  href="<?= $game['live'] ?>" class="flex relative items-center justify-center button !bg-[var(--primary-red)] p-2 !pr-4 !rounded-md" >
-                                            <div class="flex relative items-center justify-center !text-[15px]">
-                                                نمایش لایو بازی
-                                            </div>
-                                        </a>
+                                            <a  href="<?= $game['live'] ?>" class="flex relative items-center justify-center button !bg-[var(--primary-red)] p-2 !pr-4 !rounded-md" >
+                                                <div class="flex relative items-center justify-center !text-[15px]">
+                                                    نمایش لایو بازی
+                                                </div>
+                                            </a>
                                         <?php endif; ?>
                                         <a href="<?= $game['link'] ?? '#' ?>" class="cursor-pointer button-border py-2 px-4 rounded-md text-gray-300 font-semibold flex items-center justify-center space-x-2 border-2 border-[var(--primary-red)] bg-[var(--primary-red)] transition-all duration-500 mt-3 flex-shrink-0">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -398,38 +398,41 @@ if (!empty($initial_games)): ?>
     </div>
 <?php endif; ?>
 
-<section class="bg-[var(--surface-section)] w-[100%] !pb-10 !mt-10">
+<?php if (!empty($manualRankingSportHibal) || !empty($rankingDB)) : ?>
+    <section class=" w-[100%] !pb-10 !mt-[95px]">
 
-    <?= $component->render_btn_ranking(
-        [
-            'active' => [
-                'title' => ' رتبه بندی هیبال فدراسیون',
-                'id'    => "tab-content-1",
-                'gender' => 'اقا'
-            ],
-            'no_active' => [
-                'title' => 'رتبه بندی هیبال',
-                'id'    => "tab-content-2",
-                'gender' => 'اقا'
+        <?= $component->render_btn_ranking(
+            [
+                'active' => [
+                    'title' => ' آقایان',
+                    'id'    => "tab-content-1",
+                    'gender' => 'اقا'
+                ],
+                'no_active' => [
+                    'title' => 'بانوان',
+                    'id'    => "tab-content-2",
+                    'gender' => 'خانم'
+                ]
             ]
-        ] , 'md:hidden'
-    )?>
+        )?>
 
-    <div class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
-        <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هیبال فدراسیون',"tab-content-1") ?>
-        <?= $component->render_player_ranking_card($rankingDB,'رتبه بندی هیبال',"tab-content-2" ,'hidden md:flex') ?>
-    </div>
-    <div class="flex items-center justify-center w-full p-8 ">
-        <a  href="<?= $ranking_page_url ?>" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">
-            <div  class="fill"></div>
-            <div class="flex relative !text-[var(--primary-white)]">
-                مشاهده رتبه بندی ها
-                <svg  width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute top-[10px] left-[-34px] ml-[.5em]"><path data-v-bce00166="" fill-rule="evenodd" clip-rule="evenodd" d="M7.55113 1.58363L8.00016 0.20166L8.44919 1.58363H9.90227L8.7267 2.43773L9.17573 3.81969L8.00016 2.96559L6.82459 3.81969L7.27362 2.43773L6.09805 1.58363H7.55113ZM5.8335 5.53499C5.8335 5.44295 5.90812 5.36833 6.00016 5.36833H10.0002C10.0922 5.36833 10.1668 5.44295 10.1668 5.53499V14.8683H11.1668V11.3683H14.0002C14.0922 11.3683 14.1668 11.4429 14.1668 11.535V14.8683H15.1668V11.535C15.1668 10.8907 14.6445 10.3683 14.0002 10.3683H11.1668V5.53499C11.1668 4.89066 10.6445 4.36833 10.0002 4.36833H6.00016C5.35583 4.36833 4.8335 4.89066 4.8335 5.53499V7.70166H2.00016C1.35583 7.70166 0.833496 8.224 0.833496 8.86833V14.8683H1.8335V8.86833C1.8335 8.77628 1.90812 8.70166 2.00016 8.70166H4.8335V14.8683H5.8335V5.53499Z" fill="var(--primary-white)"></path></svg>
+        <div class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
+            <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هیبال فدراسیون',"tab-content-1") ?>
+            <?= $component->render_player_ranking_card($rankingDB,'رتبه بندی هیبال',"tab-content-2" ,'hidden md:flex') ?>
+        </div>
+        <div class="flex items-center justify-center w-full p-8 ">
+            <a  href="<?= $ranking_page_url ?>" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">
+                <div  class="fill"></div>
+                <div class="flex relative !text-[var(--primary-white)]">
+                    مشاهده رتبه بندی ها
+                    <svg  width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute top-[10px] left-[-34px] ml-[.5em]"><path data-v-bce00166="" fill-rule="evenodd" clip-rule="evenodd" d="M7.55113 1.58363L8.00016 0.20166L8.44919 1.58363H9.90227L8.7267 2.43773L9.17573 3.81969L8.00016 2.96559L6.82459 3.81969L7.27362 2.43773L6.09805 1.58363H7.55113ZM5.8335 5.53499C5.8335 5.44295 5.90812 5.36833 6.00016 5.36833H10.0002C10.0922 5.36833 10.1668 5.44295 10.1668 5.53499V14.8683H11.1668V11.3683H14.0002C14.0922 11.3683 14.1668 11.4429 14.1668 11.535V14.8683H15.1668V11.535C15.1668 10.8907 14.6445 10.3683 14.0002 10.3683H11.1668V5.53499C11.1668 4.89066 10.6445 4.36833 10.0002 4.36833H6.00016C5.35583 4.36833 4.8335 4.89066 4.8335 5.53499V7.70166H2.00016C1.35583 7.70166 0.833496 8.224 0.833496 8.86833V14.8683H1.8335V8.86833C1.8335 8.77628 1.90812 8.70166 2.00016 8.70166H4.8335V14.8683H5.8335V5.53499Z" fill="var(--primary-white)"></path></svg>
 
-            </div>
-        </a>
-    </div>
-</section>
+                </div>
+            </a>
+        </div>
+    </section>
+<?php endif; ?>
+
 
 <script>
     // این شیء آدرس‌های مورد نیاز PHP را در اختیار جاوااسکریپت قرار می‌دهد-->

@@ -7,9 +7,11 @@ $manualRankingSportHibal  = $controllerRanking->manual_ranking('hiball',$count,'
 $manualRankingEightBall  = $controllerRanking->manual_ranking('eightBall',$count,'male');
 $manualRankingSportSnooker  = $controllerRanking->manual_ranking('sportSnooker',$count,'male');
 
-$rankingSportHibal            = $controllerRanking->ranking_db('sportHibal',$count,'اقا');
-$rankingPocket            = $controllerRanking->ranking_db('pocket',$count,'اقا');
-$rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker',$count,'اقا');
+$rankingSportHibal            = $controllerRanking->ranking_db('sportHibal',$count,'آقایان');
+$rankingPocket            = $controllerRanking->ranking_db('pocket',$count,'آقایان');
+$rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker',$count,'آقایان');
+
+
 ?>
 
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -18,17 +20,17 @@ $rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker'
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css' ?>">
 
 <?= $component->render_btn_ranking([
-        'active' => [
-                'title' => 'آقایان',
-                'id'    => "tab-content-1",
-                'gender' => 'male'
-        ],
-        'no_active' => [
-            'title' => 'بانوان',
-            'id'    => "tab-content-2",
-            'gender' => 'female'
-        ]
-        ]) ?>
+    'active' => [
+        'title' => 'آقایان',
+        'id'    => "tab-content-1",
+        'gender' => 'male'
+    ],
+    'no_active' => [
+        'title' => 'بانوان',
+        'id'    => "tab-content-2",
+        'gender' => 'female'
+    ]
+]) ?>
 
 <div id="manualRanking" class="!mt-20 flex flex-col md:flex-row gap-4 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] " data-gender="male">
     <?= $component->render_player_ranking_card($manualRankingSportSnooker,' رتبه بندی اسنوکر فدراسیون مخصوص اقایان',"tab-content-1_manual_sportSnooker_male") ?>
