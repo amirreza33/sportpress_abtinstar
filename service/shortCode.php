@@ -130,4 +130,10 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/live.php';
         return ob_get_clean();
     }
+    public function ranking_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/ranking.php';
+        return ob_get_clean();
+    }
 }

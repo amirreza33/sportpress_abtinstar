@@ -72,3 +72,17 @@ function get_games_for_slider_ajax()
 
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }
+
+add_action('wp_ajax_get_rankings_ajax', 'get_rankings_ajax');
+add_action('wp_ajax_nopriv_get_rankings_ajax', 'get_rankings_ajax');
+
+function get_rankings_ajax()
+{
+    $gender = isset($_POST['gender']) ? intval($_POST['gender']) : 'آقا';
+    $count = isset($_POST['count']) ? intval($_POST['count']) : 'آقا';
+
+    $controller = new \App\inc\mo_ManualRanking();
+    $result = $controller->getAll($gender,$count);
+
+    wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
+}

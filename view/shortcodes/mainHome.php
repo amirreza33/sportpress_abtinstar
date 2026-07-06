@@ -12,7 +12,7 @@ $controllerNews = new \App\controller\newsController();
 $news           = $controllerNews->get_news('all',4,1,'full');
 
 $controllerRanking = new \App\controller\rankingController();
-$ranking           = $controllerRanking->ranking();
+$manualRankingSportHibal  = $controllerRanking->manual_ranking('hiball',12,'male');
 
 $playerController  = new \App\controller\playerSingleController();
 $saved_player1     = get_option('cmp_home_player1', 0);
@@ -24,6 +24,8 @@ $cmp_home_player_left  = $playerController->indexForJS($saved_player2);
 $page_id                  = get_option('as_matches_page_id');
 $matches_page_url         = get_permalink($page_id);
 
+$rankingDB                = $controllerRanking->ranking_db('sportHibal',8,'اقا');
+
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <!-- با CDN -->
@@ -31,6 +33,14 @@ $matches_page_url         = get_permalink($page_id);
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/main_home.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css' ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/banner.css' ?>">
+
+<?php if(!empty($news)) : ?>
+<section class="mb-5">
+    <?php echo $component->render_category_features($news); ?>
+</section>
+<?php endif; ?>
+<?php echo $component->render_banner(); ?>
 
 <?php include 'components/modal-player.php'; ?>
 <?php if(!empty($news)) : ?>
@@ -316,7 +326,7 @@ if (!empty($initial_games)): ?>
         </div>
     </div>
 <?php endif; ?>
-<?php  if (!is_null($cmp_home_player_right) and !is_null($cmp_home_player_left)) : ?>
+<?php if (!is_null($cmp_home_player_right) and !is_null($cmp_home_player_left)) : ?>
     <div class="bg-[var(--surface-section)]">
         <section class="!max-w-[1560px] container mx-auto !mt-20 !py-10">
             <div class="">
@@ -384,73 +394,40 @@ if (!empty($initial_games)): ?>
             </div>
         </section>
     </div>
-<?php endif; if(!empty($ranking)) : ?>
-
-    <section class="!mt-10 flex flex-col items-center justify-center w-full px-2 md:p-8 group dark  !text-[var(--primary-white)]">
-        <div class="!w-[98%] md:!w-[100%] mx-auto max-w-[1560px] w-full flex flex-col">
-
-            <div class="flex flex-col-reverse md:flex-row !justify-center gap-8">
-                <div class="w-[100%] md:!w-[50%] flex flex-col wrapper xl:grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] xl:gap-4">
-                    <div class="table-wrapper">
-                        <div  id="world_rankings" class="flex flex-col items-center scroll-m-14 table w-full">
-                            <div class="flex flex-col items-center justify-between w-full mb-[38px] heading-wrapper">
-                                <div class="h-[62px] w-full !mb-4 flex justify-center">
-
-                                </div>
-                                <div class="flex items-center  !mb-5 justify-between w-full h-[32px]">
-                                    <h3  class="!font-bold">
-                                        رتبه‌بندی
-                                    </h3>
-
-                                    <span  class="p-2 border rounded" aria-label="button" >
-                                <img width="16" class="" src="<?= AS_DIR_VIEW_URL.'/assets/images/mainHome/i-ffffff.svg' ?>" alt="icon">
-                            </span>
-                                </div>
-                            </div>
-                            <div class="relative flex flex-col w-full !mt-9">
-                                <?php foreach($ranking as $i => $item){?>
-                                    <a href="<?php echo $item['page_url'] ?? '#' ?>" class="mb-2">
-                                        <section  class="flex h-[56px] w-full items-center rounded-[8px]  group relative player-rankings-card <?php if ($i===1){ ?> h-[80px] <?php } ?> dark bg-surface/elevation-high-dark">
-                                            <div  class="position-container overflow-hidden flex bg-gradient-to-t h-full w-[40px] rounded-tr-[8px] rounded-br-[8px] items-center justify-center relative bg-[var(--primary-pink)] <?php if ($i === 1){ ?> bg-black <?php } ?> ">
-                                                <p class="font-bold text-[var(--primary-white)] text-3xs">
-                                                    <?= $i ?>
-                                                </p>
-                                            </div>
-                                            <div class="flex !items-center !justify-between w-full h-full bg-[var(--surface-box)] rounded-tl-[8px] rounded-bl-[8px] !pl-6">
-                                                <div class="flex w-1/2 items-center h-full gap-2 pl-2 player-details-wrapper">
-                                                    <div  class=" !overflow-hidden !w-[100px] h-full <?php if ($i === 1){ ?> !h-[126.5%] md:!h-[142.5%]  md:!w-[114px] <?php } ?> self-end">
-                                                        <img  src="<?= $item['avatar'] ?>" alt="<?= $item['display_name'] ?? '' ?>" class="object-contain w-full h-full m-auto" ></div>
-                                                </div>
-                                                <div  class="flex flex-col gap-0 text-center w-1/2">
-                                                    <p class=" !font-bold tracking-wide  text-clear font-primary <?php if ($i === 1){ ?> !text-[20px] <?php } ?>">
-                                                        <?= $item['display_name'] ?? '' ?>
-                                                    </p>
-                                                </div>
-
-                                            </div>
-                                        </section>
-                                    </a>
-                                <?php } ?>
-                            </div>
-                            <div  class="flex items-center justify-center gap-5 pt-4 mt-4"></div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-            <!--        <div class="flex items-center justify-center w-full p-8 ">-->
-            <!--            <a  href="/rankings" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">-->
-            <!--                <div  class="fill"></div>-->
-            <!--                <div class="flex relative">-->
-            <!--                    مشاهده رتبه بندی ها-->
-            <!--                    <svg  width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute top-[10px] left-[-34px] ml-[.5em]"><path data-v-bce00166="" fill-rule="evenodd" clip-rule="evenodd" d="M7.55113 1.58363L8.00016 0.20166L8.44919 1.58363H9.90227L8.7267 2.43773L9.17573 3.81969L8.00016 2.96559L6.82459 3.81969L7.27362 2.43773L6.09805 1.58363H7.55113ZM5.8335 5.53499C5.8335 5.44295 5.90812 5.36833 6.00016 5.36833H10.0002C10.0922 5.36833 10.1668 5.44295 10.1668 5.53499V14.8683H11.1668V11.3683H14.0002C14.0922 11.3683 14.1668 11.4429 14.1668 11.535V14.8683H15.1668V11.535C15.1668 10.8907 14.6445 10.3683 14.0002 10.3683H11.1668V5.53499C11.1668 4.89066 10.6445 4.36833 10.0002 4.36833H6.00016C5.35583 4.36833 4.8335 4.89066 4.8335 5.53499V7.70166H2.00016C1.35583 7.70166 0.833496 8.224 0.833496 8.86833V14.8683H1.8335V8.86833C1.8335 8.77628 1.90812 8.70166 2.00016 8.70166H4.8335V14.8683H5.8335V5.53499Z" fill="var(--primary-white)"></path></svg>-->
-            <!---->
-            <!--                </div>-->
-            <!--            </a>-->
-            <!--        </div>-->
-        </div>
-    </section>
 <?php endif; ?>
+
+<section class="bg-[var(--surface-section)] w-[100%] !pb-10">
+
+    <?= $component->render_btn_ranking(
+        [
+            'active' => [
+                'title' => ' رتبه بندی هیبال فدراسیون',
+                'id'    => "tab-content-1",
+                'gender' => 'آقا'
+            ],
+            'no_active' => [
+                'title' => 'رتبه بندی هیبال',
+                'id'    => "tab-content-2",
+                'gender' => 'آقا'
+            ]
+        ] , 'md:hidden'
+    )?>
+
+    <div class="flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
+        <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هیبال فدراسیون',"tab-content-1") ?>
+        <?= $component->render_player_ranking_card($rankingDB,'رتبه بندی هیبال',"tab-content-2" ,'hidden md:flex') ?>
+    </div>
+    <div class="flex items-center justify-center w-full p-8 ">
+        <a  href="/rankings" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">
+            <div  class="fill"></div>
+            <div class="flex relative !text-[var(--primary-white)]">
+                مشاهده رتبه بندی ها
+                <svg  width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute top-[10px] left-[-34px] ml-[.5em]"><path data-v-bce00166="" fill-rule="evenodd" clip-rule="evenodd" d="M7.55113 1.58363L8.00016 0.20166L8.44919 1.58363H9.90227L8.7267 2.43773L9.17573 3.81969L8.00016 2.96559L6.82459 3.81969L7.27362 2.43773L6.09805 1.58363H7.55113ZM5.8335 5.53499C5.8335 5.44295 5.90812 5.36833 6.00016 5.36833H10.0002C10.0922 5.36833 10.1668 5.44295 10.1668 5.53499V14.8683H11.1668V11.3683H14.0002C14.0922 11.3683 14.1668 11.4429 14.1668 11.535V14.8683H15.1668V11.535C15.1668 10.8907 14.6445 10.3683 14.0002 10.3683H11.1668V5.53499C11.1668 4.89066 10.6445 4.36833 10.0002 4.36833H6.00016C5.35583 4.36833 4.8335 4.89066 4.8335 5.53499V7.70166H2.00016C1.35583 7.70166 0.833496 8.224 0.833496 8.86833V14.8683H1.8335V8.86833C1.8335 8.77628 1.90812 8.70166 2.00016 8.70166H4.8335V14.8683H5.8335V5.53499Z" fill="var(--primary-white)"></path></svg>
+
+            </div>
+        </a>
+    </div>
+</section>
 
 <script>
     // این شیء آدرس‌های مورد نیاز PHP را در اختیار جاوااسکریپت قرار می‌دهد-->
@@ -466,3 +443,4 @@ if (!empty($initial_games)): ?>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/main_home.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/modal.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/get_games_in_home.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/btn_ranking.js' ?>"></script>

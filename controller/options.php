@@ -44,7 +44,18 @@ class options extends controller
 
         if(isset($_POST["page_id-submit"])) $this->handlePageSubmit();
 
-        if(isset($_POST["save-ranking-btn"])) $this->handleSaveRanking();
+        $ranking_types = [
+            'hiball_male'   ,
+            'hiball_female' ,
+            'eightBall_male' ,
+            'eightBall_female' ,
+            'sportSnooker_male' ,
+            'sportSnooker_female',
+        ];
+        foreach ($ranking_types as $type)
+        {
+            if(isset($_POST["save-ranking-btn-".$type]))  $this->handleSaveRanking($type);
+        }
 
         if(isset($_POST["cmp_save_btn"])) $this->handleComparePlayers();
 
@@ -61,6 +72,8 @@ class options extends controller
         if(isset($_POST["player_default_avatar_btn"])) $this->handleDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id');
 
         $rankingData = $this->getDataRanking();
+        $players     = $rankingData['players'];
+        $rankingData = $rankingData['rankingData'];
 
         $userName = $this->repository->get('AS_sms_username');
         $password = $this->repository->get('AS_sms_password');
@@ -72,6 +85,7 @@ class options extends controller
         $this->set_inputs();
         $this->get_test_list();
         $this->render_view("wordpress_admin_panel/options",[
+            'players'         => $players,
             "display_notice"  => $this->notice->show_notices_bootrtrap($this->notice),
             'options'         => $options,
             'sms-user-name'   => $userName,
@@ -163,17 +177,6 @@ class options extends controller
             'errors'  => $errors_array
         ];
     }
-
-//    private function getDefaultAvatar()
-//    {
-//        $notice = $this->getNotice('default_avatar_errors', 'default_avatar_success');
-//
-//        $notice['avatar_url'] = Helper::getAvatar('default_avatar_attachment_id');
-//
-//        return $notice;
-//
-//
-//    }
 
     private function uploadFile($avatar_name,$option_name)
     {
@@ -269,117 +272,138 @@ class options extends controller
         ];
     }
 
-    private function getDataRanking()
+
+    /**
+     * دریافت و بازسازی داده‌های رنکینگ برای نمایش در فرم
+     *
+     * @return array ساختار درختی شامل بازیکنان، تعداد رنک‌ها و وضعیت خطاها/موفقیت‌ها
+     */
+    public function getDataRanking()
     {
-//        $players = get_users(array(
-//            'meta_query' => array(
-//                array(
-//                    'key'     => 'mo_capabilities',
-//                    'value'   => '"mo_player"',
-//                    'compare' => 'LIKE'
-//                )
-//            ),
-//            'fields'     => array('ID', 'display_name'),
-//            'orderby'    => 'display_name',
-//            'order'      => 'ASC'
-//        ));
-        // لیست کاربران با نقش 'player'
-        $players = get_users([
-            'role' => 'mo_player', // فقط نقش player
-            'orderby' => 'display_name',
-            'order' => 'ASC',
-            'number' => -1, // همه
-        ]);
+        // ۱. تعریف لیست تمام ورزش‌ها و جنسیت‌ها (باید با لیست در View یکی باشد)
+        $ranking_types = [
+            'hiball_male'   => 'هیبال آقا',
+            'hiball_female' => 'هیبال خانم',
+            'eightBall_male' => 'ایت بال آقا',
+            'eightBall_female' => 'ایت بال خانم',
+            'sportSnooker_male' => 'اسنوکر آقا',
+            'sportSnooker_female' => 'اسنوکر خانم',
+        ];
 
-        // گرفتن کاربرایی که رنکینگ دارن
-        $ranked_users = get_users(array(
-            'meta_key' => 'mo_ranking',
-            'fields'   => array('ID', 'display_name')
-        ));
+        $result = [
+            'players' => [], // لیست تمام بازیکنان برای پر کردن Selectها
+            'rankingData' => [] // داده‌های اصلی رنکینگ
+        ];
 
-        // ساختن آرایه رنکینگ‌ها
-        $saved_rankings = array();
-        foreach ($ranked_users as $user) {
-            $rank = get_user_meta($user->ID, 'mo_ranking', true);
-            $saved_rankings[$rank][] = $user->ID;
+        // ۲. دریافت تمام بازیکنان سیستم برای پر کردن لیست انتخاب (Select)
+        $all_players = get_users(['fields' => ['ID', 'display_name']]);
+        foreach ($all_players as $player) {
+            $result['players'][] = $player;
         }
 
-        $max_rank = !empty($saved_rankings) ? max(array_keys($saved_rankings)) : 1;
-        $data['max_rank'] = $max_rank;
+        // ۳. پیمایش انواع رنکینگ برای ساختن ساختار درختی
+        foreach ($ranking_types as $slug => $label) {
+            $parts = explode('_', $slug);
+            $sport = $parts[0];
+            $gender = $parts[1];
 
-        // ساختن آپشن‌های بازیکن برای استفاده توی JS
-        $player_options = '<option value="0">انتخاب بازیکن...</option>';
-        foreach ($players as $player) {
-            $player_options .= '<option value="' . esc_attr($player->ID) . '">' . esc_html($player->display_name) . '</option>';
+            // کلید متا که در هنگام ذخیره استفاده کردیم
+            $meta_key = "mo_ranking_{$sport}_{$gender}";
+
+            // پیدا کردن تمام کاربرانی که برای این ورزش و جنسیت رنک دارند
+            $meta_query = [
+                [
+                    'key'     => $meta_key,
+                    'compare' => 'EXISTS',
+                ],
+            ];
+            $users_with_rank = get_users(['meta_query' => $meta_query, 'fields' => ['ID']]);
+
+            // ساختار ردیف‌ها برای این دسته
+            $saved_rankings = [];
+            $max_rank_found = 0;
+
+            foreach ($users_with_rank as $user) {
+                $rank = (int) get_user_meta($user->ID, $meta_key, true);
+                if ($rank > 0) {
+                    // ذخیره بازیکن در رتبه خودش (ساختار: $saved_rankings[rank_number][] = player_id)
+                    $saved_rankings[$rank][] = $user->ID;
+
+                    if ($rank > $max_rank_found) {
+                        $max_rank_found = $rank;
+                    }
+                }
+            }
+
+            // ۴. پر کردن آرایه نهایی با ساختار مورد نیاز View
+            // ما می‌خواهیم ساختار به این شکل باشد: $data['rankingData'][gender][sport]
+            $result['rankingData'][$gender][$sport] = [
+                'max_rank'       => max($max_rank_found, 1), // حداقل 1 ردیف نمایش بده
+                'saved_rankings' => $saved_rankings,
+                'errors'         => get_transient('mo_ranking_errors') ?: [],
+                'success'        => get_transient('mo_ranking_success') ?: false,
+            ];
         }
-        $data['player_options'] = $player_options;
-        $data['players'] = $players;
-        $data['saved_rankings'] = $saved_rankings;
 
-        $notice = $this->getNotice('mo_ranking_errors','mo_ranking_success');
+        // ۵. پاکسازی Transientها بعد از خواندن (تا پیام‌ها فقط یکبار نمایش داده شوند)
+        delete_transient('mo_ranking_errors');
+        delete_transient('mo_ranking_success');
 
-        $data['success'] = $notice['success'];
-        $data['errors']  = $notice['errors'];
-
-        return $data;
+        return $result;
     }
 
-    private function handleSaveRanking()
+    public function handleSaveRanking($type)
     {
-        $rankingData = isset($_POST['ranking']) ? $_POST['ranking'] : array();
+        // 1. دریافت داده‌ها و بررسی وجود
+        if (!isset($_POST[$type]) || !is_array($_POST[$type])) {
+            return; // اگر داده‌ای نیامده، کاری نکن
+        }
 
-        if (empty($rankingData)) {
+        // 2. تعیین کلید متا
+        $parts = explode('_', $type);
+        $rankings = $this->inputs[$type];
+        // فرض بر این است که فرمت همیشه sport_gender است. اگر فرمت متفاوت است، این بخش را اصلاح کنید.
+        if (count($parts) < 2) {
             return;
         }
 
-        // پاک کردن رنکینگ قبلی
-        $all_ranked_users = get_users(array(
-            'meta_key' => 'mo_ranking',
-            'fields'   => 'ID'
-        ));
+        $gender = $parts[1];
+        $sport  = $parts[0];
+        //  تعیین کلید متا برای ذخیره در دیتابیس (مطابق استراتژی قبلی)
+        // این کلید برای هر ترکیب جنسیت و ورزش منحصربه‌فرد است
+        $meta_key = "mo_ranking_{$sport}_{$gender}";
 
-        foreach ($all_ranked_users as $user_id) {
-            delete_user_meta($user_id, 'mo_ranking');
-        }
+        //  منطق پاکسازی و ذخیره‌سازی
+        // ابتدا تمام بازیکنانی که در این دسته (مثلاً هیبال آقا) رنک داشتند را پیدا می‌کنیم
+        // تا اگر در رنکینگ جدید حذف شده‌اند، رنک قبلی‌شان پاک شود.
+        $all_ranked_users = get_users([
+            'meta_key' => $meta_key,
+            'fields'   => ['ID']
+        ]);
 
-        // ذخیره رنکینگ جدید
-        $used_players = array();
-        $duplicate_errors = array();
-
-        foreach ($rankingData as $rank => $players) {
-            $rank = absint($rank);
-
-            if (!is_array($players)) {
-                continue;
-            }
-
-            foreach ($players as $playerId) {
-                $playerId = absint($playerId);
-
-                if ($playerId <= 0) {
-                    continue;
-                }
-
-                // بررسی تکراری بودن
-                if (in_array($playerId, $used_players)) {
-                    $player_name = get_userdata($playerId)->display_name;
-                    $duplicate_errors[] = "بازیکن «{$player_name}» در چند رنکینگ انتخاب شده!";
-                    continue;
-                }
-
-                $used_players[] = $playerId;
-                update_user_meta($playerId, 'mo_ranking', $rank);
-            }
-        }
-
-        // ذخیره خطاها در session برای نمایش
-        if (!empty($duplicate_errors)) {
-            set_transient('mo_ranking_errors', $duplicate_errors, 60);
-        }else
+        foreach ($all_ranked_users as $user)
         {
+            delete_user_meta($user->ID, $meta_key);
+        }
+        foreach ($rankings as $rank => $ranking)
+        {
+            foreach ($ranking as $player_id)
+            {
+                update_user_meta($player_id, $meta_key, $rank);
+            }
+        }
+
+        // ۶. مدیریت پیام‌ها و ذخیره در Transient برای نمایش در صفحه بعد
+        if (!empty($success_categories)) {
             set_transient('mo_ranking_success', true, 30);
         }
+
+        if (!empty($duplicate_errors)) {
+            set_transient('mo_ranking_errors', $duplicate_errors, 30);
+        }
     }
+
+
 
     private function handleSmsPanelSubmit(): void
     {

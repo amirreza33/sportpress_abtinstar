@@ -133,6 +133,7 @@ class Init {
         ( new \AsService\shortCode() )->setup("news_shortcode","news")->register() ;
         ( new \AsService\shortCode() )->setup("news_detail_shortcode","news_detail")->register();
         ( new \AsService\shortCode() )->setup("live_shortcode","live")->register();
+        ( new \AsService\shortCode() )->setup("ranking_shortcode","ranking")->register();
 
 
         /*
