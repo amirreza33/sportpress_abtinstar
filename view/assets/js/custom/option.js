@@ -2,6 +2,28 @@
 
 
 
+document.addEventListener('DOMContentLoaded', function() {
+//
+//     // تابع کمکی برای فعال‌سازی Select2
+    function initSelect2(el) {
+        jQuery(el).select2({
+        placeholder: 'بازیکن‌ها رو انتخاب کن...',
+        dir: 'rtl',
+        width: '100%'
+    });
+}
+
+//     // فعال‌سازی اولیه برای همه selectها
+document.querySelectorAll('.cmp_players').forEach(initSelect2);
+document.querySelectorAll('.player-select').forEach(initSelect2);
+
+});
+
+
+
+
+
+
 // document.addEventListener('DOMContentLoaded', function() {
 //     const playerOptions = configOption.player_options;
 //     const container = document.getElementById('rankings-container');

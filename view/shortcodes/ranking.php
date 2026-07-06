@@ -15,27 +15,28 @@ $rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker'
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/ranking.css' ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css' ?>">
 
 <?= $component->render_btn_ranking([
         'active' => [
                 'title' => 'آقایان',
                 'id'    => "tab-content-1",
-                'gender' => 'آقا'
+                'gender' => 'male'
         ],
         'no_active' => [
             'title' => 'بانوان',
             'id'    => "tab-content-2",
-            'gender' => 'خانم'
+            'gender' => 'female'
         ]
         ]) ?>
 
-<div class="flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
-
+<div id="manualRanking" class="!mt-20 flex flex-col md:flex-row gap-4 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] " data-gender="male">
     <?= $component->render_player_ranking_card($manualRankingSportSnooker,' رتبه بندی اسنوکر فدراسیون مخصوص اقایان',"tab-content-1_manual_sportSnooker_male") ?>
     <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هیبال فدراسیون مخصوص اقایان ',"tab-content-1_manual_hiball_male" ) ?>
     <?= $component->render_player_ranking_card($manualRankingEightBall,' رتبه بندی ایت بال فدراسیون مخصوص اقایان ',"tab-content-1_manual_eightBall_male" ) ?>
 </div>
-<div class="flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
+
+<div id="DBRanking" class="flex flex-col md:flex-row gap-4 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] " data-gender="male">
 
     <?= $component->render_player_ranking_card($rankingSportSnooker,'رتبه بندی اسنوکر ',"tab-content-1_sportSnooker_male") ?>
     <?= $component->render_player_ranking_card($rankingSportHibal,'رتبه بندی هیبال',"tab-content-1_hiball_male" ) ?>
@@ -49,6 +50,7 @@ $rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker'
         count   : '<?php echo $count ?>',
     }
 </script>
+<script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/btn_ranking.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/ranking.js' ?>"></script>

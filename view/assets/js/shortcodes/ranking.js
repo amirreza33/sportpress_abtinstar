@@ -1,25 +1,69 @@
 $(document).ready(function() {
-    $('.tab-item').on('click', function() {
-        // --- بخش دوم: مدیریت نمایش محتوا (بخش جدید) ---
+    let rankingSection = $('#manualRanking');
+    let DBRanking      = $('#DBRanking');
+    let initialGender = rankingSection.data('gender'); // جنسیتی که در HTML تعریف شده
 
-        // ۱. گرفتن آی‌دی محتوای هدف از ویژگی data-target
-        const targetGender = $(this).data('gender');
+    // ذخیره داده‌ها در یک آبجکت
+    let content = {};
+
+    // اگر داده‌های اولیه (مثلاً مرد) در HTML وجود دارد، آن را ذخیره کن
+    if (initialGender) {
+        // Initialize the object for this gender if it doesn't exist
+        if (!content[initialGender])
+        {
+            content[initialGender] = {};
+        }
+
+        content[initialGender]['manual_ranking'] = rankingSection.html();
+        content[initialGender]['ranking_db']     = DBRanking.html();
+    }
+
+    $('.tab-item').on('click', function() {
+        let targetGender = $(this).data('gender');
+
+        // 1. چک کن آیا داده‌ها قبلاً لود شده‌اند؟
+        if (content[targetGender]) {
+            // اگر بله، فقط نمایش بده
+            set_response({ success: true, data: content[targetGender] }, targetGender);
+            return;
+        }
+
+        // 2. اگر نه، لودینگ نشان بده و درخواست بفرست
+        $('#manualRanking').html('<div class="loading">در حال بارگذاری...</div>');
 
         $.ajax({
             url: config.ajax_url,
             type: 'POST',
             data: {
-                action: 'get_rankings',
+                action: 'get_rankings_ajax',
                 gender: targetGender,
-                count : config.count
+                count: config.count
             },
             success: function(response) {
-
+                // فرض می‌کنیم پاسخ AJAX به صورت { success: true, data: 'html' } است
+                // اگر پاسخ شما مستقیماً HTML است، باید کد را کمی تغییر دهیم
+                set_response(response, targetGender);
             },
             error: function() {
-
+                $('#manualRanking').html('<p>خطا در بارگذاری.</p>');
             }
         });
 
     });
+
+    function set_response(response, targetGender) {
+        // اگر پاسخ AJAX به صورت آبجکت با success و data باشد:
+        if (response.success && response.data) {
+            rankingSection.html(response.data.manual_ranking);
+            rankingSection.data('gender', targetGender);
+            content[targetGender] = response.data; // ذخیره برای دفعات بعد
+
+            DBRanking.html(response.data.ranking_db);
+            DBRanking.data('gender', targetGender);
+        }
+        else {
+            console.warn("داده‌ای دریافت نشد", response);
+            $('#manualRanking').html('<p>داده‌ای برای نمایش یافت نشد.</p>');
+        }
+    }
 });

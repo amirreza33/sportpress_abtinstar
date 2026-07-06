@@ -23,6 +23,8 @@ $cmp_home_player_left  = $playerController->indexForJS($saved_player2);
 
 $page_id                  = get_option('as_matches_page_id');
 $matches_page_url         = get_permalink($page_id);
+$page_id_ranking          = get_option('as_ranking_page_id');
+$ranking_page_url         = get_permalink($page_id_ranking);
 
 $rankingDB                = $controllerRanking->ranking_db('sportHibal',8,'اقا');
 
@@ -396,29 +398,29 @@ if (!empty($initial_games)): ?>
     </div>
 <?php endif; ?>
 
-<section class="bg-[var(--surface-section)] w-[100%] !pb-10">
+<section class="bg-[var(--surface-section)] w-[100%] !pb-10 !mt-10">
 
     <?= $component->render_btn_ranking(
         [
             'active' => [
                 'title' => ' رتبه بندی هیبال فدراسیون',
                 'id'    => "tab-content-1",
-                'gender' => 'آقا'
+                'gender' => 'اقا'
             ],
             'no_active' => [
                 'title' => 'رتبه بندی هیبال',
                 'id'    => "tab-content-2",
-                'gender' => 'آقا'
+                'gender' => 'اقا'
             ]
         ] , 'md:hidden'
     )?>
 
-    <div class="flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
+    <div class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
         <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هیبال فدراسیون',"tab-content-1") ?>
         <?= $component->render_player_ranking_card($rankingDB,'رتبه بندی هیبال',"tab-content-2" ,'hidden md:flex') ?>
     </div>
     <div class="flex items-center justify-center w-full p-8 ">
-        <a  href="/rankings" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">
+        <a  href="<?= $ranking_page_url ?>" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">
             <div  class="fill"></div>
             <div class="flex relative !text-[var(--primary-white)]">
                 مشاهده رتبه بندی ها

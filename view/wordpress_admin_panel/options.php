@@ -501,6 +501,39 @@
     </form>
 </div>
 
+<div class="wrap">
+    <h1>تنظیمات انتخاب برگه صفحه ی رنکینگ </h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای صفحه رنگینگ، لطفاً  <code>[ranking_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <input type="hidden" value="as_ranking_page_id" name="as_page">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_ranking_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="page_id-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
 <?php
 // تعریف انواع رتبه‌بندی‌ها بر اساس نیاز کارفرما
 $ranking_types = [
@@ -520,102 +553,6 @@ $ranking_types = [
 <?php echo $component->render_ranking_manager($data['rankingData']['male']['sportSnooker'],$data['players'],'انتخاب بازیکنان آقا برای رشته اسنوکر بر اساس رنکینگ فدراسیون ','sportSnooker_male') ?>
 <?php echo $component->render_ranking_manager($data['rankingData']['female']['sportSnooker'],$data['players'],'انتخاب بازیکنان خانم برای رشته اسنوکر بر اساس رنکینگ فدراسیون ','sportSnooker_female') ?>
 
-<!--<div>-->
-<!--    <div>-->
-<!--        --><?php
-//        // تعریف انواع رتبه‌بندی‌ها بر اساس نیاز کارفرما
-//        $ranking_types = [
-//            'hiball_male'   => 'هیبال آقا',
-//            'hiball_female' => 'هیبال خانم',
-//            'eight_ball_male' => 'ایت بال آقا',
-//            'eight_ball__female' => 'ایت بال خانم',
-//            'sportSnooker_male' => 'اسنوکر آقا',
-//            'sportSnooker_female' => 'اسنوکر خانم',
-//        ];
-//        ?>
-<!--        <div class="ranking-manager">-->
-<!--            <h2 class="ranking-title">🏆 مدیریت رنکینگ‌ها</h2>-->
-<!---->
-<!--            <form method="post">-->
-<!--                --><?php //foreach ($ranking_types as $slug => $label):
-//                    $parts = explode('_', $slug);
-//                    $sport_key = $parts[0];
-//                    $gender_key = $parts[1];
-//
-//                    $current_data = $data['rankingData'][$gender_key][$sport_key] ?? null;
-//
-//                    // تعیین حداکثر رنک برای نمایش ردیف‌ها
-//                    $max_rank = ($current_data['max_rank'] ?? 0 > 0) ? $current_data['max_rank'] : 5;
-//
-//                    $errors = $current_data['errors'] ?? [];
-//                    $success = $current_data['success'] ?? false;
-//                    ?>
-<!---->
-<!--                    <div class="ranking-section" style="margin-bottom: 40px; border-bottom: 2px solid #eee; padding-bottom: 20px;">-->
-<!--                        <h4 class="ranking-section-title" style="background: #f4f4f4; padding: 10px; border-radius: 5px;">-->
-<!--                            📌 انتخاب بازیکنان: --><?php //= esc_html($label) ?>
-<!--                        </h4>-->
-<!---->
-<!--                        --><?php //= $component->render_notification_options($errors, $success) ?>
-<!---->
-<!--                        <div id="rankings-container---><?php //= $slug ?><!--">-->
-<!--                            --><?php //for ($i = 1; $i <= $max_rank; $i++): ?>
-<!--                                <div class="ranking-row" data-rank="--><?php //= $i ?><!--">-->
-<!--                                    <div class="rank-label">رنکینگ --><?php //= $i ?><!--</div>-->
-<!--                                    <div class="players-container">-->
-<!--                                        --><?php
-//                                        // دریافت بازیکنان ذخیره شده برای این رتبه خاص در این دسته
-//                                        // نکته: ساختار آرایه در getDataRanking باید با این ردیف هماهنگ باشد
-//                                        $rank_players = $current_data['saved_rankings'][$i] ?? [];
-//
-//                                        // اگر هیچ بازیکنی ذخیره نشده بود، یک ردیف خالی برای انتخاب ایجاد می‌کنیم
-//                                        if (empty($rank_players)) {
-//                                            $rank_players = [0];
-//                                        }
-//
-//                                        foreach ($rank_players as $index => $player_id):
-//                                            $is_selected = ($player_id > 0);
-//                                            ?>
-<!--                                            <div class="player-select-wrapper">-->
-<!--                                                --><?php
-//                                                /**
-//                                                 * تغییر اصلی در این خط است:
-//                                                 * نام فیلد از حالت آرایه چندلایه به حالت تک‌سطحی تغییر یافت
-//                                                 * ساختار: ranking_gender_sport_rank[]
-//                                                 */
-//                                                $flat_name = "ranking_{$gender_key}_{$sport_key}_{$i}[]";
-//                                                ?>
-<!--                                                <select class="player-select" name="--><?php //= esc_attr($flat_name) ?><!--">-->
-<!--                                                    <option value="">انتخاب بازیکن...</option>-->
-<!--                                                    --><?php //if (isset($data['rankingData']['players'])): ?>
-<!--                                                        --><?php //foreach ($data['rankingData']['players'] as $player): ?>
-<!--                                                            <option value="--><?php //= esc_attr($player->ID) ?><!--" --><?php //= selected($player->ID, $player_id, false) ?><!-->-->
-<!--                                                                --><?php //= esc_html($player->display_name) ?>
-<!--                                                            </option>-->
-<!--                                                        --><?php //endforeach; ?>
-<!--                                                    --><?php //endif; ?>
-<!--                                                </select>-->
-<!--                                            </div>-->
-<!--                                        --><?php //endforeach; ?>
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            --><?php //endfor; ?>
-<!--                        </div>-->
-<!--                    </div>-->
-<!---->
-<!--                --><?php //endforeach; ?>
-<!---->
-<!--                <div class="form-actions" style="position: sticky; bottom: 20px; background: white; padding: 15px; box-shadow: 0 -5px 10px rgba(0,0,0,0.1);">-->
-<!--                    <button type="submit" name="save-ranking-btn" class="save-ranking-btn" style="width: 100%; padding: 15px; font-size: 1.2em;">-->
-<!--                        💾 ذخیره تمامی رنکینگ‌ها-->
-<!--                    </button>-->
-<!--                </div>-->
-<!--            </form>-->
-<!--        </div>-->
-<!--    </div>-->
-<!---->
-<!--</div>-->
-
 <div class="cmp-admin-container">
     <h2>⚖️ مقایسه بازیکنان</h2>
     <p class="description">دو بازیکن را انتخاب کنید تا در صفحه اصلی سایت مقایسه شوند.</p>
@@ -634,7 +571,7 @@ $ranking_types = [
                 <td>
                     <select name="cmp_home_player1" id="cmp_player1" class="regular-text cmp_players">
                         <option value="">-- انتخاب بازیکن --</option>
-                        <?php foreach ($data['rankingData']['players'] as $player): ?>
+                        <?php foreach ($data['players'] as $player): ?>
                             <option value="<?= esc_attr($player->ID) ?>"
                                 <?= selected($data['comparePlayers']['player1'], $player->ID, false) ?>>
                                 <?= esc_html($player->display_name) ?>
@@ -650,7 +587,7 @@ $ranking_types = [
                 <td>
                     <select name="cmp_home_player2" id="cmp_player2" class="regular-text cmp_players">
                         <option value="">-- انتخاب بازیکن --</option>
-                        <?php foreach ($data['rankingData']['players'] as $player): ?>
+                        <?php foreach ($data['players'] as $player): ?>
                             <option value="<?= esc_attr($player->ID) ?>"
                                 <?= selected($data['comparePlayers']['player2'], $player->ID, false) ?>>
                                 <?= esc_html($player->display_name) ?>

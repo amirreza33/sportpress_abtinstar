@@ -22,9 +22,11 @@ class mo_ManualRanking
         ];
         $users_with_rank = get_users([
             'meta_query' => $meta_query,
-            'fields'     => ['ID','display_name'],
+            'orderby'   => 'meta_value_num', // بسیار مهم: مرتب‌سازی بر اساس عددِ رتبه
+            'order'      => 'ASC',           // رتبه ۱ بهتر از رتبه ۱۰ است، پس از کوچک به بزرگ
+            'meta_key'   => $meta_key,      // مشخص کردن کلیدی که باید بر اساس آن مرتب شود
+            'fields'     => ['ID', 'display_name'],
             'number'     => $count,
-            'order'      => 'DESC',
         ]);
 
             // ساختار ردیف‌ها برای این دسته
@@ -42,18 +44,7 @@ class mo_ManualRanking
                 $saved_rankings[$rank][] = $item;
             }
         }
+        ksort($saved_rankings);
         return $saved_rankings;
-    }
-
-    public function getAll($gender,$count)
-    {
-        $result = [];
-        $sports = ['hiball','eightBall','sportSnooker'];
-        foreach ($sports as $sport)
-        {
-            $result[$sport] = $this->get($gender,$sport,$count);
-        }
-
-        return $result;
     }
 }

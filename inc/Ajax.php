@@ -78,11 +78,16 @@ add_action('wp_ajax_nopriv_get_rankings_ajax', 'get_rankings_ajax');
 
 function get_rankings_ajax()
 {
-    $gender = isset($_POST['gender']) ? intval($_POST['gender']) : 'آقا';
-    $count = isset($_POST['count']) ? intval($_POST['count']) : 'آقا';
+    $gender = isset($_POST['gender']) ? $_POST['gender'] : 'male';
+    $count = isset($_POST['count']) ? intval($_POST['count']) : 'male';
 
-    $controller = new \App\inc\mo_ManualRanking();
-    $result = $controller->getAll($gender,$count);
+    $controller = new \App\controller\rankingController();
+    $result['manual_ranking'] = $controller->get_manual_ranking_all($gender,$count);
+
+    $result['ranking_db'] = $controller->ranking_db_all($count,$gender);
 
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }
+
+add_action('wp_ajax_get_rankings_site_ajax', 'get_rankings_site_ajax');
+add_action('wp_ajax_nopriv_get_rankings_site_ajax', 'get_rankings_site_ajax');

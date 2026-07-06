@@ -846,17 +846,18 @@ class Component
         if (empty($rankingDB)) {
             return;
         }
+        ob_start();
         ?>
-            <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> tab-content !mt-5 flex flex-col items-center justify-center w-full px-2 md:p-8 group dark  !text-[var(--primary-white)]">
+            <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> tab-content flex flex-col items-center justify-center w-full px-2 md:p-8 group dark  !text-[var(--primary-white)]">
                 <div class="!w-[98%] md:!w-[100%] mx-auto max-w-[1560px] w-full flex flex-col">
                     <div class="flex flex-col-reverse md:flex-row !justify-center gap-8">
                         <div class="w-[100%] flex flex-col wrapper xl:grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] xl:gap-4">
                             <div class="table-wrapper">
                                 <div  id="world_rankings" class="flex flex-col items-center scroll-m-14 table w-full">
                                     <div class="flex flex-col items-center justify-between w-full mb-[38px] heading-wrapper">
-                                        <div class="h-[62px] w-full !mb-4 flex justify-center">
-
-                                        </div>
+<!--                                        <div class="h-[62px] w-full !mb-4 flex justify-center">-->
+<!---->
+<!--                                        </div>-->
                                         <div class="flex items-center  !mb-5 justify-between w-full h-[32px]">
                                             <h3  class="!font-bold">
                                                 <?= $title ?>
@@ -903,6 +904,8 @@ class Component
                 </div>
             </section>
         <?php
+        $output = ob_get_clean();
+        return $output;
      }
 
     public function render_season_stats()
@@ -1046,6 +1049,7 @@ class Component
                                     $is_last = ($index === count($rank_players) - 1);
                                     ?>
                                     <div class="player-select-wrapper">
+
                                         <select class="player-select" name="<?= $class ?>[<?= $i ?>][]">
                                             <option value="">انتخاب بازیکن...</option>
                                             <?php foreach ($players as $player): ?>
