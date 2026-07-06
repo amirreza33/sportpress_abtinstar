@@ -417,8 +417,8 @@ if (!empty($initial_games)): ?>
         )?>
 
         <div class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
-            <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هیبال فدراسیون',"tab-content-1") ?>
-            <?= $component->render_player_ranking_card($rankingDB,'رتبه بندی هیبال',"tab-content-2" ,'hidden md:flex') ?>
+            <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال فدراسیون',"tab-content-1") ?>
+            <?= $component->render_player_ranking_card($rankingDB,'رتبه بندی هی بال',"tab-content-2" ,'hidden md:flex') ?>
         </div>
         <div class="flex items-center justify-center w-full p-8 ">
             <a  href="<?= $ranking_page_url ?>" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">

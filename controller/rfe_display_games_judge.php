@@ -250,12 +250,7 @@ class rfe_display_games_judge extends dashboard
             'groupDouble' => 'دو حذفی گروهی',
         ];
 
-        $competition_type = [
-            'sportSnooker' => 'اسنوکر',
-            'sportFoosball' => 'فوتبال دستی',
-            'sportHibal' => 'هیبال',
-            'pocket' => 'پاکت',
-        ];
+        $competition_type = mo_match::$valid_types;
         // گرفتن لیست IDهای پست‌ها که شرایط را دارند
         $postIds = [];
         if (!empty($search)) {

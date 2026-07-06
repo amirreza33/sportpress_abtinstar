@@ -54,13 +54,7 @@ class matchesController
         $data['users']    = $users;
         $data['formData'] = $formData;
 
-        $data['match_types'] = [
-            'all' => 'همه',
-            'sportSnooker' => 'اسنوکر',
-            'sportFoosball' => 'فوتبال دستی',
-            'sportHibal' => 'هیبال',
-            'pocket' => 'پاکت',
-        ];
+        $data['match_types'] = mo_match::$valid_types;
 
         $data['selectedGender']          = $this->get_term_name($formData,$data,'gender');
         $data['selectedCompetitionType'] = $this->get_term_name($formData,$data,'competition_type');

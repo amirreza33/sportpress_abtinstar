@@ -354,12 +354,7 @@ class playerSingleController
             $competition_type = get_post_meta($match_id,"competition_type",true) ;
             $match_name = get_post($match_id);
             $match_name = $match_name->post_title ?? '';
-            $types = [
-                'sportSnooker' => 'اسنوکر',
-                'sportFoosball' => 'فوتبال دستی',
-                'sportHibal' => 'هیبال',
-                'pocket' => 'پاکت',
-            ];
+            $types = mo_match::$valid_types;
             $competition_type = $types[$competition_type] ?? '';
 
 

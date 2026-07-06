@@ -5,6 +5,7 @@ namespace App\controller;
 use App\inc\Component;
 use App\inc\mo_ManualRanking;
 use App\inc\mo_Rankings;
+use App\model\mo_match;
 
 class rankingController
 {
@@ -19,13 +20,7 @@ class rankingController
     {
         $genderFa = ($gender === 'female') ? 'بانوان' : 'آقایان';
 
-        $competition_type = [
-            'sportSnooker'  => 'اسنوکر',
-            'sportFoosball' => 'فوتبال دستی',
-            'hiball'        => 'هیبال',
-            'pocket'        => 'پاکت',
-            'eightBall'     => 'ایت بال'
-        ];
+        $competition_type = mo_match::$valid_types;
 
         $component = new Component();
         $sports = ['hiball', 'eightBall', 'sportSnooker'];
@@ -68,13 +63,7 @@ class rankingController
     {
         $genderFa = ($gender === 'female') ? 'خانم' : 'اقا';
 
-        $competition_type = [
-            'sportSnooker'  => 'اسنوکر',
-            'sportFoosball' => 'فوتبال دستی',
-            'sportHibal'        => 'هیبال',
-            'pocket'        => 'پاکت',
-            'eightBall'     => 'ایت بال'
-        ];
+        $competition_type = mo_match::$valid_types;
 
         $component = new Component();
         $sports = ['sportHibal', 'pocket', 'sportSnooker'];

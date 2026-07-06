@@ -80,8 +80,8 @@ $referees = $data["referees"] ;
                                     <option value="">انتخاب رشته...</option>
                                     <option value="sportSnooker" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportSnooker') ? 'selected' : ''; ?>>اسنوکر</option>
                                     <option value="sportFoosball" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportFoosball') ? 'selected' : ''; ?>>فوتبال دستی</option>
-                                    <option value="sportHibal" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportHibal') ? 'selected' : ''; ?>>هیبال</option>
-                                    <option value="pocket" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'pocket') ? 'selected' : ''; ?>>پاکت</option>
+                                    <option value="sportHibal" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportHibal') ? 'selected' : ''; ?>>هی بال</option>
+                                    <option value="pocket" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'pocket') ? 'selected' : ''; ?>>ایت بال</option>
                                 </select>
                             </div>
 
@@ -150,12 +150,7 @@ $referees = $data["referees"] ;
                                     <td>
                                         <?php
                                         // تبدیل کد رشته به نام رشته
-                                        $types = [
-                                            'sportSnooker' => 'اسنوکر',
-                                            'sportFoosball' => 'فوتبال دستی',
-                                            'sportHibal' => 'هیبال',
-                                            'pocket' => 'پاکت',
-                                        ];
+                                        $types = \App\model\mo_match::$valid_types;
                                         echo isset($types[$match['competition_type']]) ? $types[$match['competition_type']] : 'نامشخص';
                                         ?>
                                     </td>

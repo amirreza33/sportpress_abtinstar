@@ -2,6 +2,7 @@
 
 namespace App\inc\news;
 
+use App\model\mo_match;
 use App\model\mo_news;
 use App\model\user;
 use App\traits\NewsTrait;
@@ -21,12 +22,7 @@ class CompetitionRules
 
     protected function generateBody(array $data): string
     {
-        $valid_types = [
-            'sportSnooker' => 'اسنوکر',
-            'sportFoosball' => 'فوتبال دستی',
-            'sportHibal' => 'هیبال',
-            'pocket' => 'پاکت',
-        ];
+        $valid_types = mo_match::$valid_types;
 
         $data['competition_type'] = $valid_types[$data['competition_type']] ?? 'اسنوکر';
 

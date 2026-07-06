@@ -282,8 +282,8 @@ class options extends controller
     {
         // ۱. تعریف لیست تمام ورزش‌ها و جنسیت‌ها (باید با لیست در View یکی باشد)
         $ranking_types = [
-            'hiball_male'   => 'هیبال آقا',
-            'hiball_female' => 'هیبال خانم',
+            'hiball_male'   => 'هی بال آقا',
+            'hiball_female' => 'هی بال خانم',
             'eightBall_male' => 'ایت بال آقا',
             'eightBall_female' => 'ایت بال خانم',
             'sportSnooker_male' => 'اسنوکر آقا',
@@ -374,7 +374,7 @@ class options extends controller
         $meta_key = "mo_ranking_{$sport}_{$gender}";
 
         //  منطق پاکسازی و ذخیره‌سازی
-        // ابتدا تمام بازیکنانی که در این دسته (مثلاً هیبال آقا) رنک داشتند را پیدا می‌کنیم
+        // ابتدا تمام بازیکنانی که در این دسته (مثلاً هی بال آقا) رنک داشتند را پیدا می‌کنیم
         // تا اگر در رنکینگ جدید حذف شده‌اند، رنک قبلی‌شان پاک شود.
         $all_ranked_users = get_users([
             'meta_key' => $meta_key,

@@ -8,6 +8,12 @@ class mo_match extends model
 {
     public $post_type="mo_match" ;
     protected $wpdb;
+    public static  $valid_types = [
+        'sportSnooker' => 'اسنوکر',
+        'sportFoosball' => 'فوتبال دستی',
+        'sportHibal' => 'هی بال',
+        'pocket' => 'ایت بال',
+    ];
 
     public function __construct()
     {

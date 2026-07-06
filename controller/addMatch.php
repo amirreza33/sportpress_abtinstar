@@ -209,12 +209,7 @@ class addMatch extends dashboard
         }
 
         // نوع رشته مسابقه: فقط مقادیر مجاز
-        $valid_types = [
-            'sportSnooker' => 'اسنوکر',
-            'sportFoosball' => 'فوتبال دستی',
-            'sportHibal' => 'هیبال',
-            'pocket' => 'پاکت',
-        ];
+        $valid_types = mo_match::$valid_types;
         if (!in_array($inputs['competition_type'], array_keys($valid_types))) {
             //$errors[] = 'نوع رشته مسابقه معتبر نیست.';
         }

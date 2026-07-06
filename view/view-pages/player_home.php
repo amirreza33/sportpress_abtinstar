@@ -65,8 +65,8 @@ $controller = new \App\controller\playerHome() ;
                             <select class="form-control" id="select_sport_fields" name="sport_fields">
                                 <option value="">انتخاب رشته</option>
                                 <option value="sportSnooker" <?php echo (isset($data['sportField']) && $data['sportField'] == 'sportSnooker') ? 'selected' : ''; ?>>اسنوکر</option>
-                                <option value="sportHibal" <?php echo (isset($data['sportField']) && $data['sportField'] == 'sportHibal') ? 'selected' : ''; ?>>هیبال</option>
-                                <option value="pocket" <?php echo (isset($data['sportField']) && $data['sportField'] == 'pocket') ? 'selected' : ''; ?>>پاکت</option>
+                                <option value="sportHibal" <?php echo (isset($data['sportField']) && $data['sportField'] == 'sportHibal') ? 'selected' : ''; ?>>هی بال</option>
+                                <option value="pocket" <?php echo (isset($data['sportField']) && $data['sportField'] == 'pocket') ? 'selected' : ''; ?>>ایت بال</option>
                                 <option value="sportFoosball" <?php echo (isset($data['sportField']) && $data['sportField'] == 'sportFoosball') ? 'selected' : ''; ?>>فوتبال دستی</option>
                             </select>
                         </div>
@@ -101,12 +101,7 @@ $controller = new \App\controller\playerHome() ;
                         <tbody class="classtbody">
                         <?php if (!empty($data['matches'])): ?>
                             <?php
-                            $types = [
-                                'sportSnooker' => 'اسنوکر',
-                                'sportFoosball' => 'فوتبال دستی',
-                                'sportHibal' => 'هیبال',
-                                'pocket' => 'پاکت',
-                            ];
+                            $types = \App\model\mo_match::$valid_types;
 
                             // شناسه کاربر جاری
                             $currentUserId = get_current_user_id();
