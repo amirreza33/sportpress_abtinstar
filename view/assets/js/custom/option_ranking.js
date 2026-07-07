@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="players-container">
                     <div class="player-select-wrapper">
                         <select class="player-select" name="${rankingClass}[${nextRankNumber}][]" style="max-width: 100%">
-                            <option value="">انتخاب بازیکن...</option>
+<!--                            <option value="">انتخاب بازیکن...</option>-->
                         </select>
                     </div>
                 </div>
@@ -42,7 +42,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // 5. پر کردن گزینه‌های سلکت باکس
             // کپی کردن گزینه‌ها از اولین سلکت موجود در همین کانتینر
-            const firstSelect = container.querySelector('.ranking-row:first-child .player-select');
+            // const firstSelect = container.querySelector('.ranking-row:first-child .player-select');
+            const firstSelect = container.querySelector('.player-select');
             if (firstSelect) {
                 const newSelect = newRow.querySelector('.player-select');
 
@@ -53,12 +54,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     newOption.textContent = option.textContent;
                     newSelect.appendChild(newOption);
                 });
+                // LOG B: قبل از init کردن select2 روی سلکت جدید
+
 
                 // اگر از Select2 استفاده می‌کنید، آن را فعال کنید
-                if (typeof initSelect2 === 'function') {
+
                     initSelect2(newSelect);
-                }
+
+
+
             }
+            // document.querySelectorAll('.player-select').forEach(initSelect2);
         });
     });
 });

@@ -15,7 +15,7 @@ $controllerRanking = new \App\controller\rankingController();
 $count = 8;
 $manualRankingSportHibal  = $controllerRanking->manual_ranking('sportHibal',$count,'male');
 
-$rankingSportHibal            = $controllerRanking->ranking_db('sportHibal',$count,'اقا');
+$rankingSportHibal            = $controllerRanking->ranking_db('sportHibal',$count,'آقایان');
 
 
 $playerController  = new \App\controller\playerSingleController();

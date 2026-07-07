@@ -794,12 +794,7 @@ class Component
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
-                                        <!--                                <div class="btn-group">-->
-                                        <!--                                    <button type="button" class="player-action-btn remove-player-btn" title="حذف بازیکن">−</button>-->
-                                        <!--                                    --><?php //if ($is_last): ?>
-                                        <!--                                        <button type="button" class="player-action-btn add-player-btn" title="افزودن بازیکن جدید">+</button>-->
-                                        <!--                                    --><?php //endif; ?>
-                                        <!--                                </div>-->
+
                                     </div>
                                 <?php endforeach; ?>
                             </div>

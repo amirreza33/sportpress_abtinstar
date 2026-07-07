@@ -859,9 +859,9 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
     }
 </script>
 
-<script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/select2.min.js"></script>
-<script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/custom/option.js"></script>
-<script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/custom/option_ranking.js"></script>
+<script  src="<?php echo AS_DIR_VIEW_URL ?>assets/js/select2.min.js"></script>
+<script src="<?php echo AS_DIR_VIEW_URL ?>assets/js/custom/option.js"></script>
+<script  src="<?php echo AS_DIR_VIEW_URL ?>assets/js/custom/option_ranking.js"></script>
 
 
 
