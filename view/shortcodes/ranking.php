@@ -3,8 +3,8 @@ $component                = new \App\inc\Component();
 
 $controllerRanking        = new \App\controller\rankingController();
 $count = 12;
-$manualRankingSportHibal  = $controllerRanking->manual_ranking('hiball',$count,'male');
-$manualRankingEightBall  = $controllerRanking->manual_ranking('eightBall',$count,'male');
+$manualRankingSportHibal  = $controllerRanking->manual_ranking('sportHibal',$count,'male');
+$manualRankingEightBall  = $controllerRanking->manual_ranking('pocket',$count,'male');
 $manualRankingSportSnooker  = $controllerRanking->manual_ranking('sportSnooker',$count,'male');
 
 $rankingSportHibal            = $controllerRanking->ranking_db('sportHibal',$count,'آقایان');
@@ -34,25 +34,27 @@ $rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker'
 
 <div id="manualRanking" class="!mt-20 flex flex-col md:flex-row gap-4 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] " data-gender="male">
     <?= $component->render_player_ranking_card($manualRankingSportSnooker,' رتبه بندی اسنوکر فدراسیون مخصوص اقایان',"tab-content-1_manual_sportSnooker_male") ?>
-    <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هی بال فدراسیون مخصوص اقایان ',"tab-content-1_manual_hiball_male" ) ?>
-    <?= $component->render_player_ranking_card($manualRankingEightBall,' رتبه بندی ایت بال فدراسیون مخصوص اقایان ',"tab-content-1_manual_eightBall_male" ) ?>
+    <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هی بال فدراسیون مخصوص اقایان ',"tab-content-1_manual_sportHibal_male" ) ?>
+    <?= $component->render_player_ranking_card($manualRankingEightBall,' رتبه بندی ایت بال فدراسیون مخصوص اقایان ',"tab-content-1_manual_pocket_male" ) ?>
 </div>
 
 <div id="DBRanking" class="flex flex-col md:flex-row gap-4 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] " data-gender="male">
 
     <?= $component->render_player_ranking_card($rankingSportSnooker,'رتبه بندی اسنوکر ',"tab-content-1_sportSnooker_male") ?>
-    <?= $component->render_player_ranking_card($rankingSportHibal,'رتبه بندی هی بال',"tab-content-1_hiball_male" ) ?>
-    <?= $component->render_player_ranking_card($rankingPocket,'رتبه بندی ایت بال',"tab-content-1_eightBall_male" ) ?>
+    <?= $component->render_player_ranking_card($rankingSportHibal,'رتبه بندی هی بال',"tab-content-1_sportHibal_male" ) ?>
+    <?= $component->render_player_ranking_card($rankingPocket,'رتبه بندی ایت بال',"tab-content-1_pocket_male" ) ?>
 </div>
-
+<div id="RankingSection" class="mb-5"></div>
 <script>
     // این شیء آدرس‌های مورد نیاز PHP را در اختیار جاوااسکریپت قرار می‌دهد-->
     let config = {
         ajax_url: '<?php echo admin_url("admin-ajax.php"); ?>',
         count   : '<?php echo $count ?>',
+        is_home : 0
     }
 </script>
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/btn_ranking.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/loading.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/ranking.js' ?>"></script>

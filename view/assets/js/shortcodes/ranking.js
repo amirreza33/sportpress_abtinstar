@@ -1,7 +1,7 @@
 $(document).ready(function() {
-    let rankingSection = $('#manualRanking');
-    let DBRanking      = $('#DBRanking');
-    let initialGender = rankingSection.data('gender'); // جنسیتی که در HTML تعریف شده
+    let rankingSection         = $('#manualRanking');
+    let DBRanking              = $('#DBRanking');
+    let initialGender        = rankingSection.data('gender'); // جنسیتی که در HTML تعریف شده
 
     // ذخیره داده‌ها در یک آبجکت
     let content = {};
@@ -25,33 +25,34 @@ $(document).ready(function() {
         if (content[targetGender]) {
             // اگر بله، فقط نمایش بده
             set_response({ success: true, data: content[targetGender] }, targetGender);
-            return;
+        }else
+        {
+            // 2. اگر نه، لودینگ نشان بده و درخواست بفرست
+            $('#RankingSection').html(showLoading());
+            $.ajax({
+                url: config.ajax_url,
+                type: 'POST',
+                data: {
+                    action: 'get_rankings_ajax',
+                    gender: targetGender,
+                    count: config.count,
+                    is_home : config.is_home
+                },
+                success: function(response) {
+                    // فرض می‌کنیم پاسخ AJAX به صورت { success: true, data: 'html' } است
+                    // اگر پاسخ شما مستقیماً HTML است، باید کد را کمی تغییر دهیم
+                    set_response(response, targetGender);
+                },
+                error: function() {
+                    $('#RankingSection').html('<p>خطا در بارگذاری.</p>');
+                }
+            });
         }
-
-        // 2. اگر نه، لودینگ نشان بده و درخواست بفرست
-        $('#manualRanking').html('<div class="loading">در حال بارگذاری...</div>');
-
-        $.ajax({
-            url: config.ajax_url,
-            type: 'POST',
-            data: {
-                action: 'get_rankings_ajax',
-                gender: targetGender,
-                count: config.count
-            },
-            success: function(response) {
-                // فرض می‌کنیم پاسخ AJAX به صورت { success: true, data: 'html' } است
-                // اگر پاسخ شما مستقیماً HTML است، باید کد را کمی تغییر دهیم
-                set_response(response, targetGender);
-            },
-            error: function() {
-                $('#manualRanking').html('<p>خطا در بارگذاری.</p>');
-            }
-        });
 
     });
 
     function set_response(response, targetGender) {
+        $('#RankingSection').empty();
         // اگر پاسخ AJAX به صورت آبجکت با success و data باشد:
         if (response.success && response.data) {
             rankingSection.html(response.data.manual_ranking);
@@ -62,8 +63,7 @@ $(document).ready(function() {
             DBRanking.data('gender', targetGender);
         }
         else {
-            console.warn("داده‌ای دریافت نشد", response);
-            $('#manualRanking').html('<p>داده‌ای برای نمایش یافت نشد.</p>');
+            $('#RankingSection').html('<p>داده‌ای برای نمایش یافت نشد.</p>');
         }
     }
 });

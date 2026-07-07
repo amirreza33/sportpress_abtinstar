@@ -12,7 +12,11 @@ $controllerNews = new \App\controller\newsController();
 $news           = $controllerNews->get_news('all',4,1,'full');
 
 $controllerRanking = new \App\controller\rankingController();
-$manualRankingSportHibal  = $controllerRanking->manual_ranking('hiball',12,'male');
+$count = 8;
+$manualRankingSportHibal  = $controllerRanking->manual_ranking('sportHibal',$count,'male');
+
+$rankingSportHibal            = $controllerRanking->ranking_db('sportHibal',$count,'اقا');
+
 
 $playerController  = new \App\controller\playerSingleController();
 $saved_player1     = get_option('cmp_home_player1', 0);
@@ -25,8 +29,6 @@ $page_id                  = get_option('as_matches_page_id');
 $matches_page_url         = get_permalink($page_id);
 $page_id_ranking          = get_option('as_ranking_page_id');
 $ranking_page_url         = get_permalink($page_id_ranking);
-
-$rankingDB                = $controllerRanking->ranking_db('sportHibal',8,'آقایان');
 
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -406,20 +408,25 @@ if (!empty($initial_games)): ?>
                 'active' => [
                     'title' => ' آقایان',
                     'id'    => "tab-content-1",
-                    'gender' => 'اقا'
+                    'gender' => 'male'
                 ],
                 'no_active' => [
                     'title' => 'بانوان',
                     'id'    => "tab-content-2",
-                    'gender' => 'خانم'
+                    'gender' => 'female'
                 ]
             ]
         )?>
 
-        <div class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
-            <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال فدراسیون',"tab-content-1") ?>
-            <?= $component->render_player_ranking_card($rankingDB,'رتبه بندی هی بال',"tab-content-2" ,'hidden md:flex') ?>
+        <div  class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
+            <div id="manualRanking" class="w-[100%]" data-gender="male">
+                <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال فدراسیون',"tab-content-1") ?>
+            </div>
+            <div id="DBRanking" class="w-[100%]" data-gender="male">
+                <?= $component->render_player_ranking_card($rankingSportHibal,'رتبه بندی هی بال',"tab-content-1" ) ?>
+            </div>
         </div>
+        <div id="RankingSection" class="mb-5"></div>
         <div class="flex items-center justify-center w-full p-8 ">
             <a  href="<?= $ranking_page_url ?>" class="button !bg-[var(--primary-red)] p-2 !pr-4 !pl-10 !rounded-md"  data-uw-original-href="/rankings">
                 <div  class="fill"></div>
@@ -440,6 +447,11 @@ if (!empty($initial_games)): ?>
         ajax_url: '<?php echo admin_url("admin-ajax.php"); ?>',
         loading_url : '<?php echo AS_DIR_VIEW_URL."assets/images/loading.svg" ?>'
     }
+    let config = {
+        ajax_url: '<?php echo admin_url("admin-ajax.php"); ?>',
+        is_home : 1,
+        count    : '<?php echo $count ?>'
+    }
 </script>
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js' ?>"></script>
@@ -449,3 +461,5 @@ if (!empty($initial_games)): ?>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/modal.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/get_games_in_home.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/btn_ranking.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/loading.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/ranking.js' ?>"></script>

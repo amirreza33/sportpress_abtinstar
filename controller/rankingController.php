@@ -16,14 +16,16 @@ class rankingController
         return $saved_rankings;
     }
 
-    public function get_manual_ranking_all($gender, $count)
+    public function get_manual_ranking_all($gender, $count ,$is_home)
     {
         $genderFa = ($gender === 'female') ? 'بانوان' : 'آقایان';
 
         $competition_type = mo_match::$valid_types;
 
         $component = new Component();
-        $sports = ['hiball', 'eightBall', 'sportSnooker'];
+
+        if ($is_home)  $sports = mo_match::$competition_type_for_manual_only_sportHibal;
+        else $sports = mo_match::$competition_type_for_manual;
 
         $html_parts = []; // استفاده از آرایه برای جمع‌آوری HTML
 
@@ -43,7 +45,6 @@ class rankingController
 
             // دریافت داده‌ها (تغییر نام متغیر برای جلوگیری از تداخل)
             $sportData = $this->manual_ranking($sport, $count, $gender);
-
             // اضافه کردن HTML به آرایه
             $html_parts[] = $component->render_player_ranking_card($sportData, $title, $id);
         }
@@ -59,14 +60,15 @@ class rankingController
         return $class->get_rankings(0,$competition_type,$count,$gender);
     }
 
-    public function ranking_db_all($count,$gender)
+    public function ranking_db_all($count,$gender,$is_home)
     {
         $genderFa = ($gender === 'female') ? 'خانم' : 'اقا';
 
-        $competition_type = mo_match::$valid_types;
+        if ($is_home) $competition_type = mo_match::$valid_types_only_sportHibal;
+        else $competition_type = mo_match::$valid_types;
 
         $component = new Component();
-        $sports = ['sportHibal', 'pocket', 'sportSnooker'];
+        $sports = mo_match::$competition_type_for_manual;
 
         $html_parts = []; // استفاده از آرایه برای جمع‌آوری HTML
 

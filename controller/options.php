@@ -5,6 +5,7 @@ namespace App\controller;
 use App\inc\Repository\OptionRepository;
 use App\inc\Validators\SmsPanelValidator;
 use App\model\gatways\sms_gatways\sms_gatway;
+use App\model\rankingModel;
 use AsInc\Helper;
 
 class options extends controller
@@ -46,14 +47,7 @@ class options extends controller
 
         if(isset($_POST["shop_link-submit"])) $this->set('shop_link');
 
-        $ranking_types = [
-            'hiball_male'   ,
-            'hiball_female' ,
-            'eightBall_male' ,
-            'eightBall_female' ,
-            'sportSnooker_male' ,
-            'sportSnooker_female',
-        ];
+        $ranking_types = rankingModel::$ranking_types_manual;
         foreach ($ranking_types as $type)
         {
             if(isset($_POST["save-ranking-btn-".$type]))  $this->handleSaveRanking($type);
@@ -306,14 +300,7 @@ class options extends controller
     public function getDataRanking()
     {
         // ۱. تعریف لیست تمام ورزش‌ها و جنسیت‌ها (باید با لیست در View یکی باشد)
-        $ranking_types = [
-            'hiball_male'   => 'هی بال آقا',
-            'hiball_female' => 'هی بال خانم',
-            'eightBall_male' => 'ایت بال آقا',
-            'eightBall_female' => 'ایت بال خانم',
-            'sportSnooker_male' => 'اسنوکر آقا',
-            'sportSnooker_female' => 'اسنوکر خانم',
-        ];
+        $ranking_types = rankingModel::$ranking_types_manual;
 
         $result = [
             'players' => [], // لیست تمام بازیکنان برای پر کردن Selectها
@@ -327,7 +314,7 @@ class options extends controller
         }
 
         // ۳. پیمایش انواع رنکینگ برای ساختن ساختار درختی
-        foreach ($ranking_types as $slug => $label) {
+        foreach ($ranking_types as $slug ) {
             $parts = explode('_', $slug);
             $sport = $parts[0];
             $gender = $parts[1];

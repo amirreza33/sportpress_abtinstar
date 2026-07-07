@@ -556,20 +556,13 @@
 </div>
 <?php
 // تعریف انواع رتبه‌بندی‌ها بر اساس نیاز کارفرما
-$ranking_types = [
-    'hiball_male'   => 'هی بال آقا',
-    'hiball_female' => 'هی بال خانم',
-    'eightBall_male' => 'ایت بال آقا',
-    'eightBall_female' => 'ایت بال خانم',
-    'sportSnooker_male' => 'اسنوکر آقا',
-    'sportSnooker_female' => 'اسنوکر خانم',
-];
+$ranking_types = \App\model\rankingModel::$ranking_types_manual;
 ?>
 
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['hiball'],$data['players'],'انتخاب بازیکنان آقا برای رشته هی بال بر اساس رنکینگ فدراسیون ','hiball_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['hiball'],$data['players'],'انتخاب بازیکنان خانم برای رشته هی بال بر اساس رنکینگ فدراسیون ','hiball_female') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['eightBall'],$data['players'],'انتخاب بازیکنان آقا برای رشته ایت بال بر اساس رنکینگ فدراسیون ','eightBall_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['eightBall'],$data['players'],'انتخاب بازیکنان خانم برای رشته ایت بال بر اساس رنکینگ فدراسیون ','eightBall_female') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportHibal'],$data['players'],'انتخاب بازیکنان آقا برای رشته هی بال بر اساس رنکینگ فدراسیون ','sportHibal_male') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportHibal'],$data['players'],'انتخاب بازیکنان خانم برای رشته هی بال بر اساس رنکینگ فدراسیون ','sportHibal_female') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['pocket'],$data['players'],'انتخاب بازیکنان آقا برای رشته ایت بال بر اساس رنکینگ فدراسیون ','pocket_male') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['pocket'],$data['players'],'انتخاب بازیکنان خانم برای رشته ایت بال بر اساس رنکینگ فدراسیون ','pocket_female') ?>
 <?php echo $component->render_ranking_manager($data['rankingData']['male']['sportSnooker'],$data['players'],'انتخاب بازیکنان آقا برای رشته اسنوکر بر اساس رنکینگ فدراسیون ','sportSnooker_male') ?>
 <?php echo $component->render_ranking_manager($data['rankingData']['female']['sportSnooker'],$data['players'],'انتخاب بازیکنان خانم برای رشته اسنوکر بر اساس رنکینگ فدراسیون ','sportSnooker_female') ?>
 

@@ -15,6 +15,13 @@ class mo_match extends model
         'pocket' => 'ایت بال',
     ];
 
+    public static  $valid_types_only_sportHibal = [
+        'sportHibal' => 'هی بال',
+    ];
+
+    public static $competition_type_for_manual = ['sportHibal', 'pocket', 'sportSnooker'];
+    public static $competition_type_for_manual_only_sportHibal = ['sportHibal'];
+
     public function __construct()
     {
         global $wpdb;

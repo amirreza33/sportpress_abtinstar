@@ -88,7 +88,6 @@ function showLoading() {
 }
 
 function loadMoreMatches() {
-    console.log(matchesIsLoading , !matchesHasMore)
     if (matchesIsLoading || !matchesHasMore)
     {
         $('.loading').remove();

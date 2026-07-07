@@ -18,6 +18,15 @@ class rankingModel extends  model
     private $wpdb;
     private $user ;
 
+    public static $ranking_types_manual = [
+            'sportHibal_male'   ,
+            'sportHibal_female' ,
+            'pocket_male' ,
+            'pocket_female' ,
+            'sportSnooker_male' ,
+            'sportSnooker_female',
+    ];
+
     public function __construct()
     {
         global $wpdb;

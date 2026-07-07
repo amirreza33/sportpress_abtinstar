@@ -79,12 +79,14 @@ add_action('wp_ajax_nopriv_get_rankings_ajax', 'get_rankings_ajax');
 function get_rankings_ajax()
 {
     $gender = isset($_POST['gender']) ? $_POST['gender'] : 'male';
-    $count = isset($_POST['count']) ? intval($_POST['count']) : 'male';
+    $count = isset($_POST['count']) ? intval($_POST['count']) : 8;
+
+    $is_home = $_POST['is_home'] ?? false;
 
     $controller = new \App\controller\rankingController();
-    $result['manual_ranking'] = $controller->get_manual_ranking_all($gender,$count);
+    $result['manual_ranking'] = $controller->get_manual_ranking_all($gender,$count,$is_home);
 
-    $result['ranking_db'] = $controller->ranking_db_all($count,$gender);
+    $result['ranking_db'] = $controller->ranking_db_all($count,$gender,$is_home);
 
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }

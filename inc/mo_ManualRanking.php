@@ -20,11 +20,19 @@ class mo_ManualRanking
                 'compare' => 'EXISTS',
             ],
         ];
+//        $users_with_rank = get_users([
+//            'meta_query' => $meta_query,
+//            'orderby'   => 'meta_value_num', // بسیار مهم: مرتب‌سازی بر اساس عددِ رتبه
+//            'order'      => 'ASC',           // رتبه ۱ بهتر از رتبه ۱۰ است، پس از کوچک به بزرگ
+//            'meta_key'   => $meta_key,      // مشخص کردن کلیدی که باید بر اساس آن مرتب شود
+//            'fields'     => ['ID', 'display_name'],
+//            'number'     => $count,
+//        ]);
+
         $users_with_rank = get_users([
-            'meta_query' => $meta_query,
-            'orderby'   => 'meta_value_num', // بسیار مهم: مرتب‌سازی بر اساس عددِ رتبه
-            'order'      => 'ASC',           // رتبه ۱ بهتر از رتبه ۱۰ است، پس از کوچک به بزرگ
-            'meta_key'   => $meta_key,      // مشخص کردن کلیدی که باید بر اساس آن مرتب شود
+            'meta_key'   => $meta_key,      // مستقیماً کلید را مشخص کنید
+            'orderby'    => 'meta_value_num', // مرتب‌سازی عددی
+            'order'      => 'ASC',           // از رتبه ۱ به بالا
             'fields'     => ['ID', 'display_name'],
             'number'     => $count,
         ]);
