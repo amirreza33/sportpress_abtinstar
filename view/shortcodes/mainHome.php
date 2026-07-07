@@ -420,10 +420,10 @@ if (!empty($initial_games)): ?>
 
         <div  class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
             <div id="manualRanking" class="w-[100%]" data-gender="male">
-                <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال فدراسیون',"tab-content-1") ?>
+                <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال کشوری آقایان',"tab-content-1") ?>
             </div>
             <div id="DBRanking" class="w-[100%]" data-gender="male">
-                <?= $component->render_player_ranking_card($rankingSportHibal,'رتبه بندی هی بال',"tab-content-1" ) ?>
+                <?= $component->render_player_ranking_card($rankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
             </div>
         </div>
         <div id="RankingSection" class="mb-5"></div>

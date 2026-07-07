@@ -33,9 +33,9 @@ $rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker'
 ]) ?>
 
 <div id="manualRanking" class="!mt-20 flex flex-col md:flex-row gap-4 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] " data-gender="male">
-    <?= $component->render_player_ranking_card($manualRankingSportSnooker,' رتبه بندی اسنوکر فدراسیون مخصوص اقایان',"tab-content-1_manual_sportSnooker_male") ?>
-    <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هی بال فدراسیون مخصوص اقایان ',"tab-content-1_manual_sportHibal_male" ) ?>
-    <?= $component->render_player_ranking_card($manualRankingEightBall,' رتبه بندی ایت بال فدراسیون مخصوص اقایان ',"tab-content-1_manual_pocket_male" ) ?>
+    <?= $component->render_player_ranking_card($manualRankingSportSnooker,' رتبه بندی اسنوکر کشوری آقایان',"tab-content-1_manual_sportSnooker_male") ?>
+    <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هی بال کشوری آقایان ',"tab-content-1_manual_sportHibal_male" ) ?>
+    <?= $component->render_player_ranking_card($manualRankingEightBall,' رتبه بندی ایت بال کشوری آقایان ',"tab-content-1_manual_pocket_male" ) ?>
 </div>
 
 <div id="DBRanking" class="flex flex-col md:flex-row gap-4 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] " data-gender="male">

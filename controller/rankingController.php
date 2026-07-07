@@ -36,7 +36,7 @@ class rankingController
             }
 
             $sportFa = $competition_type[$sport];
-            $title = "رتبه‌بندی {$sportFa} فدراسیون مخصوص {$genderFa}";
+            $title = "رتبه‌بندی {$sportFa} کشوری {$genderFa}";
 
             // تولید ID
             $id = ($gender === 'female')
@@ -63,6 +63,7 @@ class rankingController
     public function ranking_db_all($count,$gender,$is_home)
     {
         $genderFa = ($gender === 'female') ? 'خانم' : 'اقا';
+        $genderFaTxt = ($gender === 'female') ? 'بانوان' : 'آقایان';
 
         if ($is_home) $competition_type = mo_match::$valid_types_only_sportHibal;
         else $competition_type = mo_match::$valid_types;
@@ -79,7 +80,7 @@ class rankingController
             }
 
             $sportFa = $competition_type[$sport];
-            $title = "رتبه‌بندی {$sportFa}  مخصوص {$genderFa}";
+            $title = "رتبه‌بندی {$sportFa}   {$genderFaTxt}";
 
             // تولید ID
             $id = ($gender === 'female')
