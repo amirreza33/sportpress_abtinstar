@@ -44,6 +44,8 @@ class options extends controller
 
         if(isset($_POST["page_id-submit"])) $this->handlePageSubmit();
 
+        if(isset($_POST["shop_link-submit"])) $this->set('shop_link');
+
         $ranking_types = [
             'hiball_male'   ,
             'hiball_female' ,
@@ -85,6 +87,7 @@ class options extends controller
         $this->set_inputs();
         $this->get_test_list();
         $this->render_view("wordpress_admin_panel/options",[
+            'shop_link'       => $this->get('shop_link'),
             'players'         => $players,
             "display_notice"  => $this->notice->show_notices_bootrtrap($this->notice),
             'options'         => $options,
@@ -100,6 +103,28 @@ class options extends controller
             'defaultNewRoundAvatar' => $this->getDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id'),
             'playerDefaultAvatar' => $this->getDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id'),
         ],0);
+    }
+
+    private function set($input)
+    {
+        if (isset($_POST[$input]) && !empty($_POST[$input])) {
+            update_option($input, sanitize_text_field($_POST[$input]));
+            set_transient($input.'_success', true, 30);
+        }
+        else {
+            $errors = [];
+            $errors[] = 'لطفا فیلد را پر کنید...';
+            set_transient($input.'_errors', $errors, 30);
+        }
+    }
+
+    private function get($input)
+    {
+        $notice = $this->getNotice($input.'_errors', $input.'_success');
+        $item = get_option($input);
+        $notice[$input] = $item;
+
+        return $notice;
     }
 
     private function getDefaultAvatar($key,$attachment_id)

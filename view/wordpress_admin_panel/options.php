@@ -534,6 +534,26 @@
     </form>
 </div>
 
+<div class="cmp-admin-container">
+    <h2 class="field__title">🔗 لینک فروشگاه</h2>
+
+    <?= $component->render_notification_options($data['shop_link']['errors'] ?? '',$data['shop_link']['success'] ?? false)  ?>
+
+    <form action="" method="post">
+        <input
+                type="url"
+                name="shop_link"
+                id="shopLink"
+                class="field__input"
+                placeholder="https://example.com"
+                value="<?php echo esc_url($data['shop_link']['shop_link']); ?>"
+                dir="ltr"
+        >
+        <p class="submit">
+            <input type="submit" name="shop_link-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
 <?php
 // تعریف انواع رتبه‌بندی‌ها بر اساس نیاز کارفرما
 $ranking_types = [

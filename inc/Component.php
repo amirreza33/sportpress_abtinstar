@@ -110,12 +110,14 @@ class Component
     <?php }
 
     public function render_banner()
-    { ?>
-
-        <div class="container !mb-15 !w-[92%] !p-0 mx-auto md:!w-[100%] !max-w-[1560px] !mt-10">
-            <a href="#" class="bm-banner" aria-label="ورود به سایت بیلیارد مارکت">
+    {
+        $shopLink = esc_url(get_option('shop_link'));
+        ?>
+        <div class=" container !mb-15 !w-[92%] !p-0 mx-auto md:!w-[100%] !max-w-[1560px] !mt-10">
+            <div class="bm-banner" >
                 <div class="bm-banner__felt"></div>
                 <div class="bm-banner__rail"></div>
+                <div class="bm-banner__rail !top-0"></div>
 
                 <!-- لنگر ثابت برندینگ: کوچک، ساکت، بدون رقابت با صحنه -->
                 <div class="bm-banner__brand-anchor">
@@ -129,17 +131,17 @@ class Component
                         <h3 class="bm-banner__title">بیلیارد <span>مارکت</span></h3>
                         <div class="bm-banner__rule"></div>
                         <p class="bm-banner__tagline">خرید با آرامش، از اولین ضربه تا آخرین برک</p>
-                        <span class="bm-banner__cta">
-                    <div class="flex relative items-center">
-                        مشاهده فروشگاه
-                        <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8.9374 0.316031L15.7175 7.26868C15.8202 7.37402 15.8932 7.48814 15.9363 7.61104C15.9788 7.73394 16 7.86562 16 8.00608C16 8.14653 15.9788 8.27821 15.9363 8.40111C15.8932 8.52401 15.8202 8.63814 15.7175 8.74348L8.9374 15.6961C8.74906 15.8893 8.51381 15.9904 8.23165 15.9995C7.94881 16.0079 7.70466 15.9068 7.4992 15.6961C7.29374 15.503 7.18656 15.2618 7.17766 14.9724C7.16944 14.6824 7.26806 14.432 7.47352 14.2213L12.5072 9.05951L1.02729 9.05951C0.736223 9.05951 0.492072 8.95873 0.294832 8.75718C0.0982774 8.55492 -6.56061e-07 8.30455 -6.81507e-07 8.00608C-7.06953e-07 7.70761 0.0982773 7.45759 0.294831 7.25604C0.492071 7.05378 0.736222 6.95265 1.02729 6.95265L12.5072 6.95265L7.47351 1.79083C7.28518 1.59771 7.18656 1.3519 7.17766 1.05343C7.16944 0.75496 7.26806 0.50916 7.47351 0.316031C7.66185 0.105345 7.90155 7.26007e-07 8.19262 6.99914e-07C8.48368 6.7382e-07 8.73194 0.105344 8.9374 0.316031Z" fill="currentColor"></path>
-                        </svg>
-                    </div>
-                </span>
+                        <a class="bm-banner__cta" href="<?= $shopLink ?>" aria-label="ورود به سایت بیلیارد مارکت">
+                            <div class="flex relative items-center">
+                                مشاهده فروشگاه
+                                <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M8.9374 0.316031L15.7175 7.26868C15.8202 7.37402 15.8932 7.48814 15.9363 7.61104C15.9788 7.73394 16 7.86562 16 8.00608C16 8.14653 15.9788 8.27821 15.9363 8.40111C15.8932 8.52401 15.8202 8.63814 15.7175 8.74348L8.9374 15.6961C8.74906 15.8893 8.51381 15.9904 8.23165 15.9995C7.94881 16.0079 7.70466 15.9068 7.4992 15.6961C7.29374 15.503 7.18656 15.2618 7.17766 14.9724C7.16944 14.6824 7.26806 14.432 7.47352 14.2213L12.5072 9.05951L1.02729 9.05951C0.736223 9.05951 0.492072 8.95873 0.294832 8.75718C0.0982774 8.55492 -6.56061e-07 8.30455 -6.81507e-07 8.00608C-7.06953e-07 7.70761 0.0982773 7.45759 0.294831 7.25604C0.492071 7.05378 0.736222 6.95265 1.02729 6.95265L12.5072 6.95265L7.47351 1.79083C7.28518 1.59771 7.18656 1.3519 7.17766 1.05343C7.16944 0.75496 7.26806 0.50916 7.47351 0.316031C7.66185 0.105345 7.90155 7.26007e-07 8.19262 6.99914e-07C8.48368 6.7382e-07 8.73194 0.105344 8.9374 0.316031Z" fill="currentColor"></path>
+                                </svg>
+                            </div>
+                        </a>
                     </div>
 
-                    <div class="bm-banner__scene">
+                    <div class="bm-banner__scene hidden md:block">
                         <svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
                             <defs>
                                 <clipPath id="bm-cueball-clip">
@@ -184,7 +186,7 @@ class Component
 
                             <!-- توپ سفید = خودِ لوگوی برند -->
                             <g class="bm-banner__cueball">
-                                <circle cx="120" cy="150" r="46" fill="url(#bm-cue-grad)"/>
+                                <circle cx="120" cy="150" r="46" fill="url(#bm-cue-grad)" />
                                 <image href="<?= AS_DIR_VIEW_URL.'assets/images/logo-market.png' ?>"
                                        x="80" y="110" width="80" height="80"
                                        clip-path="url(#bm-cueball-clip)"
@@ -202,7 +204,7 @@ class Component
                     </div>
 
                 </div>
-            </a>
+            </div>
         </div>
 
         <style>
@@ -553,12 +555,6 @@ class Component
                     }
                 }
             </style>
-
-
-
-
-
-
 
     <?php }
 

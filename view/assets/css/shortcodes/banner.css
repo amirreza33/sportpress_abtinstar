@@ -420,3 +420,23 @@
         animation: none;
     }
 }
+@media (max-width: 480px){
+    .bm-banner__brand-anchor{
+        width: 26px;
+        height: 26px;
+        top: 10px;
+        right: 10px;
+    }
+}
+
+@media (max-width: 860px) {
+    .bm-banner__inner {
+        flex-direction: column;   /* به‌جای column-reverse */
+        min-height: unset;
+        padding: 28px 20px 22px;
+        gap: 18px;
+    }
+}
+
+
+
