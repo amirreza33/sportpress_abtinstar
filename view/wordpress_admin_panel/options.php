@@ -544,7 +544,7 @@
                 type="url"
                 name="shop_link"
                 id="shopLink"
-                class="field__input"
+                class="field__input !w-[100%]"
                 placeholder="https://example.com"
                 value="<?php echo esc_url($data['shop_link']['shop_link']); ?>"
                 dir="ltr"
