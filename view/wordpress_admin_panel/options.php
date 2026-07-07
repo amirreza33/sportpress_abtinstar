@@ -4,7 +4,7 @@
 <link href="<?php echo AS_DIR_VIEW_URL ?>assets/css/custom/option.css" rel="stylesheet">
 <form action="" method="post">
     <p>
-       تنظیمات افزونه اسپرت پرس
+        تنظیمات افزونه اسپرت پرس
     </p>
     <label for="mo_test_a_id">مرچنت کد زرین پال:</label>
     <input type="text" name="AS_zarinpal_merchent" value="<?= get_option('AS_zarinpal_merchent') ?>">

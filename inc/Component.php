@@ -764,7 +764,7 @@ class Component
     <?php }
 
     public function render_ranking_manager($rankingData,$players,$title,$class)
-    {  ?>
+    { ?>
         <div class="ranking-manager" data-ranking="<?= $class ?>">
             <h2 class="ranking-title">🏆 مدیریت رنکینگ‌ها</h2>
             <h4 class="ranking-title"><?= $title ?></h4>

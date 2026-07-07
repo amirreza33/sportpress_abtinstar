@@ -6,6 +6,7 @@ use App\inc\Repository\OptionRepository;
 use App\inc\Validators\SmsPanelValidator;
 use App\model\gatways\sms_gatways\sms_gatway;
 use App\model\rankingModel;
+use App\model\user;
 use AsInc\Helper;
 
 class options extends controller
@@ -340,10 +341,10 @@ class options extends controller
                 if ($rank > 0) {
                     // ذخیره بازیکن در رتبه خودش (ساختار: $saved_rankings[rank_number][] = player_id)
                     $saved_rankings[$rank][] = $user->ID;
-
                     if ($rank > $max_rank_found) {
                         $max_rank_found = $rank;
                     }
+
                 }
             }
 
@@ -352,14 +353,13 @@ class options extends controller
             $result['rankingData'][$gender][$sport] = [
                 'max_rank'       => max($max_rank_found, 1), // حداقل 1 ردیف نمایش بده
                 'saved_rankings' => $saved_rankings,
-                'errors'         => get_transient('mo_ranking_errors') ?: [],
-                'success'        => get_transient('mo_ranking_success') ?: false,
+                'errors'         => get_transient('mo_ranking_errors_'.$slug) ?: [],
+                'success'        => get_transient('mo_ranking_success_'.$slug) ?: false,
             ];
-        }
 
-        // ۵. پاکسازی Transientها بعد از خواندن (تا پیام‌ها فقط یکبار نمایش داده شوند)
-        delete_transient('mo_ranking_errors');
-        delete_transient('mo_ranking_success');
+            delete_transient('mo_ranking_errors_'.$slug);
+            delete_transient('mo_ranking_success_'.$slug);
+        }
 
         return $result;
     }
@@ -374,6 +374,29 @@ class options extends controller
         // 2. تعیین کلید متا
         $parts = explode('_', $type);
         $rankings = $this->inputs[$type];
+        $array = $rankings;
+        $errors = [];
+        $result = array_reduce(array_keys($array), function($carry, $key) use ($array,&$errors) {
+            $val = $array[$key][0];
+
+            // چک می‌کنیم آیا این مقدار در مقادیر آرایه نتیجه (carry) وجود دارد یا خیر
+            $exists = false;
+            foreach ($carry as $item) {
+                if ($item[0] === $val) {
+                    $exists = true;
+                    $userName = (new user())->get_user_display_name($val);
+                    $errors[] = "خطا: بازیکن  {$userName} در رنکینگ‌های سطح بالاتر موجود است.";
+                    break;
+                }
+            }
+
+            if (!$exists) {
+                $carry[$key] = $array[$key];
+            }
+
+            return $carry;
+        }, []);
+        $rankings = $result;
         // فرض بر این است که فرمت همیشه sport_gender است. اگر فرمت متفاوت است، این بخش را اصلاح کنید.
         if (count($parts) < 2) {
             return;
@@ -406,12 +429,13 @@ class options extends controller
         }
 
         // ۶. مدیریت پیام‌ها و ذخیره در Transient برای نمایش در صفحه بعد
-        if (!empty($success_categories)) {
-            set_transient('mo_ranking_success', true, 30);
+        if (empty($errors)) {
+            set_transient('mo_ranking_success_'.$type, true, 30);
         }
 
-        if (!empty($duplicate_errors)) {
-            set_transient('mo_ranking_errors', $duplicate_errors, 30);
+
+        if (!empty($errors)) {
+            set_transient('mo_ranking_errors_'.$type, $errors, 30);
         }
     }
 
