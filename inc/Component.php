@@ -13,7 +13,7 @@ class Component
     public function category_and_time( string $category, string $time , string $categoryColor = 'var(--primary-red)', string $color='var(--primary-white)',$opacity = 50,$flex = 'flex-col'): void {
         ?>
 <!--        <p class="text-sm flex --><?php //= $flex ?><!-- md:flex-row items-start  md:items-center !mb-3">-->
-        <p class="text-sm flex items-start  md:items-center !mb-3">
+        <p class="text-sm  flex !items-center !mb-3">
             <span class="m-0 md:mr-2 px-2 !text-[12px] text-[<?= $categoryColor ?>] font-normal"><?php echo self::escape( $category ); ?></span>
 <!--            <span class="--><?php //if ($flex != 'flex'){ ?><!-- hidden --><?php //} else{ ?><!-- inline-block --><?php //}  ?><!-- md:inline-block w-[2px] h-3 bg-[--><?php //= $color ?><!--] opacity---><?php //= $opacity ?><!--"></span>-->
             <span class="inline-block w-[2px] h-3 bg-[<?= $color ?>] opacity-<?= $opacity ?>"></span>
@@ -31,7 +31,7 @@ class Component
     ): void {
         $opacityDecimal = $opacity / 100;
         ?>
-        <div class="text-sm flex flex-col md:flex-row md:items-center !mb-3 w-full">
+        <div class="text-sm flex flex-row md:items-center !mb-3 w-full">
 
             <!-- بخش دسته‌بندی: اجازه دو خط شدن با line-clamp-2 -->
             <span class="block md:inline-block line-clamp-2 leading-tight mb-1 md:mb-0 md:mr-2 px-2 text-[<?= $categoryColor ?>] font-normal"
@@ -40,7 +40,7 @@ class Component
         </span>
 
             <!-- جداکننده: فقط در حالت دسکتاپ که همه در یک خط هستند نمایش داده می‌شود -->
-            <span class="hidden md:inline-block w-[2px] h-3 mx-1"
+            <span class="inline-block w-[2px] h-3 mx-1"
                   style="background-color: <?= $color ?>; opacity: <?= $opacityDecimal ?>;">
         </span>
 

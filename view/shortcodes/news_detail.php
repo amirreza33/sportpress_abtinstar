@@ -29,57 +29,57 @@ $iframe = $post->link_aparat ?? '';
 
 <div id="read-progress"></div>
 
-<section class="dispatch-hero relative w-full h-[70vh] md:h-[85vh] overflow-hidden bg-[#0a0a0a]">
+<!--<section class="dispatch-hero relative w-full h-[70vh] md:h-[85vh] overflow-hidden bg-[#0a0a0a]">-->
+<!---->
+<!--    <!-- لایه تصویر پس‌زمینه با افکت پارالاکس -->
+<!--    <div class="absolute inset-0 w-full h-full">-->
+<!--        <img-->
+<!--                src="--><?php //= e($thumbnail) ?><!--"-->
+<!--                alt="--><?php //= e($title) ?><!--"-->
+<!--                class="w-full h-full object-cover object-center scale-110"-->
+<!--                loading="eager"-->
+<!--        />-->
+<!--        <!-- اوورلی تیره و رنگی -->
+<!--        <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-[#0a3d0a]/40"></div>-->
+<!--        <!-- بافت دات‌ماتریکس (شبیه به سطح میز بیلیارد) -->
+<!--        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #22c55e 1px, transparent 1px); background-size: 30px 30px;"></div>-->
+<!--    </div>-->
+<!---->
+<!--    <!-- محتوای اصلی -->
+<!--    <div class="relative z-10 w-full h-full flex items-end justify-center md:justify-start px-6 md:px-20">-->
+<!---->
+<!--        <!-- کارت شیشه‌ای (Glassmorphism Card) -->
+<!--        <div class="w-full p-3 max-w-2xl backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 md:p-12 shadow-2xl shadow-black/50 hover:border-[var(--primary-green)]/30 transition-all duration-500">-->
+<!---->
+<!--            <!-- عنوان خبر -->
+<!--            <h1 class="text-white text-3xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">-->
+<!--                --><?php //= e($title) ?>
+<!--            </h1>-->
+<!---->
+<!--            <!-- خط جداکننده نئونی -->
+<!--            <div class="w-20 my-3 h-1 bg-gradient-to-r from-[var(--primary-green)] to-[var(--primary-red)] rounded-full mb-6"></div>-->
+<!---->
+<!--            <!-- اطلاعات خبر -->
+<!--            <div class="flex items-center gap-4 text-gray-400 text-sm mb-8">-->
+<!--                <div class="flex items-center gap-2">-->
+<!--                    <svg class="w-4 h-4 text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>-->
+<!--                    <span class="text-[var(--primary-white)]">--><?php //= $post->time_ago ?? 'لحظاتی پیش' ?><!--</span>-->
+<!--                </div>-->
+<!--                <span class="w-1 h-1 bg-gray-600 rounded-full"></span>-->
+<!--                --><?php //foreach ($categories as $category) : ?>
+<!--                    <div class="flex items-center gap-2">-->
+<!--                        <svg class="w-4 h-4 text-[var(--primary-red)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"></path></svg>-->
+<!--                        <span class="text-white font-bold">--><?php //= $category ?? 'بیلیارد' ?><!--</span>-->
+<!--                    </div>-->
+<!--                --><?php //endforeach; ?>
+<!--            </div>-->
+<!---->
+<!--        </div>-->
+<!--    </div>-->
+<!---->
+<!--</section>-->
 
-    <!-- لایه تصویر پس‌زمینه با افکت پارالاکس -->
-    <div class="absolute inset-0 w-full h-full">
-        <img
-                src="<?= e($thumbnail) ?>"
-                alt="<?= e($title) ?>"
-                class="w-full h-full object-cover object-center scale-110"
-                loading="eager"
-        />
-        <!-- اوورلی تیره و رنگی -->
-        <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-[#0a3d0a]/40"></div>
-        <!-- بافت دات‌ماتریکس (شبیه به سطح میز بیلیارد) -->
-        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #22c55e 1px, transparent 1px); background-size: 30px 30px;"></div>
-    </div>
-
-    <!-- محتوای اصلی -->
-    <div class="relative z-10 w-full h-full flex items-end justify-center md:justify-start px-6 md:px-20">
-
-        <!-- کارت شیشه‌ای (Glassmorphism Card) -->
-        <div class="w-full p-3 max-w-2xl backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 md:p-12 shadow-2xl shadow-black/50 hover:border-[var(--primary-green)]/30 transition-all duration-500">
-
-            <!-- عنوان خبر -->
-            <h1 class="text-white text-3xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">
-                <?= e($title) ?>
-            </h1>
-
-            <!-- خط جداکننده نئونی -->
-            <div class="w-20 my-3 h-1 bg-gradient-to-r from-[var(--primary-green)] to-[var(--primary-red)] rounded-full mb-6"></div>
-
-            <!-- اطلاعات خبر -->
-            <div class="flex items-center gap-4 text-gray-400 text-sm mb-8">
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
-                    <span class="text-[var(--primary-white)]"><?= $post->time_ago ?? 'لحظاتی پیش' ?></span>
-                </div>
-                <span class="w-1 h-1 bg-gray-600 rounded-full"></span>
-                <?php foreach ($categories as $category) : ?>
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-[var(--primary-red)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"></path></svg>
-                        <span class="text-white font-bold"><?= $category ?? 'بیلیارد' ?></span>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-
-        </div>
-    </div>
-
-</section>
-
-<section class="dispatch-hero relative w-full max-w-7xl mx-auto my-6 md:my-8 h-[55vh] md:h-[65vh] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-2xl">
+<section class="dispatch-hero relative w-full !max-w-[1560px] mx-auto my-6 md:my-8 h-[55vh] md:h-[65vh] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-2xl">
 
     <!-- لایه تصویر پس‌زمینه -->
     <div class="absolute inset-0 w-full h-full">
@@ -90,16 +90,16 @@ $iframe = $post->link_aparat ?? '';
                 loading="eager"
         />
         <!-- اوورلی تیره و رنگی -->
-        <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-[#0a3d0a]/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-[var(--primary-red)]/40"></div>
         <!-- بافت دات‌ماتریکس -->
-        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #22c55e 1px, transparent 1px); background-size: 30px 30px;"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, var(--primary-red) 1px, transparent 1px); background-size: 30px 30px;"></div>
     </div>
 
     <!-- محتوای اصلی -->
     <div class="relative z-10 w-full h-full flex items-end justify-center md:justify-start px-6 md:px-16">
 
         <!-- کارت شیشه‌ای -->
-        <div class="p-3 w-full max-w-xl backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 md:p-10 shadow-2xl shadow-black/50 hover:border-[var(--primary-green)]/30 transition-all duration-500">
+        <div class="p-3 w-full max-w-xl backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6 md:p-10 shadow-2xl shadow-black/50 hover:border-[var(--primary-red)]/30 transition-all duration-500">
             <!-- عنوان خبر -->
             <h1 class="text-white text-2xl md:text-4xl lg:text-5xl font-black leading-tight mb-4 ">
                 <?= e($title) ?>
@@ -128,8 +128,8 @@ $iframe = $post->link_aparat ?? '';
     </div>
 </section>
 
-<div class="article-shell !px-5 md:!px-8 !py-10 md:!py-14">
-    <div class="article-grid !px-6">
+<div class="article-shell !px-5 md:!px-8 !py-10 !max-w-[1560px] md:!py-14">
+    <div class="article-grid md:!px-6">
 
         <!-- ستون اصلی -->
         <article>
@@ -172,7 +172,6 @@ $iframe = $post->link_aparat ?? '';
         <!-- ستون کناری -->
         <aside class="side-rail">
             <div class="side-card">
-                <h4>اشتراک‌گذاری</h4>
                 <div class="share-row">
                     <button onclick="shareArticle()" class="share-btn">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -190,7 +189,12 @@ $iframe = $post->link_aparat ?? '';
                 </div>
             </div>
 
-            <div class="side-card">
+            <div class="side-card side-card-news"
+                 style="
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    flex-direction: column">
                 <h4>اطلاعات خبر</h4>
                 <div class="facts-list">
                     <div><b>نویسنده:</b> <?= e($author) ?></div>

@@ -9,7 +9,7 @@
 
 
 $controllerNews = new \App\controller\newsController();
-$newsHome           = $controllerNews->get_news('all',4,1,'full');
+$newsHome           = $controllerNews->get_news('all',4,'_show_in_featured_news','full');
 
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -52,7 +52,7 @@ $newsHome           = $controllerNews->get_news('all',4,1,'full');
                 <div class="mt-4 w-full">
                     <?php
                     // فراخوانی تابع با پارامترها
-                    $component->category_and_time_news(
+                    $component->category_and_time(
                         $item->categoryName ?? '',
                         $item->time_ago ?? '',
                         'var(--primary-red)',

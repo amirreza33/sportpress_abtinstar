@@ -95,7 +95,7 @@
     margin-bottom:16px;
 }
 .side-card h4{ font-size:13px; font-weight:700; color:var(--dispatch-muted); margin-bottom:12px; }
-.share-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.share-row{ display:flex; flex-wrap:wrap; justify-content: center !important; gap:8px; }
 .share-btn{
     display:inline-flex; align-items:center; gap:8px;
     padding:9px 16px; border-radius:10px; border:none;
@@ -121,4 +121,7 @@
 
 @media (max-width:640px){
     .dispatch-stamp{ top:16px; inset-inline-start:16px; padding:6px 14px; font-size:12px; }
+    .share-title {
+        display: none;
+    }
 }

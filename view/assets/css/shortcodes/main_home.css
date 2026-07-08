@@ -58,11 +58,6 @@
     width: 100% !important;
 }
 
-/*.hide-mobile*/
-/*{*/
-/*    display: none;*/
-/*}*/
-
 .comparison-table td:first-child,.comparison-table td:last-child {
     font-weight: bolder;
     font-size: 24px;
@@ -70,7 +65,8 @@
 .comparison-table td:nth-child(2)
 {
    color: rgb(133 133 133);
-    font-size: 16px;
+    font-size: 15px;
+    font-weight: bold;
 }
 
 @media (max-width: 1500px) {

@@ -128,7 +128,7 @@ class newsController
      * @param int $limit تعداد پست‌ها (پیش‌فرض: همه)
      * @return array
      */
-    public function get_news(?string $category_slug = 'all', int $limit = -1,$show_on_home = false,$size = 'full'): array
+    public function get_news(?string $category_slug = 'all', int $limit = -1,$show_on = false,$size = 'full'): array
     {
 
         $args = [
@@ -150,12 +150,12 @@ class newsController
             ];
         }
 
-        if ($show_on_home)
+        if ($show_on)
         {
             $args['meta_query'] = [
                 [
-                    'key'     => '_show_on_home', // کلید متای شما
-                    'value'   => $show_on_home,           // یا 'true' بسته به اینکه چطور ذخیره کردید
+                    'key'     => $show_on, // کلید متای شما
+                    'value'   => true,           // یا 'true' بسته به اینکه چطور ذخیره کردید
                     'compare' => '='
                 ]
             ];

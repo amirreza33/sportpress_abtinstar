@@ -95,6 +95,12 @@ class Init {
                     'show_in_quick_edit' => true, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
                     'context' => 'side'
                 ],
+                'show_in_featured_news' => [
+                    'label' => 'نمایش در خبر های ویژه؟',
+                    'type'  => 'checkbox',
+                    'show_in_quick_edit' => true, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'side'
+                ],
                 'link_aparat' => [
                     'label' => 'کد iframe آپارات',
                     'type'  => 'textarea',
