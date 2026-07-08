@@ -5,6 +5,7 @@ namespace App\controller;
 use App\inc\Repository\OptionRepository;
 use App\inc\Validators\SmsPanelValidator;
 use App\model\gatways\sms_gatways\sms_gatway;
+use App\model\mo_Setting;
 use App\model\rankingModel;
 use App\model\user;
 use AsInc\Helper;
@@ -68,6 +69,9 @@ class options extends controller
         if(isset($_POST["default_new_round_avatar_btn"])) $this->handleDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id');
         if(isset($_POST["player_default_avatar_btn"])) $this->handleDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id');
 
+        $social = mo_Setting::$social;
+        if (isset($_POST['social-submit'])) $this->handleSocialSubmit($social);
+
         $rankingData = $this->getDataRanking();
         $players     = $rankingData['players'];
         $rankingData = $rankingData['rankingData'];
@@ -83,6 +87,7 @@ class options extends controller
         $this->get_test_list();
         $this->render_view("wordpress_admin_panel/options",[
             'shop_link'       => $this->get('shop_link'),
+            'social'          => $this->getSocial($social),
             'players'         => $players,
             "display_notice"  => $this->notice->show_notices_bootrtrap($this->notice),
             'options'         => $options,
@@ -98,6 +103,19 @@ class options extends controller
             'defaultNewRoundAvatar' => $this->getDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id'),
             'playerDefaultAvatar' => $this->getDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id'),
         ],0);
+    }
+
+    private function handleSocialSubmit($social)
+    {
+        foreach ($social as $slug => $item) $this->set($slug);
+    }
+
+    private function getSocial($social)
+    {
+        $result = [];
+        foreach ($social as $slug => $item) $result[$slug] = $this->get($slug);
+
+        return $result;
     }
 
     private function set($input)

@@ -554,6 +554,37 @@
         </p>
     </form>
 </div>
+
+<div class="cmp-admin-container">
+    <h2> سوشال مدیا</h2>
+
+    <form action="" method="post">
+
+        <?php $social = \App\model\mo_Setting::$social; $condition = true ?>
+
+        <?php foreach ($social as $slug => $item) : ?>
+
+
+            <?= $component->render_notification_options($data['social'][$slug]['errors'] ?? '',$data['social'][$slug]['success'] ?? false,$condition)  ?>
+
+            <?php $condition = false ?>
+            <lable style="margin-top: 10px"> <?= $item ?> </lable>
+            <input
+                type="url"
+                name="<?= $slug ?>"
+                class="field__input !w-[100%]"
+                placeholder="https://example.com"
+                value="<?php echo esc_url($data['social'][$slug][$slug] ?? ''); ?>"
+                dir="ltr"
+        >
+        <?php endforeach; ?>
+
+        <p class="submit">
+            <input type="submit" name="social-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+
+</div>
 <?php
 // تعریف انواع رتبه‌بندی‌ها بر اساس نیاز کارفرما
 $ranking_types = \App\model\rankingModel::$ranking_types_manual;

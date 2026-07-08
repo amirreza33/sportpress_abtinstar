@@ -136,4 +136,16 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/ranking.php';
         return ob_get_clean();
     }
+    public function header_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/header.php';
+        return ob_get_clean();
+    }
+    public function footer_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/footer.php';
+        return ob_get_clean();
+    }
 }

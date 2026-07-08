@@ -666,14 +666,17 @@ class Component
         <div class="!my-3 !font-bold lg:text-3xl lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-<?= $dir ?> md:!text-right"><?= $player['name'] ?? '' ?></div>
    <?php }
 
-    public function render_notification_options($errors,$success)
-    { ?>
-        <div class="cmp-instruction-box">
-            <span class="cmp-icon">📌</span>
-            <p class="cmp-text">
-                برای مشاهده نتیجه عملیات بعد از زدن دکمه ذخیره، به همین باکس مراجعه کنید.
-            </p>
-        </div>
+    public function render_notification_options($errors,$success,$show_notice = true)
+    {
+        if ($show_notice) {
+        ?>
+            <div class="cmp-instruction-box">
+                <span class="cmp-icon">📌</span>
+                <p class="cmp-text">
+                    برای مشاهده نتیجه عملیات بعد از زدن دکمه ذخیره، به همین باکس مراجعه کنید.
+                </p>
+            </div>
+        <?php } ?>
 
         <!-- نمایش خطاها -->
         <?php if (!empty($errors)): ?>
