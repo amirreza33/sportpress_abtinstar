@@ -16,7 +16,7 @@ use AsInc\Helper;
 class playersListController
 {
     private $userModel;
-    private $per_page = 10; // تعداد بازیکن در هر صفحه
+    private $per_page = 49; // تعداد بازیکن در هر صفحه
 
     public function __construct()
     {

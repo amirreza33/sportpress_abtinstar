@@ -28,6 +28,59 @@ class liveGame
         $this->matchTimeModel = new mo_automatic_match_time();
     }
 
+    public function getGames()
+    {
+        $ids = $this->get_mo_games_with_aparat_link();
+        $result = [];
+        $page_id  = get_option('as_player_game_details_page_id');
+        $base_url = get_permalink($page_id);
+        foreach ($ids as $id)
+        {
+            $item = $this->index($id);
+            $item['avatar_player_1']  = $this->getPlayerAvatar($item['player_id_1']);
+            $item['avatar_player_2']  = $this->getPlayerAvatar($item['player_id_2']);
+            $item['link']             = add_query_arg('game_id', $id, $base_url);
+
+            $result[] = $item;
+        }
+        usort($result, function ($a, $b) {
+            $timeA = $a['start_date_timestamp'];
+            $timeB = $b['start_date_timestamp'];
+
+            if ($timeA === null && $timeB === null) return 0;
+            if ($timeA === null) return 1;  // A رو به ته لیست ببر
+            if ($timeB === null) return -1; // B رو به ته لیست ببر
+
+            return $timeB <=> $timeA; // نزولی
+        });
+        return $result;
+    }
+
+
+    /**
+     * پیدا کردن پست‌هایی که متا کی _link_aparat دارند
+     * و سپس فیلتر کردن پست‌های نوع mo_game که ID‌شان در همان لیست باشد
+     */
+    function get_mo_games_with_aparat_link()
+    {
+        $aparat_query = new \WP_Query( array(
+            'post_type'      => 'mo_game',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',   // فقط آرایه‌ای از ID‌ها برمی‌گردونه
+            'meta_query'     => array(
+                array(
+                    'key'     => '_link_aparat',
+                    'compare' => 'EXISTS',
+                ),
+            ),
+        ) );
+
+        $post_ids = $aparat_query->posts;
+        return $post_ids;
+    }
+
+
     /**
      * اطلاعات نمایشی یک بازی زنده را برمی‌گرداند (نام بازیکنان، لینک پخش، نام مسابقه و ...).
      *
@@ -49,10 +102,12 @@ class liveGame
             $start_date_timestamp = $matchTime[0]['start_date_timestamp'];
         }
 
-
         return  [
+            'game_id'     => $gamePostId,
             'player_1'    => $this->getPlayerDisplayName($gameMeta['player_1']),
             'player_2'    => $this->getPlayerDisplayName($gameMeta['player_2']),
+            'player_id_1'    => $gameMeta['player_1'],
+            'player_id_2'    => $gameMeta['player_2'],
             'iframe_code' => $gameMeta['iframe_code'],
             'match_name'  => get_the_title($gameMeta['match_id']),
             'start_date'  => $start_date,
@@ -168,5 +223,12 @@ class liveGame
         $userId = get_post_meta($playerPostId, 'user_id', true);
 
         return $this->userModel->get_user_display_name($userId);
+    }
+
+    private function getPlayerAvatar($playerPostId): string
+    {
+        $userId = get_post_meta($playerPostId, 'user_id', true);
+
+        return $this->userModel->get_avatar_url($userId);
     }
 }

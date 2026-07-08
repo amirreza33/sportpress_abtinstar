@@ -148,4 +148,10 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/footer.php';
         return ob_get_clean();
     }
+    public function gallery_live_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/gallery_live.php';
+        return ob_get_clean();
+    }
 }

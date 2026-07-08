@@ -142,6 +142,7 @@ class Init {
         ( new \AsService\shortCode() )->setup("ranking_shortcode","ranking")->register();
         ( new \AsService\shortCode() )->setup("header_shortcode","header")->register();
         ( new \AsService\shortCode() )->setup("footer_shortcode","footer")->register();
+        ( new \AsService\shortCode() )->setup("gallery_live_shortcode","gallery_live")->register();
 
 
         /*

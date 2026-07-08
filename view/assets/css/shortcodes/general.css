@@ -15,7 +15,11 @@
     --dispatch-line:   color-mix(in srgb, var(--dispatch-ink) 14%, transparent);
     --dispatch-muted:  color-mix(in srgb, var(--dispatch-ink) 60%, transparent);
 }
-
+.swiper-button-next:after, .swiper-button-prev:after {
+    font-size: 20px !important;
+    font-weight: 700;
+    color: var(--primary-red);
+}
 body
 {
     background-color: var(--surface--base) !important;

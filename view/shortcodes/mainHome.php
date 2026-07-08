@@ -457,6 +457,7 @@ if (!empty($initial_games)): ?>
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/general.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/player.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/main_home.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/modal.js' ?>"></script>
