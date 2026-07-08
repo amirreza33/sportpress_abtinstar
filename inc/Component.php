@@ -12,9 +12,11 @@ class Component
     }
     public function category_and_time( string $category, string $time , string $categoryColor = 'var(--primary-red)', string $color='var(--primary-white)',$opacity = 50,$flex = 'flex-col'): void {
         ?>
-        <p class="text-sm flex <?= $flex ?> md:flex-row items-start  md:items-center !mb-3">
+<!--        <p class="text-sm flex --><?php //= $flex ?><!-- md:flex-row items-start  md:items-center !mb-3">-->
+        <p class="text-sm flex items-start  md:items-center !mb-3">
             <span class="m-0 md:mr-2 px-2 !text-[12px] text-[<?= $categoryColor ?>] font-normal"><?php echo self::escape( $category ); ?></span>
-            <span class="<?php if ($flex != 'flex'){ ?> hidden <?php } else{ ?> inline-block <?php }  ?> md:inline-block w-[2px] h-3 bg-[<?= $color ?>] opacity-<?= $opacity ?>"></span>
+<!--            <span class="--><?php //if ($flex != 'flex'){ ?><!-- hidden --><?php //} else{ ?><!-- inline-block --><?php //}  ?><!-- md:inline-block w-[2px] h-3 bg-[--><?php //= $color ?><!--] opacity---><?php //= $opacity ?><!--"></span>-->
+            <span class="inline-block w-[2px] h-3 bg-[<?= $color ?>] opacity-<?= $opacity ?>"></span>
             <span class="!font-bold p-0 !text-[12px] text-[<?= $color ?>] font-bold font-light opacity-<?= $opacity ?> px-2"><?php echo self::escape( $time ); ?></span>
         </p>
         <?php
@@ -96,7 +98,7 @@ class Component
                              class="w-full h-full object-cover block">
 
                         <!-- متن روی عکس -->
-                        <div class="absolute bottom-1 right-[5%] md:left-[5%] !text-[var(--primary-white)] z-10 p-2">
+                        <div class="absolute bottom-0 md:bottom-1 right-[5%] md:left-[5%] !text-[var(--primary-white)] z-10 pb-0 md:p-2 ">
                             <h3 class="text-lg md:text-xl font-bold line-clamp-2"><?= $news[0]->post_title ?? '' ?></h3>
                             <div class="text-xs mt-1">
                                 <?= $this->category_and_time($news[0]->categoryName ?? '', $news[0]->time_ago ?? '', 'var(--primary-white)', 'var(--primary-white)') ?>
@@ -620,7 +622,7 @@ class Component
                                                                     <img  src="<?= $item['avatar_url'] ?>" alt="<?= $item['name'] ?? '' ?>" class="object-contain w-full h-full m-auto" ></div>
                                                             </div>
                                                             <div  class="flex flex-col gap-0 text-center w-1/2">
-                                                                <p class=" !font-bold tracking-wide  text-clear font-primary <?php if ($i === 1){ ?> !text-[20px] <?php } ?>">
+                                                                <p class=" !font-bold tracking-wide  text-clear font-primary <?php if ($i === 1){ ?> !text-[16px] md:!text-[20px] <?php } ?>">
                                                                     <?= $item['name'] ?? '' ?>
                                                                 </p>
                                                             </div>

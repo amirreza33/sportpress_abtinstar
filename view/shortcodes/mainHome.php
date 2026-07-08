@@ -354,9 +354,9 @@ if (!empty($initial_games)): ?>
                         <!--            <table class="order-3  md:!order-2 comparison-table text-center !border-none !border-collapse mx-2 !bg-red-500 w-full md:mx-20 !text-[var(--primary-white)]">-->
                         <tbody>
                         <tr class="border-b border-subtle total-score">
-                            <td class="  font-bold " data-dir="right">32,930</td>
-                            <td class=" font-normal  !text-[var(--primary-white)]  ">امتیاز کسب شده در این فصل </td>
-                            <td class="  font-bold" data-dir="left">25,866</td>
+                            <td class="  font-bold " data-dir="right"><?= $numberFormatter->formatNumber($cmp_home_player_right['total_score']) ?></td>
+                            <td class=" font-normal  !text-[var(--primary-white)]  ">امتیاز کل </td>
+                            <td class="  font-bold" data-dir="left"><?= $numberFormatter->formatNumber($cmp_home_player_left['total_score']) ?></td>
                         </tr>
 
                         <tr class="border-b border-subtle winRate">
