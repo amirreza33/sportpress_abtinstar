@@ -93,11 +93,13 @@ class liveGame
         $gameMeta  = $this->getGameMeta($gamePostId);
         $start_date = null;
         $end_date  = null;
+        $start_time = null;
         $start_date_timestamp = null;
         $matchTime = $this->matchTimeModel->getAll($gameMeta['match_id'], $this->buildMatchTimeFilter($gameMeta));
         if (!empty($matchTime))
         {
             $start_date = $matchTime[0]['start_date_format'];
+            $start_time = $matchTime[0]['start_time_format'];
             $end_date = $matchTime[0]['end_date_format'];
             $start_date_timestamp = $matchTime[0]['start_date_timestamp'];
         }
@@ -111,6 +113,7 @@ class liveGame
             'iframe_code' => $gameMeta['iframe_code'],
             'match_name'  => get_the_title($gameMeta['match_id']),
             'start_date'  => $start_date,
+            'start_time'  => $start_time,
             'end_date'    => $end_date,
             'status'      => $this->statusGame($gamePostId),
             'start_date_timestamp' => $start_date_timestamp,
