@@ -25,11 +25,9 @@ $(document).ready(function () {
 
     function showGame(gameData)
     {
-        $('#match_name').text(gameData.match_name);
-        $('#liveIframe').text(gameData.iframe_code);
-        $('#liveIframe').html(gameData.iframe_code);
         $('#player_1').text(gameData.player_1);
         $('#player_2').text(gameData.player_2);
+        $('#match_name').text(gameData.match_name);
         if(gameData.start_date == '')
         {
             $('#time_date').css('display','none');
@@ -37,5 +35,22 @@ $(document).ready(function () {
             $('#time_date').css('display','block');
             $('#start_date').text(gameData.start_date);
         }
+
+        if (gameData.status == 'pending' || gameData.start_date_timestamp > Math.floor(Date.now() / 1000))
+        {
+            $('#emptyState').css('display','flex');
+            $('#liveIframe').css('display', 'none');
+            if (typeof window.startLiveCountdown === 'function') {
+                window.startLiveCountdown(gameData.start_date_timestamp);
+            }
+        }else
+        {
+            $('#emptyState').css('display','none');
+            $('#liveIframe').css('display', 'block');
+            $('#liveIframe').html(gameData.iframe_code);
+        }
+
+
+
     }
 });

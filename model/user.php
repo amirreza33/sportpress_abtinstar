@@ -57,6 +57,10 @@ class user extends model
 
 
     public function get_avatar_url($user_id ="",$size = 'full'){
+       if ($user_id == false)
+       {
+           return   Helper::getAvatar('default_avatar_attachment_id',$size) ;
+       }
         if($user_id==""){
             $user_id = $this->user_id() ;
         }

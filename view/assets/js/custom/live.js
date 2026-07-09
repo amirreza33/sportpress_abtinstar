@@ -1,44 +1,65 @@
-
-    const matchStartTimestamp = live_config.start_date;
-    const nowTimestamp = Math.floor(Date.now() / 1000);
-    let secondsLeft = Math.max(0, matchStartTimestamp - nowTimestamp);
+$(document).ready(function() {
+    let matchStartTimestamp = live_config.start_date;
+    let secondsLeft = 0;
+    let countdownInterval = null;
+    let el = $('#countdownDisplay');
 
     function formatClock(seconds) {
-    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
-    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-    const s = String(seconds % 60).padStart(2, '0');
-    return `${h}:${m}:${s}`;
-}
+        const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
 
     function switchToLiveState() {
-    const liveBadge  = document.getElementById('liveBadge');
-    const emptyState = document.getElementById('emptyState');
-    const iframe     = document.getElementById('liveIframe');
+        const liveBadge = $('#liveBadge');
+        const emptyState = $('#emptyState');
+        const iframe = $('#liveIframe');
 
-    if (liveBadge)  liveBadge.style.display  = 'flex';
-    if (emptyState) {
-    emptyState.style.display  = 'none';
-}
-    if (iframe) iframe.style.display = 'block';
-}
+        if (liveBadge.length) liveBadge.css('display', 'flex');
+        if (emptyState.length) emptyState.css('display', 'none');
+        if (iframe.length) iframe.css('display', 'block');
+    }
 
     function tickCountdown() {
-    const el = document.getElementById('countdownDisplay');
-    if (secondsLeft <= 0) {
-    el.textContent = '۰۰:۰۰:۰۰';
-    clearInterval(countdownInterval);
-    switchToLiveState();
-    return;
-}
+        if (secondsLeft <= 0) {
+            el.text('۰۰:۰۰:۰۰');
+            clearInterval(countdownInterval);
+            switchToLiveState();
+            return;
+        }
 
-    el.textContent = formatClock(secondsLeft);
-    secondsLeft--;
-}
+        el.text(formatClock(secondsLeft));
+        secondsLeft--;
+    }
 
-    const countdownInterval = setInterval(tickCountdown, 1000);
-    tickCountdown();
+    function startCountdown(newTimestamp) {
+        // اگه تایمر قبلی در حال اجرا بود، متوقفش کن
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
 
-    // اگه از همون ابتدا زمان گذشته باشه (مثلاً کاربر صفحه رو دیر باز کرده)
-    if (secondsLeft <= 0) {
-    switchToLiveState();
-}
+        matchStartTimestamp = newTimestamp;
+        const nowTimestamp = Math.floor(Date.now() / 1000);
+        secondsLeft = Math.max(0, matchStartTimestamp - nowTimestamp);
+
+        // نمایش countdown رو دوباره فعال کن (چون ممکنه قبلاً مخفی شده باشه)
+        $('#emptyState').css('display', 'flex');
+        $('#liveBadge').css('display', 'none');
+        $('#liveIframe').css('display', 'none');
+
+        if (secondsLeft <= 0) {
+            switchToLiveState();
+            return;
+        }
+
+        tickCountdown();
+        countdownInterval = setInterval(tickCountdown, 1000);
+    }
+
+    // این تابع رو گلوبال می‌کنیم تا از فایل‌های دیگه (مثل gallery_live.js) صداش بزنیم
+    window.startLiveCountdown = startCountdown;
+
+    // اجرای اولیه با تایمر پیش‌فرض صفحه
+    startCountdown(matchStartTimestamp);
+});

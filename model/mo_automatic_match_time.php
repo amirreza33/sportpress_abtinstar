@@ -130,8 +130,8 @@ class mo_automatic_match_time extends crud
         {
             $r['start_date_timestamp'] = $r['start_date'];
 
-            $r['start_date_format'] = jdate('Y F d H:i', $r['start_date']);
-            $r['end_date_format'] = jdate('Y F d H:i', $r['end_date']);
+            $r['start_date_format'] = jdate('d F Y - H:i', $r['start_date']);
+            $r['end_date_format'] = jdate('d F Y - H:i', $r['end_date']);
 
             $r['start_date'] = jdate('Y/m/d H:i:s', $r['start_date']);
             $r['end_date'] = jdate('Y/m/d H:i:s', $r['end_date']);

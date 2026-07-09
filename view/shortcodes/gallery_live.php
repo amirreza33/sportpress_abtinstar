@@ -16,7 +16,7 @@ $data = $games[0] ?? [];
             <div class="ar-eyebrow ">مسابقه ای برای پخش وجود ندارد</div>
         <?php else: ?>
 
-        <?php if ($data['status'] != 'mo_end') : ?>
+        <?php if (1) : ?>
 
             <div class="ar-eyebrow">پخش زنده اختصاصی</div>
 
@@ -40,17 +40,19 @@ $data = $games[0] ?? [];
                             <span class="dot"></span>زنده
                         </div>
                     <?php endif; ?>
-                    <div id="liveIframe">
-                        <?php echo $data['iframe_code'] ?? '' ?>
-                    </div>
 
-                    <?php if ($data['status'] == 'mo_pending') : ?>
-                        <div class="ar-empty" id="emptyState">
+                    <?php $isPending = ($data['status'] == 'pending' || $data['start_date_timestamp'] < time()); ?>
+
+                        <div class="ar-empty" id="emptyState" style="<?= $isPending ? '' : 'display:none;' ?>">
                             <div class="ar-countdown" id="countdownDisplay">--:--:--</div>
                             <div class="ar-empty-title">تا شروع پخش زنده</div>
                             <div class="ar-empty-sub">جهت مشاهده پخش زنده، پس از پایان زمان انتظار، بر روی دکمه پخش کلیک نمایید. </div>
                         </div>
-                    <?php endif; ?>
+
+                        <div id="liveIframe" style="<?= $isPending ? 'display:none;' : '' ?>">
+                            <?php echo $data['iframe_code'] ?? '' ?>
+                        </div>
+
                 </div>
             </div>
 
@@ -106,6 +108,14 @@ $data = $games[0] ?? [];
                                                 </div>
                                             </div>
 
+                                            <div class="!border-1 !border-[var(--primary-red)] p-1 rounded-sm">
+                                                <?php if ($game['status'] == 'mo_end') { ?>
+                                                تمام شد
+                                                <?php } else { ?>
+                                                در انتظار
+                                                <?php } ?>
+                                            </div>
+
                                             <div class="flex flex-col items-center w-[33%]">
                                                 <img src="<?= $game['avatar_player_2'] ?? '' ?>" alt="<?= $game['player_2'] ?? '' ?>" class="w-[100%] h-auto rounded-md border border-[var(--primary-white)] object-cover flex-shrink-0">
                                                 <div dir="ltr" class="text-center mt-2 w-full">
@@ -120,8 +130,10 @@ $data = $games[0] ?? [];
                                             'start_date'     => $game['start_date'] ?? '',
                                             'iframe_code'    => $game['iframe_code'] ?? '',
                                             'match_name'     => $game['match_name'] ?? '',
-                                        ]), ENT_QUOTES, 'UTF-8') ?>" class="show_game flex relative items-center justify-center button !bg-[var(--primary-red)] p-2 !pr-4 !rounded-md" >
-                                            <div  class=" flex relative items-center justify-center !text-[15px]">
+                                            'status'         => $game['status'] ?? '',
+                                            'start_date_timestamp' => $game['start_date_timestamp']
+                                        ]), ENT_QUOTES, 'UTF-8') ?>" class="cursor-pointer show_game flex relative items-center justify-center button !bg-[var(--primary-red)] p-2 !pr-4 !rounded-md" >
+                                            <div  class=" flex relative items-center justify-center !text-[15px] ">
                                                 نمایش  بازی
                                             </div>
                                         </div>
@@ -145,8 +157,17 @@ $data = $games[0] ?? [];
 
     </div>
 </div>
+
+<script>
+    // این شیء آدرس‌های مورد نیاز PHP را در اختیار جاوااسکریپت قرار می‌دهد-->
+    let live_config = {
+        start_date: '<?php echo $data["start_date_timestamp"] ?>',
+    }
+</script>
+
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/live.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/gallery_live.js' ?>"></script>
 
