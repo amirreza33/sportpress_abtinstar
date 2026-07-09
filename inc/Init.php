@@ -119,7 +119,7 @@ class Init {
                     'show_in_quick_edit' => false, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
                     'context' => 'normal'
                 ],
-                'short_discount' => [
+                'short_description' => [
                     'label' => 'توضیح مختصصر در مورد محصول',
                     'type'  => 'text',
                     'show_in_quick_edit' => false, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود

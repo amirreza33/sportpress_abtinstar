@@ -111,7 +111,7 @@
     $players_page_url         = get_permalink($page_id);
 
     $selected_id = get_option('as_products_page_id');
-    $shop_link = get_permalink($selected_id);;
+    $shop_link = get_permalink($selected_id);
 ?>
 <header id="bsHeader">
     <a href="https://billiardscore.com/" class="bsLogo">

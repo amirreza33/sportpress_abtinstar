@@ -3,7 +3,7 @@
 namespace App\controller;
 
 use App\inc\Component;
-use App\Inc\NumberFormatter;
+use App\inc\NumberFormatter;
 use WP_Query;
 
 /**
