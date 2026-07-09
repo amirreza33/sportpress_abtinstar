@@ -37,8 +37,8 @@ class liveGame
         foreach ($ids as $id)
         {
             $item = $this->index($id);
-            $item['avatar_player_1']  = $this->getPlayerAvatar($item['player_id_1']);
-            $item['avatar_player_2']  = $this->getPlayerAvatar($item['player_id_2']);
+            $item['avatar_player_1']  = $this->getPlayerAvatar($item['user_1']);
+            $item['avatar_player_2']  = $this->getPlayerAvatar($item['user_2']);
             $item['link']             = add_query_arg('game_id', $id, $base_url);
 
             $result[] = $item;
@@ -94,6 +94,8 @@ class liveGame
         $page_url    = get_permalink($page_id);
 
         $gameMeta  = $this->getGameMeta($gamePostId);
+        $user_1 = get_post_meta($gameMeta['player_1'], 'user_id', true);
+        $user_2 = get_post_meta($gameMeta['player_2'], 'user_id', true);
         $start_date = null;
         $end_date  = null;
         $start_time = null;
@@ -109,8 +111,8 @@ class liveGame
 
         return  [
             'game_id'     => $gamePostId,
-            'player_1'    => $this->getPlayerDisplayName($gameMeta['player_1']),
-            'player_2'    => $this->getPlayerDisplayName($gameMeta['player_2']),
+            'player_1'    => $this->getPlayerDisplayName($user_1),
+            'player_2'    => $this->getPlayerDisplayName($user_2),
             'player_id_1'    => $gameMeta['player_1'],
             'player_id_2'    => $gameMeta['player_2'],
             'iframe_code' => $gameMeta['iframe_code'],
@@ -120,8 +122,10 @@ class liveGame
             'end_date'    => $end_date,
             'status'      => $this->statusGame($gamePostId),
             'start_date_timestamp' => $start_date_timestamp,
-            'link_player_1'    =>  add_query_arg('player_id', $gameMeta['player_1'], $page_url),
-            'link_player_2'    =>  add_query_arg('player_id', $gameMeta['player_2'], $page_url),
+            'link_player_1'    =>  add_query_arg('player_id', $user_1, $page_url),
+            'link_player_2'    =>  add_query_arg('player_id', $user_2, $page_url),
+            'user_1' => $user_1,
+            'user_2' => $user_2,
         ];
     }
 
@@ -226,17 +230,13 @@ class liveGame
      * @param int|string $playerPostId
      * @return string
      */
-    private function getPlayerDisplayName($playerPostId): string
+    private function getPlayerDisplayName($userId): string
     {
-        $userId = get_post_meta($playerPostId, 'user_id', true);
-
         return $this->userModel->get_user_display_name($userId);
     }
 
-    private function getPlayerAvatar($playerPostId): string
+    private function getPlayerAvatar($userId): string
     {
-        $userId = get_post_meta($playerPostId, 'user_id', true);
-
         return $this->userModel->get_avatar_url($userId);
     }
 }

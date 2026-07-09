@@ -34,7 +34,7 @@ $data = $games[0] ?? [];
                     </div>
                     <div class="poster-fighters">
                         <div class="p-fighter">
-                            <a href="<?= $data['page_url_1'] ?>" id="link_player_1" class="avatar p-avatar">
+                            <a href="<?= $data['link_player_1'] ?>" id="link_player_1" class="avatar p-avatar">
                                 <img src="<?= $data['avatar_player_1'] ?? '' ?>" alt="<?= $data['player_1'] ?? '' ?>" id="avatar_player_1">
                                 <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
                             </a>
@@ -42,7 +42,7 @@ $data = $games[0] ?? [];
                         </div>
                         <div class="crack"><div class="vs-seal">VS</div></div>
                         <div class="p-fighter">
-                            <a href="<?= $data['page_url_2'] ?>" class="avatar p-avatar" id="link_player_2">
+                            <a href="<?= $data['link_player_2'] ?>" class="avatar p-avatar" id="link_player_2">
                                 <img src="<?= $data['avatar_player_2'] ?? '' ?>" alt="<?= $data['player_2'] ?? '' ?>" id="avatar_player_2">
                                 <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
                             </a>
@@ -124,7 +124,7 @@ $data = $games[0] ?? [];
                                     <?php } ?>
                                 </div>
                                 <div class="fighters">
-                                    <a href="<?= $game['page_url_1'] ?>" class="fighter">
+                                    <a href="<?= $game['link_player_1'] ?>" class="fighter">
                                         <div class="avatar">
                                             <img src="<?= $game['avatar_player_1'] ?? '' ?>" alt="<?= $game['player_1'] ?? '' ?>" class="">
                                             <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
@@ -132,7 +132,7 @@ $data = $games[0] ?? [];
                                         <div class="fname"><?= $game['player_1'] ?? 'نامشخص' ?></div>
                                     </a>
                                     <div class="vs-seal">VS</div>
-                                    <a href="<?= $game['page_url_2'] ?>" class="fighter">
+                                    <a href="<?= $game['link_player_2'] ?>" class="fighter">
                                         <div class="avatar">
                                             <img src="<?= $game['avatar_player_2'] ?? '' ?>" alt="<?= $game['player_2'] ?? '' ?>" class="">
                                             <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
