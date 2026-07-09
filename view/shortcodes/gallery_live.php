@@ -5,9 +5,10 @@ $data = $games[0] ?? [];
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <link rel="stylesheet" href="<?= AS_URl_assets . '/css/swiper-bundle.min.css' ?>" />
-<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
-<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/live.css' ?>">
-<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/gallery_live.css' ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css?v=' . time() ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/live.css?v=' . time() ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/gallery_live.css?v=' . time() ?>">
+
 
 <!---->
 <div class="ar-page w-full !max-w-[1560px] mx-auto !bg-none">
@@ -180,10 +181,10 @@ $data = $games[0] ?? [];
 </script>
 
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
-<script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js' ?>"></script>
-<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js' ?>"></script>
-<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/live.js' ?>"></script>
-<script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/gallery_live.js' ?>"></script>
+<script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js'?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js?v=' . time() ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/live.js?v=' . time() ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/gallery_live.js?v=' . time() ?>"></script>
 
 
 
