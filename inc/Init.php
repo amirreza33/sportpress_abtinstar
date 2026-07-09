@@ -112,6 +112,12 @@ class Init {
 
         ( new \AsService\PostType )->setup( 'mo_products', 'محصولات', 'محصولات',false )
             ->with_meta_fields([
+                'show_on_home' => [
+                    'label' => 'نمایش در صفحه اصلی؟',
+                    'type'  => 'checkbox',
+                    'show_in_quick_edit' => true, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'side'
+                ],
                 // اینجا فیلد "نمایش در صفحه اصلی" را اضافه می‌کنیم
                 'url' => [
                     'label' => 'آدرس محصول در سایت اصلی',
