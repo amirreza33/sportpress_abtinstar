@@ -818,7 +818,7 @@ class Component
         ob_start();
         ?>
         <?php foreach($products as $product) { ?>
-            <div class="product-card !max-w-[367px]">
+            <div class="product-card !max-w-[380px]">
 
             <div class="card-image">
                 <!-- جایگزین تصویر واقعی -->
@@ -832,11 +832,11 @@ class Component
             </div>
 
             <div class="card-body">
-                <h3 class="product-title"><?= $product['title'] ?></h3>
-                <p class="product-desc"><?= $product['short_description'] ?></p>
+                <h3 class="product-title line-clamp-2 !h-[3rem]"><?= $product['title'] ?></h3>
+                <p class="product-desc line-clamp-3 !h-[3rem]"><?= $product['short_description'] ?></p>
 
                 <div class="price-row">
-                    <div class="price-block">
+                    <div class="flex flex-row justify-around items-center">
                         <span class="old-price new-price"><?= $product['price_formatted'] ?>  <span>تومان</span></span>
                         <span class="new-price"><?= $product['discounted_price'] ?> <span>تومان</span></span>
                     </div>
