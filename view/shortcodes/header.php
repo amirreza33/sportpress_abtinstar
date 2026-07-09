@@ -91,6 +91,10 @@
 </style>
 
 <?php
+
+    $page_id          = get_option('as_gallery_live_page_id');
+    $live_page_url         = get_permalink($page_id);
+
     $page_id          = get_option('as_ranking_page_id');
     $ranking_page_url         = get_permalink($page_id);
 
@@ -105,7 +109,6 @@
 
     $page_id         = get_option('as_player_game_details_page_id');
     $players_page_url         = get_permalink($page_id);
-
     $shop_link = get_option('shop_link');
 ?>
 <header id="bsHeader">
@@ -114,13 +117,13 @@
         <span>بیلیارد اسکور</span>
     </a>
     <ul class="bsNav">
-        <a href="https://billiardscore.com/home-page/">خانه</a>
-        <li><a href="https://billiardscore.com/%d8%a8%d8%b1%da%af%d9%87-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/">مسابقات</a></li>
-        <li><a href="https://billiardscore.com/news/">اخبار</a></li>
-        <li><a href="https://billiardscore.com/%d9%84%db%8c%d8%b3%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86-2/">بازیکنان</a></li>
-        <li><a href="https://billiardscore.com/rankings/">رنکینگ</a></li>
-        <li><a href="https://billiardscore.com/%da%af%d8%a7%d9%84%d8%b1%db%8c-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/">پخش زنده و گالری</a></li>
-        <li><a href="https://billiard.market/">فروشگاه</a></li>
+        <a href="<?= $main_home_page_url ?>">خانه</a>
+        <li><a href="<?= $matches_page_url ?>">مسابقات</a></li>
+        <li><a href="<?= $news_page_url ?>">اخبار</a></li>
+        <li><a href="<?= $players_page_url ?>">بازیکنان</a></li>
+        <li><a href="<?= $ranking_page_url  ?>">رنکینگ</a></li>
+        <li><a href="<?= $live_page_url ?>">پخش زنده </a></li>
+        <li><a href="<?= $shop_link ?>">فروشگاه</a></li>
     </ul>
     <div class="bsActions">
         <a href="https://billiardscore.com/?mehr_panel_param=login" class="bsLogin hiddenDesktop">ورود</a>
@@ -136,9 +139,9 @@
     <a href="<?= $main_home_page_url ?>">خانه</a>
     <a href="<?= $matches_page_url ?>">مسابقات</a>
     <a href="<?= $news_page_url ?>">اخبار</a>
-    <a href=<?= $players_page_url ?>">بازیکنان</a>
-    <a href="<?= $ranking_page_url ?>">رنکینگ</a>
-    <a href="https://billiardscore.com/%da%af%d8%a7%d9%84%d8%b1%db%8c-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/">پخش زنده و گالری</a>
+    <a href="<?= $players_page_url ?>">بازیکنان</a>
+    <a href="<?= $ranking_page_url  ?>">رنکینگ</a>
+    <a href="<?= $live_page_url ?>">پخش زنده </a>
     <a href="<?= $shop_link ?>">فروشگاه</a>
     <div class="bsMobBtns">
         <a href="https://billiardscore.com/?mehr_panel_param=login" class="bsLogin">ورود</a>
