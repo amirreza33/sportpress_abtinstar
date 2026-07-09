@@ -40,7 +40,7 @@ $(document).ready(function() {
         }
 
         matchStartTimestamp = newTimestamp;
-        const nowTimestamp = Math.floor(Date.now() / 1000);
+        let nowTimestamp = Math.floor(Date.now() / 1000);
         secondsLeft = Math.max(0, matchStartTimestamp - nowTimestamp);
 
         // نمایش countdown رو دوباره فعال کن (چون ممکنه قبلاً مخفی شده باشه)

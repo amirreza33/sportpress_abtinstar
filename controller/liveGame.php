@@ -90,6 +90,9 @@ class liveGame
     public function index(int $gamePostId): ?array
     {
 
+        $page_id     = get_option('as_player_single_page_id');
+        $page_url    = get_permalink($page_id);
+
         $gameMeta  = $this->getGameMeta($gamePostId);
         $start_date = null;
         $end_date  = null;
@@ -117,6 +120,8 @@ class liveGame
             'end_date'    => $end_date,
             'status'      => $this->statusGame($gamePostId),
             'start_date_timestamp' => $start_date_timestamp,
+            'link_player_1'    =>  add_query_arg('player_id', $gameMeta['player_1'], $page_url),
+            'link_player_2'    =>  add_query_arg('player_id', $gameMeta['player_2'], $page_url),
         ];
     }
 

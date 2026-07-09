@@ -27,8 +27,6 @@ $(document).ready(function () {
     {
         $('#player_1').text(gameData.player_1);
         $('#player_2').text(gameData.player_2);
-        $('#start_time').text(gameData.start_time);
-        $('#start_date').text(gameData.start_date);
         $('#match_name').text(gameData.match_name);
         $('#avatar_player_1').attr('src', gameData.player_1_avatar);
         $('#avatar_player_2').attr('src', gameData.player_2_avatar);
@@ -37,13 +35,26 @@ $(document).ready(function () {
         $('#avatar_player_2').attr('alt', gameData.player_2);
 
 
-        if(gameData.start_date == '')
-        {
-            $('#time_date').css('display','none');
-        }else {
-            $('#time_date').css('display','block');
+        $('#link_player_1').attr('href', gameData.link_player_1);
+        $('#link_player_2').attr('href', gameData.link_player_2);
+
+
+
+
+        if(gameData.start_date == '') {
+            $('#start_date').css('display', 'none');
+            $('#start_time').css('display', 'none');
+            $('#sep').css('display', 'none');
+            $('#no_time').css('display', 'block');
+        } else {
+            $('#no_time').css('display', 'none');
+            $('#start_date').css('display', 'block');
+            $('#start_time').css('display', 'block');
+            $('#start_time').text(gameData.start_time);
             $('#start_date').text(gameData.start_date);
+            $('#sep').css('display', 'block');
         }
+
 
         if (gameData.status == 'pending' || gameData.start_date_timestamp > Math.floor(Date.now() / 1000))
         {
