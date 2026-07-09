@@ -27,7 +27,16 @@ $(document).ready(function () {
     {
         $('#player_1').text(gameData.player_1);
         $('#player_2').text(gameData.player_2);
+        $('#start_time').text(gameData.start_time);
+        $('#start_date').text(gameData.start_date);
         $('#match_name').text(gameData.match_name);
+        $('#avatar_player_1').attr('src', gameData.player_1_avatar);
+        $('#avatar_player_2').attr('src', gameData.player_2_avatar);
+
+        $('#avatar_player_1').attr('alt', gameData.player_1);
+        $('#avatar_player_2').attr('alt', gameData.player_2);
+
+
         if(gameData.start_date == '')
         {
             $('#time_date').css('display','none');

@@ -26,21 +26,27 @@ $data = $games[0] ?? [];
                             <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
 
                             <?php if (!is_null($data['start_date'])) { ?>
-                                <span><?= $data['start_time'] ?></span>
+                                <span id="start_time"><?= $data['start_time'] ?></span>
                                 <span class="sep">·</span>
-                                <span class="date"><?= $data['start_date'] ?></span>
+                                <span class="date" id="start_date"><?= $data['start_date'] ?></span>
                             <?php } ?>
                         </div>
                     </div>
                     <div class="poster-fighters">
                         <div class="p-fighter">
-                            <div class="p-avatar"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
-                            <div class="p-name"><?= $data['player_1'] ?></div>
+                            <div class="avatar p-avatar">
+                                <img src="<?= $data['avatar_player_1'] ?? '' ?>" alt="<?= $data['player_1'] ?? '' ?>" id="avatar_player_1">
+                                <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                            </div>
+                            <div class="p-name" id="player_1"><?= $data['player_1'] ?></div>
                         </div>
                         <div class="crack"><div class="vs-seal">VS</div></div>
                         <div class="p-fighter">
-                            <div class="p-avatar"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
-                            <div class="p-name"><?= $data['player_2'] ?></div>
+                            <div class="avatar p-avatar">
+                                <img src="<?= $data['avatar_player_2'] ?? '' ?>" alt="<?= $data['player_2'] ?? '' ?>" id="avatar_player_2">
+                                <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                            </div>
+                            <div class="p-name" id="player_2"><?= $data['player_2'] ?></div>
                         </div>
 
 
@@ -142,8 +148,11 @@ $data = $games[0] ?? [];
                                         <button class="btn primary show_game" data-game="<?= htmlspecialchars(json_encode([
                                             'game_id'        => $game['game_id'],
                                             'player_1'       => $game['player_1'] ?? '',
+                                            'player_1_avatar' => $game['avatar_player_1'] ?? '',
+                                            'player_2_avatar' => $game['avatar_player_2'] ?? '',
                                             'player_2'       => $game['player_2'] ?? '',
                                             'start_date'     => $game['start_date'] ?? '',
+                                            'start_time'     => $game['start_time'] ?? '',
                                             'iframe_code'    => $game['iframe_code'] ?? '',
                                             'match_name'     => $game['match_name'] ?? '',
                                             'status'         => $game['status'] ?? '',
