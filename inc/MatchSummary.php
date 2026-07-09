@@ -48,6 +48,9 @@ class MatchSummary
         $page_id_live                      = get_option('as_live_page_id');
         $page_live_url                 = get_permalink($page_id_live);
 
+        $page_id_player_single     = get_option('as_player_single_page_id');
+        $page_url_player_single    = get_permalink($page_id_player_single);
+
         foreach ($schedules as $row) {
             // تمام اطلاعات مورد نیاز (title, match_id و غیره) از کوئری JOIN آمده است
             $game_post_id = $row->game_post_id;
@@ -57,8 +60,8 @@ class MatchSummary
             $p1_id        = get_post_meta($game_post_id, 'player_1', true);
             $p2_id       = get_post_meta($game_post_id, 'player_2', true);
 
-            $player1     = $this->formatPlayerData($p1_id);
-            $player2     = $this->formatPlayerData($p2_id);
+            $player1     = $this->formatPlayerData($p1_id,$page_url_player_single);
+            $player2     = $this->formatPlayerData($p2_id,$page_url_player_single);
             $match_name  =  get_the_title($row->match_id);
 
             if ($player1 && $player2) {
@@ -130,7 +133,7 @@ class MatchSummary
         return $wpdb->get_results($wpdb->prepare($query, $start_date, $end_date, $limit, $offset));
     }
 
-    private function formatPlayerData($player_post_id): ?array
+    private function formatPlayerData($player_post_id,$page_url_player_single): ?array
     {
         $user_id = get_post_meta($player_post_id, 'user_id', true);
         if (!$user_id) return null;
@@ -142,6 +145,7 @@ class MatchSummary
             'id'           => $user->ID,
             'display_name' => $user->display_name,
             'avatar'       => get_user_meta($user->ID, 'avatar_url', true) ?: self::$DEFAULT_AVATAR,
+            'link'    =>  add_query_arg('player_id', $user->ID, $page_url_player_single),
         ];
     }
 }

@@ -152,12 +152,12 @@ if (!empty($initial_games)): ?>
                                         <!-- Players Section -->
                                         <div class="flex justify-between items-center flex-1 min-h-0">
                                             <!-- Player 1 -->
-                                            <div class="flex flex-col items-center w-[33%]">
+                                            <a href="<?= $game['player_one']['link'] ?? '' ?>" class="flex flex-col items-center w-[33%]">
                                                 <img src="<?= $game['player_one']['avatar'] ?? '' ?>" alt="<?= $game['player_one']['display_name'] ?? '' ?>" class="w-[100%] h-auto rounded-md border border-[var(--primary-white)] object-cover flex-shrink-0">
                                                 <div dir="rtl" class="text-center mt-2 w-full">
                                                     <p class="font-semibold  truncate w-full !text-[15px]" title="<?= $game['player_one']['display_name'] ?? '' ?>"><?= $game['player_one']['display_name'] ?? '' ?></p>
                                                 </div>
-                                            </div>
+                                            </a>
 
 
                                             <!-- Time Badge -->
@@ -169,12 +169,12 @@ if (!empty($initial_games)): ?>
                                             </div>
 
                                             <!-- Player 2 -->
-                                            <div class="flex flex-col items-center w-[33%]">
+                                            <a href="<?= $game['player_two']['link'] ?? '' ?>" class="flex flex-col items-center w-[33%]">
                                                 <img src="<?= $game['player_two']['avatar'] ?? '' ?>" alt="<?= $game['player_two']['display_name'] ?? '' ?>" class="w-[100%] h-auto rounded-md border border-[var(--primary-white)] object-cover flex-shrink-0">
                                                 <div dir="ltr" class="text-center mt-2 w-full">
                                                     <p class="font-semibold  truncate w-full !text-[15px]" title="<?= $game['player_two']['display_name'] ?? '' ?>"><?= $game['player_two']['display_name'] ?? '' ?></p>
                                                 </div>
-                                            </div>
+                                            </a>
                                         </div>
 
                                         <!-- Button -->
