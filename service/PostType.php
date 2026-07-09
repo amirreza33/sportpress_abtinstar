@@ -268,6 +268,8 @@ class PostType {
             echo '<label style="display:inline; margin-right:5px;">' . esc_html($config['label']) . '</label>';
         } elseif ($config['type'] === 'text') {
             echo '<input type="text" name="' . esc_attr($field_id) . '" value="' . esc_attr($value) . '" class="widefat" />';
+        }elseif ($config['type'] === 'number') {
+            echo '<input type="number" name="' . esc_attr($field_id) . '" value="' . esc_attr($value) . '" class="widefat" />';
         } elseif ($config['type'] === 'textarea') {
             echo '<textarea name="' . esc_attr($field_id) . '" class="widefat" rows="5">' . esc_textarea($value) . '</textarea>';
         }
@@ -332,6 +334,9 @@ class PostType {
             }
             else if ($config['type'] === 'textarea') {
                 $val = wp_unslash($_POST[$field_id]);
+            }
+            else if ($config['type'] === 'number') {
+                $val = isset($_POST[$field_id]) ? intval(wp_unslash($_POST[$field_id])) : 0;
             }
             else {
                 $val = isset($_POST[$field_id]) ? sanitize_text_field(wp_unslash($_POST[$field_id])) : '';

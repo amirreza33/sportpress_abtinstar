@@ -154,4 +154,12 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/gallery_live.php';
         return ob_get_clean();
     }
+    public function products_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/products.php';
+        return ob_get_clean();
+    }
+
+
 }

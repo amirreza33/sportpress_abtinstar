@@ -93,3 +93,17 @@ function get_rankings_ajax()
 
 add_action('wp_ajax_get_rankings_site_ajax', 'get_rankings_site_ajax');
 add_action('wp_ajax_nopriv_get_rankings_site_ajax', 'get_rankings_site_ajax');
+
+function get_products_ajax()
+{
+    $page_num = isset($_POST['page_num']) ? intval($_POST['page_num']) : 1;
+
+    $controller = new \App\controller\ProductController();
+
+    $result = $controller->indexJS($page_num);
+
+    wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
+}
+
+add_action('wp_ajax_get_products_ajax', 'get_products_ajax');
+add_action('wp_ajax_nopriv_get_products_ajax', 'get_products_ajax');

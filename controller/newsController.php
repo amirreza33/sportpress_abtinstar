@@ -63,7 +63,7 @@ class newsController
 
     public function get_news_paginated(?string $category_slug = 'all', int $page_num = 1): array
     {
-        $per_page = 12;
+        $per_page = 20;
         // ۱. دریافت صفحه فعلی از URL
         $current_page = max(1, intval($page_num ?? 1));
 

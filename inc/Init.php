@@ -110,6 +110,36 @@ class Init {
             ])
             ->register();
 
+        ( new \AsService\PostType )->setup( 'mo_products', 'محصولات', 'محصولات',false )
+            ->with_meta_fields([
+                // اینجا فیلد "نمایش در صفحه اصلی" را اضافه می‌کنیم
+                'url' => [
+                    'label' => 'آدرس محصول در سایت اصلی',
+                    'type'  => 'text',
+                    'show_in_quick_edit' => false, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'normal'
+                ],
+                'short_discount' => [
+                    'label' => 'توضیح مختصصر در مورد محصول',
+                    'type'  => 'text',
+                    'show_in_quick_edit' => false, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'normal'
+                ],
+                'price' => [
+                    'label' => 'قیمت محصول(تومان)',
+                    'type'  => 'number',
+                    'show_in_quick_edit' => true, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'normal'
+                ],
+                'discount' => [
+                    'label' => 'تخفیف محصول(درصد)',
+                    'type'  => 'number',
+                    'show_in_quick_edit' => true, // این خط باعث می‌شود در ویرایش سریع نمایش داده شود
+                    'context' => 'normal'
+                ],
+            ])
+            ->register();
+
 
         ( new \AsService\PostType )->setup( 'mo_video', 'ویدئو', 'ویدئو',false )
             ->register();
@@ -143,6 +173,7 @@ class Init {
         ( new \AsService\shortCode() )->setup("header_shortcode","header")->register();
         ( new \AsService\shortCode() )->setup("footer_shortcode","footer")->register();
         ( new \AsService\shortCode() )->setup("gallery_live_shortcode","gallery_live")->register();
+        ( new \AsService\shortCode() )->setup("products_shortcode","products")->register();
 
 
         /*

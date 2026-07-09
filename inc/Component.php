@@ -812,4 +812,48 @@ class Component
             </form>
         </div>
     <?php }
+
+    public function products_cart($products)
+    {
+        ob_start();
+        ?>
+        <?php foreach($products as $product) { ?>
+            <div class="product-card !max-w-[367px]">
+
+            <div class="card-image">
+                <!-- جایگزین تصویر واقعی -->
+                <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+                <?php if ($product['image_url']) { ?>
+                    <img src="<?= $product['image_url'] ?>" alt="<?= $product['title'] ?>">
+                <?php } ?>
+                <span class="discount-tag"><?= $product['discount_percent'] ?>٪ تخفیف</span>
+
+
+            </div>
+
+            <div class="card-body">
+                <h3 class="product-title"><?= $product['title'] ?></h3>
+                <p class="product-desc"><?= $product['short_description'] ?></p>
+
+                <div class="price-row">
+                    <div class="price-block">
+                        <span class="old-price new-price"><?= $product['price_formatted'] ?>  <span>تومان</span></span>
+                        <span class="new-price"><?= $product['discounted_price'] ?> <span>تومان</span></span>
+                    </div>
+                </div>
+
+                <a href="<?= $product['url'] ?>" class="buy-btn">
+                    مشاهده محصول
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+                </a>
+
+
+
+
+            </div>
+        </div>
+        <?php }
+        return ob_get_clean();
+        ?>
+    <?php }
 }
