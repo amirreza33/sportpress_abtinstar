@@ -34,6 +34,9 @@ $ranking_page_url         = get_permalink($page_id_ranking);
 $productController        = new \App\controller\ProductController();
 $products                 = $productController->index(1,true)['products'];
 
+$selected_id = get_option('as_products_page_id');
+$shop_link = get_permalink($selected_id);
+
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <!-- با CDN -->
@@ -351,7 +354,7 @@ if (!empty($initial_games)): ?>
 
         <!-- View All Button -->
             <div class="footer !mt-10 flex !justify-center">
-                <a class="btn">
+                <a href="<?php echo $shop_link ?>" class="btn">
                     مشاهده محصولات
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="19" y1="12" x2="5" y2="12"></line>

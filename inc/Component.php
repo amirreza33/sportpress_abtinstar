@@ -12,10 +12,10 @@ class Component
     }
     public function category_and_time( string $category, string $time , string $categoryColor = 'var(--primary-red)', string $color='var(--primary-white)',$opacity = 50,$flex = 'flex-col'): void {
         ?>
-<!--        <p class="text-sm flex --><?php //= $flex ?><!-- md:flex-row items-start  md:items-center !mb-3">-->
+        <!--        <p class="text-sm flex --><?php //= $flex ?><!-- md:flex-row items-start  md:items-center !mb-3">-->
         <p class="text-sm  flex !items-center !mb-3">
             <span class="m-0 md:mr-2 px-2 !text-[12px] text-[<?= $categoryColor ?>] font-normal"><?php echo self::escape( $category ); ?></span>
-<!--            <span class="--><?php //if ($flex != 'flex'){ ?><!-- hidden --><?php //} else{ ?><!-- inline-block --><?php //}  ?><!-- md:inline-block w-[2px] h-3 bg-[--><?php //= $color ?><!--] opacity---><?php //= $opacity ?><!--"></span>-->
+            <!--            <span class="--><?php //if ($flex != 'flex'){ ?><!-- hidden --><?php //} else{ ?><!-- inline-block --><?php //}  ?><!-- md:inline-block w-[2px] h-3 bg-[--><?php //= $color ?><!--] opacity---><?php //= $opacity ?><!--"></span>-->
             <span class="inline-block w-[2px] h-3 bg-[<?= $color ?>] opacity-<?= $opacity ?>"></span>
             <span class="!font-bold p-0 !text-[12px] text-[<?= $color ?>] font-bold font-light opacity-<?= $opacity ?> px-2"><?php echo self::escape( $time ); ?></span>
         </p>
@@ -234,330 +234,330 @@ class Component
 
 
 
-            <style>
-                :root{
-                    --primary-red:#d40000;
-                    --primary-white:#f4f4f2;
-                    --surface-box:#161616;
-                    --surface-section:#0a0a0a;
-                    --page-bg:#242422;
-                }
-                *{box-sizing:border-box;}
-                body{
-                    background:var(--page-bg);
-                    font-family:'Vazirmatn','Segoe UI',Tahoma,sans-serif;
-                    padding:40px 20px;
-                    margin:0;
-                    color:var(--primary-white);
-                }
-                h2.variant-label{
-                    color:var(--primary-white);
-                    opacity:0.8;
-                    font-size:15px;
-                    font-weight:600;
-                    margin:0 0 14px 0;
-                    padding-right:6px;
-                    border-right:3px solid var(--primary-red);
-                }
-                .wrapper{max-width:1180px;margin:0 auto;}
-                .block{margin-bottom:56px;}
+        <style>
+            :root{
+                --primary-red:#d40000;
+                --primary-white:#f4f4f2;
+                --surface-box:#161616;
+                --surface-section:#0a0a0a;
+                --page-bg:#242422;
+            }
+            *{box-sizing:border-box;}
+            body{
+                background:var(--page-bg);
+                font-family:'Vazirmatn','Segoe UI',Tahoma,sans-serif;
+                padding:40px 20px;
+                margin:0;
+                color:var(--primary-white);
+            }
+            h2.variant-label{
+                color:var(--primary-white);
+                opacity:0.8;
+                font-size:15px;
+                font-weight:600;
+                margin:0 0 14px 0;
+                padding-right:6px;
+                border-right:3px solid var(--primary-red);
+            }
+            .wrapper{max-width:1180px;margin:0 auto;}
+            .block{margin-bottom:56px;}
 
-                /* ===================== بنر پایه ===================== */
-                .bm-banner{
-                    position: relative;
-                    display: block;
-                    overflow: hidden;
-                    width: 100%;
-                    border-radius: 14px;
-                    background:
-                            radial-gradient(60% 140% at 8% 20%, rgba(255,255,255,0.05) 0%, transparent 55%),
-                            radial-gradient(50% 120% at 96% 85%, rgba(202,0,0,0.16) 0%, transparent 60%),
-                            linear-gradient(120deg, #0a0a0a 0%, var(--surface-box) 45%, var(--surface-section) 100%);
-                    border: 1px solid rgba(255,255,255,0.06);
-                    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.6);
-                    text-decoration: none;
-                    isolation: isolate;
-                }
+            /* ===================== بنر پایه ===================== */
+            .bm-banner{
+                position: relative;
+                display: block;
+                overflow: hidden;
+                width: 100%;
+                border-radius: 14px;
+                background:
+                        radial-gradient(60% 140% at 8% 20%, rgba(255,255,255,0.05) 0%, transparent 55%),
+                        radial-gradient(50% 120% at 96% 85%, rgba(202,0,0,0.16) 0%, transparent 60%),
+                        linear-gradient(120deg, #0a0a0a 0%, var(--surface-box) 45%, var(--surface-section) 100%);
+                border: 1px solid rgba(255,255,255,0.06);
+                box-shadow: 0 20px 50px -20px rgba(0,0,0,0.6);
+                text-decoration: none;
+                isolation: isolate;
+            }
 
-                .bm-banner__felt{
-                    position: absolute;
-                    inset: 0;
-                    background: repeating-linear-gradient(115deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 6px);
-                    pointer-events: none;
-                }
+            .bm-banner__felt{
+                position: absolute;
+                inset: 0;
+                background: repeating-linear-gradient(115deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 6px);
+                pointer-events: none;
+            }
 
-                .bm-banner__rail{
-                    position: absolute;
-                    right: 0; left: 0; bottom: 0;
-                    height: 6px;
-                    background: linear-gradient(90deg, transparent, rgba(202,0,0,0.55), transparent);
-                    opacity: 0.8;
-                }
+            .bm-banner__rail{
+                position: absolute;
+                right: 0; left: 0; bottom: 0;
+                height: 6px;
+                background: linear-gradient(90deg, transparent, rgba(202,0,0,0.55), transparent);
+                opacity: 0.8;
+            }
 
+            .bm-banner__inner{
+                position: relative;
+                display: flex;
+                align-items: center;
+                min-height: 236px;
+                z-index: 2;
+                padding: 0 44px 0 0;
+                gap: 12px;
+            }
+
+            .bm-banner__text{
+                flex: 0 0 auto;
+                width: 40%;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                min-width: 0;
+            }
+
+            .bm-banner__eyebrow{
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                letter-spacing: 0.3px;
+                color: var(--primary-white);
+                opacity: 0.6;
+            }
+
+            .bm-banner__eyebrow::before{
+                content: "";
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: var(--primary-red);
+                box-shadow: 0 0 8px var(--primary-red);
+                flex-shrink: 0;
+            }
+
+            .bm-banner__title{
+                font-weight: 800;
+                font-size: clamp(22px, 3vw, 40px);
+                line-height: 1.25;
+                color: var(--primary-white);
+                margin: 0;
+            }
+
+            .bm-banner__title span{ color: var(--primary-red); }
+
+            .bm-banner__rule{
+                width: 46px;
+                height: 3px;
+                border-radius: 3px;
+                background: var(--primary-red);
+                margin: 2px 0 4px;
+            }
+
+            .bm-banner__tagline{
+                font-size: clamp(13px, 1.3vw, 16px);
+                color: var(--primary-white);
+                opacity: 0.65;
+                margin: 0;
+            }
+
+            .bm-banner__cta{
+                margin-top: 10px;
+                display: inline-flex;
+                align-items: center;
+                padding: 8px 8px 8px 16px;
+                border-radius: 6px;
+                background: var(--primary-red);
+                color: var(--primary-white);
+                font-weight: 600;
+                font-size: 15px;
+                transition: transform 0.35s ease, box-shadow 0.35s ease;
+                white-space: nowrap;
+            }
+
+            .bm-banner:hover .bm-banner__cta{
+                transform: translateX(-4px);
+                box-shadow: 0 10px 25px -8px var(--primary-red);
+            }
+
+            .bm-banner__cta svg{
+                width: 12px;
+                height: 12px;
+                margin-right: 8px;
+                transform: rotate(180deg);
+                flex-shrink: 0;
+            }
+
+            .bm-banner__scene{
+                flex: 1 1 auto;
+                position: relative;
+                height: 236px;
+                min-width: 0;
+                -webkit-mask-image: linear-gradient(to left, transparent 0%, black 18%);
+                mask-image: linear-gradient(to left, transparent 0%, black 18%);
+            }
+
+            .bm-banner__scene svg{
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+            }
+
+            .bm-banner__cueball{ transition: transform 0.6s ease; }
+            .bm-banner:hover .bm-banner__cueball{ transform: translateX(6px); }
+
+            .bm-banner__redball{
+                animation: bm-roll 2.6s ease-in-out infinite;
+                transform-origin: center;
+            }
+
+            @keyframes bm-roll{
+                0%, 100%{ transform: translateX(0) rotate(0deg); }
+                50%{ transform: translateX(10px) rotate(25deg); }
+            }
+
+            @media (prefers-reduced-motion: reduce){
+                .bm-banner__redball{ animation: none; }
+            }
+
+            /* ===================== لوگوی نمونه ===================== */
+            .sample-logo{
+                width:64px; height:64px; border-radius:50%;
+                background:radial-gradient(circle at 35% 30%, #2a2a2a, #0d0d0d 70%);
+                border:2px solid var(--primary-red);
+                display:flex; align-items:center; justify-content:center;
+                flex-shrink:0;
+            }
+            .sample-logo svg{width:36px;height:36px;}
+
+            /* Variant 1: badge کنج بالا-راست */
+            .v1 .logo-slot{
+                position:absolute; top:16px; right:16px; z-index:5;
+                transform:rotate(-6deg);
+            }
+            .v1 .logo-slot .sample-logo{ box-shadow:0 8px 20px -6px rgba(0,0,0,0.7); }
+
+            /* Variant 2: لوگو کنار متن */
+            .v2 .logo-lockup{
+                display:flex; align-items:center; gap:12px; margin-bottom:4px;
+            }
+            .v2 .logo-lockup .sample-logo{ width:48px; height:48px; }
+            .v2 .logo-lockup .sample-logo svg{ width:26px; height:26px; }
+            .v2 .logo-lockup span{ font-size:13px; font-weight:600; opacity:0.55; letter-spacing:0.5px; }
+
+            /* Variant 3: مدال روی خط اتصال */
+            .v3 .logo-slot{
+                position:absolute; top:50%; left:41%; transform:translate(-50%,-50%);
+                z-index:6;
+            }
+            .v3 .logo-slot .bm-banner__logo{
+                width:84px; height:84px;
+                border-radius:50%;
+                border:3px solid var(--primary-red);
+                box-shadow:0 0 0 6px var(--surface-section), 0 10px 30px -8px rgba(0,0,0,0.8);
+                object-fit: cover;
+            }
+
+            /* Variant 4: واترمارک کم‌رنگ */
+            .v4 .logo-slot{
+                position:absolute; bottom:10px; left:16px; z-index:4; opacity:0.5;
+            }
+            .v4 .logo-slot .sample-logo{ width:52px; height:52px; border-color:rgba(212,0,0,0.5); }
+
+            /* لنگر برندینگ ثابت */
+            .bm-banner__brand-anchor{
+                position: absolute;
+                top: 18px;
+                right: 18px;
+                z-index: 6;
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                overflow: hidden;
+                opacity: 0.85;
+                border: 1px solid rgba(255,255,255,0.15);
+                box-shadow: 0 4px 10px -4px rgba(0,0,0,0.6);
+            }
+            .bm-banner__brand-anchor img{
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+            /* ===================== ریسپانسیو: تبلت ===================== */
+            @media (max-width: 860px){
                 .bm-banner__inner{
-                    position: relative;
-                    display: flex;
-                    align-items: center;
-                    min-height: 236px;
-                    z-index: 2;
-                    padding: 0 44px 0 0;
-                    gap: 12px;
+                    flex-direction: column-reverse;
+                    min-height: unset;
+                    padding: 28px 20px 22px;
+                    gap: 18px;
                 }
-
                 .bm-banner__text{
-                    flex: 0 0 auto;
-                    width: 40%;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: flex-start;
-                    gap: 10px;
-                    min-width: 0;
-                }
-
-                .bm-banner__eyebrow{
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 8px;
-                    font-size: 13px;
-                    letter-spacing: 0.3px;
-                    color: var(--primary-white);
-                    opacity: 0.6;
-                }
-
-                .bm-banner__eyebrow::before{
-                    content: "";
-                    width: 7px;
-                    height: 7px;
-                    border-radius: 50%;
-                    background: var(--primary-red);
-                    box-shadow: 0 0 8px var(--primary-red);
-                    flex-shrink: 0;
-                }
-
-                .bm-banner__title{
-                    font-weight: 800;
-                    font-size: clamp(22px, 3vw, 40px);
-                    line-height: 1.25;
-                    color: var(--primary-white);
-                    margin: 0;
-                }
-
-                .bm-banner__title span{ color: var(--primary-red); }
-
-                .bm-banner__rule{
-                    width: 46px;
-                    height: 3px;
-                    border-radius: 3px;
-                    background: var(--primary-red);
-                    margin: 2px 0 4px;
-                }
-
-                .bm-banner__tagline{
-                    font-size: clamp(13px, 1.3vw, 16px);
-                    color: var(--primary-white);
-                    opacity: 0.65;
-                    margin: 0;
-                }
-
-                .bm-banner__cta{
-                    margin-top: 10px;
-                    display: inline-flex;
-                    align-items: center;
-                    padding: 8px 8px 8px 16px;
-                    border-radius: 6px;
-                    background: var(--primary-red);
-                    color: var(--primary-white);
-                    font-weight: 600;
-                    font-size: 15px;
-                    transition: transform 0.35s ease, box-shadow 0.35s ease;
-                    white-space: nowrap;
-                }
-
-                .bm-banner:hover .bm-banner__cta{
-                    transform: translateX(-4px);
-                    box-shadow: 0 10px 25px -8px var(--primary-red);
-                }
-
-                .bm-banner__cta svg{
-                    width: 12px;
-                    height: 12px;
-                    margin-right: 8px;
-                    transform: rotate(180deg);
-                    flex-shrink: 0;
-                }
-
-                .bm-banner__scene{
-                    flex: 1 1 auto;
-                    position: relative;
-                    height: 236px;
-                    min-width: 0;
-                    -webkit-mask-image: linear-gradient(to left, transparent 0%, black 18%);
-                    mask-image: linear-gradient(to left, transparent 0%, black 18%);
-                }
-
-                .bm-banner__scene svg{
-                    position: absolute;
-                    inset: 0;
                     width: 100%;
-                    height: 100%;
+                    align-items: center;
+                    text-align: center;
+                }
+                .bm-banner__scene{
+                    width: 100%;
+                    height: 170px;
+                    -webkit-mask-image: none;
+                    mask-image: none;
                 }
 
-                .bm-banner__cueball{ transition: transform 0.6s ease; }
-                .bm-banner:hover .bm-banner__cueball{ transform: translateX(6px); }
-
-                .bm-banner__redball{
-                    animation: bm-roll 2.6s ease-in-out infinite;
-                    transform-origin: center;
-                }
-
-                @keyframes bm-roll{
-                    0%, 100%{ transform: translateX(0) rotate(0deg); }
-                    50%{ transform: translateX(10px) rotate(25deg); }
-                }
-
-                @media (prefers-reduced-motion: reduce){
-                    .bm-banner__redball{ animation: none; }
-                }
-
-                /* ===================== لوگوی نمونه ===================== */
-                .sample-logo{
-                    width:64px; height:64px; border-radius:50%;
-                    background:radial-gradient(circle at 35% 30%, #2a2a2a, #0d0d0d 70%);
-                    border:2px solid var(--primary-red);
-                    display:flex; align-items:center; justify-content:center;
-                    flex-shrink:0;
-                }
-                .sample-logo svg{width:36px;height:36px;}
-
-                /* Variant 1: badge کنج بالا-راست */
-                .v1 .logo-slot{
-                    position:absolute; top:16px; right:16px; z-index:5;
-                    transform:rotate(-6deg);
-                }
-                .v1 .logo-slot .sample-logo{ box-shadow:0 8px 20px -6px rgba(0,0,0,0.7); }
-
-                /* Variant 2: لوگو کنار متن */
-                .v2 .logo-lockup{
-                    display:flex; align-items:center; gap:12px; margin-bottom:4px;
-                }
-                .v2 .logo-lockup .sample-logo{ width:48px; height:48px; }
-                .v2 .logo-lockup .sample-logo svg{ width:26px; height:26px; }
-                .v2 .logo-lockup span{ font-size:13px; font-weight:600; opacity:0.55; letter-spacing:0.5px; }
-
-                /* Variant 3: مدال روی خط اتصال */
+                /* روی موبایل، مدال وسط (v3) خیلی وسط صحنه بماند نه بین متن/صحنه */
                 .v3 .logo-slot{
-                    position:absolute; top:50%; left:41%; transform:translate(-50%,-50%);
-                    z-index:6;
+                    top: 14px;
+                    left: 50%;
+                    transform: translateX(-50%);
                 }
                 .v3 .logo-slot .bm-banner__logo{
-                    width:84px; height:84px;
-                    border-radius:50%;
-                    border:3px solid var(--primary-red);
-                    box-shadow:0 0 0 6px var(--surface-section), 0 10px 30px -8px rgba(0,0,0,0.8);
-                    object-fit: cover;
+                    width: 64px;
+                    height: 64px;
                 }
 
-                /* Variant 4: واترمارک کم‌رنگ */
-                .v4 .logo-slot{
-                    position:absolute; bottom:10px; left:16px; z-index:4; opacity:0.5;
-                }
-                .v4 .logo-slot .sample-logo{ width:52px; height:52px; border-color:rgba(212,0,0,0.5); }
+                .v1 .logo-slot{ top: 12px; right: 12px; }
+                .v1 .logo-slot .sample-logo{ width: 52px; height: 52px; }
+                .v1 .logo-slot .sample-logo svg{ width: 30px; height: 30px; }
 
-                /* لنگر برندینگ ثابت */
+                .v4 .logo-slot{ bottom: 8px; left: 12px; }
+                .v4 .logo-slot .sample-logo{ width: 44px; height: 44px; }
+
                 .bm-banner__brand-anchor{
-                    position: absolute;
-                    top: 18px;
-                    right: 18px;
-                    z-index: 6;
-                    width: 34px;
-                    height: 34px;
-                    border-radius: 50%;
-                    overflow: hidden;
-                    opacity: 0.85;
-                    border: 1px solid rgba(255,255,255,0.15);
-                    box-shadow: 0 4px 10px -4px rgba(0,0,0,0.6);
+                    top: 12px;
+                    right: 12px;
+                    width: 30px;
+                    height: 30px;
                 }
-                .bm-banner__brand-anchor img{
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    display: block;
+            }
+
+            /* ===================== ریسپانسیو: موبایل کوچک ===================== */
+            @media (max-width: 480px){
+                body{ padding: 24px 12px; }
+
+                .bm-banner__inner{
+                    padding: 22px 14px 18px;
+                    gap: 14px;
                 }
+                .bm-banner__scene{ height: 130px; }
 
-                /* ===================== ریسپانسیو: تبلت ===================== */
-                @media (max-width: 860px){
-                    .bm-banner__inner{
-                        flex-direction: column-reverse;
-                        min-height: unset;
-                        padding: 28px 20px 22px;
-                        gap: 18px;
-                    }
-                    .bm-banner__text{
-                        width: 100%;
-                        align-items: center;
-                        text-align: center;
-                    }
-                    .bm-banner__scene{
-                        width: 100%;
-                        height: 170px;
-                        -webkit-mask-image: none;
-                        mask-image: none;
-                    }
-
-                    /* روی موبایل، مدال وسط (v3) خیلی وسط صحنه بماند نه بین متن/صحنه */
-                    .v3 .logo-slot{
-                        top: 14px;
-                        left: 50%;
-                        transform: translateX(-50%);
-                    }
-                    .v3 .logo-slot .bm-banner__logo{
-                        width: 64px;
-                        height: 64px;
-                    }
-
-                    .v1 .logo-slot{ top: 12px; right: 12px; }
-                    .v1 .logo-slot .sample-logo{ width: 52px; height: 52px; }
-                    .v1 .logo-slot .sample-logo svg{ width: 30px; height: 30px; }
-
-                    .v4 .logo-slot{ bottom: 8px; left: 12px; }
-                    .v4 .logo-slot .sample-logo{ width: 44px; height: 44px; }
-
-                    .bm-banner__brand-anchor{
-                        top: 12px;
-                        right: 12px;
-                        width: 30px;
-                        height: 30px;
-                    }
+                .bm-banner__title{ font-size: 22px; }
+                .bm-banner__tagline{ font-size: 13px; }
+                .bm-banner__cta{
+                    font-size: 13px;
+                    padding: 7px 7px 7px 12px;
                 }
 
-                /* ===================== ریسپانسیو: موبایل کوچک ===================== */
-                @media (max-width: 480px){
-                    body{ padding: 24px 12px; }
+                .v2 .logo-lockup{ justify-content: center; }
+                .v2 .logo-lockup .sample-logo{ width: 40px; height: 40px; }
 
-                    .bm-banner__inner{
-                        padding: 22px 14px 18px;
-                        gap: 14px;
-                    }
-                    .bm-banner__scene{ height: 130px; }
+                .v3 .logo-slot .bm-banner__logo{ width: 52px; height: 52px; }
 
-                    .bm-banner__title{ font-size: 22px; }
-                    .bm-banner__tagline{ font-size: 13px; }
-                    .bm-banner__cta{
-                        font-size: 13px;
-                        padding: 7px 7px 7px 12px;
-                    }
-
-                    .v2 .logo-lockup{ justify-content: center; }
-                    .v2 .logo-lockup .sample-logo{ width: 40px; height: 40px; }
-
-                    .v3 .logo-slot .bm-banner__logo{ width: 52px; height: 52px; }
-
-                    .bm-banner__logo{
-                        width: 90px !important;
-                        height: 90px !important;
-                    }
+                .bm-banner__logo{
+                    width: 90px !important;
+                    height: 90px !important;
                 }
-            </style>
+            }
+        </style>
 
     <?php }
 
@@ -571,7 +571,7 @@ class Component
                 <?= $data['active']['title'] ?>
             </span>
 
-                    <!-- المان دوم: اضافه کردن کلاس tab-item -->
+            <!-- المان دوم: اضافه کردن کلاس tab-item -->
             <span data-target="<?= $data['no_active']['id'] ?>" data-gender="<?= $data['no_active']['gender'] ?? '' ?>" class="tab-item cursor-pointer !text-[var(--primary-text)] !text-[var(--primary-white)] transition-all duration-300 font-bold !px-15 py-3 rounded-md whitespace-nowrap">
                 <?= $data['no_active']['title'] ?>
             </span>
@@ -587,65 +587,65 @@ class Component
         }
         ob_start();
         ?>
-            <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> tab-content flex flex-col items-center justify-center w-full px-2 md:p-8 group dark  !text-[var(--primary-white)]">
-                <div class="!w-[98%] md:!w-[100%] mx-auto max-w-[1560px] w-full flex flex-col">
-                    <div class="flex flex-col-reverse md:flex-row !justify-center gap-8">
-                        <div class="w-[100%] flex flex-col wrapper xl:grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] xl:gap-4">
-                            <div class="table-wrapper">
-                                <div  id="world_rankings" class="flex flex-col items-center scroll-m-14 table w-full">
-                                    <div class="flex flex-col items-center justify-between w-full mb-[38px] heading-wrapper">
-<!--                                        <div class="h-[62px] w-full !mb-4 flex justify-center">-->
-<!---->
-<!--                                        </div>-->
-                                        <div class="flex items-center  !mb-5 justify-between w-full h-[32px]">
-                                            <h3  class="!font-bold">
-                                                <?= $title ?>
-                                            </h3>
+        <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> tab-content flex flex-col items-center justify-center w-full px-2 md:p-8 group dark  !text-[var(--primary-white)]">
+            <div class="!w-[98%] md:!w-[100%] mx-auto max-w-[1560px] w-full flex flex-col">
+                <div class="flex flex-col-reverse md:flex-row !justify-center gap-8">
+                    <div class="w-[100%] flex flex-col wrapper xl:grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] xl:gap-4">
+                        <div class="table-wrapper">
+                            <div  id="world_rankings" class="flex flex-col items-center scroll-m-14 table w-full">
+                                <div class="flex flex-col items-center justify-between w-full mb-[38px] heading-wrapper">
+                                    <!--                                        <div class="h-[62px] w-full !mb-4 flex justify-center">-->
+                                    <!---->
+                                    <!--                                        </div>-->
+                                    <div class="flex items-center  !mb-5 justify-between w-full h-[32px]">
+                                        <h3  class="!font-bold">
+                                            <?= $title ?>
+                                        </h3>
 
-                                            <span  class="p-2 border rounded" aria-label="button" >
+                                        <span  class="p-2 border rounded" aria-label="button" >
                                     <img width="16" class="" src="<?= AS_DIR_VIEW_URL.'/assets/images/mainHome/i-ffffff.svg' ?>" alt="icon">
                                 </span>
-                                        </div>
                                     </div>
-                                    <div class="relative flex flex-col w-full !mt-9">
-                                        <?php foreach($rankingDB as $i => $result){ ?>
-                                            <?php foreach ($result as $item) :  ?>
-                                                <a href="<?php echo $item['page_url'] ?? '#' ?>" class="mb-2">
-                                                    <section  class="flex h-[56px] w-full items-center rounded-[8px]  group relative player-rankings-card <?php if ($i===1){ ?> h-[80px] <?php } ?> dark bg-surface/elevation-high-dark">
-                                                        <div  class="position-container overflow-hidden flex bg-gradient-to-t h-full w-[40px] rounded-tr-[8px] rounded-br-[8px] items-center justify-center relative bg-[var(--primary-pink)] <?php if ($i === 1){ ?> bg-black <?php } ?> ">
-                                                            <p class="font-bold text-[var(--primary-white)] text-3xs">
-                                                                <?= $i ?>
+                                </div>
+                                <div class="relative flex flex-col w-full !mt-9">
+                                    <?php foreach($rankingDB as $i => $result){ ?>
+                                        <?php foreach ($result as $item) :  ?>
+                                            <a href="<?php echo $item['page_url'] ?? '#' ?>" class="mb-2">
+                                                <section  class="flex h-[56px] w-full items-center rounded-[8px]  group relative player-rankings-card <?php if ($i===1){ ?> h-[80px] <?php } ?> dark bg-surface/elevation-high-dark">
+                                                    <div  class="position-container overflow-hidden flex bg-gradient-to-t h-full w-[40px] rounded-tr-[8px] rounded-br-[8px] items-center justify-center relative bg-[var(--primary-pink)] <?php if ($i === 1){ ?> bg-black <?php } ?> ">
+                                                        <p class="font-bold text-[var(--primary-white)] text-3xs">
+                                                            <?= $i ?>
+                                                        </p>
+                                                    </div>
+                                                    <div class="flex !items-center !justify-between w-full h-full bg-[var(--surface-section)] rounded-tl-[8px] rounded-bl-[8px] !pl-6">
+                                                        <div class="flex w-1/2 items-center h-full gap-2 pl-2 player-details-wrapper">
+                                                            <div  class=" !overflow-hidden !w-[100px] h-full <?php if ($i === 1){ ?> !h-[126.5%] md:!h-[142.5%]  md:!w-[114px] <?php } ?> self-end">
+                                                                <img  src="<?= $item['avatar_url'] ?>" alt="<?= $item['name'] ?? '' ?>" class="object-contain w-full h-full m-auto" ></div>
+                                                        </div>
+                                                        <div  class="flex flex-col gap-0 text-center w-1/2">
+                                                            <p class=" !font-bold tracking-wide  text-clear font-primary <?php if ($i === 1){ ?> !text-[16px] md:!text-[20px] <?php } ?>">
+                                                                <?= $item['name'] ?? '' ?>
                                                             </p>
                                                         </div>
-                                                        <div class="flex !items-center !justify-between w-full h-full bg-[var(--surface-section)] rounded-tl-[8px] rounded-bl-[8px] !pl-6">
-                                                            <div class="flex w-1/2 items-center h-full gap-2 pl-2 player-details-wrapper">
-                                                                <div  class=" !overflow-hidden !w-[100px] h-full <?php if ($i === 1){ ?> !h-[126.5%] md:!h-[142.5%]  md:!w-[114px] <?php } ?> self-end">
-                                                                    <img  src="<?= $item['avatar_url'] ?>" alt="<?= $item['name'] ?? '' ?>" class="object-contain w-full h-full m-auto" ></div>
-                                                            </div>
-                                                            <div  class="flex flex-col gap-0 text-center w-1/2">
-                                                                <p class=" !font-bold tracking-wide  text-clear font-primary <?php if ($i === 1){ ?> !text-[16px] md:!text-[20px] <?php } ?>">
-                                                                    <?= $item['name'] ?? '' ?>
-                                                                </p>
-                                                            </div>
 
-                                                        </div>
-                                                    </section>
-                                                </a>
-                                            <?php endforeach; ?>
-                                        <?php } ?>
-                                    </div>
-                                    <div  class="flex items-center justify-center gap-5 pt-4 mt-4"></div>
+                                                    </div>
+                                                </section>
+                                            </a>
+                                        <?php endforeach; ?>
+                                    <?php } ?>
                                 </div>
+                                <div  class="flex items-center justify-center gap-5 pt-4 mt-4"></div>
                             </div>
-
                         </div>
+
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
         <?php
         $output = ob_get_clean();
         return $output;
-     }
+    }
 
     public function render_season_stats()
     { ?>
@@ -665,12 +665,12 @@ class Component
         </div>
 
         <div class="!my-3 !font-bold lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-<?= $dir ?> md:!text-right"><?= $player['name'] ?? '' ?></div>
-   <?php }
+    <?php }
 
     public function render_notification_options($errors,$success,$show_notice = true)
     {
         if ($show_notice) {
-        ?>
+            ?>
             <div class="cmp-instruction-box">
                 <span class="cmp-icon">📌</span>
                 <p class="cmp-text">
@@ -743,7 +743,7 @@ class Component
                             <?php else: ?>
 
                                 <span type="submit" href="<?= add_query_arg('page_num', $i) ?>"
-                                   class="page-number page-btn cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]" data-page="<?= $i ?>">
+                                      class="page-number page-btn cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]" data-page="<?= $i ?>">
                                     <?= $i ?>
                                 </span>
 
@@ -754,7 +754,7 @@ class Component
                         <!-- دکمه بعدی -->
                         <?php if ($pagination['current_page'] < $pagination['total_pages']): ?>
                             <span href="<?= add_query_arg('page_num', $pagination['current_page'] + 1) ?>"
-                               class="cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
+                                  class="cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
                                 بعدی
                             </span>
                         <?php else: ?>
@@ -819,8 +819,8 @@ class Component
         ob_start();
         ?>
         <?php foreach($products as $product) {
-            echo $this->render_single_product($product);
-        }
+        echo $this->render_single_product($product);
+    }
         return ob_get_clean();
     }
 
@@ -828,7 +828,7 @@ class Component
     {
         ob_start();
         ?>
-        <div class="product-card !max-w-[380px]">
+        <div class="product-card product-card-custom !max-w-[380px]">
 
             <div class="card-image">
                 <!-- جایگزین تصویر واقعی -->
@@ -842,7 +842,7 @@ class Component
             </div>
 
             <div class="card-body">
-                <h3 class="product-title line-clamp-2 !h-[3rem]"><?= $product['title'] ?></h3>
+                <h3 class="product-title line-clamp-2 !h-[2rem]"><?= $product['title'] ?></h3>
                 <p class="product-desc line-clamp-3 !h-[3rem]"><?= $product['short_description'] ?></p>
 
                 <div class="price-row">
@@ -872,8 +872,8 @@ class Component
             <?php
             foreach ($products as $product) { ?>
                 <div class="swiper-slide ">
-                   <?= $this->render_single_product($product) ?>
-               </div>
+                    <?= $this->render_single_product($product) ?>
+                </div>
             <?php } ?>
         </div>
         <div class="swiper-button-next bg-[var(--surface-btn)] !shadow-lg rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
@@ -886,104 +886,104 @@ class Component
     { ?>
         <?php ob_start();
         foreach ($games as $game): ?>
-              <div class="swiper-slide ">
+            <div class="swiper-slide ">
 
-                            <div class="ticket">
-                                <?php if ($game['status'] == 'pending'){
-                                    $status        = 'در انتظار';
-                                    $class_status  = 'wait';
-                                } ?>
-                                <?php if ($game['status'] == 'mo_end'){
-                                    $status = 'پایان یافته';
-                                    $class_status  = 'done';
-                                } ?>
-                                <div class="ticket-bar <?= $class_status ?>"></div>
-                                <div class="ticket-top">
-                                    <div class="bout-no flex items-center gap-2">
-                                        <div class="flex gap-1.5">
-                                            <button type="button" title="اشتراک‌گذاری"
-                                                    class="new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
-                                                    data-share-url="<?= $game['link'] ?? '#' ?>"
-                                                    data-share-title="<?= ($game['player_1'] ?? '') . ' - ' . ($game['player_2'] ?? '') ?>"
-                                                    onclick="gameShareArticle(this)">
-                                                <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
-                                                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
-                                                </svg>
-                                            </button>
+                <div class="ticket">
+                    <?php if ($game['status'] == 'pending'){
+                        $status        = 'در انتظار';
+                        $class_status  = 'wait';
+                    } ?>
+                    <?php if ($game['status'] == 'mo_end'){
+                        $status = 'پایان یافته';
+                        $class_status  = 'done';
+                    } ?>
+                    <div class="ticket-bar <?= $class_status ?>"></div>
+                    <div class="ticket-top">
+                        <div class="bout-no flex items-center gap-2">
+                            <div class="flex gap-1.5">
+                                <button type="button" title="اشتراک‌گذاری"
+                                        class="new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
+                                        data-share-url="<?= $game['link'] ?? '#' ?>"
+                                        data-share-title="<?= ($game['player_1'] ?? '') . ' - ' . ($game['player_2'] ?? '') ?>"
+                                        onclick="gameShareArticle(this)">
+                                    <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                                    </svg>
+                                </button>
 
-                                            <button type="button" title="کپی لینک"
-                                                    class=" game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
-                                                    data-share-url="<?= $game['link'] ?? '#' ?>"
-                                                    onclick="gameCopyLink(this)">
-                                                <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
-                                                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-                                                </svg>
-                                                <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
-                                </div>
-                                <div class="ticket-top match-name"><?= $game['match_name'] ?></div>
-                                <div class="schedule flex justify-center items-center">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-
-                                    <?php if (!is_null($game['start_date'])) { ?>
-                                        <span><?= $game['start_time'] ?></span>
-                                        <span class="sep">·</span>
-                                        <span class="date"><?= $game['start_date'] ?></span>
-                                        <?php
-                                    }else{ ?>
-                                        <span id="">تایمی برای بازی مشخص نشده.</span>
-                                    <?php } ?>
-                                </div>
-                                <div class="fighters">
-                                    <a href="<?= $game['player_one']['link'] ?? '#' ?>" class="fighter">
-                                        <div class="avatar">
-                                            <img src="<?= $game['player_one']['avatar'] ?? '' ?>" alt="<?= $game['player_one']['display_name'] ?? '' ?>" class="">
-                                            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-                                        </div>
-                                        <div class="fname"><?= $game['player_one']['display_name'] ?? 'نامشخص' ?></div>
-                                    </a>
-                                    <div class="vs-seal">VS</div>
-                                    <a href="<?= $game['player_two']['link'] ?>" class="fighter">
-                                        <div class="avatar">
-                                            <img src="<?= $game['player_two']['avatar'] ?? '' ?>" alt="<?= $game['player_two']['display_name'] ?? '' ?>" class="">
-                                            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
-                                        <div class="fname"><?= $game['player_two']['display_name'] ?? 'نامشخص' ?></div>
-                                    </a>
-                                </div>
-                                <div class="perforation"></div>
-                                <div class="actions !h-[149px] flex flex-col justify-end align-end">
-                                    <?php
-                                    if ($is_home){
-                                        if ($game['iframe']) {
-                                        ?>
-                                        <a class="btn-solid" href="<?= $game['live'] ?? '#' ?>">نمایش بازی</a>
-                                    <?php }} else{
-                                    ?>
-                                    <button class=" btn-solid show_game"
-                                            data-game="<?= htmlspecialchars(json_encode([
-                                            'game_id'        => $game['game_id'],
-                                            'player_1'       => $game['player_one']['display_name'] ?? '',
-                                            'player_1_avatar' => $game['player_one']['avatar'] ?? '',
-                                            'player_2_avatar' => $game['player_two']['avatar'] ?? '',
-                                            'player_2'       => $game['player_two']['display_name'] ?? '',
-                                            'start_date'     => $game['start_date'] ?? '',
-                                            'start_time'     => $game['start_time'] ?? '',
-                                            'iframe_code'    => $game['iframe_code'] ?? '',
-                                            'match_name'     => $game['match_name'] ?? '',
-                                            'status'         => $game['status'] ?? '',
-                                            'start_date_timestamp' => $game['start_date_timestamp'] ?? '',
-                                            'link_player_1'  => $game['player_one']['link'] ?? '',
-                                            'link_player_2'  => $game['player_two']['link'] ?? '',
-                                            ]), ENT_QUOTES, 'UTF-8') ?>"
-                                    >نمایش بازی</button>
-                                    <?php } ?>
-                                    <a href="<?= $game['link'] ?? '#' ?>" class="btn-ghost">اطلاعات بازی</a>
-                                </div>
+                                <button type="button" title="کپی لینک"
+                                        class=" game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
+                                        data-share-url="<?= $game['link'] ?? '#' ?>"
+                                        onclick="gameCopyLink(this)">
+                                    <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                                    </svg>
+                                    <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
+                                </button>
                             </div>
                         </div>
+                        <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
+                    </div>
+                    <div class="ticket-top match-name"><?= $game['match_name'] ?></div>
+                    <div class="schedule flex justify-center items-center">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+
+                        <?php if (!is_null($game['start_date'])) { ?>
+                            <span><?= $game['start_time'] ?></span>
+                            <span class="sep">·</span>
+                            <span class="date"><?= $game['start_date'] ?></span>
+                            <?php
+                        }else{ ?>
+                            <span id="">تایمی برای بازی مشخص نشده.</span>
+                        <?php } ?>
+                    </div>
+                    <div class="fighters">
+                        <a href="<?= $game['player_one']['link'] ?? '#' ?>" class="fighter">
+                            <div class="avatar">
+                                <img src="<?= $game['player_one']['avatar'] ?? '' ?>" alt="<?= $game['player_one']['display_name'] ?? '' ?>" class="">
+                                <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                            </div>
+                            <div class="fname"><?= $game['player_one']['display_name'] ?? 'نامشخص' ?></div>
+                        </a>
+                        <div class="vs-seal">VS</div>
+                        <a href="<?= $game['player_two']['link'] ?>" class="fighter">
+                            <div class="avatar">
+                                <img src="<?= $game['player_two']['avatar'] ?? '' ?>" alt="<?= $game['player_two']['display_name'] ?? '' ?>" class="">
+                                <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
+                            <div class="fname"><?= $game['player_two']['display_name'] ?? 'نامشخص' ?></div>
+                        </a>
+                    </div>
+                    <div class="perforation"></div>
+                    <div class="actions !h-[149px] flex flex-col justify-end align-end">
+                        <?php
+                        if ($is_home){
+                            if ($game['iframe']) {
+                                ?>
+                                <a class="btn-solid" href="<?= $game['live'] ?? '#' ?>">نمایش بازی</a>
+                            <?php }} else{
+                            ?>
+                            <button class=" btn-solid show_game"
+                                    data-game="<?= htmlspecialchars(json_encode([
+                                        'game_id'        => $game['game_id'],
+                                        'player_1'       => $game['player_one']['display_name'] ?? '',
+                                        'player_1_avatar' => $game['player_one']['avatar'] ?? '',
+                                        'player_2_avatar' => $game['player_two']['avatar'] ?? '',
+                                        'player_2'       => $game['player_two']['display_name'] ?? '',
+                                        'start_date'     => $game['start_date'] ?? '',
+                                        'start_time'     => $game['start_time'] ?? '',
+                                        'iframe_code'    => $game['iframe_code'] ?? '',
+                                        'match_name'     => $game['match_name'] ?? '',
+                                        'status'         => $game['status'] ?? '',
+                                        'start_date_timestamp' => $game['start_date_timestamp'] ?? '',
+                                        'link_player_1'  => $game['player_one']['link'] ?? '',
+                                        'link_player_2'  => $game['player_two']['link'] ?? '',
+                                    ]), ENT_QUOTES, 'UTF-8') ?>"
+                            >نمایش بازی</button>
+                        <?php } ?>
+                        <a href="<?= $game['link'] ?? '#' ?>" class="btn-ghost">اطلاعات بازی</a>
+                    </div>
+                </div>
+            </div>
         <?php endforeach;
         return ob_get_clean();
     }
