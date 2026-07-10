@@ -279,7 +279,7 @@ if (!empty($initial_games)): ?>
             <!-- اسلایدر Swiper -->
 
             <div class="swiper mySwiper w-full h-auto">
-                <div class="swiper-wrapper !w-[80%]" id="matches-wrapper">
+                <div class="swiper-wrapper !w-[100%]" id="matches-wrapper">
                     <?php
                     if (!empty($initial_games)):
                         echo $component->render_games_with_slider($initial_games,true);
