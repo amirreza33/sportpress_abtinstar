@@ -291,33 +291,16 @@ if (!empty($initial_games)): ?>
 
 
             </div>
-
-
-
-
             <!-- Match Cards Container -->
 
-
-            <!-- View All Button -->
-<!--            <div class="flex justify-center my-3 !text-[var(--primary-white)]">-->
-<!--                <a  href="--><?php //= $matches_page_url ?><!--" class="view-competitions-btn button !bg-[var(--primary-red)] p-2 !pr-4 !rounded-md" >-->
-<!--                    <div class="flex relative items-center">-->
-<!--                        مشاهده ی مسابقات-->
-<!--                        <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="mr-2 button__icon w-3 h-3 rotate-180">-->
-<!--                            <path d="M8.9374 0.316031L15.7175 7.26868C15.8202 7.37402 15.8932 7.48814 15.9363 7.61104C15.9788 7.73394 16 7.86562 16 8.00608C16 8.14653 15.9788 8.27821 15.9363 8.40111C15.8932 8.52401 15.8202 8.63814 15.7175 8.74348L8.9374 15.6961C8.74906 15.8893 8.51381 15.9904 8.23165 15.9995C7.94881 16.0079 7.70466 15.9068 7.4992 15.6961C7.29374 15.503 7.18656 15.2618 7.17766 14.9724C7.16944 14.6824 7.26806 14.432 7.47352 14.2213L12.5072 9.05951L1.02729 9.05951C0.736223 9.05951 0.492072 8.95873 0.294832 8.75718C0.0982774 8.55492 -6.56061e-07 8.30455 -6.81507e-07 8.00608C-7.06953e-07 7.70761 0.0982773 7.45759 0.294831 7.25604C0.492071 7.05378 0.736222 6.95265 1.02729 6.95265L12.5072 6.95265L7.47351 1.79083C7.28518 1.59771 7.18656 1.3519 7.17766 1.05343C7.16944 0.75496 7.26806 0.50916 7.47351 0.316031C7.66185 0.105345 7.90155 7.26007e-07 8.19262 6.99914e-07C8.48368 6.7382e-07 8.73194 0.105344 8.9374 0.316031Z" fill="currentColor"></path>-->
-<!--                        </svg>-->
-<!--                    </div>-->
-<!--                </a>-->
-<!--            </div>-->
-
             <div class="footer !mt-10 flex !justify-center">
-                <button class="btn">
+                <a href="<?php echo  $matches_page_url ?>" class="btn">
                     مشاهده مسابقات
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="19" y1="12" x2="5" y2="12"></line>
                         <polyline points="12 19 5 12 12 5"></polyline>
                     </svg>
-                </button>
+                </a>
             </div>
             </div>
         </div>
