@@ -25,14 +25,19 @@ $(document).ready(function () {
 
     function showGame(gameData)
     {
-        $('#player_1').text(gameData.player_1);
-        $('#player_2').text(gameData.player_2);
+        let player_1 = gameData.player_1;
+        let player_2 = gameData.player_2;
+        if(gameData.player_1 == '') player_1 = 'نامشخص';
+        if(gameData.player_2 == '') player_2 = 'نامشخص';
+
+        $('#player_1').text(player_1);
+        $('#player_2').text(player_2);
         $('#match_name').text(gameData.match_name);
         $('#avatar_player_1').attr('src', gameData.player_1_avatar);
         $('#avatar_player_2').attr('src', gameData.player_2_avatar);
 
-        $('#avatar_player_1').attr('alt', gameData.player_1);
-        $('#avatar_player_2').attr('alt', gameData.player_2);
+        $('#avatar_player_1').attr('alt', gameData.player_1 ?? '');
+        $('#avatar_player_2').attr('alt', gameData.player_2 ?? '');
 
 
         $('#link_player_1').attr('href', gameData.link_player_1);

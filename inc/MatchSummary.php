@@ -45,7 +45,7 @@ class MatchSummary
         $page_id  = get_option('as_player_game_details_page_id');
         $base_url = get_permalink($page_id);
 
-        $page_id_live                      = get_option('as_live_page_id');
+        $page_id_live                      = get_option('as_gallery_live_page_id');
         $page_live_url                 = get_permalink($page_id_live);
 
         $page_id_player_single     = get_option('as_player_single_page_id');
@@ -146,7 +146,7 @@ class MatchSummary
 
         return [
             'id'           => $user->ID,
-            'display_name' => $user->display_name,
+            'display_name' => $user->display_name ?? 'نامشخص',
             'avatar'       => get_user_meta($user->ID, 'avatar_url', true) ?: self::$DEFAULT_AVATAR,
             'link'    =>  add_query_arg('player_id', $user->ID, $page_url_player_single),
         ];

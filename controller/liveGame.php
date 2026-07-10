@@ -55,6 +55,18 @@ class liveGame
         return $result;
     }
 
+    public function get_initial_game(array $games, int $target_game_id = 0) : int
+    {
+        if ($target_game_id === 0) return 0;
+        foreach ($games as $index => $game_data) {
+            if (isset($game_data['game_id']) && $game_data['game_id'] == $target_game_id) {
+                $found_index = $index;
+                break; // پیدا شد، پس از حلقه خارج شو تا بیهوده ادامه ندهد
+            }
+        }
+        return $found_index;
+    }
+
 
     /**
      * پیدا کردن پست‌هایی که متا کی _link_aparat دارند

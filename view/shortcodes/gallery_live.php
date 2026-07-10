@@ -1,7 +1,9 @@
 <?php
+$game_id = isset($_GET['game_id']) ? intval($_GET['game_id']) : 0;
 $controller = new \App\controller\liveGame();
 $games = $controller->getGames();
-$data = $games[0] ?? [];
+$index = $controller->get_initial_game($games,$game_id);
+$data = $games[$index] ?? [];
 $component = new \App\inc\Component();
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -36,11 +38,11 @@ $component = new \App\inc\Component();
                     </div>
                     <div class="poster-fighters">
                         <div class="p-fighter">
-                            <a href="<?= $data['player_one']['link'] ?>" id="link_player_1" class="avatar p-avatar">
+                            <a href="<?= $data['player_one']['link'] ?? '#' ?>" id="link_player_1" class="avatar p-avatar">
                                 <img src="<?= $data['player_one']['avatar'] ?? '' ?>" alt="<?= $data['player_one']['display_name'] ?? '' ?>" id="avatar_player_1">
                                 <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
                             </a>
-                            <div class="p-name" id="player_1"><?= $data['player_one']['display_name'] ?></div>
+                            <div class="p-name" id="player_1"><?= $data['player_one']['display_name'] ?? 'نامشخص' ?></div>
                         </div>
                         <div class="crack"><div class="vs-seal">VS</div></div>
                         <div class="p-fighter">
@@ -48,7 +50,7 @@ $component = new \App\inc\Component();
                                 <img src="<?= $data['player_two']['avatar'] ?? '' ?>" alt="<?= $data['player_two']['display_name'] ?? '' ?>" id="avatar_player_2">
                                 <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
                             </a>
-                            <div class="p-name" id="player_2"><?= $data['player_two']['display_name'] ?></div>
+                            <div class="p-name" id="player_2"><?= $data['player_two']['display_name'] ?? 'نامشخص' ?></div>
                         </div>
 
 
