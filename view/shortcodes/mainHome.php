@@ -4,7 +4,8 @@ $numberFormatter = new \App\inc\NumberFormatter();
 $component       = new \App\inc\Component();
 
 $controllerVideo = new \App\controller\videosController();
-$videos     = $controllerVideo->index();
+$videos     = $controllerVideo->index(1)['videos'];
+
 $matchGamesController = new \App\controller\matchGamesController();
 $initial_games = $matchGamesController->getUpcomingGames(get_option('future_days', 3),1);
 
@@ -278,7 +279,7 @@ if (!empty($initial_games)): ?>
             <!-- اسلایدر Swiper -->
 
             <div class="swiper mySwiper w-full h-auto">
-                <div class="swiper-wrapper" id="matches-wrapper">
+                <div class="swiper-wrapper !w-[80%]" id="matches-wrapper">
                     <?php
                     if (!empty($initial_games)):
                         echo $component->render_games_with_slider($initial_games,true);
@@ -288,8 +289,6 @@ if (!empty($initial_games)): ?>
                 <!-- دکمه‌های قبلی و بعدی -->
                 <div class="swiper-button-next bg-[var(--surface-section)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
                 <div class="swiper-button-prev bg-[var(--surface-btn)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
-
-
             </div>
             <!-- Match Cards Container -->
 
@@ -310,6 +309,7 @@ if (!empty($initial_games)): ?>
 
 <?php //echo $component->render_category_features($news)?>
 
+<?php if (!empty($products)){ ?>
 <section class="bg-[var(--surface-section)]">
     <div class="!mt-10 container  !max-w-[1560px] !px-0 !py-2 !pb-4 rounded-none 2xl:rounded-lg
     ">
@@ -348,7 +348,7 @@ if (!empty($initial_games)): ?>
         </div>
     </div>
 </section>
-
+<?php } ?>
 
 <?php if(!empty($videos)): ?>
     <div class="!max-w-[1560px] container !px-0 !mt-10 !py-2 score-play">
@@ -367,101 +367,92 @@ if (!empty($initial_games)): ?>
             </div>
 
         <div class="swiper swiper-video" >
-            <div class="swiper-wrapper">
-                <?php foreach ($videos as $video){ ?>
-                    <div class="swiper-slide md:!w-[400px] md:!h-[400px] !pl-4">
-                        <style>
-                            :root{
-                                --bg:#0a0a0b;
-                                --surface:#141416;
-                                --red:#ca0000;
-                                --red-soft:rgba(202,0,0,0.14);
-                                --red-dim:rgba(202,0,0,0.35);
-                                --ivory:#f2f0ec;
-                                --muted:#8f8f92;
-                                --hairline:rgba(255,255,255,0.08);
-                            }
-                            *{box-sizing:border-box;}
-                            body{
-                                margin:0;
-                                padding:56px 24px;
-                                background:var(--bg);
-                                font-family:'Vazirmatn',Tahoma,sans-serif;
-                            }
-                            .wrap{ max-width:1220px; margin:0 auto; }
+            <div class="swiper-wrapper " id="wrapper-videos">
+                <style>
+                    :root{
+                        --bg:#0a0a0b;
+                        --surface:#141416;
+                        --red:#ca0000;
+                        --red-soft:rgba(202,0,0,0.14);
+                        --red-dim:rgba(202,0,0,0.35);
+                        --ivory:#f2f0ec;
+                        --muted:#8f8f92;
+                        --hairline:rgba(255,255,255,0.08);
+                    }
+                    *{box-sizing:border-box;}
+                    body{
+                        margin:0;
+                        padding:56px 24px;
+                        background:var(--bg);
+                        font-family:'Vazirmatn',Tahoma,sans-serif;
+                    }
+                    .wrap{ max-width:1220px; margin:0 auto; }
 
-                            .head{ padding-bottom:22px; border-bottom:1px solid var(--hairline); margin-bottom:32px; position:relative; }
-                            .head h1{ margin:0; text-align:right; font-size:26px; font-weight:800; color:var(--ivory); }
-                            .head .sub{ margin:8px 0 0; text-align:right; font-size:14px; color:var(--muted); font-weight:400; }
-                            .head::after{ content:""; position:absolute; bottom:-1px; right:0; width:40px; height:2px; background:var(--red); }
+                    .head{ padding-bottom:22px; border-bottom:1px solid var(--hairline); margin-bottom:32px; position:relative; }
+                    .head h1{ margin:0; text-align:right; font-size:26px; font-weight:800; color:var(--ivory); }
+                    .head .sub{ margin:8px 0 0; text-align:right; font-size:14px; color:var(--muted); font-weight:400; }
+                    .head::after{ content:""; position:absolute; bottom:-1px; right:0; width:40px; height:2px; background:var(--red); }
 
-                            .grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+                    .grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
 
-                            .video-card{
-                                background:var(--surface);
-                                border:1px solid var(--hairline);
-                                border-top:2px solid var(--hairline);
-                                border-radius:10px;
-                                overflow:hidden;
-                                cursor:pointer;
-                                transition:border-color .2s ease, transform .15s ease;
-                            }
-                            .video-card:hover{ border-color:rgba(255,255,255,0.16); transform:translateY(-2px); }
+                    .video-card{
+                        background:var(--surface);
+                        border:1px solid var(--hairline);
+                        border-top:2px solid var(--hairline);
+                        border-radius:10px;
+                        overflow:hidden;
+                        cursor:pointer;
+                        transition:border-color .2s ease, transform .15s ease;
+                    }
+                    .video-card:hover{ border-color:rgba(255,255,255,0.16); transform:translateY(-2px); }
 
-                            .thumb{
-                                position:relative;
-                                aspect-ratio:16/9;
-                                background:#1e1e21;
-                                background-size:cover;
-                                background-position:center;
-                            }
-                            .duration{
-                                position:absolute;
-                                bottom:8px;
-                                left:8px;
-                                background:rgba(10,10,11,0.75);
-                                border:1px solid var(--hairline);
-                                color:var(--ivory);
-                                font-size:11px;
-                                padding:3px 7px;
-                                border-radius:6px;
-                            }
-                            .play{
-                                position:absolute;
-                                inset:0;
-                                display:flex;
-                                align-items:center;
-                                justify-content:center;
-                            }
-                            .play span{
-                                width:46px;
-                                height:46px;
-                                border-radius:50%;
-                                background:var(--red);
-                                display:flex;
-                                align-items:center;
-                                justify-content:center;
-                                box-shadow:0 8px 20px -6px var(--red-dim);
-                                transition:transform .2s ease;
-                            }
-                            .video-card:hover .play span{ transform:scale(1.08); }
-                            .play svg{ width:16px; height:16px; margin-right:-2px; }
+                    .thumb{
+                        position:relative;
+                        aspect-ratio:16/9;
+                        background:#1e1e21;
+                        background-size:cover;
+                        background-position:center;
+                    }
+                    .duration{
+                        position:absolute;
+                        bottom:8px;
+                        left:8px;
+                        background:rgba(10,10,11,0.75);
+                        border:1px solid var(--hairline);
+                        color:var(--ivory);
+                        font-size:11px;
+                        padding:3px 7px;
+                        border-radius:6px;
+                    }
+                    .play{
+                        position:absolute;
+                        inset:0;
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                    }
+                    .play span{
+                        width:46px;
+                        height:46px;
+                        border-radius:50%;
+                        background:var(--red);
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        box-shadow:0 8px 20px -6px var(--red-dim);
+                        transition:transform .2s ease;
+                    }
+                    .video-card:hover .play span{ transform:scale(1.08); }
+                    .play svg{ width:16px; height:16px; margin-right:-2px; }
 
-                            .video-info{ padding:14px 14px 16px; }
-                            .video-info p{ margin:0; text-align:right; font-size:13.5px; font-weight:600; color:var(--ivory); }
-                            .video-info span{ display:block; text-align:right; margin-top:6px; font-size:12px; color:var(--muted); }
+                    .video-info{ padding:14px 14px 16px; }
+                    .video-info p{ margin:0; text-align:right; font-size:13.5px; font-weight:600; color:var(--ivory); }
+                    .video-info span{ display:block; text-align:right; margin-top:6px; font-size:12px; color:var(--muted); }
 
-                            @media (max-width:980px){ .grid{ grid-template-columns:repeat(2,1fr); } }
-                            @media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
-                        </style>
-                        <div class="video-card">
-                            <div class="thumb" style="background-image:linear-gradient(135deg,#3a1418,#141416);">
-                                <?php echo html_entity_decode($video->post_content); ?>
-                            </div>
-                            <div class="video-info"><p><?php echo $video->post_title ?></p><span>۱۹ تیر</span></div>
-                        </div>
-                    </div>
-                <?php } ?>
+                    @media (max-width:980px){ .grid{ grid-template-columns:repeat(2,1fr); } }
+                    @media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
+                </style>
+                <?php echo $component->render_videos_slider($videos)?>
 
             </div>
             <!-- دکمه‌های قبلی و بعدی -->
@@ -640,6 +631,8 @@ if (!empty($initial_games)): ?>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/main_home.js?v=1' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/modal.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/get_games_in_home.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/get_products_in_home.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/get_videos_in_home.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/btn_ranking.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/loading.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/ranking.js' ?>"></script>

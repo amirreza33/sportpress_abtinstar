@@ -79,3 +79,9 @@ body .post-entry h3 {
         padding:56px 10px !important;
     }
 }
+
+/* غیرفعال کردن حالت غیرفعال بودن دکمه‌ها */
+.swiper-button-next.swiper-button-disabled,
+.swiper-button-prev.swiper-button-disabled {
+    pointer-events: auto !important; /* اجازه کلیک دادن را دوباره فعال کن */
+}

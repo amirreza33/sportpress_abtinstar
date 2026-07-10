@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\Component;
 use App\inc\JalaliDatepicker;
 use App\inc\MatchSummary;
 use App\model\mo_automatic_match_time;
@@ -24,6 +25,7 @@ class matchGamesController
     public $notice;  // Notice class (init در constructor یا external)
     public $user ;
     public $model_match ;
+    public $component;
 
     public function __construct()
     {
@@ -33,6 +35,7 @@ class matchGamesController
         $this->notice = new notice() ;
         $this->user = \App\model\user::get_instance() ;
         $this->model_match = new mo_match() ;
+        $this->component = new Component();
     }
 
     /**
@@ -603,6 +606,13 @@ class matchGamesController
         $class = new MatchSummary($page_num);
         $games = $class->getSummary($upcoming_days);
         return $games;
+    }
+
+    public function getUpcomingGamesJS($upcoming_days,$page_num)
+    {
+        $games = $this->getUpcomingGames($upcoming_days,$page_num);
+        $html  = $this->component->render_games_with_slider($games,true);
+        return $html;
     }
 
 

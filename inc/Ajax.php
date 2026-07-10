@@ -68,7 +68,34 @@ function get_games_for_slider_ajax()
     $page_num = isset($_POST['page_num']) ? intval($_POST['page_num']) : 1;
 
     $controller = new \App\controller\matchGamesController();
-    $result = $controller->getUpcomingGames(get_option('future_days', 3),$page_num);
+    $result = $controller->getUpcomingGamesJS(get_option('future_days', 3),$page_num);
+
+    wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
+}
+
+
+add_action('wp_ajax_get_videos_for_slider_ajax', 'get_videos_for_slider_ajax');
+add_action('wp_ajax_nopriv_get_videos_for_slider_ajax', 'get_videos_for_slider_ajax');
+
+function get_videos_for_slider_ajax()
+{
+    $page_num = isset($_POST['page_num']) ? intval($_POST['page_num']) : 1;
+
+    $controller = new \App\controller\videosController();
+    $result = $controller->indexJS($page_num);
+
+    wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
+}
+
+add_action('wp_ajax_get_products_for_slider_ajax', 'get_products_for_slider_ajax');
+add_action('wp_ajax_nopriv_get_products_for_slider_ajax', 'get_products_for_slider_ajax');
+
+function get_products_for_slider_ajax()
+{
+    $page_num = isset($_POST['page_num']) ? intval($_POST['page_num']) : 1;
+
+    $controller = new \App\controller\ProductController();
+    $result = $controller->indexJSHome($page_num,true);
 
     wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
 }

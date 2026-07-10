@@ -824,6 +824,19 @@ class Component
         return ob_get_clean();
     }
 
+    public function products_cart_slider($products)
+    {
+        ob_start();
+        ?>
+        <?php foreach($products as $product) { ?>
+        <div class="swiper-slide ">
+            <?php echo $this->render_single_product($product); ?>
+        </div>
+        <?php
+    }
+        return ob_get_clean();
+    }
+
     public function render_single_product($product)
     {
         ob_start();
@@ -868,7 +881,7 @@ class Component
     public function render_products_with_slider($products)
     {
         ob_start(); ?>
-        <div class="swiper-wrapper !text-[var(--primary-white)]">
+        <div class="swiper-wrapper !text-[var(--primary-white)]" id="products-wrapper">
             <?php
             foreach ($products as $product) { ?>
                 <div class="swiper-slide ">
@@ -985,6 +998,29 @@ class Component
                 </div>
             </div>
         <?php endforeach;
+        return ob_get_clean();
+    }
+
+    public function render_single_video_slider($video)
+    { ob_start();
+        ?>
+        <div class="swiper-slide md:!w-[400px] md:!h-[400px] !pl-4">
+            <div class="video-card">
+                <div class="thumb" style="background-image:linear-gradient(135deg,#3a1418,#141416);">
+                    <?php echo html_entity_decode($video->post_content); ?>
+                </div>
+                <div class="video-info"><p><?php echo $video->post_title ?></p><span>۱۹ تیر</span></div>
+            </div>
+        </div>
+    <?php
+        return ob_get_clean();
+    }
+
+    public function render_videos_slider($videos)
+    {  ob_start();
+        foreach ($videos as $video) {
+            echo $this->render_single_video_slider($video);
+        }
         return ob_get_clean();
     }
 }

@@ -13,7 +13,7 @@ const swiper = new Swiper('.mySwiper', {
     spaceBetween: 15,
     },
     1024: { // lg
-    slidesPerView: 3.5,
+    slidesPerView: 3,
     spaceBetween: 15,
     },
     1280: { // xl
@@ -39,7 +39,7 @@ const swiperTop = new Swiper('.swiper-top', {
 },
 });
 const swiperShop = new Swiper('.swiperShop', {
-    loop: true,
+    loop: false,
     navigation: {
         nextEl: '.swiper-button-next',
         prevEl: '.swiper-button-prev'
@@ -55,7 +55,7 @@ const swiperShop = new Swiper('.swiperShop', {
             spaceBetween: 15,
         },
         1024: { // lg
-            slidesPerView: 3.5,
+            slidesPerView: 3,
             spaceBetween: 15,
         },
         1280: { // xl
@@ -65,7 +65,7 @@ const swiperShop = new Swiper('.swiperShop', {
     }
 });
 const swiperVideo = new Swiper('.swiper-video', {
-    loop: true,
+    loop: false,
     navigation: { nextEl: '.swiper-video .swiper-button-next', prevEl: '.swiper-video .swiper-button-prev' },
     slidesPerView: 1,
     breakpoints: {
@@ -78,11 +78,11 @@ const swiperVideo = new Swiper('.swiper-video', {
     spaceBetween: 15,
 },
     1024: { // lg
-    slidesPerView: 3.5,
+    slidesPerView: 3,
     spaceBetween: 15,
 },
     1280: { // xl
-    slidesPerView: 5,
+    slidesPerView: 4,
     spaceBetween: 15,
 },
 }

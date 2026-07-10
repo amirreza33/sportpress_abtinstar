@@ -74,7 +74,7 @@ $component = new \App\inc\Component();
 
             <?php endif; ?>
             <div class="swiper swiperLive !mt-10  w-full h-auto">
-                <div class="swiper-wrapper ">
+                <div class="swiper-wrapper " id="matches-wrapper">
                    <?= $component->render_games_with_slider($games) ?>
                 </div>
                 <!-- دکمه‌های قبلی و بعدی -->
@@ -98,6 +98,5 @@ $component = new \App\inc\Component();
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js?v=' . time() ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/live.js?v=' . time() ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/gallery_live.js?v=' . time() ?>"></script>
-
 
 

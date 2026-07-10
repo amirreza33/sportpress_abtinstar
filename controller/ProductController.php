@@ -46,6 +46,15 @@ class ProductController extends controller
         ];
     }
 
+    public function indexJSHome(int $page_num = 1,bool $show_on_home = false)
+    {
+        $result   = $this->index($page_num,$show_on_home);
+        $products = $result['products'];
+        $html     = $this->component->products_cart_slider($products);
+
+        return $html;
+    }
+
     /**
      * دریافت و پردازش لیست محصولات برای نمایش در صفحه.
      *

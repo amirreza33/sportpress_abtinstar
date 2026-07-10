@@ -9,60 +9,9 @@ function appendMatches(matches) {
 
     if (!wrapper) return;
 
-
-    const matchesHTML = matches.map(game => {
-
-        return `
-            <div class="swiper-slide !w-[320px]">
-                        <div class="flex overflow-x-auto px-6 pb-4 scrollbar-hide !text-[var(--primary-white)]">
-                            <!-- Match Card 1 -->
-                            <div class="flex-shrink-0 bg-[var(--surface-box)] rounded-lg py-4 px-3 shadow-xl">
-                                <div class="flex justify-between items-center mb-3">
-                                    <span class="text-sm ">${game['match_name']}</span>
-                                    <span class="text-sm font-semibold ">${game['date']}</span>
-                                </div>
-
-                                <div class="flex justify-between items-center">
-                                    <div class="mb-3 ">
-                                        <img src="${game['player_one']['avatar'] ?? ''}" alt="${game['player_one']['display_name'] ?? ''}" class="w-[68px] h-[68px] !border-1 rounded-md !border-[var(--primary-white)]">
-                                        <div dir="rtl">
-                                            <p class="font-semibold !my-[5px]">${game['player_one']['display_name'] ?? ''}</p>
-                                        </div>
-                                    </div>
-                                    <div class="mx-4">
-                                    <span class="p-1 rounded-md border !border-[var(--primary-white)]">
-                                        ${game['time'] ?? ''}
-                                    </span>
-
-                                    </div>
-
-                                    <div class="mb-4 ">
-                                        <img src="${game['player_two']['avatar'] ?? ''}" alt="${game['player_two']['display_name'] ?? ''}" class="w-[68px] h-[68px] !border-1 rounded-md !border-[var(--primary-white)]">
-                                        <div dir="ltr">
-                                            <p class="font-semibold !my-[5px]">${game['player_two']['display_name'] ?? ''}</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <a class="cursor-pointer button-border  py-2 px-4  !rounded-md text-gray-300 font-semibold flex items-center justify-center space-x-2 !border-2 !border-[var(--primary-red)] hover:!border-[var(--primary-red)] hover:bg-[var(--primary-red)] transition-all duration-500">
-
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    <span>اطلاعات مسابقه </span>
-                                </a>
-                            </div>
-
-
-
-                            <!-- Add more match cards here following the same structure -->
-
-                        </div>
-                    </div>
-        `;
-    }).join('');
-
     $('.loading').remove();
     // اضافه کردن به انتهای wrapper (بدون پاک کردن قبلی‌ها)
-    wrapper.append(matchesHTML);
+    wrapper.append(matches);
     // به Swiper می‌گوییم که محاسباتش را بروزرسانی کند
     swiper.update();
 }
@@ -99,7 +48,6 @@ function loadMoreMatches() {
     // افزایش صفحه برای درخواست بعدی
     // اگر ۱۰ تای اول PHP بوده، الان باید صفحه ۲ را بخواهد
     matchesCurrentPage++;
-    console.log(matchesCurrentPage)
 
     $.ajax({
         url: news_config.ajax_url,
@@ -110,13 +58,11 @@ function loadMoreMatches() {
         },
         success: function(response) {
             matchesIsLoading = false;
+            let htmlSliders = response.data;
 
             if (1) {
-                const matches = response.data;
-
-                appendMatches(matches);
-                // اگر تعداد دریافتی کمتر از ۱۰ بود، یعنی تمام شده است
-                if (matches.length < countGame) {
+                appendMatches(htmlSliders);
+                if (htmlSliders == '') {
                     matchesHasMore = false;
                     console.log('end')
                     $('.loading').remove();

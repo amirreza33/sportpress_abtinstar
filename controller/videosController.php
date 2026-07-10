@@ -2,15 +2,54 @@
 
 namespace App\controller;
 
+use App\inc\Component;
+
 class videosController
 {
-    public function index()
+    /**
+     * @var Component
+     */
+    private $component;
+    private const LIMIT_PER_PAGE = 10; // همان limit مورد نظر شما
+    public function __construct()
     {
-        $videos  = get_posts([
-            'post_type'      => 'mo_video',
-            'posts_per_page' => -1,
-        ]);
+        $this->component       = new Component();
+    }
+    public function index(int $current_page = 1)
+    {
+        // گرفتن شماره صفحه از درخواست (مثلاً ?paged=2)
+        // اگر نبود، پیش‌فرض صفحه 1 باشد
 
-        return $videos;
+        // تعیین تعداد پست در هر صفحه
+        $posts_per_page = self::LIMIT_PER_PAGE;
+
+        $offset = ($current_page - 1) * $posts_per_page;
+
+        $args = [
+            'post_type'      => 'mo_video',
+            'posts_per_page' => $posts_per_page,
+            'offset'         => $offset, // شروع از کدام پست
+        ];
+
+        $videos = get_posts($args);
+
+        // محاسبه تعداد کل صفحات برای استفاده در فرانت‌اند
+        $total_posts = wp_count_posts('mo_video')->publish;
+        $total_pages = ceil($total_posts / $posts_per_page);
+
+        return [
+            'videos'       => $videos,
+            'total_pages'  => $total_pages,
+            'current_page' => $current_page
+        ];
+    }
+
+
+    public function indexJS($page_num)
+    {
+        $videos = $this->index($page_num)['videos'];
+        $html   = $this->component->render_videos_slider($videos);
+        return $html;
+
     }
 }
