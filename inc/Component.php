@@ -663,7 +663,7 @@ class Component
             <img decoding="async" src="<?= $player['avatar'] ?? '' ?>" alt="<?= $player['name'] ?? '' ?>" class="object-contain object-bottom image w-[160px] h-[160px] md:h-[250px] md:w-[250px] image-left">
         </div>
 
-        <div class="!my-3 !font-bold lg:text-3xl lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-<?= $dir ?> md:!text-right"><?= $player['name'] ?? '' ?></div>
+        <div class="!my-3 !font-bold lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-<?= $dir ?> md:!text-right"><?= $player['name'] ?? '' ?></div>
    <?php }
 
     public function render_notification_options($errors,$success,$show_notice = true)
@@ -817,8 +817,17 @@ class Component
     {
         ob_start();
         ?>
-        <?php foreach($products as $product) { ?>
-            <div class="product-card !max-w-[380px]">
+        <?php foreach($products as $product) {
+            echo $this->render_single_product($product);
+        }
+        return ob_get_clean();
+    }
+
+    public function render_single_product($product)
+    {
+        ob_start();
+        ?>
+        <div class="product-card !max-w-[380px]">
 
             <div class="card-image">
                 <!-- جایگزین تصویر واقعی -->
@@ -826,7 +835,7 @@ class Component
                 <?php if ($product['image_url']) { ?>
                     <img src="<?= $product['image_url'] ?>" alt="<?= $product['title'] ?>">
                 <?php } ?>
-                <span class="discount-tag"><?= $product['discount_percent'] ?>٪ تخفیف</span>
+                <span class="discount-tag"><?= $product['discount_percent'] ?? 0 ?>٪ تخفیف</span>
 
 
             </div>
@@ -837,8 +846,8 @@ class Component
 
                 <div class="price-row">
                     <div class="flex flex-row justify-around items-center">
-                        <span class="old-price new-price"><?= $product['price_formatted'] ?>  <span>تومان</span></span>
-                        <span class="new-price"><?= $product['discounted_price'] ?> <span>تومان</span></span>
+                        <div class="old-price new-price"><?= $product['price_formatted'] ?>  <span>تومان</span></div>
+                        <div class="new-price"><?= $product['discounted_price'] ?> <span>تومان</span></div>
                     </div>
                 </div>
 
@@ -852,8 +861,130 @@ class Component
 
             </div>
         </div>
-        <?php }
+        <?php
         return ob_get_clean();
-        ?>
-    <?php }
+    }
+    public function render_products_with_slider($products)
+    {
+        ob_start(); ?>
+        <div class="swiper-wrapper !text-[var(--primary-white)]">
+            <?php
+            foreach ($products as $product) { ?>
+                <div class="swiper-slide ">
+                   <?= $this->render_single_product($product) ?>
+               </div>
+            <?php } ?>
+        </div>
+        <div class="swiper-button-next bg-[var(--surface-btn)] !shadow-lg rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
+        <div class="swiper-button-prev bg-[var(--surface-btn)] !shadow-lg rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
+        <?php
+        return ob_get_clean();
+    }
+
+    public function render_games_with_slider($games,$is_home = false)
+    {
+        ob_start();
+        foreach ($games as $game): ?>
+              <div class="swiper-slide ">
+
+                            <div class="ticket">
+                                <?php if ($game['status'] == 'pending'){
+                                    $status        = 'در انتظار';
+                                    $class_status  = 'wait';
+                                } ?>
+                                <?php if ($game['status'] == 'mo_end'){
+                                    $status = 'پایان یافته';
+                                    $class_status  = 'done';
+                                } ?>
+                                <div class="ticket-bar <?= $class_status ?>"></div>
+                                <div class="ticket-top">
+                                    <div class="bout-no flex items-center gap-2">
+                                        <?= $game['match_name'] ?>
+                                        <div class="flex gap-1.5">
+                                            <button type="button" title="اشتراک‌گذاری"
+                                                    class="new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
+                                                    data-share-url="<?= $game['link'] ?? '#' ?>"
+                                                    data-share-title="<?= ($game['player_1'] ?? '') . ' - ' . ($game['player_2'] ?? '') ?>"
+                                                    onclick="gameShareArticle(this)">
+                                                <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                                                </svg>
+                                            </button>
+
+                                            <button type="button" title="کپی لینک"
+                                                    class=" game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
+                                                    data-share-url="<?= $game['link'] ?? '#' ?>"
+                                                    onclick="gameCopyLink(this)">
+                                                <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                                                </svg>
+                                                <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
+                                </div>
+                                <div class="schedule flex justify-center items-center">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+
+                                    <?php if (!is_null($game['start_date'])) { ?>
+                                        <span><?= $game['start_time'] ?></span>
+                                        <span class="sep">·</span>
+                                        <span class="date"><?= $game['start_date'] ?></span>
+                                        <?php
+                                    }else{ ?>
+                                        <span id="">تایمی برای بازی مشخص نشده.</span>
+                                    <?php } ?>
+                                </div>
+                                <div class="fighters">
+                                    <a href="<?= $game['player_one']['link'] ?? '#' ?>" class="fighter">
+                                        <div class="avatar">
+                                            <img src="<?= $game['player_one']['avatar'] ?? '' ?>" alt="<?= $game['player_one']['display_name'] ?? '' ?>" class="">
+                                            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                                        </div>
+                                        <div class="fname"><?= $game['player_one']['display_name'] ?? 'نامشخص' ?></div>
+                                    </a>
+                                    <div class="vs-seal">VS</div>
+                                    <a href="<?= $game['player_two']['link'] ?>" class="fighter">
+                                        <div class="avatar">
+                                            <img src="<?= $game['player_two']['avatar'] ?? '' ?>" alt="<?= $game['player_two']['display_name'] ?? '' ?>" class="">
+                                            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
+                                        <div class="fname"><?= $game['player_two']['display_name'] ?? 'نامشخص' ?></div>
+                                    </a>
+                                </div>
+                                <div class="perforation"></div>
+                                <div class="actions !h-[149px] flex flex-col justify-end align-end">
+                                    <?php
+                                    if ($is_home){
+                                        if ($game['iframe']) {
+                                        ?>
+                                        <a class="btn primary" href="<?= $game['live'] ?? '#' ?>">نمایش بازی</a>
+                                    <?php }} else{
+                                    ?>
+                                    <button class="btn primary show_game"
+                                            data-game="<?= htmlspecialchars(json_encode([
+                                            'game_id'        => $game['game_id'],
+                                            'player_1'       => $game['player_one']['display_name'] ?? '',
+                                            'player_1_avatar' => $game['player_one']['avatar'] ?? '',
+                                            'player_2_avatar' => $game['player_two']['avatar'] ?? '',
+                                            'player_2'       => $game['player_two']['display_name'] ?? '',
+                                            'start_date'     => $game['start_date'] ?? '',
+                                            'start_time'     => $game['start_time'] ?? '',
+                                            'iframe_code'    => $game['iframe_code'] ?? '',
+                                            'match_name'     => $game['match_name'] ?? '',
+                                            'status'         => $game['status'] ?? '',
+                                            'start_date_timestamp' => $game['start_date_timestamp'] ?? '',
+                                            'link_player_1'  => $game['player_one']['link'] ?? '',
+                                            'link_player_2'  => $game['player_two']['link'] ?? '',
+                                            ]), ENT_QUOTES, 'UTF-8') ?>"
+                                    >نمایش بازی</button>
+                                    <?php } ?>
+                                    <a href="<?= $game['link'] ?? '#' ?>" class="btn ghost">اطلاعات بازی</a>
+
+                                </div>
+                            </div>
+                        </div>
+        <?php endforeach;
+        return ob_get_clean();
+    }
 }

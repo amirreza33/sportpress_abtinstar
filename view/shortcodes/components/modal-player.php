@@ -25,7 +25,7 @@
                     class="w-full h-12 pr-12 pl-4 rounded-xl bg-[var(--surface--base)] border border-[var(--secondary-color)]/30 text-[var(--primary-white)] placeholder-[var(--secondary-color)] focus:outline-none focus:!border-2 focus:!shadow-md focus:!border-[var(--primary-red)] focus:ring-1 focus:ring-[var(--primary-pink)]/50 transition-all duration-300 text-sm font-primary">
         </div>
 
-        <div id="players-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 !mt-10">
+        <div id="players-grid" class="grid !grid-cols-2 sm:!grid-cols-3 md:!grid-cols-4 lg:!grid-cols-8 gap-4 !mt-10">
 
         </div>
 

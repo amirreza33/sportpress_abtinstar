@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\MatchSummary;
 use App\model\mo_automatic_match_time;
 use App\model\user;
 
@@ -37,8 +38,6 @@ class liveGame
         foreach ($ids as $id)
         {
             $item = $this->index($id);
-            $item['avatar_player_1']  = $this->getPlayerAvatar($item['user_1']);
-            $item['avatar_player_2']  = $this->getPlayerAvatar($item['user_2']);
             $item['link']             = add_query_arg('game_id', $id, $base_url);
 
             $result[] = $item;
@@ -109,12 +108,11 @@ class liveGame
             $start_date_timestamp = $matchTime[0]['start_date_timestamp'];
         }
 
+        $summary = new MatchSummary();
         return  [
             'game_id'     => $gamePostId,
-            'player_1'    => $this->getPlayerDisplayName($user_1),
-            'player_2'    => $this->getPlayerDisplayName($user_2),
-            'player_id_1'    => $gameMeta['player_1'],
-            'player_id_2'    => $gameMeta['player_2'],
+            'player_one'    => $summary->formatPlayerData($user_1,$page_url),
+            'player_two'    => $summary->formatPlayerData($user_2,$page_url),
             'iframe_code' => $gameMeta['iframe_code'],
             'match_name'  => get_the_title($gameMeta['match_id']),
             'start_date'  => $start_date,
@@ -122,10 +120,6 @@ class liveGame
             'end_date'    => $end_date,
             'status'      => $this->statusGame($gamePostId),
             'start_date_timestamp' => $start_date_timestamp,
-            'link_player_1'    =>  add_query_arg('player_id', $user_1, $page_url),
-            'link_player_2'    =>  add_query_arg('player_id', $user_2, $page_url),
-            'user_1' => $user_1,
-            'user_2' => $user_2,
         ];
     }
 

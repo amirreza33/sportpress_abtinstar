@@ -60,21 +60,25 @@ class MatchSummary
             $p1_id        = get_post_meta($game_post_id, 'player_1', true);
             $p2_id       = get_post_meta($game_post_id, 'player_2', true);
 
-            $player1     = $this->formatPlayerData($p1_id,$page_url_player_single);
-            $player2     = $this->formatPlayerData($p2_id,$page_url_player_single);
+            $user_1 = get_post_meta($p1_id, 'user_id', true);
+            $user_2 = get_post_meta($p2_id, 'user_id', true);
+
+            $player1     = $this->formatPlayerData($user_1,$page_url_player_single);
+            $player2     = $this->formatPlayerData($user_2,$page_url_player_single);
             $match_name  =  get_the_title($row->match_id);
 
             if ($player1 && $player2) {
                 $results[] = [
-                    'start_date' => (int) $row->start_date,
-                    'date'       => jdate('F d', $row->start_date),
-                    'time'       => jdate('H:i', $row->start_date),
+                    'start_date_timestamp' => (int) $row->start_date,
+                    'start_date'       => jdate('F d', $row->start_date),
+                    'start_time'       => jdate('H:i', $row->start_date),
                     'match_name' => $match_name,
                     'player_one' => $player1,
                     'player_two' => $player2,
                     'link'       => add_query_arg('game_id', $game_post_id, $base_url),
                     'live'       => add_query_arg('game_id', $game_post_id, $page_live_url),
-                    'iframe'     => $check_iframe
+                    'iframe'     => $check_iframe,
+                    'status'     => get_post_meta($game_post_id, 'mo_game_status', true),
                 ];
             }
         }
@@ -133,9 +137,8 @@ class MatchSummary
         return $wpdb->get_results($wpdb->prepare($query, $start_date, $end_date, $limit, $offset));
     }
 
-    private function formatPlayerData($player_post_id,$page_url_player_single): ?array
+    public function formatPlayerData($user_id,$page_url_player_single): ?array
     {
-        $user_id = get_post_meta($player_post_id, 'user_id', true);
         if (!$user_id) return null;
 
         $user = get_userdata($user_id);

@@ -180,11 +180,11 @@ function changePlayerInHome(data,activePlayerCard,newId)
                         <img decoding="async" src="${player_info.avatar}" alt="${player_info.name}" class="object-contain object-bottom image w-[160px] h-[160px] md:h-[250px] md:w-[250px] image-left">
                     </div>
     
-            <div class="!my-3 !font-bold lg:text-3xl lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-right">${player_info.name}</div>
+            <div class="!my-3 !font-bold lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-right">${player_info.name}</div>
       
         
                 <div class=" cursor-pointer flex items-center justify-right gap-1 mt-2 text-xs change-player-container change-player">
-                    <div class=" lg:text-base !text-[var(--primary-white)] !text-[18px]">تغییر بازیکن</div>
+                    <div class=" lg:text-base !text-[var(--primary-white)]">تغییر بازیکن</div>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class=" icon">
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M8.19023 2C10.0001 2 11.7266 2.77661 12.9285 4.13117C13.1725 4.40715 13.1479 4.82845 12.8725 5.07243C12.5972 5.31574 12.1759 5.29241 11.9313 5.01643C10.982 3.94652 9.61879 3.33323 8.19023 3.33323C5.49444 3.33323 3.29661 5.4784 3.19929 8.15086L4.14921 7.01361C4.38586 6.7303 4.80583 6.69297 5.08781 6.92895C5.37045 7.1656 5.40845 7.58557 5.17247 7.86755L2.9953 10.4707C2.73466 10.7307 2.31269 10.7307 2.05271 10.4707L0.112858 7.60357C-0.0917928 7.29759 -0.0104657 6.88362 0.294844 6.67831C0.600154 6.47165 1.01546 6.55498 1.22011 6.86029L1.88205 7.84621C2.13204 4.5818 4.86182 2 8.19023 2ZM13.9475 6.19594L15.8866 9.06305C16.092 9.36903 16.0106 9.783 15.7053 9.98832C15.4 10.195 14.9847 10.1116 14.7801 9.80633L14.1181 8.82041C13.8681 12.0848 11.1377 14.6666 7.80993 14.6666C6.00007 14.6666 4.27287 13.89 3.07096 12.5355C2.82698 12.2595 2.85165 11.8382 3.12696 11.5942C3.40227 11.3495 3.82424 11.3742 4.06889 11.6502C5.01748 12.7201 6.38071 13.3334 7.80993 13.3334C10.5057 13.3334 12.7036 11.1882 12.8002 8.51576L11.8503 9.65301C11.6143 9.93699 11.1943 9.97365 10.9117 9.73767C10.629 9.50102 10.5917 9.08105 10.827 8.79907L13.0049 6.19594C13.2648 5.93596 13.6868 5.93596 13.9475 6.19594Z" fill="var(--primary-white)"></path>
                     </svg>

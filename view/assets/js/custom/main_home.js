@@ -38,30 +38,29 @@ const swiperTop = new Swiper('.swiper-top', {
     crossFade: true,
 },
 });
-const swiperShop = new Swiper('.swiper-shop', {
+const swiperShop = new Swiper('.swiperShop', {
     loop: true,
     navigation: {
         nextEl: '.swiper-button-next',
         prevEl: '.swiper-button-prev'
     },
     slidesPerView: 1,
-    spaceBetween: 10, // مقدار پیش‌فرض برای موبایل
     breakpoints: {
-        640: {
+        640: { // sm
             slidesPerView: 1,
             spaceBetween: 15,
         },
-        768: {
+        768: { // md
             slidesPerView: 2,
             spaceBetween: 15,
         },
-        1024: {
-            slidesPerView: 3, // ✅ عدد صحیح
+        1024: { // lg
+            slidesPerView: 3.5,
             spaceBetween: 15,
         },
-        1280: {
-            slidesPerView: 5, // ✅ به جای 6 (برای فاصله بهتر)
-            spaceBetween: 10,
+        1280: { // xl
+            slidesPerView: 4,
+            spaceBetween: 15,
         },
     }
 });

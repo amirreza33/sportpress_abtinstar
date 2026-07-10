@@ -52,12 +52,12 @@ class ProductController extends controller
      * @param int $page_num شماره صفحه فعلی (پیش‌فرض: 1).
      * @return array آرایه‌ای شامل محصولات و اطلاعات صفحه بندی.
      */
-    public function index(int $page_num = 1): array
+    public function index(int $page_num = 1 , bool $show_home = false): array
     {
         $current_page = $this->getCurrentPage($page_num);
         $offset = $this->calculateOffset($current_page);
 
-        $posts = $this->getProducts($offset, self::PRODUCTS_PER_PAGE);
+        $posts = $this->getProducts($offset, self::PRODUCTS_PER_PAGE,$show_home);
         $products_data = $this->formatProductsData($posts);
 
         $total_posts = $this->getTotalProductsCount();
@@ -98,7 +98,7 @@ class ProductController extends controller
      * @param int $per_page تعداد پست در هر صفحه.
      * @return array آرایه‌ای از پست‌های وردپرس.
      */
-    private function getProducts(int $offset, int $per_page): array
+    private function getProducts(int $offset, int $per_page, bool $show_home = false): array
     {
         $args = [
             'post_type'      => 'mo_products',
@@ -108,9 +108,16 @@ class ProductController extends controller
             'order'          => 'DESC',
             'post_status'    => 'publish',
         ];
-        // ترجیح استفاده از WP_Query برای کنترل بیشتر و امکان استفاده از found_posts در یک کوئری
-        // اما چون تابع فعلی تک مسولیتی است، فعلا از get_posts استفاده می‌کنیم
-        // و کوئری مجزا برای شمارش داریم.
+        // اگر پارامتر show_home فعال بود، فیلتر متا را اضافه می‌کنیم
+        if ($show_home) {
+            $args['meta_query'] = [
+                [
+                    'key'     => '_show_on_home',
+                    'value'   => '1',
+                    'compare' => '=',
+                ],
+            ];
+        }
         return get_posts($args);
     }
 
