@@ -55,10 +55,10 @@ class Component
     }
 
 
-    public function render_category_features($news)
+    public function render_category_features($news,$class='container !w-[92%] mx-auto md:!w-[100%]  md:!h-[507px] !max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10')
     { ?>
 
-        <div class="container !w-[92%] mx-auto md:!w-[100%]  md:!h-[507px] !max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10">
+        <div class="md:!h-[507px] <?= $class ?>">
             <div class="flex flex-col-reverse !h-full md:flex-row w-[100%] gap-4 md:gap-1 mt-4">
 
                 <!-- بخش کناری (3 خبر کوچک) -->
@@ -210,6 +210,7 @@ class Component
         </div>
 
         <style>
+            .match-name{ text-align:right; font-size:12.5px; color:var(--muted); margin-bottom:10px; }
             .bm-banner__brand-anchor{
                 position: absolute;
                 top: 18px;
@@ -851,7 +852,7 @@ class Component
                     </div>
                 </div>
 
-                <a href="<?= $product['url'] ?>" class="buy-btn">
+                <a href="<?= $product['url'] ?>" class="btn-solid">
                     مشاهده محصول
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
                 </a>
@@ -882,8 +883,8 @@ class Component
     }
 
     public function render_games_with_slider($games,$is_home = false)
-    {
-        ob_start();
+    { ?>
+        <?php ob_start();
         foreach ($games as $game): ?>
               <div class="swiper-slide ">
 
@@ -899,7 +900,6 @@ class Component
                                 <div class="ticket-bar <?= $class_status ?>"></div>
                                 <div class="ticket-top">
                                     <div class="bout-no flex items-center gap-2">
-                                        <?= $game['match_name'] ?>
                                         <div class="flex gap-1.5">
                                             <button type="button" title="اشتراک‌گذاری"
                                                     class="new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
@@ -924,6 +924,7 @@ class Component
                                     </div>
                                     <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
                                 </div>
+                                <div class="ticket-top match-name"><?= $game['match_name'] ?></div>
                                 <div class="schedule flex justify-center items-center">
                                     <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
 
@@ -958,10 +959,10 @@ class Component
                                     if ($is_home){
                                         if ($game['iframe']) {
                                         ?>
-                                        <a class="btn primary" href="<?= $game['live'] ?? '#' ?>">نمایش بازی</a>
+                                        <a class="btn-solid" href="<?= $game['live'] ?? '#' ?>">نمایش بازی</a>
                                     <?php }} else{
                                     ?>
-                                    <button class="btn primary show_game"
+                                    <button class=" btn-solid show_game"
                                             data-game="<?= htmlspecialchars(json_encode([
                                             'game_id'        => $game['game_id'],
                                             'player_1'       => $game['player_one']['display_name'] ?? '',
@@ -979,8 +980,7 @@ class Component
                                             ]), ENT_QUOTES, 'UTF-8') ?>"
                                     >نمایش بازی</button>
                                     <?php } ?>
-                                    <a href="<?= $game['link'] ?? '#' ?>" class="btn ghost">اطلاعات بازی</a>
-
+                                    <a href="<?= $game['link'] ?? '#' ?>" class="btn-ghost">اطلاعات بازی</a>
                                 </div>
                             </div>
                         </div>

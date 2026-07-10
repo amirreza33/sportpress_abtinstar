@@ -53,32 +53,48 @@
 
 <?php
     $social= \App\model\mo_Setting::getSocial();
+    $contactUs= \App\model\mo_Setting::getContactUs();
+    $footerLogo= \App\model\mo_Setting::getFooterLogo();
+
+    $page_id         = get_option('as_list_players_page_id');
+    $players_page_url         = get_permalink($page_id);
+
+    $page_id          = get_option('as_gallery_live_page_id');
+    $live_page_url         = get_permalink($page_id);
+
+    $page_id         = get_option('as_matches_page_id');
+    $matches_page_url         = get_permalink($page_id);
 ?>
 <footer id="bsFooter">
     <div class="bsFGrid">
         <div>
-            <div class="bsFLogo">بیلیارد اسکور</div>
-            <div class="bsFDesc">مرجع رسمی برگزاری مسابقات بیلیارد در ایران با پشتیبانی بیلیارد مارکت.</div>
+            <div class="bsFLogo"><?= $footerLogo['title'] ?? '' ?></div>
+            <div class="bsFDesc"><?= $footerLogo['description'] ?? '' ?></div>
         </div>
         <div>
             <div class="bsColTitle">مسابقات</div>
             <ul class="bsFLinks">
                 <li><a href="https://billiardscore.com/?mehr_panel_param=register">ثبت‌نام</a></li>
-                <li><a href="https://billiardscore.com/%d9%be%d8%ae%d8%b4-%d8%b2%d9%86%d8%af%d9%87/">پخش زنده</a></li>
-                <li><a href="">مسابقات</a></li>
+                <li><a href="<?= $live_page_url ?>">پخش زنده</a></li>
+                <li><a href="<?= $matches_page_url ?>">مسابقات</a></li>
             </ul>
         </div>
         <div>
             <div class="bsColTitle">بازیکنان</div>
             <ul class="bsFLinks">
-                <li><a href="https://billiardscore.com/%d9%84%db%8c%d8%b3%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c%da%a9%d9%86%d8%a7%d9%86-2/">لیست بازیکنان</a></li>
-                <li><a href="https://billiardscore.com/%da%af%d8%a7%d9%84%d8%b1%db%8c-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/">گالری مسابقات</a></li>
+                <li><a href="<?= $players_page_url ?>">لیست بازیکنان</a></li>
             </ul>
         </div>
         <div>
             <div class="bsColTitle">تماس با ما</div>
-            <div class="bsContact">📞 ۰۲۱-۴۴۶۶۶۱۱۰</div>
-            <div class="bsContact">📱 ۰۹۱۲۷۰۰۵۵۴۵</div>
+            <?php if (isset($contactUs['office_phone']) && !empty($contactUs['office_phone'])){ ?>
+                <div class="bsContact">📞 <?= $contactUs['office_phone'] ?></div>
+            <?php } ?>
+
+            <?php if (isset($contactUs['mobile']) && !empty($contactUs['mobile'])){ ?>
+                <div class="bsContact">📱 <?= $contactUs['mobile'] ?></div>
+            <?php } ?>
+
             <div class="bsSocials" style="margin-top: 20px !important;">
                 <?php if (isset($social['bale_link']) && !empty($social['bale_link'])) {  ?>
                     <a href="<?php echo $social['bale_link'] ?>" target="_blank" class="bsSoc" style="padding: 5px">

@@ -72,6 +72,12 @@ class options extends controller
         $social = mo_Setting::$social;
         if (isset($_POST['social-submit'])) $this->handleSocialSubmit($social);
 
+        $contactUs = mo_Setting::$contactUs;
+        if (isset($_POST['contactUs-submit'])) $this->handleSocialSubmit($contactUs);
+
+        $footerLogo = mo_Setting::$footerLogo;
+        if (isset($_POST['footerLogo-submit'])) $this->handleSocialSubmit($footerLogo);
+
         $rankingData = $this->getDataRanking();
         $players     = $rankingData['players'];
         $rankingData = $rankingData['rankingData'];
@@ -88,6 +94,8 @@ class options extends controller
         $this->render_view("wordpress_admin_panel/options",[
             'shop_link'       => $this->get('shop_link'),
             'social'          => $this->getSocial($social),
+            'contactUs'          => $this->getSocial($contactUs),
+            'footerLogo'          => $this->getSocial($footerLogo),
             'players'         => $players,
             "display_notice"  => $this->notice->show_notices_bootrtrap($this->notice),
             'options'         => $options,

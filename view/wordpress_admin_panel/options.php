@@ -469,6 +469,39 @@
 </div>
 
 <div class="wrap">
+    <h1>تنظیمات انتخاب برگه صفحه ی بازیکنان </h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای صفحه بازیکنان، لطفاً  <code>[list_players_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <input type="hidden" value="as_list_players_page_id" name="as_page">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_list_players_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="page_id-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
+<div class="wrap">
     <h1>تنظیمات انتخاب برگه صفحه ی نمایش لایو بازی ها </h1>
     <p>
         <strong>راهنما:</strong>
@@ -649,6 +682,69 @@
     </form>
 
 </div>
+
+<div class="cmp-admin-container">
+    <h2> تنظیمات فوتر(تماس با ما)</h2>
+
+    <form action="" method="post">
+
+        <?php $contactUs = \App\model\mo_Setting::$contactUs;$condition = true ?>
+
+        <?php foreach ($contactUs as $slug => $item) : ?>
+
+
+            <?= $component->render_notification_options($data['contactUs'][$slug]['errors'] ?? '',$data['contactUs'][$slug]['success'] ?? false,$condition)  ?>
+
+            <?php $condition = false ?>
+            <lable style="margin-top: 10px"> <?= $item ?> </lable>
+            <input
+                    type="tel"
+                    name="<?= $slug ?>"
+                    class="field__input !w-[100%]"
+                    placeholder=""
+                    value="<?php echo $data['contactUs'][$slug][$slug] ?? '' ?>"
+                    dir="ltr"
+            >
+        <?php endforeach; ?>
+
+        <p class="submit">
+            <input type="submit" name="contactUs-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+
+</div>
+
+<div class="cmp-admin-container">
+    <h2>تنظیمات لوگو و توضیحات فوتر</h2>
+
+    <form action="" method="post">
+
+        <?php $footer_logo = \App\model\mo_Setting::$footerLogo;$condition = true ?>
+
+        <?php foreach ($footer_logo as $slug => $item) : ?>
+
+
+            <?= $component->render_notification_options($data['footerLogo'][$slug]['errors'] ?? '',$data['footerLogo'][$slug]['success'] ?? false,$condition)  ?>
+
+            <?php $condition = false ?>
+            <lable style="margin-top: 10px"> <?= $item ?> </lable>
+            <input
+                    type="text"
+                    name="<?= $slug ?>"
+                    class="field__input !w-[100%]"
+                    placeholder=""
+                    value="<?php echo $data['footerLogo'][$slug][$slug] ?? '' ?>"
+                    dir="ltr"
+            >
+        <?php endforeach; ?>
+
+        <p class="submit">
+            <input type="submit" name="footerLogo-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+
+</div>
+
 <?php
 // تعریف انواع رتبه‌بندی‌ها بر اساس نیاز کارفرما
 $ranking_types = \App\model\rankingModel::$ranking_types_manual;

@@ -107,7 +107,7 @@
     $page_id         = get_option('as_matches_page_id');
     $matches_page_url         = get_permalink($page_id);
 
-    $page_id         = get_option('as_player_game_details_page_id');
+    $page_id         = get_option('as_list_players_page_id');
     $players_page_url         = get_permalink($page_id);
 
     $selected_id = get_option('as_products_page_id');
