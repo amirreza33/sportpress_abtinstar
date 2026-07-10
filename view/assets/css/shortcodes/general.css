@@ -62,8 +62,9 @@ body .post-entry h3 {
     padding: 15px 0 !important;
     border: none;
     box-shadow: none;
-    background: var(--surface--base) !important;;
+    background: none !important;;
 }
+
 
 
 
@@ -72,3 +73,9 @@ body .post-entry h3 {
 
 .btn-solid{ display:flex; justify-content: center;align-items: center ;width:100%; padding:12px !important; border-radius:8px; border:none; background:var(--red); color:#fff;  font-size:13.5px !important; font-weight:700; cursor:pointer; margin-bottom:10px; transition:box-shadow .2s ease; }
 .btn-solid:hover{ box-shadow:0 8px 18px -6px var(--red-dim); }
+
+@media (max-width: 768px) {
+    body{
+        padding:56px 10px !important;
+    }
+}

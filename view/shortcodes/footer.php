@@ -33,7 +33,7 @@
         .bsFDesc{max-width:100%}
         .bsFBottom{flex-direction:column;text-align:center}
 
-        .bsSocials
+        .bsSocials,.bsContact
         {
             justify-content: center;
         }

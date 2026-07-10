@@ -58,7 +58,7 @@
 }
 .comparison-table td:nth-child(2)
 {
-   color: rgb(133 133 133);
+    color: rgb(133 133 133);
     font-size: 15px;
     font-weight: bold;
 }
@@ -104,5 +104,9 @@
 
     .comparison-table td:first-child, .comparison-table td:last-child {
         font-size: 18px;
+    }
+    .frame
+    {
+        padding:12px !important;
     }
 }
