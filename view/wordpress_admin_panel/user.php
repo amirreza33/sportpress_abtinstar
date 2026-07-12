@@ -224,7 +224,7 @@ function custom_show_extra_profile_fields($user) {
                 <div id="player-images-url-wrapper">
                     <?php foreach ($images_url as $img_url): ?>
                         <div class="player-image-item" style="margin-bottom:8px;display: flex;align-items: center;gap: 10px">
-                            <input type="hidden"
+                            <input type="url"
                                    name="player_images_url[]"
                                    value="<?php echo esc_attr($img_url); ?>"
                                    class="regular-text" />
@@ -347,6 +347,87 @@ function custom_show_extra_profile_fields($user) {
                 jQuery('#your-profile').submit();
             });
         })(jQuery);
+
+    </script>
+
+    <script>
+        // ========== مدیریت تصاویر URL ==========
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.id === 'add-player-image-url') {
+                let wrapper = document.getElementById('player-images-url-wrapper');
+                let newItem = document.createElement('div');
+                newItem.className = 'player-image-item';
+                newItem.style.cssText = 'margin-bottom:8px;display: flex;align-items: center;gap: 10px';
+                newItem.innerHTML = `
+            <input type="text"
+                   name="player_images_url[]"
+                   value=""
+                   class="regular-text"
+                   placeholder="https://example.com/image.jpg"
+                   style="direction: ltr;" />
+            <button type="button"
+                    class="button remove-image-url btn-danger"
+                    style="width: 30px;height: 30px">−</button>
+        `;
+                wrapper.appendChild(newItem);
+            }
+        });
+
+        // حذف آیتم URL
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('remove-image-url')) {
+                e.target.closest('.player-image-item').remove();
+            }
+        });
+
+        // ========== مدیریت آپلود تصویر ==========
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.id === 'add-player-upload-image') {
+                let wrapper = document.getElementById('player-images-upload-wrapper');
+                let newItem = document.createElement('div');
+                newItem.style.cssText = 'display: flex; align-items: center; gap: 12px; margin-bottom: 8px;';
+                newItem.innerHTML = `
+            <input type="file"
+                   name="direct_image_upload[]"
+                   accept="image/*"
+                   class="image-upload-input" />
+            <button type="button"
+                    class="button remove-image-upload btn-danger"
+                    style="width: 30px;height: 30px">−</button>
+        `;
+                wrapper.appendChild(newItem);
+            }
+        });
+
+        // حذف آیتم آپلود
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('remove-image-upload')) {
+                e.target.closest('div[style*="display: flex"]').remove();
+            }
+        });
+
+        // نمایش پیش‌نمایش قبل از آپلود
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.classList.contains('image-upload-input')) {
+                let file = e.target.files[0];
+                if (file) {
+                    let reader = new FileReader();
+                    reader.onload = function(event) {
+                        let preview = document.createElement('img');
+                        preview.src = event.target.result;
+                        preview.style.cssText = 'max-width: 150px; max-height: 100px; border-radius: 8px;';
+                        let parent = e.target.closest('div[style*="display: flex"]');
+                        let existingPreview = parent.querySelector('img');
+                        if (existingPreview) {
+                            existingPreview.src = event.target.result;
+                        } else {
+                            parent.insertBefore(preview, e.target);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
 
     </script>
 
@@ -689,87 +770,3 @@ add_action('admin_enqueue_scripts', 'enqueue_alpine_js');
 
 ?>
 
-<script>
-    // ========== مدیریت تصاویر URL ==========
-    document.addEventListener('click', function(e) {
-        if (e.target && e.target.id === 'add-player-image-url') {
-            let wrapper = document.getElementById('player-images-url-wrapper');
-            let newItem = document.createElement('div');
-            newItem.className = 'player-image-item';
-            newItem.style.cssText = 'margin-bottom:8px;display: flex;align-items: center;gap: 10px';
-            newItem.innerHTML = `
-            <input type="text"
-                   name="player_images_url[]"
-                   value=""
-                   class="regular-text"
-                   placeholder="https://example.com/image.jpg"
-                   style="direction: ltr;" />
-            <button type="button"
-                    class="button remove-image-url btn-danger"
-                    style="width: 30px;height: 30px">−</button>
-        `;
-            wrapper.appendChild(newItem);
-        }
-    });
-
-    // حذف آیتم URL
-    document.addEventListener('click', function(e) {
-        if (e.target && e.target.classList.contains('remove-image-url')) {
-            e.target.closest('.player-image-item').remove();
-        }
-    });
-
-    // ========== مدیریت آپلود تصویر ==========
-    document.addEventListener('click', function(e) {
-        if (e.target && e.target.id === 'add-player-upload-image') {
-            let wrapper = document.getElementById('player-images-upload-wrapper');
-            let newItem = document.createElement('div');
-            newItem.style.cssText = 'display: flex; align-items: center; gap: 12px; margin-bottom: 8px;';
-            newItem.innerHTML = `
-            <input type="file"
-                   name="direct_image_upload[]"
-                   accept="image/*"
-                   class="image-upload-input" />
-            <button type="button"
-                    class="button remove-image-upload btn-danger"
-                    style="width: 30px;height: 30px">−</button>
-        `;
-            wrapper.appendChild(newItem);
-        }
-    });
-
-    // حذف آیتم آپلود
-    document.addEventListener('click', function(e) {
-        if (e.target && e.target.classList.contains('remove-image-upload')) {
-            e.target.closest('div[style*="display: flex"]').remove();
-        }
-    });
-
-    // نمایش پیش‌نمایش قبل از آپلود
-    document.addEventListener('change', function(e) {
-        if (e.target && e.target.classList.contains('image-upload-input')) {
-            let file = e.target.files[0];
-            if (file) {
-                let reader = new FileReader();
-                reader.onload = function(event) {
-                    let preview = document.createElement('img');
-                    preview.src = event.target.result;
-                    preview.style.cssText = 'max-width: 150px; max-height: 100px; border-radius: 8px;';
-                    let parent = e.target.closest('div[style*="display: flex"]');
-                    let existingPreview = parent.querySelector('img');
-                    if (existingPreview) {
-                        existingPreview.src = event.target.result;
-                    } else {
-                        parent.insertBefore(preview, e.target);
-                    }
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-    });
-
-</script>
-
-<?php
-// ذخیره تصاویر
-?>

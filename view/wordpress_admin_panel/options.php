@@ -667,13 +667,13 @@
             <?php $condition = false ?>
             <lable style="margin-top: 10px"> <?= $item ?> </lable>
             <input
-                type="url"
-                name="<?= $slug ?>"
-                class="field__input !w-[100%]"
-                placeholder="https://example.com"
-                value="<?php echo esc_url($data['social'][$slug][$slug] ?? ''); ?>"
-                dir="ltr"
-        >
+                    type="url"
+                    name="<?= $slug ?>"
+                    class="field__input !w-[100%]"
+                    placeholder="https://example.com"
+                    value="<?php echo esc_url($data['social'][$slug][$slug] ?? ''); ?>"
+                    dir="ltr"
+            >
         <?php endforeach; ?>
 
         <p class="submit">
@@ -843,7 +843,7 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 
 <div class="cmp-admin-container">
     <h2>🖼️ تصویر بالای صفحه ی مسابقات </h2>
-    <p class="description">تصویری که برای کاربران بدون آواتار نمایش داده می‌شود را اینجا آپلود کنید.</p>
+
     <?= $component->render_notification_options($data['imageMatch']['errors'] ?? [],$data['imageMatch']['success'] ?? false)  ?>
 
     <form method="post" action="" enctype="multipart/form-data">

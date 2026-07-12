@@ -31,7 +31,7 @@
 }
 body
 {
-    background-color: var(--surface-section) !important;
+    background-color: var(--surface-box) !important;
 }
 .sidebar,.post-title
 {
