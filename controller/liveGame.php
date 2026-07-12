@@ -99,11 +99,14 @@ class liveGame
         $ids = $this->get_mo_games_with_aparat_link();
         $result = [];
         $page_id  = get_option('as_player_game_details_page_id');
+        $page_id_live  = get_option('as_gallery_live_page_id');
         $base_url = get_permalink($page_id);
+        $base_url_live = get_permalink($page_id_live);
         foreach ($ids as $id)
         {
             $item = $this->index($id);
             $item['link']             = add_query_arg('game_id', $id, $base_url);
+            $item['live']             = add_query_arg('game_id', $id, $base_url_live);
 
             $result[] = $item;
         }
@@ -173,6 +176,7 @@ class liveGame
         $gameMeta  = $this->getGameMeta($gamePostId);
         $user_1 = get_post_meta($gameMeta['player_1'], 'user_id', true);
         $user_2 = get_post_meta($gameMeta['player_2'], 'user_id', true);
+        $thumbnail_url = get_the_post_thumbnail_url($gamePostId, 'full',true);
         $start_date = null;
         $end_date  = null;
         $start_time = null;
@@ -213,7 +217,8 @@ class liveGame
             'end_date'             => $end_date,
             'status'               => $this->statusGame($gamePostId),
             'start_date_timestamp' => $start_date_timestamp,
-            'end_frame'            => $player_won_frame['end_frame']
+            'end_frame'            => $player_won_frame['end_frame'],
+            'image_game'           => $thumbnail_url
         ];
     }
 

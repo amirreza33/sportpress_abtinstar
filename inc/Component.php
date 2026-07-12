@@ -901,13 +901,13 @@ class Component
         foreach ($games as $game): ?>
             <?php
             $share_text = sprintf(
-                "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!\n%s",
+                "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
                 $game['match_name'] ?? '',
                 $game['player_one']['display_name'] ?? 'نامشخص',
                 $game['player_two']['display_name'] ?? 'نامشخص',
                 $game['start_date'] ?? '',
-                $game['start_time'] ?? '',
-                $game['live'] ?? ''
+                $game['start_time'] ?? ''
+
             );
             ?>
             <div class="swiper-slide ">
@@ -929,7 +929,7 @@ class Component
                                         class="new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
                                         data-share-url="<?= $game['live'] ?? '#' ?>"
                                         data-share-title="<?= htmlspecialchars($share_text) ?>"
-                                        data-share-image="<?= $game['player_one']['avatar'] ?? '' ?>"
+                                        data-share-image="<?= $game['image_game'] ?? '' ?>"
                                         onclick="gameShareArticleNew(this)">
                                     <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
                                         <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
@@ -1235,13 +1235,14 @@ class Component
     public function render_video($game_id,$data)
     { ?>
 
-        <div class="relative w-full mx-auto overflow-hidden rounded-2xl shadow-2xl bg-black">
+        <div id="video-container" class="relative w-full mx-auto overflow-hidden rounded-2xl shadow-2xl bg-black">
             <!-- کد آپارات شما -->
             <div class="aspect-video">
                 <?php echo $data['iframe_code'] ?? '' ?>
             </div>
 
-            <div class="absolute bottom-0 md:bottom-4 left-1/2 -translate-x-1/2 w-[100%] md:w-[70%] px-2">
+
+            <div id="my-custom-box" class="absolute bottom-0 md:bottom-4 left-1/2 -translate-x-1/2 w-[100%] md:w-[70%] px-2">
 
                 <div class="overflow-hidden rounded-2xl border border-white/10 bg-black/50 backdrop-blur-lg shadow-2xl">
                     <div class="flex !items-center justify-between text-white p-1">
@@ -1309,9 +1310,19 @@ class Component
 
                 </div>
             </div>
+
         </div>
 
         <script>
+            jQuery(document).ready(function($) {
+                $('#expand-btn').on('click', function() {
+                    // اضافه کردن کلاس Tailwind برای بزرگتر شدن کانتینر
+                    $('#video-container').toggleClass('fixed inset-0 z-[9999] w-screen h-screen max-w-none rounded-none');
+
+                    // اگر می‌خواهید باکس هم تغییر سایز دهد، می‌توانید استایل آن را اینجا تغییر دهید
+                    $('#my-custom-box').toggleClass('scale-125');
+                });
+            });
 
         </script>
 

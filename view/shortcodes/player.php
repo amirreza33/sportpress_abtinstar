@@ -249,7 +249,7 @@ $player_games = $data['player_games'];
                  @click="showTab = 'videos'">ویدیو ها </div>
             <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !px-4 !h-[35px] flex items-center justify-center cursor-pointer"
                  :class="showTab === 'images' ? 'bg-[#ca0000] text-white' : 'bg-black'"
-                 @click="showTab = 'images'">گالری تصاویر </div>
+                 @click="showTab = 'images'">گالری </div>
         </div>
 
 
@@ -313,7 +313,7 @@ $player_games = $data['player_games'];
             </div>
         </div>
 
-        <div class="relative m-3" x-show="showTab === 'images'">
+        <div class="relative !my-6" x-show="showTab === 'images'">
             <?php
             $image_files = get_user_meta($player_id, 'direct_image_upload', true);
             $upload_dir_url = content_url('/uploads/sportpress/');
@@ -323,42 +323,38 @@ $player_games = $data['player_games'];
             if (!empty($images_url) || !empty($image_files)){
             ?>
             <div class="swiper swiperImages ">
-                <div class="swiper-wrapper !text-[var(--primary-white)] justify-center">
-            <?php
-            if (!empty($images_url))
-            { ?>
-                    <?php foreach ($images_url as $image_url) :
-                        ?>
-                        <div class="player-image-item swiper-slide" style="">
-                            <div style="">
-                                <img src="<?php echo esc_url($image_url); ?>" class="cursor-pointer h-[100px] w-auto"
-                                     onclick="openImageModal('<?php echo esc_url($image_url); ?>')"
-                                >
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-           <?php }
+                <div class="swiper-wrapper !text-[var(--primary-white)] flex justify-center">
+                    <?php
+                    if (!empty($images_url))
+                    { ?>
+                            <?php foreach ($images_url as $image_url) :
+                                ?>
+                                <div class="player-image-item swiper-slide h-[200px] w-auto" >
+                                        <img src="<?php echo esc_url($image_url); ?>" class="cursor-pointer "
+                                             onclick="openImageModal('<?php echo esc_url($image_url); ?>')"
+                                        >
+                                </div>
+                            <?php endforeach; ?>
+                   <?php }
 
-            if (!empty($image_files) && is_array($image_files)) {
-           ?>
-                 <?php foreach ($image_files as $filename) :
-                            $image_url = $upload_dir_url . $filename;
-                        ?>
-                    <div class="player-image-item swiper-slide" style="">
-                        <div style="">
-                            <img src="<?php echo esc_url($image_url); ?>" class="cursor-pointer h-[100px] w-auto"
-                                 onclick="openImageModal('<?php echo esc_url($image_url); ?>')"
-                            >
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            <?php } } ?>
+                    if (!empty($image_files) && is_array($image_files)) {
+                   ?>
+                         <?php foreach ($image_files as $filename) :
+                                    $image_url = $upload_dir_url . $filename;
+                                ?>
+                            <div class="player-image-item swiper-slide" style="">
+                                    <img src="<?php echo esc_url($image_url); ?>" class="cursor-pointer"
+                                         onclick="openImageModal('<?php echo esc_url($image_url); ?>')"
+                                    >
+                            </div>
+                        <?php endforeach; ?>
+                    <?php } ?>
                 </div>
                 <div class="swiper-button-next bg-[var(--surface-btn)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
-                <div class="swiper-button-prev bg-[var(--surface-btn)] rounded-full text-text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
-
+                <div class="swiper-button-prev bg-[var(--surface-btn)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
 
             </div>
+            <?php } ?>
         </div>
     </div>
     <div class="w-[97%] mx-auto mt-2">
@@ -401,6 +397,40 @@ $player_games = $data['player_games'];
     </div>
 </section>
 
+<style>
+
+
+    /*.swiperImages {*/
+    /*    overflow: hidden; !* مطمئن شو این هست *!*/
+    /*}*/
+    /*.swiperImages .swiper-slide {*/
+    /*    width: 100% !important; !* اجبار به اندازه خودکار *!*/
+    /*    flex-shrink: 0;*/
+    /*}*/
+
+    /*.swiperImages .swiper-slide img {*/
+    /*    width: 100%;*/
+    /*    height: 200px;*/
+    /*    display: block;*/
+    /*}*/
+    .swiperImages {
+        overflow: hidden;
+    }
+
+    .swiperImages .swiper-slide {
+        width: auto !important;
+        flex-shrink: 0;
+    }
+
+    .swiperImages .swiper-slide img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
+    }
+
+
+</style>
 
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js' ?>"></script>
@@ -433,23 +463,26 @@ $player_games = $data['player_games'];
     const swiperImages = new Swiper('.swiperImages', {
         // Optional parameters
         loop: false,
+        spaceBetween: 5,
+        slidesPerView: 1,
         navigation: { nextEl: '.swiperImages .swiper-button-next', prevEl: '.swiperImages .swiper-button-prev' },
         breakpoints: {
             640: { // sm
-                slidesPerView: 2,
-                spaceBetween: 15,
+                slidesPerView: 1,
+                spaceBetween: 5,
+                slidesPerGroup: 1,
             },
             768: { // md
                 slidesPerView: 3,
-                spaceBetween: 15,
+                spaceBetween: 5,
             },
             1024: { // lg
                 slidesPerView: 4,
-                spaceBetween: 15,
+                spaceBetween: 5,
             },
             1280: { // xl
                 slidesPerView: 6,
-                spaceBetween: 15,
+                spaceBetween: 5,
             },
         },
 
