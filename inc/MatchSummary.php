@@ -64,7 +64,9 @@ class MatchSummary
             $user_2 = get_post_meta($p2_id, 'user_id', true);
 
             $player1     = $this->formatPlayerData($user_1,$page_url_player_single);
+            $player1['player_id'] = $p1_id;
             $player2     = $this->formatPlayerData($user_2,$page_url_player_single);
+            $player2['player_id'] = $p2_id;
             $match_name  =  get_the_title($row->match_id);
 
             if ($player1 && $player2) {

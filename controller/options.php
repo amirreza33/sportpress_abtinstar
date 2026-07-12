@@ -63,6 +63,7 @@ class options extends controller
 
 //        if(isset($_POST["default_tournament_avatar_btn"])) $this->handleDefaultTournamentAvatar();
         if(isset($_POST["default_tournament_avatar_btn"])) $this->handleDefaultAvatar('default_tournament_avatar','default_tournament_avatar_attachment_id');
+        if(isset($_POST["image_match_btn"])) $this->handleDefaultAvatar('imageMatch','image_match_attachment_id');
 
         if(isset($_POST["default_rules_avatar_btn"])) $this->handleDefaultAvatar('default_rules_avatar','default_rules_avatar_attachment_id');
 
@@ -74,6 +75,9 @@ class options extends controller
 
         $contactUs = mo_Setting::$contactUs;
         if (isset($_POST['contactUs-submit'])) $this->handleSocialSubmit($contactUs);
+
+        $pusher = mo_Setting::$pusher;
+        if (isset($_POST['pusher-submit'])) $this->handleSocialSubmit($pusher);
 
         $footerLogo = mo_Setting::$footerLogo;
         if (isset($_POST['footerLogo-submit'])) $this->handleSocialSubmit($footerLogo);
@@ -94,8 +98,9 @@ class options extends controller
         $this->render_view("wordpress_admin_panel/options",[
             'shop_link'       => $this->get('shop_link'),
             'social'          => $this->getSocial($social),
-            'contactUs'          => $this->getSocial($contactUs),
-            'footerLogo'          => $this->getSocial($footerLogo),
+            'contactUs'       => $this->getSocial($contactUs),
+            'footerLogo'      => $this->getSocial($footerLogo),
+            'pusher'          => $this->getSocial($pusher),
             'players'         => $players,
             "display_notice"  => $this->notice->show_notices_bootrtrap($this->notice),
             'options'         => $options,
@@ -105,6 +110,7 @@ class options extends controller
             'rankingData'     => $rankingData,
             'comparePlayers'  => $this->getComparePlayers(),
             'avatarDefault'   => $this->getDefaultAvatar('default_avatar_file','default_avatar_attachment_id'),
+            'imageMatch'     => $this->getDefaultAvatar('imageMatch','image_match_attachment_id'),
             'futureDays'      => $this->getFutureDays(),
             'defaultTournamentAvatar' => $this->getDefaultAvatar('default_tournament_avatar','default_tournament_avatar_attachment_id'),
             'defaultRulesAvatar' => $this->getDefaultAvatar('default_rules_avatar','default_rules_avatar_attachment_id'),

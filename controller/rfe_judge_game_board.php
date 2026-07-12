@@ -1,8 +1,10 @@
 <?php
 namespace App\controller;
 
+use App\model\mo_Setting;
 use App\model\user;
 use AsInc\Helper;
+use Pusher\Pusher;
 
 class rfe_judge_game_board extends dashboard
 {
@@ -22,10 +24,10 @@ class rfe_judge_game_board extends dashboard
 
 
     protected function handel_end_frame($result_frame){
+
         if(isset($this->inputs["endframe"])){
             $frame_id = $this->inputs["frame_id"] ;
             $game_id = get_post_meta($frame_id,"game_id",true) ;
-
 
 
             update_post_meta($frame_id,"result",$result_frame["result"]) ;
@@ -45,8 +47,52 @@ class rfe_judge_game_board extends dashboard
 
             update_post_meta($frame_id,"mo_frame_status","end_frame") ;
 
+            $pusher_data['winner_id'] = $result_frame["winner"]["id"];
+            $pusher_data['game_id']   = $game_id;
+            $pusher_data['loser_id']  = $result_frame["loser"]["id"];
+            $pusher_data["result"]    = $result_frame["result"];
+
+            self::push_live_update($pusher_data,'end_frame');
+
             $this->notice->set_notice("endframe","پایان فریم با موفقیت ثبت شد" , "success") ;
             $this->redirect_display_frames($game_id);
+        }
+    }
+
+    protected static function push_live_update($data,$action)
+    {
+
+        if (isset($data['frame_id'])) $data['number_frame'] = get_post_meta($data['frame_id'], 'frame_number', true);
+
+        if (!isset($data['game_id'])) $data['game_id'] = get_post_meta($data['frame_id'], 'game_id', true);
+
+        if ($action == 'start_frame')
+        {
+            $data['player_1'] = intval(get_post_meta($data['game_id'],'player_1',true));
+            $data['player_2'] = intval(get_post_meta($data['game_id'],'player_2',true));
+
+        }
+
+        $pusherSetting = mo_Setting::getPusher();
+        $existPusher = mo_Setting::existPusher($pusherSetting);
+        if ($existPusher)
+        {
+            $options = array(
+                'cluster' => $pusherSetting['cluster'],
+                'useTLS' => $pusherSetting['useTLS'],
+            );
+            // ساخت Guzzle client با SSL غیرفعال (فقط برای تست لوکال!)
+            $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
+            $pusher = new Pusher(
+                $pusherSetting['auth_key'],
+                $pusherSetting['secret'],
+                $pusherSetting['app_id'],
+                $options,
+                $guzzleClient   // پارامتر پنجم
+            );
+//
+//        // کانال اختصاصی برای همین بازی
+            $pusher->trigger('game-' . $data['game_id'], $action, $data);
         }
     }
 
@@ -187,6 +233,16 @@ class rfe_judge_game_board extends dashboard
         );
 
         if ($inserted) {
+
+            $pusher_data = [
+                'frame_id' => $frame_id,
+                'active_player_id' => $active_player_id,
+                'deactive_player_id' => $deactive_player_id,
+                'point' => $point,
+                'score' => $score,
+            ];
+            // ---- اینجا push به صفحه لایو ----
+            self::push_live_update($pusher_data,'save_score');
             wp_send_json_success(['message' => 'امتیاز با موفقیت ذخیره شد']);
         } else {
             wp_send_json_error(['message' => 'خطا در ذخیره امتیاز']);
@@ -197,6 +253,27 @@ class rfe_judge_game_board extends dashboard
     protected function initFrameId()
     {
         $this->frame_id = isset($this->inputs['frame_id']) ? intval($this->inputs['frame_id']) : 0;
+        $this->pusherStartFrame($this->inputs['frame_id']);
+    }
+
+    public function pusherStartFrame($frame_id)
+    {
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'scores';
+
+        $scores = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM $table_name WHERE frame_id = %d ORDER BY id ASC",
+                $frame_id
+            ),
+            ARRAY_A
+        );
+        if (empty($scores))
+        {
+            $data['frame_id'] = $frame_id;
+            self::push_live_update($data,'start_frame');
+        }
+
     }
 
     protected function validateFrame(): bool

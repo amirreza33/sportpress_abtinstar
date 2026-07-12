@@ -3,7 +3,7 @@
 // فرض: کنترلر را include کنی یا autoload
 $controller = new \App\controller\playerSingleController();
 $data = $controller->index(); // آرایه داده‌ها
-
+$player_id = intval($_GET['player_id'] ?? 0);
 // اگر داده‌ها وجود ندارد، پیام خطا نمایش بده
 if (!$data) {
     echo '<p>داده‌های بازیکن یافت نشد.</p>';
@@ -143,7 +143,7 @@ $player_games = $data['player_games'];
         <div class="absolute z-2 -top-17 xl:-top-6 -right-6 w-[100px] h-[103px] md:w-[180px] md:h-[180px] bg-black rounded-full md:flex hidden items-center justify-center overflow-hidden  ">
             <img class="!w-[80%] !h-[80%]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player1.jpg" alt="">
         </div>
-        <div class="!bg-red-500 relative !mt-[-60px] xl:!mt-[0px] !rounded-t-[30px] w-[100%] h-[50%] !overflow-hidden z-1 ">
+        <div class="relative !mt-[-60px] xl:!mt-[0px] !rounded-t-[30px] w-[100%] h-[50%] !overflow-hidden z-1 ">
             <div class=" flex justify-end items-center h-[100%] z-2 top-0 -left-0 opacity-[20%]">
                 <img class="h-[200%] sm:h-[400%] !ml-[-100px] sm:!ml-[-200px] !mt-[100px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player.png" alt="">
             </div>
@@ -232,7 +232,13 @@ $player_games = $data['player_games'];
             <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
                  :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
                  @click="showTab = 'videos'">ویدیو ها </div>
+            <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
+                 :class="showTab === 'images' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                 @click="showTab = 'images'">گالری تصاویر </div>
         </div>
+
+
+
         <div class="relative  !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 !my-10 text-justify leading-relaxed w-[95%]"
              x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
         <style>
@@ -291,6 +297,30 @@ $player_games = $data['player_games'];
                 } ?>
             </div>
         </div>
+
+        <div class="relative" x-show="showTab === 'images'">
+            <?php
+            $image_files = get_user_meta($player_id, 'direct_image_upload', true);
+            $upload_dir_url = content_url('/uploads/sportpress/');
+
+            if (!empty($image_files) && is_array($image_files)) {
+           ?>
+            <div id="player-images-url-wrapper">
+                <div class="swiper swiperImages ">
+                    <div class="swiper-wrapper !text-[var(--primary-white)]">
+                        <?php foreach ($image_files as $filename) :
+                    $image_url = $upload_dir_url . $filename;
+                ?>
+                    <div class="player-image-item swiper-slide" style="margin-bottom:8px;display: flex;align-items: center;gap: 10px">
+                        <div style="width: 200px">
+                            <img src="<?php echo esc_url($image_url); ?>" style="max-width: 100%; max-height: 80px; border-radius: 4px;">
+                        </div>
+                    </div>
+                <?php endforeach; } ?>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="w-[97%] mx-auto mt-2">
         <div class="rounded-[20px] !border-[#CA0000] !border-1">
@@ -333,11 +363,35 @@ $player_games = $data['player_games'];
 </section>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+<script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
+<script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js' ?>"></script>
 
 <script>
     const swiper = new Swiper('.swiper', {
+        // Optional parameters
+        loop: true,
+        slidesPerView: 3, // در موبایل یک ویدیو
+        spaceBetween: 10,
+        // observer: true,
+        // observeParents: true,
+
+        // If we need pagination
+        pagination: {
+            el: '.swiper-pagination',
+        },
+
+        // Navigation arrows
+        navigation: {
+            nextEl: '.swiper-button-next-1',
+            prevEl: '.swiper-button-prev-1',
+        },
+
+        // And if we need scrollbar
+        scrollbar: {
+            el: '.swiper-scrollbar',
+        },
+    });
+    const swiperImages = new Swiper('.swiperImages', {
         // Optional parameters
         loop: true,
         slidesPerView: 3, // در موبایل یک ویدیو

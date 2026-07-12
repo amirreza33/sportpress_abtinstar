@@ -1,5 +1,7 @@
 <?php
 
+use AsInc\Helper;
+
 $controller   = new \App\controller\matchesController();
 $result       =  $controller->get_matches();
 $matches      = $result['matches']['data'] ?? [];
@@ -39,9 +41,10 @@ $games_match_page_url                 = get_permalink($page_id);
     <div class="bg-[#222128] [@media(max-width:680px)]:!px-7 flex flex-col-reverse md:flex-row justify-between w-[100%]">
         <div class=" max-w-[1438px] overflow-hidden mx-auto flex flex-col-reverse md:flex-row gap-10 w-full">
 
+            <?php $image = Helper::getAvatar('image_match_attachment_id'); ?>
             <!-- تصویر -->
             <div class="md:w-[43%] flex justify-center items-center">
-                <img class="[@media(max-width:680px)]:rounded-md [@media(max-width:680px)]:mb-3 md:w-auto md:h-auto scale-x-[-1]" src="<?= AS_DIR_VIEW_URL . 'assets/images/hero.png' ?>" alt="">
+                <img class="[@media(max-width:680px)]:rounded-md [@media(max-width:680px)]:mb-3 md:w-auto md:h-auto scale-x-[-1]" src="<?= $image?>" alt="">
             </div>
 
             <!-- متن -->

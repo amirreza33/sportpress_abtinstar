@@ -16,6 +16,14 @@ class mo_Setting
         'mobile'       => 'شماره همراه',
     ];
 
+    public static $pusher = [
+        'cluster'      => 'cluster',
+        'useTLS'       => 'useTLS',
+        'auth_key'     => 'auth_key',
+        'secret'       => 'secret',
+        'app_id'       => 'app_id'
+    ];
+
     public static $footerLogo = [
         'title' => 'نام برند یا عنوان سایت',
         'description' => 'توضیح مختصری درباره حوزه فعالیت'
@@ -45,6 +53,39 @@ class mo_Setting
         return $result;
     }
 
+    public static function getPusher()
+    {
+        $result = [];
+        foreach (self::$pusher as $slug => $item) $result[$slug] = self::get($slug);
+
+        return $result;
+    }
+
+    public static function existPusher($pusherSetting)
+    {
+
+        $isAllValid = true;
+
+// شروع حلقه برای چک کردن تک تک کلیدهای مورد نیاز
+        foreach (self::$pusher as $key => $value) {
+
+            // 1. چک کردن اینکه آیا کلید وجود دارد و خالی نیست
+            if (!isset($pusherSetting[$key]) || empty($pusherSetting[$key])) {
+                $isAllValid = false;
+                break; // اگر یکی پیدا نشد، دیگر نیازی به چک کردن بقیه نیست
+            }
+
+            if ($key === 'useTLS') {
+                // اگر مقدار useTLS برابر false یا رشته '0' بود، آن را نامعتبر در نظر می‌گیریم
+                if ($pusherSetting[$key] === false || $pusherSetting[$key] === '0' || $pusherSetting[$key] === 0) {
+                    $isAllValid = false;
+                    break;
+                }
+            }
+        }
+
+        return $isAllValid;
+    }
     public static function get($input)
     {
         return get_option($input);

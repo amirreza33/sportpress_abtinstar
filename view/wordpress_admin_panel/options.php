@@ -715,6 +715,39 @@
 </div>
 
 <div class="cmp-admin-container">
+    <h2> تنظیمات pusher(برای قسمت دیدن نتایج انلاین بازی ها)</h2>
+
+    <form action="" method="post">
+
+        <?php $pusher = \App\model\mo_Setting::$pusher;$condition = true ?>
+
+        <?php foreach ($pusher as $slug => $item) : ?>
+
+
+            <?= $component->render_notification_options($data['pusher'][$slug]['errors'] ?? '',$data['pusher'][$slug]['success'] ?? false,$condition)  ?>
+
+            <?php $condition = false ?>
+            <lable style="margin-top: 10px"> <?= $item ?> </lable>
+            <input
+                    type="tel"
+                    name="<?= $slug ?>"
+                    class="field__input !w-[100%]"
+                    placeholder=""
+                    value="<?php echo $data['pusher'][$slug][$slug] ?? '' ?>"
+                    dir="ltr"
+            >
+        <?php endforeach; ?>
+
+        <p class="submit">
+            <input type="submit" name="pusher-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+
+</div>
+
+
+
+<div class="cmp-admin-container">
     <h2>تنظیمات لوگو و توضیحات فوتر</h2>
 
     <form action="" method="post">
@@ -804,6 +837,43 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 
         <p class="submit">
             <input type="submit" name="cmp_save_btn" class="save-ranking-btn" value="💾 ذخیره مقایسه">
+        </p>
+    </form>
+</div>
+
+<div class="cmp-admin-container">
+    <h2>🖼️ تصویر بالای صفحه ی مسابقات </h2>
+    <p class="description">تصویری که برای کاربران بدون آواتار نمایش داده می‌شود را اینجا آپلود کنید.</p>
+    <?= $component->render_notification_options($data['imageMatch']['errors'] ?? [],$data['imageMatch']['success'] ?? false)  ?>
+
+    <form method="post" action="" enctype="multipart/form-data">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">
+                    <label for="imageMatch">تصویر بالای صفحه مسابقات</label>
+                </th>
+                <td>
+                    <input type="file" name="imageMatch" id="imageMatch" class="regular-text" accept="image/*">
+                    <p class="description" style="margin-top: 5px;">فرمت‌های مجاز: JPG, PNG, WEBP</p>
+
+                    <?php
+                    // نمایش تصویر فعلی اگر وجود دارد
+                    $current_avatar_url = $data['imageMatch']['imageMatch'];
+                    if ($current_avatar_url):
+                        ?>
+                        <div style="margin-top: 10px;">
+                            <img src="<?= esc_url($current_avatar_url) ?>" alt="پیش‌نمایش" style="max-width: 100px; border-radius: 8px; border: 1px solid #ddd;">
+                            <br>
+                        </div>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="image_match_btn" class="save-ranking-btn" value="💾 ذخیره تنظیمات">
         </p>
     </form>
 </div>
@@ -997,6 +1067,7 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
         </p>
     </form>
 </div>
+
 
 <div class="cmp-admin-container">
     <h2>📅 تنظیمات نمایش بازی‌های آینده</h2>

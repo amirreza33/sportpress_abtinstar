@@ -1035,4 +1035,285 @@ class Component
         }
         return ob_get_clean();
     }
+
+    public function render_result_online($game_id)
+    { ?>
+
+            <style>
+                :root{
+                    --void:#0A0A0C;
+                    --void-2:#111114;
+                    --iron:#19181C;
+                    --iron-line:#2E2C31;
+                    --blood:#B0202B;
+                    --blood-light:#D9394A;
+                    --ember:#E8963C;
+                    --bone:#EDE7DC;
+                    --bone-dim:#8C8880;
+                    --primary-red:#B0202B;
+                }
+                *{box-sizing:border-box; margin:0; padding:0;}
+                body{
+                    background:var(--void);
+                    font-family:'Vazirmatn', sans-serif;
+                    color:var(--bone);
+                    padding:48px 24px 96px;
+                }
+                .wrap{max-width:640px; margin:0 auto;}
+
+                /* ===== VS poster (از طرح خودت) ===== */
+                .poster{
+                    background:var(--iron);
+                    border:1px solid var(--iron-line);
+                    border-radius:18px;
+                    padding:44px 32px 40px;
+                    text-align:center;
+                    position:relative;
+                    overflow:hidden;
+                }
+                .poster-eyebrow{font-size:12px; color:var(--bone-dim); margin-bottom:10px; letter-spacing:.05em;}
+                .schedule{
+                    display:flex; align-items:center; justify-content:center; gap:7px;
+                    margin:14px auto 0; padding:9px 12px; background:#111114;
+                    border:1px solid #2C2A2F; border-radius:9px;
+                    font-size:13px; font-weight:700; color:#F1EBE0;
+                    width:fit-content;
+                }
+                .schedule svg{width:15px; height:15px; stroke:#8F8A82; flex-shrink:0;}
+                .schedule .date{color:#8F8A82; font-weight:500;}
+                .schedule .sep{color:#3D3A41;}
+
+                .poster-fighters{
+                    display:flex; align-items:stretch; justify-content:center;
+                    position:relative; margin:36px 0;
+                }
+                .p-fighter{
+                    width:230px; display:flex; flex-direction:column; align-items:center; gap:14px;
+                    padding:20px 10px;
+                }
+                .p-avatar{
+                    width:120px; height:120px; border-radius:50%;
+                    background:radial-gradient(circle at 40% 30%, #333136, #19181c);
+                    border:3px solid var(--iron-line);
+                    display:flex; align-items:center; justify-content:center;
+                }
+                .p-avatar svg{width:56px; height:56px; fill:var(--bone-dim);}
+                .p-name{font-size:16px; font-weight:800;}
+                .crack{
+                    width:2px; align-self:stretch;
+                    background:linear-gradient(180deg, transparent, var(--blood), transparent);
+                    position:relative;
+                }
+                .crack .vs-seal{
+                    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+                    width:54px; height:54px; border-radius:50%;
+                    background:var(--primary-red);
+                    display:flex; align-items:center; justify-content:center;
+                    font-weight:900; font-style:italic; font-size:14px;
+                    box-shadow:0 0 0 4px var(--iron), 0 0 0 5px var(--iron-line);
+                    z-index:2;
+                }
+
+                /* ===== Result Board (بخش جدید) ===== */
+                .result-board{
+                    background:var(--void-2);
+                    border:1px solid var(--iron-line);
+                    border-radius:14px;
+                    padding:20px 24px;
+                }
+
+                .result-total{
+                    display:flex; align-items:center; justify-content:center; gap:14px;
+                    margin-bottom:4px;
+                }
+                .rt-num{
+                    font-size:40px; font-weight:900;
+                    color:var(--bone-dim); font-variant-numeric:tabular-nums;
+                }
+                .rt-num.win{color:var(--blood-light);}
+                .rt-sep{font-size:22px; color:var(--iron-line); font-weight:700;}
+                .result-label{
+                    display:block; text-align:center; font-size:12px;
+                    color:var(--bone-dim); font-weight:700; letter-spacing:.04em;
+                    margin-bottom:18px;
+                }
+
+                .frame-breakdown{display:flex; flex-direction:column; gap:8px;}
+                .frame-row{
+                    display:grid; grid-template-columns:56px 1fr auto 1fr;
+                    align-items:center; gap:8px;
+                    background:var(--iron);
+                    border:1px solid var(--iron-line);
+                    border-radius:9px;
+                    padding:9px 14px;
+                    font-size:13px;
+                }
+                .fr-num{font-size:11px; color:var(--bone-dim); font-weight:700;}
+                .fr-pts{font-weight:800; font-variant-numeric:tabular-nums; color:var(--bone);}
+                .fr-pts.p1{text-align:right;}
+                .fr-pts.p2{text-align:left;}
+                .fr-pts.win{color:var(--ember);}
+                .fr-sep{text-align:center; color:var(--bone-dim); font-size:11px;}
+            </style>
+
+
+                <!-- ===== Result Board ===== -->
+        <?php
+        $frames = get_posts([
+            'post_type'   => 'mo_frame',
+            'meta_query'  => [
+                'relation' => 'AND',
+                [
+                    'key'     => 'game_id',
+                    'value'   => $game_id,
+                    'compare' => '=',
+                ],
+                [
+                    'key'     => 'mo_frame_status', // اسم فیلد استتوس رو با اسم واقعیش چک کن
+                    'value'   => 'end_frame',
+                    'compare' => '=',
+                ],
+            ],
+            'orderby'     => 'date',
+            'order'       => 'ASC',
+            'numberposts' => -1,
+        ]);
+
+        $p1_total_wins = 0;
+        $p2_total_wins = 0;
+
+        foreach ($frames as $f) {
+            $p1s = get_post_meta($f->ID, 'player1_score', true);
+            $p2s = get_post_meta($f->ID, 'player2_score', true);
+            if ($p1s > $p2s) $p1_total_wins++;
+            if ($p2s > $p1s) $p2_total_wins++;
+        }
+
+        function fa_num($n) {
+            $persian = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+            return str_replace(range(0,9), $persian, $n);
+        }
+        ?>
+
+        <div class="result-board" id="result-board" data-game-id="<?= esc_attr($game_id) ?>">
+            <div class="result-total">
+        <span class="rt-num <?= $p1_total_wins > $p2_total_wins ? 'win' : '' ?>">
+            <?= fa_num($p1_total_wins) ?>
+        </span>
+                <span class="rt-sep">-</span>
+                <span class="rt-num <?= $p2_total_wins > $p1_total_wins ? 'win' : '' ?>">
+            <?= fa_num($p2_total_wins) ?>
+        </span>
+            </div>
+            <span class="result-label">نتیجه نهایی فریم‌ها</span>
+
+            <div class="frame-breakdown">
+                <?php if (empty($frames)): ?>
+
+                <?php else: ?>
+                    <?php foreach ($frames as $index => $f):
+                        $p1s = get_post_meta($f->ID, 'player1_score', true);
+                        $p2s = get_post_meta($f->ID, 'player2_score', true);
+                        $p1_win = $p1s > $p2s;
+                        $p2_win = $p2s > $p1s;
+                        ?>
+                        <div class="frame-row">
+                            <span class="fr-num">فریم <?= fa_num($index + 1) ?></span>
+                            <span class="fr-pts p1 <?= $p1_win ? 'win' : '' ?>"><?= fa_num($p1s) ?></span>
+                            <span class="fr-sep">-</span>
+                            <span class="fr-pts p2 <?= $p2_win ? 'win' : '' ?>"><?= fa_num($p2s) ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+        </div>
+
+
+
+    <?php }
+
+    public function render_video($game_id,$data)
+    { ?>
+
+        <div class="relative w-full mx-auto overflow-hidden rounded-2xl shadow-2xl bg-black">
+            <!-- کد آپارات شما -->
+            <div class="aspect-video">
+                <?php echo $data['iframe_code'] ?? '' ?>
+            </div>
+
+            <div class="absolute bottom-0 md:bottom-4 left-1/2 -translate-x-1/2 w-[100%] md:w-[70%] px-2">
+
+                <div class="overflow-hidden rounded-2xl border border-white/10 bg-black/50 backdrop-blur-lg shadow-2xl">
+                    <div class="flex !items-center justify-between text-white p-1">
+
+                        <?php if ($data['competition_type'] == 'sportSnooker') { ?>
+                            <!-- Player One -->
+                            <div class="flex flex-col md:flex-row flex-1 items-center gap-1 md:gap-3 md:px-4">
+                                <div class="relative shrink-0">
+                                    <div class="avatar p-avatar !w-6 !h-6 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_<?= $data['player_one']['player_id'] ?>">
+                                        <img src="<?= $data['player_one']['avatar'] ?? '' ?>" alt="">
+                                        <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                                    </div>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="truncate text-[10px] md:text-sm font-bold leading-tight"><?= $data['player_one']['display_name'] ?? 'Player 1' ?></div>
+                                </div>
+                            </div>
+
+                            <!-- Center Score Section (The Core) -->
+                            <div class="flex flex-col items-center md:px-4 border-x border-white/10">
+
+
+                                <div class="flex gap-6">
+                                <!-- بازیکن یک -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="md:text-2xl font-black" id="active_player_id_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['current_score'] ?? '0' ?></span>
+                                    </div>
+
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-lg font-bold" id="frames_won_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['frames_won'] ?? '0' ?></span>
+                                    </div>
+
+                                    <!-- کل فریم‌ها -->
+                                    <div class="flex flex-col items-center px-2">
+                                        <span class="md:text-lg font-bold text-[#ca0000]" id="number_frame"><?= $data['end_frame'] ?? '0' ?></span>
+                                    </div>
+
+                                    <div class="flex flex-col items-center">
+                                        <span class="md:text-lg font-bold" id="frames_won_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['frames_won'] ?? '0' ?></span>
+                                    </div>
+
+                                    <!-- بازیکن دو -->
+                                    <div class="flex flex-col items-center">
+                                    <span class="md:text-2xl font-black" id="active_player_id_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['current_score'] ?? '0' ?></span>
+                                </div>
+                                </div>
+                            </div>
+
+                            <!-- Player Two -->
+                            <div class="flex flex-col-reverse md:flex-row  flex-1 items-center justify-end gap-1 md:gap-3 md:px-4">
+                            <div class="min-w-0">
+                                <div class="truncate text-[10px] md:text-sm font-bold leading-tight"><?= $data['player_two']['display_name'] ?? 'Player 2' ?></div>
+                            </div>
+                            <div class="relative shrink-0">
+                                <div class="avatar p-avatar !w-6 !h-6 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_<?= $data['player_two']['player_id'] ?>">
+                                    <img src="<?= $data['player_two']['avatar'] ?? '' ?>" alt="">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                        <?php }elseif ($data['competition_type'] == 'sportHibal'){ ?>
+                        <?php }elseif($data['competition_type'] == 'pocket'){ ?>
+                        <?php } ?>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <script>
+
+        </script>
+
+    <?php }
 }
