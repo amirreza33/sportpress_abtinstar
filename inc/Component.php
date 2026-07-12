@@ -926,7 +926,7 @@ class Component
                         <div class="bout-no flex items-center gap-2">
                             <div class="flex gap-1.5">
                                 <button type="button" title="اشتراک‌گذاری"
-                                        class="new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
+                                        class="cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
                                         data-share-url="<?= $game['live'] ?? '#' ?>"
                                         data-share-title="<?= htmlspecialchars($share_text) ?>"
                                         data-share-image="<?= $game['image_game'] ?? '' ?>"
@@ -937,7 +937,7 @@ class Component
                                 </button>
 
                                 <button type="button" title="کپی لینک"
-                                        class=" game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
+                                        class="cursor-pointer game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
                                         data-share-url="<?= $game['live'] ?? '#' ?>"
                                         onclick="gameCopyLink(this)">
                                     <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">

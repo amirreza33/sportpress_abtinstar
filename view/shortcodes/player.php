@@ -140,17 +140,17 @@ $player_games = $data['player_games'];
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"
 />
-<div id="imageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
-    <button
-            type="button"
-            class="absolute top-4 right-4 !bg-black/80 !text-white !w-4 !h-4  !rounded-full text-3xl "
-            onclick="closeImageModal()"
-    >
-        &times;
-    </button>
-
-    <img id="modalImage" src="" class="max-h-[90vh] max-w-[90vw] rounded shadow-lg" alt="Preview">
-</div>
+<!--<div id="imageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">-->
+<!--    <button-->
+<!--            type="button"-->
+<!--            class="absolute top-4 right-4 !bg-black/80 !text-white !w-4 !h-4  !rounded-full text-3xl "-->
+<!--            onclick="closeImageModal()"-->
+<!--    >-->
+<!--        &times;-->
+<!--    </button>-->
+<!---->
+<!--    <img id="modalImage" src="" class="max-h-[90vh] max-w-[90vw] rounded shadow-lg" alt="Preview">-->
+<!--</div>-->
 
 
 <section class="">
@@ -314,6 +314,138 @@ $player_games = $data['player_games'];
         </div>
 
         <div class="relative !my-6" x-show="showTab === 'images'">
+
+            <?php
+            /**
+             * Player Images Slider + Lightbox Modal
+             * نسخه بازطراحی‌شده با UI/UX بهتر
+             */
+
+            $image_files    = get_user_meta($player_id, 'direct_image_upload', true);
+            $upload_dir_url = content_url('/uploads/sportpress/');
+            $images_url     = (array) get_user_meta($player_id, 'player_images_url', true);
+
+            // جمع‌آوری همه‌ی عکس‌ها در یک آرایه یکدست (برای شمارنده و ناوبری مودال)
+            $all_images = [];
+
+            if (!empty($images_url)) {
+                foreach ($images_url as $url) {
+                    $all_images[] = esc_url($url);
+                }
+            }
+
+            if (!empty($image_files) && is_array($image_files)) {
+                foreach ($image_files as $filename) {
+                    $all_images[] = esc_url($upload_dir_url . $filename);
+                }
+            }
+
+            if (!empty($all_images)) :
+                ?>
+
+                <div class="player-gallery-wrap relative">
+
+                    <div class="swiper swiperImages !pb-10">
+                        <div class="swiper-wrapper">
+                            <?php foreach ($all_images as $index => $image_url) : ?>
+                                <div class="player-image-item swiper-slide group relative h-[220px] w-[260px] overflow-hidden rounded-2xl border border-white/10 bg-[var(--surface-btn)] shadow-lg shadow-black/20 transition-transform duration-300">
+                                    <img
+                                            src="<?php echo $image_url; ?>"
+                                            loading="lazy"
+                                            alt="Player image <?php echo $index + 1; ?>"
+                                            class="h-full w-full object-cover cursor-pointer transition-transform duration-500 ease-out group-hover:scale-110"
+                                            onclick="openImageModal(<?php echo (int) $index; ?>)"
+                                    >
+
+                                    <!-- Overlay هاور -->
+                                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/30 group-hover:opacity-100">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#CA0000]/90 text-white shadow-lg scale-75 transition-transform duration-300 group-hover:scale-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="M21 21l-4.3-4.3"></path>
+                                <path d="M11 8v6M8 11h6"></path>
+                            </svg>
+                        </span>
+                                    </div>
+
+                                    <!-- شمارنده روی هر عکس -->
+                                    <span class="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
+                        <?php echo $index + 1; ?> / <?php echo count($all_images); ?>
+                    </span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div class="swiper-pagination !bottom-0"></div>
+
+                        <div class="swiper-button-next !text-[#CA0000] after:!text-lg !h-10 !w-10 rounded-full bg-[var(--surface-btn)] shadow-md"></div>
+                        <div class="swiper-button-prev !text-[#CA0000] after:!text-lg !h-10 !w-10 rounded-full bg-[var(--surface-btn)] shadow-md"></div>
+                    </div>
+                </div>
+
+                <!-- ================= LIGHTBOX MODAL ================= -->
+                <div id="imageModal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-black/90 p-4 backdrop-blur-sm">
+
+                    <!-- دکمه بستن -->
+                    <button
+                            type="button"
+                            class="absolute top-4 right-4 !bg-black/80 !text-white !w-4 !h-4  !rounded-full text-3xl"
+                            onclick="closeImageModal()"
+                            aria-label="Close"
+                    >&times;</button>
+
+                    <!-- شمارنده مودال -->
+                    <div id="modalCounter" class="absolute top-6 left-1/2 -translate-x-1/2 !rounded-full bg-white/10 px-4 py-1 text-sm !text-white"></div>
+
+                    <!-- دکمه قبلی -->
+                    <button
+                            type="button"
+                            onclick="changeModalImage(-1)"
+                            class="z-100 absolute left-3 md:left-8 flex !h-12 !w-12 items-center justify-center !rounded-full !bg-white/10 !text-white text-xl transition hover:bg-[#CA0000]"
+                            aria-label="Previous"
+                    >&#10095;</button>
+
+                    <!-- تصویر -->
+                    <div class="relative flex items-center justify-center max-h-[85vh] max-w-[90vw]">
+                        <img id="modalImage" src="" alt="Preview"
+                             class="max-h-[85vh] max-w-[90vw] rounded-xl shadow-2xl transition-opacity duration-200 opacity-0">
+                    </div>
+
+                    <!-- دکمه بعدی -->
+                    <button
+                            type="button"
+                            onclick="changeModalImage(1)"
+                            class="absolute right-3 md:right-8 flex h-12 w-12 items-center justify-center !rounded-full !bg-white/10 !text-white text-xl transition hover:!bg-[#CA0000]"
+                            aria-label="Next"
+                    >&#10094;</button>
+                </div>
+
+                <style>
+                    /* دات‌های سواپر */
+                    .swiperImages .swiper-pagination-bullet {
+                        background: var(--primary-white, #fff);
+                        opacity: .4;
+                        width: 8px;
+                        height: 8px;
+                        transition: all .25s ease;
+                    }
+                    .swiperImages .swiper-pagination-bullet-active {
+                        opacity: 1;
+                        background: #CA0000;
+                        width: 22px;
+                        border-radius: 6px;
+                    }
+
+                    #imageModal.flex { display: flex; }
+
+                    #imageModal img.modal-show { opacity: 1 !important; }
+                </style>
+
+
+
+            <?php endif; ?>
+
+
             <?php
             $image_files = get_user_meta($player_id, 'direct_image_upload', true);
             $upload_dir_url = content_url('/uploads/sportpress/');
@@ -399,20 +531,6 @@ $player_games = $data['player_games'];
 
 <style>
 
-
-    /*.swiperImages {*/
-    /*    overflow: hidden; !* مطمئن شو این هست *!*/
-    /*}*/
-    /*.swiperImages .swiper-slide {*/
-    /*    width: 100% !important; !* اجبار به اندازه خودکار *!*/
-    /*    flex-shrink: 0;*/
-    /*}*/
-
-    /*.swiperImages .swiper-slide img {*/
-    /*    width: 100%;*/
-    /*    height: 200px;*/
-    /*    display: block;*/
-    /*}*/
     .swiperImages {
         overflow: hidden;
     }
@@ -460,67 +578,92 @@ $player_games = $data['player_games'];
             el: '.swiper-scrollbar',
         },
     });
-    const swiperImages = new Swiper('.swiperImages', {
-        // Optional parameters
-        loop: false,
-        spaceBetween: 5,
-        slidesPerView: 1,
-        navigation: { nextEl: '.swiperImages .swiper-button-next', prevEl: '.swiperImages .swiper-button-prev' },
-        breakpoints: {
-            640: { // sm
-                slidesPerView: 1,
-                spaceBetween: 5,
-                slidesPerGroup: 1,
-            },
-            768: { // md
-                slidesPerView: 3,
-                spaceBetween: 5,
-            },
-            1024: { // lg
-                slidesPerView: 4,
-                spaceBetween: 5,
-            },
-            1280: { // xl
-                slidesPerView: 6,
-                spaceBetween: 5,
-            },
-        },
-
-        // If we need pagination
-        pagination: {
-            el: '.swiper-pagination',
-        },
-
-        // Navigation arrows
-
-    });
 </script>
+
 <script>
-    function openImageModal(imageSrc) {
-        const modal = document.getElementById('imageModal');
-        const modalImage = document.getElementById('modalImage');
+    (function () {
+        const galleryImages = <?php echo wp_json_encode($all_images); ?>;
+        let currentIndex = 0;
 
-        modalImage.src = imageSrc;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        const body = document.body; // ابتدا body را انتخاب می‌کنید
-        body.style.overflowY = 'hidden'; // حالا این کد درست کار می‌کند
-    }
+        function renderModalImage() {
+            const modalImage = document.getElementById('modalImage');
+            const counter = document.getElementById('modalCounter');
 
-    function closeImageModal() {
-        const modal = document.getElementById('imageModal');
-        const modalImage = document.getElementById('modalImage');
+            modalImage.classList.remove('modal-show');
+            // کوچک fade برای تعویض روان
+            setTimeout(() => {
+                modalImage.src = galleryImages[currentIndex];
+                modalImage.onload = () => modalImage.classList.add('modal-show');
+            }, 100);
 
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        modalImage.src = '';
-        const body = document.body; // ابتدا body را انتخاب می‌کنید
-        body.style.overflowY = 'auto'; // حالا این کد درست کار می‌کند
-    }
-
-    document.getElementById('imageModal').addEventListener('click', function (e) {
-        if (e.target.id === 'imageModal') {
-            closeImageModal();
+            counter.textContent = (currentIndex + 1) + ' / ' + galleryImages.length;
         }
+
+        window.openImageModal = function (index) {
+            currentIndex = index;
+            const modal = document.getElementById('imageModal');
+
+            renderModalImage();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflowY = 'hidden';
+        };
+
+        window.closeImageModal = function () {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalImage.classList.remove('modal-show');
+            modalImage.src = '';
+            document.body.style.overflowY = 'auto';
+        };
+
+        window.changeModalImage = function (direction) {
+            currentIndex = (currentIndex + direction + galleryImages.length) % galleryImages.length;
+            renderModalImage();
+        };
+
+        document.getElementById('imageModal').addEventListener('click', function (e) {
+            if (e.target.id === 'imageModal') {
+                closeImageModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            const modal = document.getElementById('imageModal');
+            if (modal.classList.contains('hidden')) return;
+
+            if (e.key === 'Escape') closeImageModal();
+            if (e.key === 'ArrowLeft') changeModalImage(-1);
+            if (e.key === 'ArrowRight') changeModalImage(1);
+        });
+    })();
+</script>
+
+<!-- ================= SWIPER INIT ================= -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Swiper === 'undefined') return;
+
+        new Swiper('.swiperImages', {
+            slidesPerView: 'auto',
+            spaceBetween: 16,
+            centeredSlides: false,
+            grabCursor: true,
+            pagination: {
+                el: '.swiperImages .swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiperImages .swiper-button-next',
+                prevEl: '.swiperImages .swiper-button-prev',
+            },
+            breakpoints: {
+                0:   { spaceBetween: 10 },
+                768: { spaceBetween: 16 },
+            },
+        });
     });
 </script>
