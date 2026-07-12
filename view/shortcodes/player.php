@@ -444,49 +444,6 @@ $player_games = $data['player_games'];
 
 
             <?php endif; ?>
-
-
-            <?php
-            $image_files = get_user_meta($player_id, 'direct_image_upload', true);
-            $upload_dir_url = content_url('/uploads/sportpress/');
-
-
-            $images_url = (array)get_user_meta($player_id, 'player_images_url', true);
-            if (!empty($images_url) || !empty($image_files)){
-            ?>
-            <div class="swiper swiperImages ">
-                <div class="swiper-wrapper !text-[var(--primary-white)] flex justify-center">
-                    <?php
-                    if (!empty($images_url))
-                    { ?>
-                            <?php foreach ($images_url as $image_url) :
-                                ?>
-                                <div class="player-image-item swiper-slide h-[200px] w-auto" >
-                                        <img src="<?php echo esc_url($image_url); ?>" class="cursor-pointer "
-                                             onclick="openImageModal('<?php echo esc_url($image_url); ?>')"
-                                        >
-                                </div>
-                            <?php endforeach; ?>
-                   <?php }
-
-                    if (!empty($image_files) && is_array($image_files)) {
-                   ?>
-                         <?php foreach ($image_files as $filename) :
-                                    $image_url = $upload_dir_url . $filename;
-                                ?>
-                            <div class="player-image-item swiper-slide" style="">
-                                    <img src="<?php echo esc_url($image_url); ?>" class="cursor-pointer"
-                                         onclick="openImageModal('<?php echo esc_url($image_url); ?>')"
-                                    >
-                            </div>
-                        <?php endforeach; ?>
-                    <?php } ?>
-                </div>
-                <div class="swiper-button-next bg-[var(--surface-btn)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
-                <div class="swiper-button-prev bg-[var(--surface-btn)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
-
-            </div>
-            <?php } ?>
         </div>
     </div>
     <div class="w-[97%] mx-auto mt-2">
