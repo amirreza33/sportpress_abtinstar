@@ -57,7 +57,7 @@ $component = new \App\inc\Component();
                         <!-- کانتینر اصلی -->
 
                     </div>
-<!--                        --><?php //= $component->render_result_online($game_id) ?>
+                    <!--                        --><?php //= $component->render_result_online($game_id) ?>
 
                     <div class="ar-frame">
                         <?php  $isPending = ($data['status'] == 'pending' || $data['start_date_timestamp'] > time()); ?>
@@ -68,11 +68,11 @@ $component = new \App\inc\Component();
                             <div class="ar-empty-sub">جهت مشاهده پخش زنده، پس از پایان زمان انتظار، بر روی دکمه پخش کلیک نمایید. </div>
                         </div>
 
-                       <?= $component->render_video($game_id,$data) ?>
+                        <?= $component->render_video($game_id,$data) ?>
 
-<!--                        <div id="liveIframe" style="--><?php //= $isPending ? 'display:none;' : '' ?><!--">-->
-<!--                            --><?php //echo $data['iframe_code'] ?? '' ?>
-<!--                        </div>-->
+                        <!--                        <div id="liveIframe" style="--><?php //= $isPending ? 'display:none;' : '' ?><!--">-->
+                        <!--                            --><?php //echo $data['iframe_code'] ?? '' ?>
+                        <!--                        </div>-->
 
                     </div>
                 </div>
@@ -80,7 +80,7 @@ $component = new \App\inc\Component();
             <?php endif; ?>
             <div class="swiper swiperLive !mt-10  w-full h-auto">
                 <div class="swiper-wrapper " id="matches-wrapper">
-                   <?= $component->render_games_with_slider($games) ?>
+                    <?= $component->render_games_with_slider($games) ?>
                 </div>
                 <!-- دکمه‌های قبلی و بعدی -->
                 <div class="swiper-button-next bg-[var(--surface-section)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>
@@ -105,49 +105,4 @@ $component = new \App\inc\Component();
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/live.js?v=' . time() ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/gallery_live.js?v=' . time() ?>"></script>
 
-
-
-
-<script>
-
-    document.querySelectorAll('.share-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            const box = btn.closest('.box-item');
-
-            // مخفی کردن موقت خود دکمه در عکس (اختیاری)
-            btn.style.visibility = 'hidden';
-
-            html2canvas(box, {
-                backgroundColor: '#ffffff',
-                scale: 2 // کیفیت بالاتر
-            }).then(function (canvas) {
-                btn.style.visibility = 'visible';
-
-                canvas.toBlob(async function (blob) {
-                    const file = new File([blob], 'box.png', { type: 'image/png' });
-
-                    // اگر مرورگر از Web Share API با فایل پشتیبانی کنه (موبایل و اکثر مرورگرهای جدید)
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        try {
-                            await navigator.share({
-                                files: [file],
-                                title: 'اشتراک‌گذاری',
-                                text: 'این رو ببین!'
-                            });
-                        } catch (err) {
-                            console.log('اشتراک‌گذاری لغو شد یا خطا داد', err);
-                        }
-                    } else {
-                        // fallback: دانلود عکس
-                        const link = document.createElement('a');
-                        link.href = URL.createObjectURL(blob);
-                        link.download = 'box.png';
-                        link.click();
-                    }
-                });
-            });
-        });
-    });
-
-
-</script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/screenshot.js?v=' . time() ?>"></script>

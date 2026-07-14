@@ -9,44 +9,8 @@ function gameSahareArticle(btn) {
     }
 }
 
-async function gameShareArticleNew1(btn) {
-    let $btn = $(btn);
-    let url = $btn.attr('data-share-url');
-    let title = $btn.attr('data-share-title') || document.title;
-    let imageUrl = $btn.attr('data-share-image');
-
-    let shareData = {
-        title: document.title,
-        text: title + '\n' + url
-    };
-
-    // اگه عکس داشتیم، سعی می‌کنیم به File تبدیلش کنیم
-    if (imageUrl) {
-        try {
-            let response = await fetch(imageUrl);
-            let blob = await response.blob();
-            let fileName = imageUrl.split('/').pop() || 'image.jpg';
-            let file = new File([blob], fileName, { type: blob.type });
-
-            // چک می‌کنیم آیا مرورگر از اشتراک فایل پشتیبانی می‌کنه
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                shareData.files = [file];
-            }
-        } catch (err) {
-            console.log('خطا در دریافت عکس:', err);
-            // اگه عکس نشد، فقط متن و لینک رو می‌فرستیم
-        }
-    }
-
-    if (navigator.share) {
-        navigator.share(shareData).catch(function () {});
-    } else {
-        gameCopyLink(btn);
-    }
-}
-
-
-let isSharing = false; // قفل سراسری جلوی دابل-کلیک
+let isSharing = false;
+let ticketImageCache = new WeakMap(); // کش فایل عکس هر تیکت
 
 async function gameShareArticleNew(btn) {
     if (isSharing) {
@@ -61,6 +25,7 @@ async function gameShareArticleNew(btn) {
     let url = $btn.attr('data-share-url');
     let title = $btn.attr('data-share-title') || document.title;
     let imageUrl = $btn.attr('data-share-image');
+    let box = $btn.closest('.ticket')[0];
 
     let shareData = {
         title: document.title,
@@ -69,8 +34,12 @@ async function gameShareArticleNew(btn) {
 
     let file = null;
 
-    if (imageUrl) {
-        // حالت اول: عکس اصلی وجود داره، همون رو fetch می‌کنیم
+    // ۱. اول چک می‌کنیم آیا از قبل فایل عکس رو کش کردیم؟ (سریع‌ترین حالت)
+    if (box && ticketImageCache.has(box)) {
+        file = ticketImageCache.get(box);
+    }
+    // ۲. اگه عکس اصلی (خارجی) داریم و کش نداریم
+    else if (imageUrl && !imageUrl.startsWith('data:')) {
         try {
             let response = await fetch(imageUrl);
             let blob = await response.blob();
@@ -79,40 +48,41 @@ async function gameShareArticleNew(btn) {
         } catch (err) {
             console.log('خطا در دریافت عکس اصلی:', err);
         }
-    } else {
-        // حالت دوم: عکسی نیست، پس از خود باکس اسکرین‌شات می‌گیریم
-        let box = $btn.closest('.box-item')[0];
+    }
+    // ۳. در غیر این صورت، از باکس اسکرین‌شات می‌گیریم
+    else if (box && typeof html2canvas !== 'undefined') {
+        let clone = box.cloneNode(true);
+        clone.style.position = 'fixed';
+        clone.style.top = '-9999px';
+        clone.style.left = '-9999px';
+        normalizeLineHeight(clone);
+        document.body.appendChild(clone);
 
-        if (box && typeof html2canvas !== 'undefined') {
-            let $actionButtons = $(box).find('.game-share-btn, .game-copy-btn');
-            $actionButtons.css('visibility', 'hidden');
+        $(clone).find('.game-share-btn, .game-copy-btn, .actions, .status').remove();
+        $(clone).find('.ticket-top').remove();
+        $(clone).find('.schedule').css('background','none');
+        $(clone).find('.vs-seal').css('background','none');
+        $(clone).find('.schedule').css('border','none');
 
-            try {
-                let canvas = await html2canvas(box, {
-                    backgroundColor: '#19181C',
-                    scale: 2,
-                    useCORS: true
-                });
-
-                $actionButtons.css('visibility', 'visible');
-
-                let blob = await new Promise(function (resolve) {
-                    canvas.toBlob(resolve, 'image/png');
-                });
-
-                if (blob) {
-                    file = new File([blob], 'game-share.png', { type: 'image/png' });
-                    // اگه خواستید برای دفعات بعد کش بشه:
-                    $btn.attr('data-share-image', canvas.toDataURL('image/png'));
-                }
-            } catch (err) {
-                $actionButtons.css('visibility', 'visible');
-                console.log('خطا در گرفتن اسکرین‌شات:', err);
+        try {
+            let canvas = await html2canvas(clone, {
+                backgroundColor: '#19181C',
+                scale: 2,
+                useCORS: true
+            });
+            let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (blob) {
+                file = new File([blob], 'game-share.png', { type: 'image/png' });
+                // به‌جای data URL، خودِ فایل رو کش می‌کنیم (نه رشته‌ی base64)
+                ticketImageCache.set(box, file);
             }
+        } catch (err) {
+            console.log('خطا در گرفتن اسکرین‌شات:', err);
+        } finally {
+            document.body.removeChild(clone);
         }
     }
 
-    // اگه فایلی (چه از عکس اصلی، چه از اسکرین‌شات) آماده شد و مرورگر ساپورت می‌کنه
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         shareData.files = [file];
     }
@@ -131,71 +101,14 @@ async function gameShareArticleNew(btn) {
     }
 }
 
-async function gameShareArticleNew2(btn) {
-    if (isSharing) {
-        console.log('یک اشتراک‌گذاری در حال انجامه، صبر کنید...');
-        return;
-    }
-    isSharing = true;
-
-    let $btn = $(btn);
-    $btn.prop('disabled', true).css('opacity', '0.6');
-
-    let url = $btn.attr('data-share-url');
-    let title = $btn.attr('data-share-title') || document.title;
-
-    let shareData = {
-        title: document.title,
-        text: title + '\n' + url
-    };
-
-    // کارت اصلی بازی
-    let box = $btn.closest('.box-item')[0];
-
-    if (box && typeof html2canvas !== 'undefined') {
-        // هر دو دکمه (اشتراک و کپی لینک) رو موقتاً مخفی می‌کنیم که تو عکس نیفتن
-        let $actionButtons = $(box).find('.game-share-btn, .game-copy-btn');
-        $actionButtons.css('visibility', 'hidden');
-
-        try {
-            let canvas = await html2canvas(box, {
-                backgroundColor: '#ffffff',
-                scale: 2,
-                useCORS: true
-            });
-
-            $actionButtons.css('visibility', 'visible');
-
-            let blob = await new Promise(function (resolve) {
-                canvas.toBlob(resolve, 'image/png');
-            });
-
-            if (blob) {
-                let file = new File([blob], 'game-share.png', { type: 'image/png' });
-                $btn.attr('data-share-image', canvas.toDataURL('image/png'));
-
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    shareData.files = [file];
-                }
-            }
-        } catch (err) {
-            $actionButtons.css('visibility', 'visible');
-            console.log('خطا در گرفتن اسکرین‌شات:', err);
+function normalizeLineHeight(el) {
+    let all = el.querySelectorAll('*');
+    all.forEach(node => {
+        let computed = getComputedStyle(node);
+        if (computed.display.includes('flex') && computed.alignItems === 'center') {
+            node.style.lineHeight = '1';
         }
-    }
-
-    try {
-        if (navigator.share) {
-            await navigator.share(shareData);
-        } else {
-            gameCopyLink(btn);
-        }
-    } catch (err) {
-        console.log('اشتراک‌گذاری لغو شد یا خطا داد', err);
-    } finally {
-        isSharing = false;
-        $btn.prop('disabled', false).css('opacity', '1');
-    }
+    });
 }
 
 function gameCopyLink(btn) {

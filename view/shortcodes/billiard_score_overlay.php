@@ -35,7 +35,7 @@ $data = $games[$index] ?? [];
         z-index: 99999;
         pointer-events: none;
     }
-    .obs-overlay-inner { width: 1200px; max-width: 95%; }
+    .obs-overlay-inner { width: auto }
     .font-score { font-family: 'Oswald', sans-serif; }
     .name-bar {
         background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
@@ -49,7 +49,14 @@ $data = $games[$index] ?? [];
         background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
     }
     .p-avatar img {
-        width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+        width: 200%; height: 200%; object-fit: cover;
+
+        position: absolute;
+        top: -85%;      /* این عدد تعیین می‌کند چقدر از بالا بیرون بزند (منفی یعنی به سمت بالا) */
+
+
+        object-fit: cover;
+        z-index: 1;     /* برای مدیریت لایه‌ها */
     }
     @keyframes pulse {
         0%,100% { box-shadow: 0 0 0 0 rgba(202,0,0,.6); }
@@ -67,18 +74,20 @@ $data = $games[$index] ?? [];
 
 <div class="obs-overlay-wrap">
     <div class="obs-overlay-inner" id="my-custom-box-competition">
-        <div class="rounded-xl overflow-hidden border border-white/10 bg-[#0D0E0F]">
+        <div class="rounded-xl  border border-white/10 ">
             <div class="flex justify-between items-center">
 
                 <!-- Player One -->
-                <div class="name-bar flex items-center justify-center gap-2.5 px-2 py-1">
+                <div class="name-bar flex  items-center justify-center gap-2.5 px-2 py-1 rounded-md rounded-l-none">
+
+                    <div class="avatar p-avatar relative !w-12 !h-7 !border-2 border-white/20 " id="active_player_avatar_<?= $data['player_one']['player_id'] ?>">
+                        <img src="<?= htmlspecialchars($data['player_one']['avatar'] ?? '') ?>" alt="">
+                    </div>
                     <span class="font-semibold text-[10px] md:text-base text-white">
                         <?= htmlspecialchars($data['player_one']['display_name'] ?? 'Player 1') ?>
                     </span>
-                    <div class="avatar p-avatar !w-8 !h-8 !border-2 border-white/20 overflow-hidden" id="active_player_avatar_<?= $data['player_one']['player_id'] ?>">
-                        <img src="<?= htmlspecialchars($data['player_one']['avatar'] ?? '') ?>" alt="">
-                    </div>
                 </div>
+
 
                 <!-- Scores Section -->
                 <div class="flex items-center justify-center">
@@ -88,7 +97,7 @@ $data = $games[$index] ?? [];
 
                     <div class="score-box center flex items-center justify-center px-4 font-score text-xl md:text-2xl text-white gap-2">
                         <span id="frames_won_<?= $data['player_one']['player_id'] ?>" class="font-score"><?= $data['player_one']['frames_won'] ?? '0' ?></span>
-                        <span class="text-white/60 text-sm font-score">(<?= $data['end_frame'] ?? '0' ?>)</span>
+                        <span class="text-white/60 text-sm font-score" id="number_frame">(<?= $data['end_frame'] ?? '0' ?>)</span>
                         <span class="font-score" id="frames_won_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['frames_won'] ?? '0' ?></span>
                     </div>
 
@@ -98,26 +107,30 @@ $data = $games[$index] ?? [];
                 </div>
 
                 <!-- Player Two -->
-                <div class="name-bar flex items-center justify-center gap-2.5 px-2 py-1">
-                    <div class="avatar p-avatar !w-8 !h-8 !border-2 border-white/20 overflow-hidden" id="active_player_avatar_<?= $data['player_two']['player_id'] ?>">
-                        <img src="<?= htmlspecialchars($data['player_two']['avatar'] ?? '') ?>" alt="">
-                    </div>
+                <div class="name-bar rounded-md rounded-r-none flex items-center justify-center gap-2.5 px-2 py-1">
+
+
                     <span class="font-semibold text-[10px] md:text-base text-white">
                         <?= htmlspecialchars($data['player_two']['display_name'] ?? 'Player 2') ?>
                     </span>
+                    <div class="avatar p-avatar relative !w-12 !h-7 !border-2 border-white/20 " id="active_player_avatar_<?= $data['player_two']['player_id'] ?>">
+                        <img src="<?= htmlspecialchars($data['player_two']['avatar'] ?? '') ?>" alt="">
+                    </div>
                 </div>
             </div>
 
             <!-- Bottom Info Bar -->
-            <div class="flex items-center justify-between px-4 py-2.5 gap-2">
+            <div class="flex items-center justify-center px-4 py-1 gap-0">
                 <div class="flex justify-center">
-                    <span class="name-bar rounded-md px-4 py-1 text-xs md:text-sm font-medium text-white" id="number_frame">0</span>
+                    <span class="name-bar rounded-md rounded-l-none px-3 py-1.5 text-xs md:text-sm font-medium text-white">0</span>
                 </div>
-                <div class="flex items-center text-xs font-score tracking-widest uppercase text-[var(--ivory)]/70">
-                    Break
+
+                <div class="flex items-center text-xs font-score tracking-widest uppercase text-[var(--ivory)]/70 !bg-[#0D0E0F] p-2 ">
+                    Break +100
                 </div>
+
                 <div class="flex justify-center">
-                    <span class="name-bar rounded-md px-4 py-1 text-xs md:text-sm font-medium text-white">0</span>
+                    <span class="name-bar rounded-md rounded-r-none px-3 py-1.5 text-xs md:text-sm font-medium text-white">0</span>
                 </div>
             </div>
         </div>

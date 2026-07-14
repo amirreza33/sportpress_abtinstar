@@ -203,6 +203,7 @@ class matchGamesController
             $thumbnail_url = get_the_post_thumbnail_url($game['game_id'], 'full',true);
             $game['image_game'] = $thumbnail_url;
             $game['btn'] = $component->share_text($game);
+            $game['copy'] = $component->text_copy($game);
         }
 
         // Notice موفقیت (اختیاری)

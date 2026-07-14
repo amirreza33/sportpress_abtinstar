@@ -898,14 +898,30 @@ class Component
     public function share_text($game)
     {
         ob_start();
-        $share_text = sprintf(
-        "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
-        $game['match_name'] ?? '',
-        $game['player_one']['display_name'] ?? 'نامشخص',
-        $game['player_two']['display_name'] ?? 'نامشخص',
-        $game['start_date'] ?? '',
-        $game['start_time'] ?? ''
+//        $share_text = sprintf(
+//            "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
+//            $game['match_name'] ?? '',
+//            $game['player_one']['display_name'] ?? 'نامشخص',
+//            $game['player_two']['display_name'] ?? 'نامشخص',
+//            $game['start_date'] ?? '',
+//            $game['start_time'] ?? ''
+//
+//        );
+        $date_time_line = '';
+        if (!empty($game['start_date']) && !empty($game['start_time'])) {
+            $date_time_line = sprintf("📅 %s | ⏰ %s\n", $game['start_date'], $game['start_time']);
+        } elseif (!empty($game['start_date'])) {
+            $date_time_line = sprintf("📅 %s\n", $game['start_date']);
+        } elseif (!empty($game['start_time'])) {
+            $date_time_line = sprintf("⏰ %s\n", $game['start_time']);
+        }
 
+        $share_text = sprintf(
+            "%s\n%s مقابل %s\n%sپخش زنده این مسابقه رو از دست ندید!",
+            $game['match_name'] ?? '',
+            $game['player_one']['display_name'] ?? 'نامشخص',
+            $game['player_two']['display_name'] ?? 'نامشخص',
+            $date_time_line
         );
 
         ?>
@@ -913,7 +929,7 @@ class Component
                 class="share-btn cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
                 data-share-url="<?= $game['live'] ?? '#' ?>"
                 data-share-title="<?= htmlspecialchars($share_text) ?>"
-                data-share-image="<?= $game['image_game'] ?? '' ?>"
+                data-share-image=""
                 onclick="gameShareArticleNew(this)">
             <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
@@ -924,8 +940,26 @@ class Component
         return ob_get_clean();
     }
 
+    public function text_copy($game)
+    {
+        ob_start();
+        ?>
+        <button type="button" title="کپی لینک"
+                class="cursor-pointer game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 !text-white new-icon transition-colors"
+                data-share-url="<?= $game['live'] ?? '#' ?>"
+                onclick="gameCopyLink(this)">
+            <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+            </svg>
+            <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
+        </button>
+    <?php
+        return ob_get_clean();
+    }
+
     public function render_games_with_slider($games,$is_home = false)
     { ?>
+
         <?php ob_start();
         foreach ($games as $game): ?>
 
@@ -946,25 +980,18 @@ class Component
                             <div class="bout-no flex items-center gap-2">
                                 <div class="flex gap-1.5">
                                     <?= $this->share_text($game); ?>
+                                    <?= $this->text_copy($game); ?>
 
-                                    <button type="button" title="کپی لینک"
-                                            class="cursor-pointer game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
-                                            data-share-url="<?= $game['live'] ?? '#' ?>"
-                                            onclick="gameCopyLink(this)">
-                                        <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-                                        </svg>
-                                        <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
-                                    </button>
                                 </div>
                             </div>
                             <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
                         </div>
                         <div class="ticket-top match-name"><?= $game['match_name'] ?></div>
-                        <div class="schedule flex justify-center items-center">
-                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                        <div class="schedule flex justify-center !items-center">
+
 
                             <?php if (!is_null($game['start_date'])) { ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
                                 <span><?= $game['start_time'] ?></span>
                                 <span class="sep">·</span>
                                 <span class="date"><?= $game['start_date'] ?></span>
@@ -1051,125 +1078,127 @@ class Component
     public function render_result_online($game_id)
     { ?>
 
-            <style>
-                :root{
-                    --void:#0A0A0C;
-                    --void-2:#111114;
-                    --iron:#19181C;
-                    --iron-line:#2E2C31;
-                    --blood:#B0202B;
-                    --blood-light:#D9394A;
-                    --ember:#E8963C;
-                    --bone:#EDE7DC;
-                    --bone-dim:#8C8880;
-                    --primary-red:#B0202B;
-                }
-                *{box-sizing:border-box; margin:0; padding:0;}
-                body{
-                    background:var(--void);
-                    font-family:'Vazirmatn', sans-serif;
-                    color:var(--bone);
-                    padding:48px 24px 96px;
-                }
-                .wrap{max-width:640px; margin:0 auto;}
+        <style>
+            :root{
+                --void:#0A0A0C;
+                --void-2:#111114;
+                --iron:#19181C;
+                --iron-line:#2E2C31;
+                --blood:#B0202B;
+                --blood-light:#D9394A;
+                --ember:#E8963C;
+                --bone:#EDE7DC;
+                --bone-dim:#8C8880;
+                --primary-red:#B0202B;
+            }
+            *{box-sizing:border-box; margin:0; padding:0;}
+            body{
+                background:var(--void);
+                font-family:'Vazirmatn', sans-serif;
+                color:var(--bone);
+                padding:48px 24px 96px;
+            }
+            .wrap{max-width:640px; margin:0 auto;}
 
-                /* ===== VS poster (از طرح خودت) ===== */
-                .poster{
-                    background:var(--iron);
-                    border:1px solid var(--iron-line);
-                    border-radius:18px;
-                    padding:44px 32px 40px;
-                    text-align:center;
-                    position:relative;
-                    overflow:hidden;
-                }
-                .poster-eyebrow{font-size:12px; color:var(--bone-dim); margin-bottom:10px; letter-spacing:.05em;}
-                .schedule{
-                    display:flex; align-items:center; justify-content:center; gap:7px;
-                    margin:14px auto 0; padding:9px 12px; background:#111114;
-                    border:1px solid #2C2A2F; border-radius:9px;
-                    font-size:13px; font-weight:700; color:#F1EBE0;
-                    width:fit-content;
-                }
-                .schedule svg{width:15px; height:15px; stroke:#8F8A82; flex-shrink:0;}
-                .schedule .date{color:#8F8A82; font-weight:500;}
-                .schedule .sep{color:#3D3A41;}
+            /* ===== VS poster (از طرح خودت) ===== */
+            .poster{
+                background:var(--iron);
+                border:1px solid var(--iron-line);
+                border-radius:18px;
+                padding:44px 32px 40px;
+                text-align:center;
+                position:relative;
+                overflow:hidden;
+            }
+            .poster-eyebrow{font-size:12px; color:var(--bone-dim); margin-bottom:10px; letter-spacing:.05em;}
+            .schedule{
+                display:flex; align-items:center; justify-content:center; gap:7px;
+                margin:14px auto 0; padding:9px 12px; background:#111114;
+                border:1px solid #2C2A2F; border-radius:9px;
+                font-size:13px; font-weight:700; color:#F1EBE0;
+                width:fit-content;
+            }
+            .schedule svg{width:15px; height:15px; stroke:#8F8A82; flex-shrink:0;}
+            .schedule .date{color:#8F8A82; font-weight:500;}
+            .schedule .sep{color:#3D3A41;}
 
-                .poster-fighters{
-                    display:flex; align-items:stretch; justify-content:center;
-                    position:relative; margin:36px 0;
-                }
-                .p-fighter{
-                    width:230px; display:flex; flex-direction:column; align-items:center; gap:14px;
-                    padding:20px 10px;
-                }
-                .p-avatar{
-                    width:120px; height:120px; border-radius:50%;
-                    background:radial-gradient(circle at 40% 30%, #333136, #19181c);
-                    border:3px solid var(--iron-line);
-                    display:flex; align-items:center; justify-content:center;
-                }
-                .p-avatar svg{width:56px; height:56px; fill:var(--bone-dim);}
-                .p-name{font-size:16px; font-weight:800;}
-                .crack{
-                    width:2px; align-self:stretch;
-                    background:linear-gradient(180deg, transparent, var(--blood), transparent);
-                    position:relative;
-                }
-                .crack .vs-seal{
-                    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-                    width:54px; height:54px; border-radius:50%;
-                    background:var(--primary-red);
-                    display:flex; align-items:center; justify-content:center;
-                    font-weight:900; font-style:italic; font-size:14px;
-                    box-shadow:0 0 0 4px var(--iron), 0 0 0 5px var(--iron-line);
-                    z-index:2;
-                }
+            .poster-fighters{
+                display:flex; align-items:stretch; justify-content:center;
+                position:relative; margin:36px 0;
+            }
+            .p-fighter{
+                width:230px; display:flex; flex-direction:column; align-items:center; gap:14px;
+                padding:20px 10px;
+            }
+            .p-avatar{
+                width:120px; height:120px; border-radius:50%;
+                background:radial-gradient(circle at 40% 30%, #333136, #19181c);
+                border:3px solid var(--iron-line);
+                display:flex; align-items:center; justify-content:center;
+            }
+            .p-avatar svg{width:56px; height:56px; fill:var(--bone-dim);}
+            .p-name{font-size:16px; font-weight:800;}
+            .crack{
+                width:2px; align-self:stretch;
+                background:linear-gradient(180deg, transparent, var(--blood), transparent);
+                position:relative;
+            }
+            .crack .vs-seal{
+                position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+                width:54px; height:54px; border-radius:50%;
+                background:var(--primary-red);
+                display:flex; align-items:center; justify-content:center;
+                font-weight:900;
+                /*font-style:italic;*/
+                font-size:14px;
+                box-shadow:0 0 0 4px var(--iron), 0 0 0 5px var(--iron-line);
+                z-index:2;
+            }
 
-                /* ===== Result Board (بخش جدید) ===== */
-                .result-board{
-                    background:var(--void-2);
-                    border:1px solid var(--iron-line);
-                    border-radius:14px;
-                    padding:20px 24px;
-                }
+            /* ===== Result Board (بخش جدید) ===== */
+            .result-board{
+                background:var(--void-2);
+                border:1px solid var(--iron-line);
+                border-radius:14px;
+                padding:20px 24px;
+            }
 
-                .result-total{
-                    display:flex; align-items:center; justify-content:center; gap:14px;
-                    margin-bottom:4px;
-                }
-                .rt-num{
-                    font-size:40px; font-weight:900;
-                    color:var(--bone-dim); font-variant-numeric:tabular-nums;
-                }
-                .rt-num.win{color:var(--blood-light);}
-                .rt-sep{font-size:22px; color:var(--iron-line); font-weight:700;}
-                .result-label{
-                    display:block; text-align:center; font-size:12px;
-                    color:var(--bone-dim); font-weight:700; letter-spacing:.04em;
-                    margin-bottom:18px;
-                }
+            .result-total{
+                display:flex; align-items:center; justify-content:center; gap:14px;
+                margin-bottom:4px;
+            }
+            .rt-num{
+                font-size:40px; font-weight:900;
+                color:var(--bone-dim); font-variant-numeric:tabular-nums;
+            }
+            .rt-num.win{color:var(--blood-light);}
+            .rt-sep{font-size:22px; color:var(--iron-line); font-weight:700;}
+            .result-label{
+                display:block; text-align:center; font-size:12px;
+                color:var(--bone-dim); font-weight:700; letter-spacing:.04em;
+                margin-bottom:18px;
+            }
 
-                .frame-breakdown{display:flex; flex-direction:column; gap:8px;}
-                .frame-row{
-                    display:grid; grid-template-columns:56px 1fr auto 1fr;
-                    align-items:center; gap:8px;
-                    background:var(--iron);
-                    border:1px solid var(--iron-line);
-                    border-radius:9px;
-                    padding:9px 14px;
-                    font-size:13px;
-                }
-                .fr-num{font-size:11px; color:var(--bone-dim); font-weight:700;}
-                .fr-pts{font-weight:800; font-variant-numeric:tabular-nums; color:var(--bone);}
-                .fr-pts.p1{text-align:right;}
-                .fr-pts.p2{text-align:left;}
-                .fr-pts.win{color:var(--ember);}
-                .fr-sep{text-align:center; color:var(--bone-dim); font-size:11px;}
-            </style>
+            .frame-breakdown{display:flex; flex-direction:column; gap:8px;}
+            .frame-row{
+                display:grid; grid-template-columns:56px 1fr auto 1fr;
+                align-items:center; gap:8px;
+                background:var(--iron);
+                border:1px solid var(--iron-line);
+                border-radius:9px;
+                padding:9px 14px;
+                font-size:13px;
+            }
+            .fr-num{font-size:11px; color:var(--bone-dim); font-weight:700;}
+            .fr-pts{font-weight:800; font-variant-numeric:tabular-nums; color:var(--bone);}
+            .fr-pts.p1{text-align:right;}
+            .fr-pts.p2{text-align:left;}
+            .fr-pts.win{color:var(--ember);}
+            .fr-sep{text-align:center; color:var(--bone-dim); font-size:11px;}
+        </style>
 
 
-                <!-- ===== Result Board ===== -->
+        <!-- ===== Result Board ===== -->
         <?php
         $frames = get_posts([
             'post_type'   => 'mo_frame',
@@ -1252,38 +1281,38 @@ class Component
 
     public function render_result_game_1($data)
     { ?>
-            <style>
-                :root{
-                    --brand:#CA0000;
-                    --brand-dark:#8E0000;
-                    --bg:#0B0B0C;
-                    --ivory:#EDE7DA;
-                }
-                body{ background:var(--bg); font-family:'Vazirmatn',sans-serif; color:var(--ivory); }
-                .font-score{ font-family:'Oswald',sans-serif; }
-                .font-mono{ font-family:'JetBrains Mono',monospace; }
+        <style>
+            :root{
+                --brand:#CA0000;
+                --brand-dark:#8E0000;
+                --bg:#0B0B0C;
+                --ivory:#EDE7DA;
+            }
+            body{ background:var(--bg); font-family:'Vazirmatn',sans-serif; color:var(--ivory); }
+            .font-score{ font-family:'Oswald',sans-serif; }
+            .font-mono{ font-family:'JetBrains Mono',monospace; }
 
-                .name-bar{
-                    background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
-                    box-shadow: 0 1px 0 rgba(255,255,255,.15) inset;
-                }
-                .score-box{
-                    background:#111214;
-                    border:1px solid rgba(255,255,255,.08);
-                }
-                .score-box.center{
-                    background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
-                }
-                .live-dot{
-                    display:inline-block; width:.5rem; height:.5rem; border-radius:9999px;
-                    background:var(--brand);
-                    animation: pulse 1.6s ease-in-out infinite;
-                }
-                @keyframes pulse{
-                    0%,100%{ box-shadow:0 0 0 0 rgba(202,0,0,.6); }
-                    50%{ box-shadow:0 0 0 6px rgba(202,0,0,0); }
-                }
-            </style>
+            .name-bar{
+                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+                box-shadow: 0 1px 0 rgba(255,255,255,.15) inset;
+            }
+            .score-box{
+                background:#111214;
+                border:1px solid rgba(255,255,255,.08);
+            }
+            .score-box.center{
+                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+            }
+            .live-dot{
+                display:inline-block; width:.5rem; height:.5rem; border-radius:9999px;
+                background:var(--brand);
+                animation: pulse 1.6s ease-in-out infinite;
+            }
+            @keyframes pulse{
+                0%,100%{ box-shadow:0 0 0 0 rgba(202,0,0,.6); }
+                50%{ box-shadow:0 0 0 6px rgba(202,0,0,0); }
+            }
+        </style>
 
 
         <div class=" mx-auto md:px-4 py-10 !w-full md:!w-[60%]" id="my-custom-box-competition">
@@ -1352,194 +1381,8 @@ class Component
             <div class="aspect-video">
                 <?php echo $data['iframe_code'] ?? '' ?>
             </div>
-
-
-            <div id="my-custom-box" class="absolute !top-2 md:!top-4 left-1/2 -translate-x-1/2 w-[100%] px-2">
-
-<!--                --><?php //= $this->render_result_game() ?>
-<!--                --><?php //= $this->render_result_game_1($data) ?>
-<!--                <div id="my-custom-box-competition" class="overflow-hidden rounded-2xl border border-white/10 bg-black/50 backdrop-blur-lg shadow-2xl">-->
-<!--                    <div class="flex !items-center justify-between text-white p-1">-->
-<!---->
-<!--                        --><?php //if ($data['competition_type'] == 'sportSnooker') { ?>
-<!--                            <!-- Player One -->
-<!--                            <div class="flex flex-col md:flex-row flex-1 items-center gap-1 md:gap-3 md:px-4">-->
-<!--                                <div class="relative shrink-0">-->
-<!--                                    <div class="avatar p-avatar !w-4 !h-4 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_--><?php //= $data['player_one']['player_id'] ?><!--">-->
-<!--                                        <img src="--><?php //= $data['player_one']['avatar'] ?? '' ?><!--" alt="">-->
-<!--                                        <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                                <div class="min-w-0">-->
-<!--                                    <div class="truncate text-[8px] md:text-sm font-bold leading-tight">--><?php //= $data['player_one']['display_name'] ?? 'Player 1' ?><!--</div>-->
-<!--                                </div>-->
-<!--                            </div>-->
-<!---->
-<!--                            <!-- Center Score Section (The Core) -->
-<!--                            <div class="flex flex-col items-center md:px-4 border-x border-white/10">-->
-<!---->
-<!---->
-<!--                                <div class="flex gap-6">-->
-<!--                                <!-- بازیکن یک -->
-<!--                                    <div class="flex flex-col items-center">-->
-<!--                                        <span class="md:text-2xl font-black" id="active_player_id_--><?php //= $data['player_one']['player_id'] ?><!--">--><?php //= $data['player_one']['current_score'] ?? '0' ?><!--</span>-->
-<!--                                    </div>-->
-<!---->
-<!--                                    <div class="flex flex-col items-center">-->
-<!--                                        <span class="text-lg font-bold" id="frames_won_--><?php //= $data['player_one']['player_id'] ?><!--">--><?php //= $data['player_one']['frames_won'] ?? '0' ?><!--</span>-->
-<!--                                    </div>-->
-<!---->
-<!--                                    <!-- کل فریم‌ها -->
-<!--                                    <div class="flex flex-col items-center px-2">-->
-<!--                                        <span class="md:text-lg font-bold text-[#ca0000]" id="number_frame">--><?php //= $data['end_frame'] ?? '0' ?><!--</span>-->
-<!--                                    </div>-->
-<!---->
-<!--                                    <div class="flex flex-col items-center">-->
-<!--                                        <span class="md:text-lg font-bold" id="frames_won_--><?php //= $data['player_two']['player_id'] ?><!--">--><?php //= $data['player_two']['frames_won'] ?? '0' ?><!--</span>-->
-<!--                                    </div>-->
-<!---->
-<!--                                    <!-- بازیکن دو -->
-<!--                                    <div class="flex flex-col items-center">-->
-<!--                                    <span class="md:text-2xl font-black" id="active_player_id_--><?php //= $data['player_two']['player_id'] ?><!--">--><?php //= $data['player_two']['current_score'] ?? '0' ?><!--</span>-->
-<!--                                </div>-->
-<!--                                </div>-->
-<!--                            </div>-->
-<!---->
-<!--                            <!-- Player Two -->
-<!--                            <div class="flex flex-col-reverse md:flex-row  flex-1 items-center justify-end gap-1 md:gap-3 md:px-4">-->
-<!--                            <div class="min-w-0">-->
-<!--                                <div class="truncate text-[8px] md:text-sm font-bold leading-tight">--><?php //= $data['player_two']['display_name'] ?? 'Player 2' ?><!--</div>-->
-<!--                            </div>-->
-<!--                            <div class="relative shrink-0">-->
-<!--                                <div class="avatar p-avatar !w-6 !h-6 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_--><?php //= $data['player_two']['player_id'] ?><!--">-->
-<!--                                    <img src="--><?php //= $data['player_two']['avatar'] ?? '' ?><!--" alt="">-->
-<!--                                    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>-->
-<!---->
-<!--                                </div>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                        --><?php //}elseif ($data['competition_type'] == 'sportHibal'){ ?>
-<!--                        --><?php //}elseif($data['competition_type'] == 'pocket'){ ?>
-<!--                        --><?php //} ?>
-<!--                    </div>-->
-<!---->
-<!--                </div>-->
-<!--            -->
-            </div>
-
-            <!-- دکمه بزرگ‌نمایی -->
-<!--            <button id="btn-expand"-->
-<!--                    class="absolute bottom-1 md:bottom-2.5 flex right-16 md:right-19 z-100 !bg-[var(--primary-red)] !text-white p-1 rounded-lg transition"-->
-<!--                    title="تمام صفحه">-->
-<!--                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">-->
-<!--                    <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>-->
-<!--                </svg>-->
-<!--            </button>-->
-<!---->
-<!--            <!-- دکمه کوچک‌نمایی -->-->
-<!--            <button id="btn-shrink"-->
-<!--                    class="absolute bottom-0 right-19 z-100 !bg-[var(--primary-red)] !text-white p-1 rounded-lg transition hidden"-->
-<!--                    title="خروج از تمام صفحه">-->
-<!--                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">-->
-<!--                    <path d="M9 3v3a2 2 0 01-2 2H4M20 8h-3a2 2 0 01-2-2V3M3 16h3a2 2 0 012 2v3M16 21v-3a2 2 0 012-2h3"/>-->
-<!--                </svg>-->
-<!--            </button>-->
         </div>
 
-<!--        <script>-->
-<!--            (function () {-->
-<!--                const container = document.getElementById('video-container');-->
-<!--                const btnExpand = document.getElementById('btn-expand');-->
-<!--                const btnShrink = document.getElementById('btn-shrink');-->
-<!--                if (!container || !btnExpand || !btnShrink) return;-->
-<!---->
-<!--                function isCurrentlyFullscreen() {-->
-<!--                    return !!(document.fullscreenElement-->
-<!--                        || document.webkitFullscreenElement-->
-<!--                        || document.mozFullScreenElement-->
-<!--                        || document.msFullscreenElement);-->
-<!--                }-->
-<!---->
-<!--                function updateButtons() {-->
-<!--                    if (isCurrentlyFullscreen()) {-->
-<!--                        btnExpand.classList.add('hidden');-->
-<!--                        btnShrink.classList.remove('hidden');-->
-<!--                        btnShrink.classList.add('flex');-->
-<!--                        const mediaQuery = window.matchMedia('(max-width: 787px)');-->
-<!--                        applyMobileStyle(mediaQuery); // اجرای اولیه هنگام لود-->
-<!--                        mediaQuery.addEventListener('change', applyMobileStyle);-->
-<!--                        function applyMobileStyle(e) {-->
-<!--                        }-->
-<!--                    } else {-->
-<!--                        btnExpand.classList.remove('hidden');-->
-<!--                        btnShrink.classList.add('hidden');-->
-<!--                    }-->
-<!--                }-->
-<!---->
-<!--                btnExpand.addEventListener('click', function () {-->
-<!--                    const requestFs = container.requestFullscreen-->
-<!--                        || container.webkitRequestFullscreen-->
-<!--                        || container.mozRequestFullScreen-->
-<!--                        || container.msRequestFullscreen;-->
-<!--                    if (!requestFs) return;-->
-<!--                    // if (requestFs) requestFs.call(container);-->
-<!--                    // اگه Promise برگردوند (مرورگرهای مدرن)-->
-<!--                    const fsResult = requestFs.call(container);-->
-<!--                    if (fsResult && typeof fsResult.then === 'function') {-->
-<!--                        fsResult.then(lockLandscape).catch(function (err) {-->
-<!--                            console.log('Fullscreen error:', err);-->
-<!--                        });-->
-<!--                    } else {-->
-<!--                        // مرورگرهای قدیمی‌تر که Promise برنمی‌گردونن-->
-<!--                        lockLandscape();-->
-<!--                    }-->
-<!--                });-->
-<!---->
-<!--                function lockLandscape() {-->
-<!--                    if (screen.orientation && screen.orientation.lock) {-->
-<!--                        screen.orientation.lock('landscape').catch(function (err) {-->
-<!--                            console.log('Orientation lock not supported/failed:', err);-->
-<!--                            // فالبک برای دستگاه‌هایی که API رو ساپورت نمی‌کنن (مثل iOS)-->
-<!--                            applyCssRotationFallback();-->
-<!--                        });-->
-<!--                    } else {-->
-<!--                        // خود API اصلاً وجود نداره (اکثر مرورگرهای iOS)-->
-<!--                        applyCssRotationFallback();-->
-<!--                    }-->
-<!--                }-->
-<!---->
-<!--                function applyCssRotationFallback() {-->
-<!--                    function checkOrientation() {-->
-<!--                        if (window.matchMedia('(orientation: portrait)').matches && isCurrentlyFullscreen()) {-->
-<!--                            container.classList.add('force-landscape');-->
-<!--                        } else {-->
-<!--                            container.classList.remove('force-landscape');-->
-<!--                        }-->
-<!--                    }-->
-<!--                    checkOrientation();-->
-<!--                    window.addEventListener('resize', checkOrientation);-->
-<!--                }-->
-<!--                btnShrink.addEventListener('click', function () {-->
-<!--                    const exitFs = document.exitFullscreen-->
-<!--                        || document.webkitExitFullscreen-->
-<!--                        || document.mozCancelFullScreen-->
-<!--                        || document.msExitFullscreen;-->
-<!--                    if (exitFs) exitFs.call(document);-->
-<!--                });-->
-<!--                // این هندلر رو هم به بخش fullscreenchange اضافه کنید-->
-<!--                document.addEventListener('fullscreenchange', function () {-->
-<!--                    if (!isCurrentlyFullscreen() && screen.orientation && screen.orientation.unlock) {-->
-<!--                        screen.orientation.unlock();-->
-<!--                    }-->
-<!--                });-->
-<!---->
-<!--                // هر تغییری در وضعیت fullscreen (چه با دکمه، چه با Esc) دکمه‌ها رو آپدیت کن-->
-<!--                document.addEventListener('fullscreenchange', updateButtons);-->
-<!--                document.addEventListener('webkitfullscreenchange', updateButtons);-->
-<!--                document.addEventListener('mozfullscreenchange', updateButtons);-->
-<!--                document.addEventListener('MSFullscreenChange', updateButtons);-->
-<!--            })();-->
-<!--        </script>-->
         <style>
             #video-container:fullscreen,
             #video-container:-webkit-full-screen {
