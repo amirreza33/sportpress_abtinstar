@@ -194,16 +194,15 @@ class matchGamesController
         $component = new Component();
         foreach ($games as &$game)
         {
-
-            $match_id =  get_post_meta($game->ID, 'match_id', true);
+            $match_id =  get_post_meta($game['game_id'], 'match_id', true);
             $game['player_one']['display_name'] = $game['player_1_name'];
             $game['player_two']['display_name'] = $game['player_2_name'];
             $game['start_time'] = $game['time'];
             $game['start_date'] = $game['date'];
             $game['match_name'] = get_the_title($match_id);
-            $game['btn'] = $component->share_text($game);
-            $thumbnail_url = get_the_post_thumbnail_url($game->ID, 'full',true);
+            $thumbnail_url = get_the_post_thumbnail_url($game['game_id'], 'full',true);
             $game['image_game'] = $thumbnail_url;
+            $game['btn'] = $component->share_text($game);
         }
 
         // Notice موفقیت (اختیاری)

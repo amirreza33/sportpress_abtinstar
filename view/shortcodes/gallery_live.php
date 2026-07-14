@@ -100,6 +100,54 @@ $component = new \App\inc\Component();
 
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js'?>"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js?v=' . time() ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/live.js?v=' . time() ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/gallery_live.js?v=' . time() ?>"></script>
+
+
+
+
+<script>
+
+    document.querySelectorAll('.share-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const box = btn.closest('.box-item');
+
+            // مخفی کردن موقت خود دکمه در عکس (اختیاری)
+            btn.style.visibility = 'hidden';
+
+            html2canvas(box, {
+                backgroundColor: '#ffffff',
+                scale: 2 // کیفیت بالاتر
+            }).then(function (canvas) {
+                btn.style.visibility = 'visible';
+
+                canvas.toBlob(async function (blob) {
+                    const file = new File([blob], 'box.png', { type: 'image/png' });
+
+                    // اگر مرورگر از Web Share API با فایل پشتیبانی کنه (موبایل و اکثر مرورگرهای جدید)
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({
+                                files: [file],
+                                title: 'اشتراک‌گذاری',
+                                text: 'این رو ببین!'
+                            });
+                        } catch (err) {
+                            console.log('اشتراک‌گذاری لغو شد یا خطا داد', err);
+                        }
+                    } else {
+                        // fallback: دانلود عکس
+                        const link = document.createElement('a');
+                        link.href = URL.createObjectURL(blob);
+                        link.download = 'box.png';
+                        link.click();
+                    }
+                });
+            });
+        });
+    });
+
+
+</script>

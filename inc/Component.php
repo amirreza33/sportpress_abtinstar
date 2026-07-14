@@ -910,7 +910,7 @@ class Component
 
         ?>
         <button type="button" title="اشتراک‌گذاری"
-                class="cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
+                class="share-btn cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
                 data-share-url="<?= $game['live'] ?? '#' ?>"
                 data-share-title="<?= htmlspecialchars($share_text) ?>"
                 data-share-image="<?= $game['image_game'] ?? '' ?>"
@@ -928,18 +928,7 @@ class Component
     { ?>
         <?php ob_start();
         foreach ($games as $game): ?>
-            <?php
 
-//                sprintf(
-//                "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
-//                $game['match_name'] ?? '',
-//                $game['player_one']['display_name'] ?? 'نامشخص',
-//                $game['player_two']['display_name'] ?? 'نامشخص',
-//                $game['start_date'] ?? '',
-//                $game['start_time'] ?? ''
-//
-//            );
-            ?>
             <div class="swiper-slide ">
 
                 <div class="ticket">
@@ -952,64 +941,56 @@ class Component
                         $class_status  = 'done';
                     } ?>
                     <div class="ticket-bar <?= $class_status ?>"></div>
-                    <div class="ticket-top">
-                        <div class="bout-no flex items-center gap-2">
-                            <div class="flex gap-1.5">
-<!--                                <button type="button" title="اشتراک‌گذاری"-->
-<!--                                        class="cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"-->
-<!--                                        data-share-url="--><?php //= $game['live'] ?? '#' ?><!--"-->
-<!--                                        data-share-title="--><?php //= htmlspecialchars($share_text) ?><!--"-->
-<!--                                        data-share-image="--><?php //= $game['image_game'] ?? '' ?><!--"-->
-<!--                                        onclick="gameShareArticleNew(this)">-->
-<!--                                    <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">-->
-<!--                                        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>-->
-<!--                                    </svg>-->
-<!--                                </button>-->
-                                <?= $this->share_text($game); ?>
+                    <div class="box-item bg-[#19181C]">
+                        <div class="ticket-top">
+                            <div class="bout-no flex items-center gap-2">
+                                <div class="flex gap-1.5">
+                                    <?= $this->share_text($game); ?>
 
-                                <button type="button" title="کپی لینک"
-                                        class="cursor-pointer game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
-                                        data-share-url="<?= $game['live'] ?? '#' ?>"
-                                        onclick="gameCopyLink(this)">
-                                    <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-                                    </svg>
-                                    <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
-                                </button>
+                                    <button type="button" title="کپی لینک"
+                                            class="cursor-pointer game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
+                                            data-share-url="<?= $game['live'] ?? '#' ?>"
+                                            onclick="gameCopyLink(this)">
+                                        <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                                        </svg>
+                                        <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
+                                    </button>
+                                </div>
                             </div>
+                            <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
                         </div>
-                        <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
-                    </div>
-                    <div class="ticket-top match-name"><?= $game['match_name'] ?></div>
-                    <div class="schedule flex justify-center items-center">
-                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                        <div class="ticket-top match-name"><?= $game['match_name'] ?></div>
+                        <div class="schedule flex justify-center items-center">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
 
-                        <?php if (!is_null($game['start_date'])) { ?>
-                            <span><?= $game['start_time'] ?></span>
-                            <span class="sep">·</span>
-                            <span class="date"><?= $game['start_date'] ?></span>
-                            <?php
-                        }else{ ?>
-                            <span id="">تایمی برای بازی مشخص نشده.</span>
-                        <?php } ?>
+                            <?php if (!is_null($game['start_date'])) { ?>
+                                <span><?= $game['start_time'] ?></span>
+                                <span class="sep">·</span>
+                                <span class="date"><?= $game['start_date'] ?></span>
+                                <?php
+                            }else{ ?>
+                                <span id="">تایمی برای بازی مشخص نشده.</span>
+                            <?php } ?>
+                        </div>
+                        <div class="fighters">
+                            <a href="<?= $game['player_one']['link'] ?? '#' ?>" class="fighter">
+                                <div class="avatar">
+                                    <img src="<?= $game['player_one']['avatar'] ?? '' ?>" alt="<?= $game['player_one']['display_name'] ?? '' ?>" class="">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                                </div>
+                                <div class="fname"><?= $game['player_one']['display_name'] ?? 'نامشخص' ?></div>
+                            </a>
+                            <div class="vs-seal">VS</div>
+                            <a href="<?= $game['player_two']['link'] ?>" class="fighter">
+                                <div class="avatar">
+                                    <img src="<?= $game['player_two']['avatar'] ?? '' ?>" alt="<?= $game['player_two']['display_name'] ?? '' ?>" class="">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
+                                <div class="fname"><?= $game['player_two']['display_name'] ?? 'نامشخص' ?></div>
+                            </a>
+                        </div>
+                        <div class="perforation"></div>
                     </div>
-                    <div class="fighters">
-                        <a href="<?= $game['player_one']['link'] ?? '#' ?>" class="fighter">
-                            <div class="avatar">
-                                <img src="<?= $game['player_one']['avatar'] ?? '' ?>" alt="<?= $game['player_one']['display_name'] ?? '' ?>" class="">
-                                <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-                            </div>
-                            <div class="fname"><?= $game['player_one']['display_name'] ?? 'نامشخص' ?></div>
-                        </a>
-                        <div class="vs-seal">VS</div>
-                        <a href="<?= $game['player_two']['link'] ?>" class="fighter">
-                            <div class="avatar">
-                                <img src="<?= $game['player_two']['avatar'] ?? '' ?>" alt="<?= $game['player_two']['display_name'] ?? '' ?>" class="">
-                                <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
-                            <div class="fname"><?= $game['player_two']['display_name'] ?? 'نامشخص' ?></div>
-                        </a>
-                    </div>
-                    <div class="perforation"></div>
                     <div class="actions !h-[149px] flex flex-col justify-end align-end">
                         <?php
                         if ($is_home){
