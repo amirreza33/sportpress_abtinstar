@@ -99,7 +99,7 @@ class matchGamesController
         $page_id                              = get_option('as_player_game_details_page_id');
         $player_game_details_page_url         = get_permalink($page_id);
 
-        $page_id_live                      = get_option('as_live_page_id');
+        $page_id_live                      = get_option('as_gallery_live_page_id');;
         $page_live_url                 = get_permalink($page_id_live);
 
         foreach ($game_ids as $game_id) {
@@ -194,7 +194,16 @@ class matchGamesController
         $component = new Component();
         foreach ($games as &$game)
         {
+
+            $match_id =  get_post_meta($game->ID, 'match_id', true);
+            $game['player_one']['display_name'] = $game['player_1_name'];
+            $game['player_two']['display_name'] = $game['player_2_name'];
+            $game['start_time'] = $game['time'];
+            $game['start_date'] = $game['date'];
+            $game['match_name'] = get_the_title($match_id);
             $game['btn'] = $component->share_text($game);
+            $thumbnail_url = get_the_post_thumbnail_url($game->ID, 'full',true);
+            $game['image_game'] = $thumbnail_url;
         }
 
         // Notice موفقیت (اختیاری)
