@@ -1,6 +1,9 @@
 <?php
 
 use AsInc\Helper;
+use App\inc\Component;
+
+$component = new Component();
 
 $match_id = 1 ;
 $match_id = intval($_GET['match_id'] ?? 0);  // استخراج match_id از URL
@@ -26,6 +29,13 @@ $data_rounds_real                     = $elimination_controller->getEliminationD
 $page_id                              = get_option('as_player_game_details_page_id');
 $player_game_details_page_url         = get_permalink($page_id);
 ?>
+<style>
+    .game-share-btn
+    {
+        background: #ca0000;
+        color: #fff;
+    }
+</style>
 <!-- match details toggle script -->
 <script>
     // Initialize: hide all details by adding Tailwind utility classes
@@ -123,6 +133,7 @@ $player_game_details_page_url         = get_permalink($page_id);
                     if (gamesContainer) {
                         let html = '';  // ساخت HTML جدید
                         data.forEach(game => {
+                            console.log(game)
                             // ساخت rows برای فریم‌ها (شبیه loop PHP)
                             let framesHtml = '';
                             if (game.frames_data && game.frames_data.points1 && game.frames_data.points1.length > 0) {
@@ -142,85 +153,10 @@ $player_game_details_page_url         = get_permalink($page_id);
                             if(game.iframe_code){
                                 link_iframe += `<a href="${game.live}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش لایو بازی</a>`
                             }
-
-
-       //                     html += `
-       //                          <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15">
-       //    <div class="!text-white text-center leading-[1.5]">
-       //        <div>
-       //           ${game.date}
-       //        </div>
-       //        <div>${game.time}</div>
-       //       <div>${game.referee !== '' ? ` داور : ${game.referee}` : ''}</div>
-       //
-       //    </div>
-       //
-       //    <div class="flex justify-center !mt-10 gap-4">
-       //        <a href="${game.player_1_url}">
-       //            <div class="flex justify-center items-center flex-col gap-4">
-       //                <div class="
-       //                     flex justify-center items-center w-[120px] sm:w-[150px]
-       //                     md:h-[100px]
-       //                     h-[80px]
-       //                    !border-[#CA0000]
-       //                     rounded-[10px]
-       //                     !border
-       //                     !border-[1px]
-       //                     relative
-       //
-       //                    ">
-       //                     <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_1_avatar || '<?php //=  Helper::getAvatar('default_avatar_attachment_id') ?>//'}"  alt="">
-       //                </div>
-       //                <span class="!text-white text-center text-sm md:text-lg font-bold">${game.player_1_name} </span>
-       //            </div>
-       //        </a>
-       //        <div class="flex justify-center items-center">
-       //            <div class="flex p-1 justify-around items-center w-[70px] h-[39px] !border-[#CA0000] rounded-[5px] !font-bold !text-white !border !border-[1px] ">
-       //                <span class="">${game.final_scores ? game.final_scores.player1_wins : 0}</span>
-       //                <span class="h-[80%] my-auto border-l-[#CA0000] !border-l"></span>
-       //                <span>${game.final_scores ? game.final_scores.player2_wins : 0}</span>
-       //            </div>
-       //
-       //        </div>
-       //        <a class="flex flex-col gap-3 justify-center items-center" href="${game.player_2_url}">
-       //            <div class="
-       //                 flex justify-center items-center w-[120px] sm:w-[150px]
-       //                 md:h-[100px]
-       //                 h-[80px]
-       //                !border-[#CA0000]
-       //                 rounded-[10px]
-       //                 !border
-       //                 !border-[1px]
-       //                 relative
-       //
-       //             ">
-       //                <img class="absolute !bottom-[0px]  !w-full h-[95px] sm:h-[109px]  md:h-[129px] object-contain" src="${game.player_2_avatar || '<?php ////= Helper::getAvatar('default_avatar_attachment_id') ?>////'}" alt="">
-       //             </div>
-       //             <span class="!text-white text-center text-sm md:text-lg font-bold">${game.player_2_name} </span>
-       //        </a>
-       //
-       //    </div>
-       //
-       //    <div class="flex justify-center items-center mt-5 ${game.iframe_code ? 'flex-col gap-3' : ''}">
-       //        ${link_iframe}
-       //        <a href="${game.link_show_details}" class="text-center flex justify-center items-center !text-white w-[120px] sm:w-[150px] h-[50px] !border-2 rounded-[10px] !font-bold !border-[#CA0000] bg-[#CA0000] sm:text-[16px] text-[12px]">نمایش جزئیات</a>
-       //    </div>
-       //
-       //</div>
-       //                            `;
-
                             html += `
       <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15 relative">
     <div class="absolute top-3 left-3 flex gap-2">
-        <button type="button" title="اشتراک‌گذاری"
-                class="game-share-btn flex justify-center items-center w-[34px] h-[34px] rounded-full !border !border-[1px] !border-[#CA0000] !text-white !bg-[#CA0000] transition-colors"
-                data-share-url="${game.link_show_details}"
-                data-share-title="${game.player_1_name} - ${game.player_2_name}"
-                onclick="gameShareArticle(this)">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
-            </svg>
-        </button>
+        ${game.btn}
         <button type="button" title="کپی لینک"
                 class="game-copy-btn relative flex justify-center items-center w-[34px] h-[34px] rounded-full !border !border-[1px] !border-[#CA0000] !text-white !bg-[#CA0000] transition-colors"
                 data-share-url="${game.link_show_details}"
@@ -393,7 +329,9 @@ $player_game_details_page_url         = get_permalink($page_id);
         !text-center">بازی ها</h3>
         <div id="panel-matches" role="tabpanel" aria-labelledby="tab-matches"  class="lg:px-48 flex flex-col gap-y-5">
             <div id="games-container">
-                <?php foreach ($games as $game): ?>
+                <?php foreach ($games as $game):
+                    $text_share = $component->share_text($game);
+                    ?>
 
                         <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15 relative">
                             <div class="absolute top-3 left-3 flex gap-2">
@@ -600,4 +538,6 @@ $player_game_details_page_url         = get_permalink($page_id);
         console.log('Auto-scrolling started. Page will scroll automatically every minute.');
     })();
 </script>
+<script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js?v=' . time() ?>"></script>
 

@@ -94,9 +94,10 @@ class liveGame
         return  array_values($players);
     }
 
-    public function getGames()
+    public function getGames($game_id = 0)
     {
-        $ids = $this->get_mo_games_with_aparat_link();
+        $ids = [$game_id];
+        if (!$game_id) $ids = $this->get_mo_games_with_aparat_link();
         $result = [];
         $page_id  = get_option('as_player_game_details_page_id');
         $page_id_live  = get_option('as_gallery_live_page_id');

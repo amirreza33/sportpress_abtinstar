@@ -180,6 +180,7 @@ class Init {
         ( new \AsService\shortCode() )->setup("footer_shortcode","footer")->register();
         ( new \AsService\shortCode() )->setup("gallery_live_shortcode","gallery_live")->register();
         ( new \AsService\shortCode() )->setup("products_shortcode","products")->register();
+        ( new \AsService\shortCode() )->setup("billiard_score_overlay_shortcode","billiard_score_overlay")->register();
 
 
         /*

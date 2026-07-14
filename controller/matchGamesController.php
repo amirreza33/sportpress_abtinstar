@@ -191,6 +191,12 @@ class matchGamesController
             }
         });
 
+        $component = new Component();
+        foreach ($games as &$game)
+        {
+            $game['btn'] = $component->share_text($game);
+        }
+
         // Notice موفقیت (اختیاری)
 //        $this->notice->set_notice('games_loaded', "تعداد {$game_count} بازی برای مسابقه {$match_id} بارگیری شد.", 'success');
 

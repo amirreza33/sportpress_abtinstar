@@ -75,6 +75,7 @@ class rfe_judge_game_board extends dashboard
 
         $pusherSetting = mo_Setting::getPusher();
         $existPusher = mo_Setting::existPusher($pusherSetting);
+
         if ($existPusher)
         {
             $options = array(
@@ -82,13 +83,13 @@ class rfe_judge_game_board extends dashboard
                 'useTLS' => $pusherSetting['useTLS'],
             );
             // ساخت Guzzle client با SSL غیرفعال (فقط برای تست لوکال!)
-            $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
+            // $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
             $pusher = new Pusher(
                 $pusherSetting['auth_key'],
                 $pusherSetting['secret'],
                 $pusherSetting['app_id'],
                 $options,
-                $guzzleClient   // پارامتر پنجم
+            // $guzzleClient   // پارامتر پنجم
             );
 //
 //        // کانال اختصاصی برای همین بازی

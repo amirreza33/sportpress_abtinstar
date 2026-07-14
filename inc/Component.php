@@ -895,20 +895,50 @@ class Component
         return ob_get_clean();
     }
 
+    public function share_text($game)
+    {
+        ob_start();
+        $share_text = sprintf(
+        "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
+        $game['match_name'] ?? '',
+        $game['player_one']['display_name'] ?? 'نامشخص',
+        $game['player_two']['display_name'] ?? 'نامشخص',
+        $game['start_date'] ?? '',
+        $game['start_time'] ?? ''
+
+        );
+
+        ?>
+        <button type="button" title="اشتراک‌گذاری"
+                class="cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
+                data-share-url="<?= $game['live'] ?? '#' ?>"
+                data-share-title="<?= htmlspecialchars($share_text) ?>"
+                data-share-image="<?= $game['image_game'] ?? '' ?>"
+                onclick="gameShareArticleNew(this)">
+            <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+            </svg>
+        </button>
+        <?php
+
+        return ob_get_clean();
+    }
+
     public function render_games_with_slider($games,$is_home = false)
     { ?>
         <?php ob_start();
         foreach ($games as $game): ?>
             <?php
-            $share_text = sprintf(
-                "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
-                $game['match_name'] ?? '',
-                $game['player_one']['display_name'] ?? 'نامشخص',
-                $game['player_two']['display_name'] ?? 'نامشخص',
-                $game['start_date'] ?? '',
-                $game['start_time'] ?? ''
 
-            );
+//                sprintf(
+//                "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
+//                $game['match_name'] ?? '',
+//                $game['player_one']['display_name'] ?? 'نامشخص',
+//                $game['player_two']['display_name'] ?? 'نامشخص',
+//                $game['start_date'] ?? '',
+//                $game['start_time'] ?? ''
+//
+//            );
             ?>
             <div class="swiper-slide ">
 
@@ -925,16 +955,17 @@ class Component
                     <div class="ticket-top">
                         <div class="bout-no flex items-center gap-2">
                             <div class="flex gap-1.5">
-                                <button type="button" title="اشتراک‌گذاری"
-                                        class="cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"
-                                        data-share-url="<?= $game['live'] ?? '#' ?>"
-                                        data-share-title="<?= htmlspecialchars($share_text) ?>"
-                                        data-share-image="<?= $game['image_game'] ?? '' ?>"
-                                        onclick="gameShareArticleNew(this)">
-                                    <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
-                                    </svg>
-                                </button>
+<!--                                <button type="button" title="اشتراک‌گذاری"-->
+<!--                                        class="cursor-pointer new-icon  game-share-btn flex justify-center items-center p-2 rounded-full  transition-colors"-->
+<!--                                        data-share-url="--><?php //= $game['live'] ?? '#' ?><!--"-->
+<!--                                        data-share-title="--><?php //= htmlspecialchars($share_text) ?><!--"-->
+<!--                                        data-share-image="--><?php //= $game['image_game'] ?? '' ?><!--"-->
+<!--                                        onclick="gameShareArticleNew(this)">-->
+<!--                                    <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">-->
+<!--                                        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>-->
+<!--                                    </svg>-->
+<!--                                </button>-->
+                                <?= $this->share_text($game); ?>
 
                                 <button type="button" title="کپی لینک"
                                         class="cursor-pointer game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 new-icon transition-colors"
@@ -1232,6 +1263,106 @@ class Component
 
     <?php }
 
+    public function render_result_game_obs($data)
+    { ?>
+
+    <?php }
+
+
+    public function render_result_game_1($data)
+    { ?>
+            <style>
+                :root{
+                    --brand:#CA0000;
+                    --brand-dark:#8E0000;
+                    --bg:#0B0B0C;
+                    --ivory:#EDE7DA;
+                }
+                body{ background:var(--bg); font-family:'Vazirmatn',sans-serif; color:var(--ivory); }
+                .font-score{ font-family:'Oswald',sans-serif; }
+                .font-mono{ font-family:'JetBrains Mono',monospace; }
+
+                .name-bar{
+                    background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+                    box-shadow: 0 1px 0 rgba(255,255,255,.15) inset;
+                }
+                .score-box{
+                    background:#111214;
+                    border:1px solid rgba(255,255,255,.08);
+                }
+                .score-box.center{
+                    background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+                }
+                .live-dot{
+                    display:inline-block; width:.5rem; height:.5rem; border-radius:9999px;
+                    background:var(--brand);
+                    animation: pulse 1.6s ease-in-out infinite;
+                }
+                @keyframes pulse{
+                    0%,100%{ box-shadow:0 0 0 0 rgba(202,0,0,.6); }
+                    50%{ box-shadow:0 0 0 6px rgba(202,0,0,0); }
+                }
+            </style>
+
+
+        <div class=" mx-auto md:px-4 py-10 !w-full md:!w-[60%]" id="my-custom-box-competition">
+
+            <!-- ============ LIVE SCORE BAR (overlay under the video) ============ -->
+            <div class="rounded-xl overflow-hidden border border-white/10 bg-[#0D0E0F]">
+
+                <!-- top row: names + scores -->
+                <div class="flex justify-between align-center " >
+
+                    <!-- player 1 name -->
+                    <div class="name-bar flex items-center justify-center gap-2.5 px-1 md:p-1">
+                        <div class="avatar p-avatar !w-9 !h-9 !border-2" id="active_player_avatar_<?= $data['player_one']['player_id'] ?>">
+                            <img src="<?= $data['player_one']['avatar'] ?? '' ?>" alt="">
+                            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                        </div>
+                        <span class="font-semibold text-[8px] md:text-sm md:text-base text-white"><?= $data['player_one']['display_name'] ?? '' ?></span>
+                    </div>
+
+                    <!-- center scores -->
+                    <div class="flex items-center !justify-center">
+                        <div class="score-box flex items-center justify-center px-1 md:px-6 font-score text-xl md:text-2xl" id="active_player_id_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['current_score'] ?? '0' ?></div>
+                        <div class="score-box center flex items-center justify-center px-1 md:px-6 font-score text-xl md:text-2xl text-white gap-1">
+                            <span id="frames_won_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['frames_won'] ?? '0' ?></span>
+                            (<span class="text-white/80 text-sm md:text-base" id="number_frame"><?= $data['end_frame'] ?? '0' ?></span>)
+                            <span id="frames_won_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['frames_won'] ?? '0' ?></span>
+                        </div>
+                        <div class="score-box flex items-center justify-center px-1 md:px-6 font-score text-xl md:text-2xl" id="active_player_id_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['current_score'] ?? '0' ?></div>
+                    </div>
+
+                    <!-- player 2 name -->
+                    <div class="name-bar flex items-center justify-center gap-2.5 px-1 md:p-1">
+                        <span class="font-semibold text-[8px] md:text-sm md:text-base text-white"><?= $data['player_two']['display_name'] ?? '' ?></span>
+                        <div class="avatar p-avatar !w-9 !h-9 !border-2" id="active_player_avatar_<?= $data['player_two']['player_id'] ?>">
+                            <img src="<?= $data['player_two']['avatar'] ?? '' ?>" alt="">
+                            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- bottom row: break pills + timer + live -->
+            </div>
+            <div class="flex  items-center justify-between  px-4 py-2.5 gap-2 !mb-1">
+                <div class="flex justify-center">
+                    <span class="name-bar rounded-md px-4 py-1 text-xs md:text-sm font-medium text-white">0</span>
+                </div>
+                <div class="flex items-center justify-center gap-3">
+                    <span class="bg-black/40 rounded-md px-3 py-1 text-[10px] md:text-xs font-score tracking-widest uppercase text-[var(--ivory)]/70">Break</span>
+
+                </div>
+                <div class="flex justify-center">
+                    <span class="name-bar rounded-md px-4 py-1 text-xs md:text-sm font-medium text-white">0</span>
+                </div>
+            </div>
+
+        </div>
+
+
+    <?php }
     public function render_video($game_id,$data)
     { ?>
 
@@ -1242,89 +1373,298 @@ class Component
             </div>
 
 
-            <div id="my-custom-box" class="absolute bottom-0 md:bottom-4 left-1/2 -translate-x-1/2 w-[100%] md:w-[70%] px-2">
+            <div id="my-custom-box" class="absolute !top-2 md:!top-4 left-1/2 -translate-x-1/2 w-[100%] px-2">
 
-                <div class="overflow-hidden rounded-2xl border border-white/10 bg-black/50 backdrop-blur-lg shadow-2xl">
-                    <div class="flex !items-center justify-between text-white p-1">
-
-                        <?php if ($data['competition_type'] == 'sportSnooker') { ?>
-                            <!-- Player One -->
-                            <div class="flex flex-col md:flex-row flex-1 items-center gap-1 md:gap-3 md:px-4">
-                                <div class="relative shrink-0">
-                                    <div class="avatar p-avatar !w-6 !h-6 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_<?= $data['player_one']['player_id'] ?>">
-                                        <img src="<?= $data['player_one']['avatar'] ?? '' ?>" alt="">
-                                        <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-                                    </div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="truncate text-[10px] md:text-sm font-bold leading-tight"><?= $data['player_one']['display_name'] ?? 'Player 1' ?></div>
-                                </div>
-                            </div>
-
-                            <!-- Center Score Section (The Core) -->
-                            <div class="flex flex-col items-center md:px-4 border-x border-white/10">
-
-
-                                <div class="flex gap-6">
-                                <!-- بازیکن یک -->
-                                    <div class="flex flex-col items-center">
-                                        <span class="md:text-2xl font-black" id="active_player_id_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['current_score'] ?? '0' ?></span>
-                                    </div>
-
-                                    <div class="flex flex-col items-center">
-                                        <span class="text-lg font-bold" id="frames_won_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['frames_won'] ?? '0' ?></span>
-                                    </div>
-
-                                    <!-- کل فریم‌ها -->
-                                    <div class="flex flex-col items-center px-2">
-                                        <span class="md:text-lg font-bold text-[#ca0000]" id="number_frame"><?= $data['end_frame'] ?? '0' ?></span>
-                                    </div>
-
-                                    <div class="flex flex-col items-center">
-                                        <span class="md:text-lg font-bold" id="frames_won_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['frames_won'] ?? '0' ?></span>
-                                    </div>
-
-                                    <!-- بازیکن دو -->
-                                    <div class="flex flex-col items-center">
-                                    <span class="md:text-2xl font-black" id="active_player_id_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['current_score'] ?? '0' ?></span>
-                                </div>
-                                </div>
-                            </div>
-
-                            <!-- Player Two -->
-                            <div class="flex flex-col-reverse md:flex-row  flex-1 items-center justify-end gap-1 md:gap-3 md:px-4">
-                            <div class="min-w-0">
-                                <div class="truncate text-[10px] md:text-sm font-bold leading-tight"><?= $data['player_two']['display_name'] ?? 'Player 2' ?></div>
-                            </div>
-                            <div class="relative shrink-0">
-                                <div class="avatar p-avatar !w-6 !h-6 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_<?= $data['player_two']['player_id'] ?>">
-                                    <img src="<?= $data['player_two']['avatar'] ?? '' ?>" alt="">
-                                    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-                                </div>
-                            </div>
-                        </div>
-                        <?php }elseif ($data['competition_type'] == 'sportHibal'){ ?>
-                        <?php }elseif($data['competition_type'] == 'pocket'){ ?>
-                        <?php } ?>
-                    </div>
-
-                </div>
+<!--                --><?php //= $this->render_result_game() ?>
+<!--                --><?php //= $this->render_result_game_1($data) ?>
+<!--                <div id="my-custom-box-competition" class="overflow-hidden rounded-2xl border border-white/10 bg-black/50 backdrop-blur-lg shadow-2xl">-->
+<!--                    <div class="flex !items-center justify-between text-white p-1">-->
+<!---->
+<!--                        --><?php //if ($data['competition_type'] == 'sportSnooker') { ?>
+<!--                            <!-- Player One -->
+<!--                            <div class="flex flex-col md:flex-row flex-1 items-center gap-1 md:gap-3 md:px-4">-->
+<!--                                <div class="relative shrink-0">-->
+<!--                                    <div class="avatar p-avatar !w-4 !h-4 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_--><?php //= $data['player_one']['player_id'] ?><!--">-->
+<!--                                        <img src="--><?php //= $data['player_one']['avatar'] ?? '' ?><!--" alt="">-->
+<!--                                        <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="min-w-0">-->
+<!--                                    <div class="truncate text-[8px] md:text-sm font-bold leading-tight">--><?php //= $data['player_one']['display_name'] ?? 'Player 1' ?><!--</div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!---->
+<!--                            <!-- Center Score Section (The Core) -->
+<!--                            <div class="flex flex-col items-center md:px-4 border-x border-white/10">-->
+<!---->
+<!---->
+<!--                                <div class="flex gap-6">-->
+<!--                                <!-- بازیکن یک -->
+<!--                                    <div class="flex flex-col items-center">-->
+<!--                                        <span class="md:text-2xl font-black" id="active_player_id_--><?php //= $data['player_one']['player_id'] ?><!--">--><?php //= $data['player_one']['current_score'] ?? '0' ?><!--</span>-->
+<!--                                    </div>-->
+<!---->
+<!--                                    <div class="flex flex-col items-center">-->
+<!--                                        <span class="text-lg font-bold" id="frames_won_--><?php //= $data['player_one']['player_id'] ?><!--">--><?php //= $data['player_one']['frames_won'] ?? '0' ?><!--</span>-->
+<!--                                    </div>-->
+<!---->
+<!--                                    <!-- کل فریم‌ها -->
+<!--                                    <div class="flex flex-col items-center px-2">-->
+<!--                                        <span class="md:text-lg font-bold text-[#ca0000]" id="number_frame">--><?php //= $data['end_frame'] ?? '0' ?><!--</span>-->
+<!--                                    </div>-->
+<!---->
+<!--                                    <div class="flex flex-col items-center">-->
+<!--                                        <span class="md:text-lg font-bold" id="frames_won_--><?php //= $data['player_two']['player_id'] ?><!--">--><?php //= $data['player_two']['frames_won'] ?? '0' ?><!--</span>-->
+<!--                                    </div>-->
+<!---->
+<!--                                    <!-- بازیکن دو -->
+<!--                                    <div class="flex flex-col items-center">-->
+<!--                                    <span class="md:text-2xl font-black" id="active_player_id_--><?php //= $data['player_two']['player_id'] ?><!--">--><?php //= $data['player_two']['current_score'] ?? '0' ?><!--</span>-->
+<!--                                </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!---->
+<!--                            <!-- Player Two -->
+<!--                            <div class="flex flex-col-reverse md:flex-row  flex-1 items-center justify-end gap-1 md:gap-3 md:px-4">-->
+<!--                            <div class="min-w-0">-->
+<!--                                <div class="truncate text-[8px] md:text-sm font-bold leading-tight">--><?php //= $data['player_two']['display_name'] ?? 'Player 2' ?><!--</div>-->
+<!--                            </div>-->
+<!--                            <div class="relative shrink-0">-->
+<!--                                <div class="avatar p-avatar !w-6 !h-6 md:!w-12 md:!h-12 !border-2" id="active_player_avatar_--><?php //= $data['player_two']['player_id'] ?><!--">-->
+<!--                                    <img src="--><?php //= $data['player_two']['avatar'] ?? '' ?><!--" alt="">-->
+<!--                                    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>-->
+<!---->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                        --><?php //}elseif ($data['competition_type'] == 'sportHibal'){ ?>
+<!--                        --><?php //}elseif($data['competition_type'] == 'pocket'){ ?>
+<!--                        --><?php //} ?>
+<!--                    </div>-->
+<!---->
+<!--                </div>-->
+<!--            -->
             </div>
 
+            <!-- دکمه بزرگ‌نمایی -->
+<!--            <button id="btn-expand"-->
+<!--                    class="absolute bottom-1 md:bottom-2.5 flex right-16 md:right-19 z-100 !bg-[var(--primary-red)] !text-white p-1 rounded-lg transition"-->
+<!--                    title="تمام صفحه">-->
+<!--                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">-->
+<!--                    <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>-->
+<!--                </svg>-->
+<!--            </button>-->
+<!---->
+<!--            <!-- دکمه کوچک‌نمایی -->-->
+<!--            <button id="btn-shrink"-->
+<!--                    class="absolute bottom-0 right-19 z-100 !bg-[var(--primary-red)] !text-white p-1 rounded-lg transition hidden"-->
+<!--                    title="خروج از تمام صفحه">-->
+<!--                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">-->
+<!--                    <path d="M9 3v3a2 2 0 01-2 2H4M20 8h-3a2 2 0 01-2-2V3M3 16h3a2 2 0 012 2v3M16 21v-3a2 2 0 012-2h3"/>-->
+<!--                </svg>-->
+<!--            </button>-->
         </div>
 
-        <script>
-            jQuery(document).ready(function($) {
-                $('#expand-btn').on('click', function() {
-                    // اضافه کردن کلاس Tailwind برای بزرگتر شدن کانتینر
-                    $('#video-container').toggleClass('fixed inset-0 z-[9999] w-screen h-screen max-w-none rounded-none');
+<!--        <script>-->
+<!--            (function () {-->
+<!--                const container = document.getElementById('video-container');-->
+<!--                const btnExpand = document.getElementById('btn-expand');-->
+<!--                const btnShrink = document.getElementById('btn-shrink');-->
+<!--                if (!container || !btnExpand || !btnShrink) return;-->
+<!---->
+<!--                function isCurrentlyFullscreen() {-->
+<!--                    return !!(document.fullscreenElement-->
+<!--                        || document.webkitFullscreenElement-->
+<!--                        || document.mozFullScreenElement-->
+<!--                        || document.msFullscreenElement);-->
+<!--                }-->
+<!---->
+<!--                function updateButtons() {-->
+<!--                    if (isCurrentlyFullscreen()) {-->
+<!--                        btnExpand.classList.add('hidden');-->
+<!--                        btnShrink.classList.remove('hidden');-->
+<!--                        btnShrink.classList.add('flex');-->
+<!--                        const mediaQuery = window.matchMedia('(max-width: 787px)');-->
+<!--                        applyMobileStyle(mediaQuery); // اجرای اولیه هنگام لود-->
+<!--                        mediaQuery.addEventListener('change', applyMobileStyle);-->
+<!--                        function applyMobileStyle(e) {-->
+<!--                        }-->
+<!--                    } else {-->
+<!--                        btnExpand.classList.remove('hidden');-->
+<!--                        btnShrink.classList.add('hidden');-->
+<!--                    }-->
+<!--                }-->
+<!---->
+<!--                btnExpand.addEventListener('click', function () {-->
+<!--                    const requestFs = container.requestFullscreen-->
+<!--                        || container.webkitRequestFullscreen-->
+<!--                        || container.mozRequestFullScreen-->
+<!--                        || container.msRequestFullscreen;-->
+<!--                    if (!requestFs) return;-->
+<!--                    // if (requestFs) requestFs.call(container);-->
+<!--                    // اگه Promise برگردوند (مرورگرهای مدرن)-->
+<!--                    const fsResult = requestFs.call(container);-->
+<!--                    if (fsResult && typeof fsResult.then === 'function') {-->
+<!--                        fsResult.then(lockLandscape).catch(function (err) {-->
+<!--                            console.log('Fullscreen error:', err);-->
+<!--                        });-->
+<!--                    } else {-->
+<!--                        // مرورگرهای قدیمی‌تر که Promise برنمی‌گردونن-->
+<!--                        lockLandscape();-->
+<!--                    }-->
+<!--                });-->
+<!---->
+<!--                function lockLandscape() {-->
+<!--                    if (screen.orientation && screen.orientation.lock) {-->
+<!--                        screen.orientation.lock('landscape').catch(function (err) {-->
+<!--                            console.log('Orientation lock not supported/failed:', err);-->
+<!--                            // فالبک برای دستگاه‌هایی که API رو ساپورت نمی‌کنن (مثل iOS)-->
+<!--                            applyCssRotationFallback();-->
+<!--                        });-->
+<!--                    } else {-->
+<!--                        // خود API اصلاً وجود نداره (اکثر مرورگرهای iOS)-->
+<!--                        applyCssRotationFallback();-->
+<!--                    }-->
+<!--                }-->
+<!---->
+<!--                function applyCssRotationFallback() {-->
+<!--                    function checkOrientation() {-->
+<!--                        if (window.matchMedia('(orientation: portrait)').matches && isCurrentlyFullscreen()) {-->
+<!--                            container.classList.add('force-landscape');-->
+<!--                        } else {-->
+<!--                            container.classList.remove('force-landscape');-->
+<!--                        }-->
+<!--                    }-->
+<!--                    checkOrientation();-->
+<!--                    window.addEventListener('resize', checkOrientation);-->
+<!--                }-->
+<!--                btnShrink.addEventListener('click', function () {-->
+<!--                    const exitFs = document.exitFullscreen-->
+<!--                        || document.webkitExitFullscreen-->
+<!--                        || document.mozCancelFullScreen-->
+<!--                        || document.msExitFullscreen;-->
+<!--                    if (exitFs) exitFs.call(document);-->
+<!--                });-->
+<!--                // این هندلر رو هم به بخش fullscreenchange اضافه کنید-->
+<!--                document.addEventListener('fullscreenchange', function () {-->
+<!--                    if (!isCurrentlyFullscreen() && screen.orientation && screen.orientation.unlock) {-->
+<!--                        screen.orientation.unlock();-->
+<!--                    }-->
+<!--                });-->
+<!---->
+<!--                // هر تغییری در وضعیت fullscreen (چه با دکمه، چه با Esc) دکمه‌ها رو آپدیت کن-->
+<!--                document.addEventListener('fullscreenchange', updateButtons);-->
+<!--                document.addEventListener('webkitfullscreenchange', updateButtons);-->
+<!--                document.addEventListener('mozfullscreenchange', updateButtons);-->
+<!--                document.addEventListener('MSFullscreenChange', updateButtons);-->
+<!--            })();-->
+<!--        </script>-->
+        <style>
+            #video-container:fullscreen,
+            #video-container:-webkit-full-screen {
+                width: 100vw;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
 
-                    // اگر می‌خواهید باکس هم تغییر سایز دهد، می‌توانید استایل آن را اینجا تغییر دهید
-                    $('#my-custom-box').toggleClass('scale-125');
-                });
-            });
+            #video-container:fullscreen .aspect-video,
+            #video-container:-webkit-full-screen .aspect-video {
+                height: 100%;
+            }
 
-        </script>
+            #video-container:fullscreen iframe,
+            #video-container:-webkit-full-screen iframe {
+                width: 100%;
+                height: 100%;
+            }
+            #btn-expand,
+            #btn-shrink {
+                align-items: center;
+                justify-content: center;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: linear-gradient(145deg, rgba(20, 20, 22, 0.9), rgba(10, 10, 11, 0.9));
+                border: 1px solid rgba(202,0,0,0.25); /* لبه طلایی ظریف */
+                color: rgba(255, 255, 255, 0.9);
+                cursor: pointer;
+                transition: all 0.25s ease;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            }
 
+            #btn-expand:hover,
+            #btn-shrink:hover {
+                border-color: var(--primary-red); /* طلایی — حس توپ شماره ۱ / لبه میز */
+                background: linear-gradient(145deg, rgba(30, 30, 32, 0.95), rgba(15, 15, 16, 0.95));
+                box-shadow: 0 0 12px rgba(202,0,0,0.35);
+            }
+
+            #btn-expand:active,
+            #btn-shrink:active {
+                transform: scale(0.92);
+            }
+
+            #btn-expand svg,
+            #btn-shrink svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+            }
+
+            #video-container:fullscreen,
+            #video-container:-webkit-full-screen,
+            #video-container:-moz-full-screen,
+            #video-container:-ms-fullscreen {
+                width: 100vw;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center; /* وسط‌چین عمودی */
+                background: #000; /* تا فضای خالی بالا/پایین مشکی بمونه نه سفید */
+            }
+
+            #video-container:fullscreen .aspect-video,
+            #video-container:-webkit-full-screen .aspect-video,
+            #video-container:-moz-full-screen .aspect-video,
+            #video-container:-ms-fullscreen .aspect-video {
+                width: 100%;
+                max-height: 100vh;
+            }
+
+            #video-container:fullscreen iframe,
+            #video-container:-webkit-full-screen iframe,
+            #video-container:-moz-full-screen iframe,
+            #video-container:-ms-fullscreen iframe {
+                width: 100%;
+                height: 100%;
+            }
+
+            /* باکس اسکور رو هم در حالت fullscreen درست جا بدید */
+            #video-container:fullscreen #my-custom-box,
+            #video-container:-webkit-full-screen #my-custom-box {
+                position: absolute;
+                bottom: 1rem;
+            }
+
+            #video-container.force-landscape {
+                position: fixed !important;
+                top: 0; left: 0;
+                width: 100vh !important;
+                height: 100vw !important;
+                transform: rotate(90deg) translateY(-100%);
+                transform-origin: top left;
+                z-index: 9999;
+            }
+
+            @media (max-width: 768px) {
+                .h_iframe-aparat_embed_frame {
+                    top: 50% !important;
+                    transform: translateY(-50%) !important;
+                }
+            }
+        </style>
     <?php }
 }
