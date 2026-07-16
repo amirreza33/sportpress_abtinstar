@@ -62,6 +62,7 @@ class rfe_judge_game_board extends dashboard
     protected static function push_live_update($data,$action)
     {
 
+
         if (isset($data['frame_id'])) $data['number_frame'] = get_post_meta($data['frame_id'], 'frame_number', true);
 
         if (!isset($data['game_id'])) $data['game_id'] = get_post_meta($data['frame_id'], 'game_id', true);
@@ -70,6 +71,9 @@ class rfe_judge_game_board extends dashboard
         {
             $data['player_1'] = intval(get_post_meta($data['game_id'],'player_1',true));
             $data['player_2'] = intval(get_post_meta($data['game_id'],'player_2',true));
+
+        }elseif ($action == 'save_score')
+        {
 
         }
 
@@ -83,13 +87,13 @@ class rfe_judge_game_board extends dashboard
                 'useTLS' => $pusherSetting['useTLS'],
             );
             // ساخت Guzzle client با SSL غیرفعال (فقط برای تست لوکال!)
-            // $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
+             $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
             $pusher = new Pusher(
                 $pusherSetting['auth_key'],
                 $pusherSetting['secret'],
                 $pusherSetting['app_id'],
                 $options,
-            // $guzzleClient   // پارامتر پنجم
+             $guzzleClient   // پارامتر پنجم
             );
 //
 //        // کانال اختصاصی برای همین بازی
@@ -207,6 +211,7 @@ class rfe_judge_game_board extends dashboard
         $deactive_player_id = isset($_POST['deactive_player_id']) ? intval($_POST['deactive_player_id']) : 0;
         $point = isset($_POST['point']) ? intval($_POST['point']) : 0;
         $score = isset($_POST['score']) ? intval($_POST['score']) : 0;
+        $break = isset($_POST['score']) ? intval($_POST['score']) : 0;
         $status = isset($_POST['status']) && in_array($_POST['status'], ['ok', 'foul']) ? $_POST['status'] : 'ok';
 
         if (!$frame_id || !$active_player_id || !$deactive_player_id) {
@@ -242,6 +247,12 @@ class rfe_judge_game_board extends dashboard
                 'point' => $point,
                 'score' => $score,
             ];
+
+            if ($score >= 100)
+            {
+                $break100 = intdiv($score, 100);
+                $pusher_data['break100'] = $break100;
+            }
             // ---- اینجا push به صفحه لایو ----
             self::push_live_update($pusher_data,'save_score');
             wp_send_json_success(['message' => 'امتیاز با موفقیت ذخیره شد']);
@@ -404,4 +415,19 @@ class rfe_judge_game_board extends dashboard
         }
         exit;
     }
+
+    public function reset_shot_clock($frame_id)
+    {
+        $data['frame_id'] = $frame_id;
+        $game_id = get_post_meta($frame_id,'game_id',true);
+        // ذخیره زمان شروع در دیتابیس
+        // ما زمان شروع (Timestamp) را ذخیره می‌کنیم تا محاسبات دقیق باشد
+        $start_time = time();
+
+        // ذخیره در wp_options با کلید منحصر به فرد برای هر فریم
+        update_post_meta($game_id, '_shot_clock_meta', $start_time);
+        $result = $this->push_live_update($data,'reset_shot_clock');
+        return $result;
+    }
+
 }

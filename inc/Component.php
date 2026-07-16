@@ -1491,4 +1491,114 @@ class Component
             }
         </style>
     <?php }
+
+    public function shot_clock($competition_type,$game_id)
+    {
+        ob_start();
+        $shot_clock_meta = (int)get_post_meta($game_id, '_shot_clock_meta',true);
+        $current    = time();
+        $elapsed    = $current - $shot_clock_meta;
+        $remaining = 60 - $elapsed;
+        if ($remaining <= 0) $remaining = 0;
+        ?>
+        <?php if ($competition_type == 'sportHibal' || $competition_type == 'pocket'): ?>
+        <style>
+            .ring-bg{ stroke: rgba(255,255,255,.1); }
+            .ring-svg{ transform: rotate(-90deg); }
+            .ring-fg.danger{ stroke: var(--red-hi); }
+            .font-num{ font-family:'Oswald', 'Vazirmatn', sans-serif; }
+        </style>
+
+        <div class="flex justify-center">
+            <div id="shot_clock_wrap" class="!bg-[#0c0e14] border border-white/10 border-t-0 rounded-b-lg pt-.5 pb-.5 px-1.5 flex items-center justify-center">
+                <div class="relative w-9 h-9" id="ringWrap">
+                    <svg class="ring-svg w-full h-full" viewBox="0 0 100 100">
+                        <circle class="ring-bg" cx="50" cy="50" r="42" fill="none" stroke-width="10"/>
+                        <circle id="ring" class="ring-fg" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-linecap="round"/>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="font-num text-[11px] font-semibold text-white tabular-nums" id="shot_clock_display">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+<!--        <style>-->
+<!---->
+<!--            :root {-->
+<!--                --brand: #CA0000;-->
+<!--                --brand-dark: #8E0000;-->
+<!--                --bg: #0B0B0C;-->
+<!--                --ivory: #EDE7DA;-->
+<!--            }-->
+<!--            .obs-overlay-wrap {-->
+<!--                position: fixed;-->
+<!--                left: 0; right: 0; bottom: 30px;-->
+<!--                display: flex; justify-content: center;-->
+<!--                z-index: 99999;-->
+<!--                pointer-events: none;-->
+<!--            }-->
+<!--            .obs-overlay-inner { width: auto }-->
+<!--            .font-score { font-family: 'Oswald', sans-serif; }-->
+<!--            .name-bar {-->
+<!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
+<!--                box-shadow: 0 1px 0 rgba(255,255,255,.15) inset;-->
+<!--            }-->
+<!--            .score-box {-->
+<!--                background: #111214;-->
+<!--                border: 1px solid rgba(255,255,255,.08);-->
+<!--            }-->
+<!--            .score-box.center {-->
+<!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
+<!--            }-->
+<!--            .p-avatar img {-->
+<!--                width: 200%; height: 200%; object-fit: cover;-->
+<!---->
+<!--                position: absolute;-->
+<!--                top: -85%;      /* این عدد تعیین می‌کند چقدر از بالا بیرون بزند (منفی یعنی به سمت بالا) */-->
+<!---->
+<!---->
+<!--                object-fit: cover;-->
+<!--                z-index: 1;     /* برای مدیریت لایه‌ها */-->
+<!--            }-->
+<!--            @keyframes pulse {-->
+<!--                0%,100% { box-shadow: 0 0 0 0 rgba(202,0,0,.6); }-->
+<!--                50% { box-shadow: 0 0 0 6px rgba(202,0,0,0); }-->
+<!--            }-->
+<!--            .post-entry-->
+<!--            {-->
+<!--                padding: 0;-->
+<!--            }-->
+<!--            .post-box-->
+<!--            {-->
+<!--                width:0;-->
+<!--            }-->
+<!---->
+<!--        </style>-->
+<!--        <link rel="stylesheet" href="--><?php //= AS_DIR_VIEW_URL ?><!--assets/css/custom/shot-clock.css">-->
+<!--        <div class="flex items-center justify-center px-4 py-2">-->
+<!--            <div class="shot-clock-wrap" id="shot_clock_wrap">-->
+<!--                <svg class="shot-clock-ring" viewBox="0 0 120 120">-->
+<!--                    <circle class="shot-clock-bg" cx="60" cy="60" r="52"></circle>-->
+<!--                    <circle class="shot-clock-progress" id="shot_clock_progress" cx="60" cy="60" r="52"></circle>-->
+<!--                </svg>-->
+<!--                <div class="shot-clock-number">-->
+<!--                    <span id="shot_clock_display" class="text-white">60</span>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+        <script>
+            let config = {
+                'remaining': '<?= $remaining ?>'
+            };
+        </script>
+
+        <script src="<?= AS_DIR_VIEW_URL .'/assets/js/custom/shot_clock.js' ?>">
+
+        </script>
+    <?php endif;
+
+    return ob_get_clean();
+    }
 }

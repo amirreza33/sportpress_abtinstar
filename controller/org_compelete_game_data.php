@@ -16,6 +16,7 @@ class org_compelete_game_data extends dashboard
     protected $game_id;
     protected $update = 0;
     protected $formData = [];
+    protected $filterSchedules = [];
     protected $schedule = [];
     protected $model_match_time;
 
@@ -35,6 +36,7 @@ class org_compelete_game_data extends dashboard
             $this->setErrorNoticeAndRedirect('بازی نامعتبر است.');
         }
 
+        $this->get_schedule();
         $this->referees = $this->getReferees();
         $this->formData = $this->getInitialFormData();
 
@@ -49,7 +51,7 @@ class org_compelete_game_data extends dashboard
             }
         }
 
-        $this->get_schedule();
+        $this->schedule = $this->get_initial_schedule();
         if ($this->update)
         {
 
@@ -66,7 +68,7 @@ class org_compelete_game_data extends dashboard
                 'player_2_position' => $this->schedule['player_2_position'],
                 'start_date'    => JalaliDatepicker::jalaliToTimestamp($this->schedule['start_date'],$this->schedule['start_time']),
             ];
-            var_dump($sms->editGameTime($data));
+            $sms->editGameTime($data);
         }
 
 
@@ -84,39 +86,59 @@ class org_compelete_game_data extends dashboard
             $filter['round_number']      = $meta['round_number'][0];
             $filter['player_1_position'] = $meta['position_1'][0];
             $filter['player_2_position'] = $meta['position_2'][0];
+            $filter['game_type'] = $meta['table_type'][0];
             $result                      = $this->model_match_time->getAllWithTimestamp($match_id,$filter);
-            if (!empty($result)) $result = $result[0];
-            $start = $result['start_date'];
-            $end = $result['end_date'];
-            $result['start_date'] = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$start));
-            $result['end_date']   = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$end));
-            $result['start_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$start));
-            $result['end_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$end));
+            $filter['match_id']          = $match_id;
+            $this->filterSchedules       = $filter;
+            if (!empty($result))
+            {
+                $result = $result[0];
+                $start = $result['start_date'] ?? '';
+                $end = $result['end_date'] ?? '';
+                $result['start_date'] = '';
+                $result['start_time'] = '';
+                $result['end_date'] = '';
+                $result['end_time'] = '';
+                if ($start != '')
+                {
+                    $result['start_date'] = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$start));
+                    $result['start_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$start));
+                }
+                if ($end != '')
+                {
+                    $result['end_date']   = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$end));
+                    $result['end_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$end));
+                }
+            }
         }
         return $result;
     }
 
     public function get_schedule()
     {
-        $result = [];
-        $meta = get_post_meta($this->game_id);
-        if ($meta['mo_game_status'][0] == 'pending')
-        {
-
-            $match_id                    = $meta['match_id'][0];
-            $filter['round_number']      = $meta['round_number'][0];
-            $filter['player_1_position'] = $meta['position_1'][0];
-            $filter['player_2_position'] = $meta['position_2'][0];
-            $result                      = $this->model_match_time->getAllWithTimestamp($match_id,$filter);
-            if (!empty($result)) $result = $result[0];
-            $start = $result['start_date'];
-            $end = $result['end_date'];
-            $result['start_date'] = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$start));
-            $result['end_date']   = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$end));
-            $result['start_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$start));
-            $result['end_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$end));
-        }
-        $this->schedule = $result;
+//        $result = [];
+//        $meta = get_post_meta($this->game_id);
+//        if ($meta['mo_game_status'][0] == 'pending')
+//        {
+//
+//            $match_id                    = $meta['match_id'][0];
+//            $filter['round_number']      = $meta['round_number'][0];
+//            $filter['player_1_position'] = $meta['position_1'][0];
+//            $filter['player_2_position'] = $meta['position_2'][0];
+//            $result                      = $this->model_match_time->getAllWithTimestamp($match_id,$filter);
+//            if (!empty($result)) $result = $result[0];
+//            $start = $result['start_date'] ?? '';
+//            $end = $result['end_date'] ?? '';
+//            $result['start_date'] = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$start));
+//            $result['end_date']   = JalaliDatepicker::fa_to_en(jdate('Y/m/d',$end));
+//            $result['start_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$start));
+//            $result['end_time'] = JalaliDatepicker::fa_to_en(jdate('H:i:s',$end));
+//            $result['match_id'] = $match_id ;
+//            $result['round_number'] = $filter['round_number']  ;
+//            $result['player_1_position'] = $filter['player_1_position'];
+//            $result['player_2_position'] = $filter['player_2_position'];
+//        }
+//        $this->schedule = $result;
     }
 
     /**
@@ -168,6 +190,7 @@ class org_compelete_game_data extends dashboard
     protected function getInitialFormData(): array
     {
         $schedule = $this->get_initial_schedule();
+        $this->schedule = $schedule;
         return [
             'address'            => get_post_meta($this->game_id, 'address', true),
             'referee'            => get_post_meta($this->game_id, 'referee', true),
@@ -302,11 +325,29 @@ class org_compelete_game_data extends dashboard
             'start_date' => JalaliDatepicker::jalaliToTimestamp($this->formData['start_date'],$this->formData['start_time']),
             'end_date' => JalaliDatepicker::jalaliToTimestamp($this->formData['end_date'],$this->formData['end_time']),
         ];
-        $update = $this->model_match_time->update($this->formData['initialScheduleID'],$data);
-        $this->update = $update;
-        if (!$update)
+
+        if(!empty($this->schedule))
         {
-            $this->notice->set_notice('error', 'مشکلی پیش امده است لطفا بعدا امتحان کنید', 'error');
+            $update = $this->model_match_time->update($this->formData['initialScheduleID'],$data);
+            $this->update = $update;
+            if (!$update)
+            {
+                $this->notice->set_notice('error', 'مشکلی پیش امده است لطفا بعدا امتحان کنید', 'error');
+            }
+        }else
+        {
+            $data['round_number'] = $this->filterSchedules['round_number'];
+            $data['player_1_position'] = $this->filterSchedules['player_1_position'];
+            $data['player_2_position'] = $this->filterSchedules['player_2_position'];
+            $data['match_id'] = $this->filterSchedules['match_id'];
+            $data['game_type'] = $this->filterSchedules['game_type'];
+            $match_time = $this->model_match_time->insert($data);
+            if (!$match_time)
+            {
+                $this->notice->set_notice('error', 'مشکلی پیش امده است لطفا بعدا امتحان کنید', 'error');
+            }else{
+                $this->update = true;
+            }
         }
 
     }

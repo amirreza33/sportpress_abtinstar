@@ -134,3 +134,18 @@ function get_products_ajax()
 
 add_action('wp_ajax_get_products_ajax', 'get_products_ajax');
 add_action('wp_ajax_nopriv_get_products_ajax', 'get_products_ajax');
+
+
+function reset_shot_clock_ajax()
+{
+    $frame_id = isset($_POST['frame_id']) ? intval($_POST['frame_id']) : 0;
+    $controller = new \App\controller\rfe_judge_game_board();
+
+    $result = $controller->reset_shot_clock($frame_id);
+
+    wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
+}
+
+add_action('wp_ajax_reset_shot_clock_ajax', 'reset_shot_clock_ajax');
+add_action('wp_ajax_nopriv_reset_shot_clock_ajax', 'reset_shot_clock_ajax');
+

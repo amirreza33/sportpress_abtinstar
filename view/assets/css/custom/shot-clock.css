@@ -1,0 +1,53 @@
+:root {
+    --brand: #CA0000;
+    --brand-dark: #8E0000;
+    --bg: #0B0B0C;
+    --ivory: #EDE7DA;
+}
+
+.shot-clock-wrap {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+.shot-clock-ring {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+.shot-clock-bg {
+    fill: none;
+    stroke: rgba(255,255,255,.08);
+    stroke-width: 8;
+}
+.shot-clock-progress {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 326.7256;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear, stroke .3s ease;
+}
+.shot-clock-number {
+    position: relative;
+    z-index: 2;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--ivory);
+    background: #111214;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,.08);
+}
+.shot-clock-wrap.warning .shot-clock-progress { stroke: #FFB800; }
+.shot-clock-wrap.danger .shot-clock-progress { stroke: #FF3131; }
+.shot-clock-wrap.danger .shot-clock-number  { color: #FF3131; animation: pulse 1s infinite; }

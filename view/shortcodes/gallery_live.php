@@ -22,15 +22,11 @@ $component = new \App\inc\Component();
         <?php else: ?>
 
             <?php if (1) : ?>
-
-
                 <div class="poster">
                     <div class="poster-eyebrow flex flex-col justify-center items-center">
                         <?= $data['match_name'] ?>
                         <div class=" schedule w-[300px]">
                             <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-
-
                             <span id="start_time" <?php  if (empty($data['start_date'])) { ?> style="display: none" <?php } ?>><?= $data['start_time'] ?></span>
                             <span class="sep" id="sep" <?php  if (empty($data['start_date'])) { ?> style="display: none" <?php } ?>>·</span>
                             <span class="date" <?php  if (empty($data['start_date'])) { ?> style="display: none" <?php } ?> id="start_date"><?= $data['start_date'] ?></span>
@@ -57,7 +53,6 @@ $component = new \App\inc\Component();
                         <!-- کانتینر اصلی -->
 
                     </div>
-                    <!--                        --><?php //= $component->render_result_online($game_id) ?>
 
                     <div class="ar-frame">
                         <?php  $isPending = ($data['status'] == 'pending' || $data['start_date_timestamp'] > time()); ?>
@@ -69,10 +64,6 @@ $component = new \App\inc\Component();
                         </div>
 
                         <?= $component->render_video($game_id,$data) ?>
-
-                        <!--                        <div id="liveIframe" style="--><?php //= $isPending ? 'display:none;' : '' ?><!--">-->
-                        <!--                            --><?php //echo $data['iframe_code'] ?? '' ?>
-                        <!--                        </div>-->
 
                     </div>
                 </div>

@@ -196,6 +196,9 @@ class liveGame
         $player_one['current_score'] = $player_won_frame['player_1']['score'] ?? 0;
         $player_two['current_score'] = $player_won_frame['player_2']['score'] ?? 0;
 
+        $player_one['break100'] = $player_won_frame['player_1']['break100'] ?? 0;;
+        $player_two['break100'] = $player_won_frame['player_2']['break100'] ?? 0;;
+
         $start_date_timestamp = null;
         $matchTime = $this->matchTimeModel->getAll($gameMeta['match_id'], $this->buildMatchTimeFilter($gameMeta));
         if (!empty($matchTime))
@@ -219,7 +222,8 @@ class liveGame
             'status'               => $this->statusGame($gamePostId),
             'start_date_timestamp' => $start_date_timestamp,
             'end_frame'            => $player_won_frame['end_frame'],
-            'image_game'           => $thumbnail_url
+            'image_game'           => $thumbnail_url,
+            'match_id'             => $gameMeta['match_id']
         ];
     }
 
@@ -228,8 +232,8 @@ class liveGame
         $game_id = absint( $game_id );
 
         $player_won_frame = array(
-            'player_1' => [ 'score' => 0, 'frames_won' => 0 ],
-            'player_2' => [ 'score' => 0, 'frames_won' => 0 ],
+            'player_1' => [ 'score' => 0, 'frames_won' => 0 ,'break100' => 0],
+            'player_2' => [ 'score' => 0, 'frames_won' => 0 ,'break100' => 0 ],
             'end_frame' => 0
         );
 
@@ -307,6 +311,8 @@ class liveGame
             if ( $item['player_id'] == $p2_id ) $player_won_frame['player_2']['score'] = $item['score'];
         }
 
+        $player_won_frame['player_1']['break100'] =  intdiv($player_won_frame['player_1']['score'], 100);
+        $player_won_frame['player_2']['break100'] =  intdiv($player_won_frame['player_2']['score'], 100);
         return $player_won_frame;
     }
     function calculate_game_scores1( $game_id ,$p1_id ,$p2_id ) {

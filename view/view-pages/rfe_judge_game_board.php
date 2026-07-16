@@ -88,9 +88,14 @@
         color: black;
     }
 </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/custom/shot-clock.css">
+
 <script src="<?= plugin_dir_url(__DIR__) . '../assets/js/sweetalert2@11.min.js' ?>"></script>
 <script src="<?= plugin_dir_url(dirname(dirname(__FILE__))) . 'assets/js/alpine.min.js' ?>"></script>
 <?php
+$component = new \App\inc\Component();
+
 $game = [
         'frame_id' => 111,
         'selectedPlayerId' => 1,
@@ -102,7 +107,7 @@ $game = [
 ];
 
 $game = $data["game"] ;
-
+$game_id = get_post_meta($game['frame_id'],'game_id',true);
 $json = json_encode($game, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP);
 ?>
 <script>
@@ -351,6 +356,8 @@ if($data["frame_status"] != "end_frame"){
                 <p x-text="selectedPlayer.name + ' to break'"></p>
                 <div class="card " style="align-content: center; align-items: center;">تابلو نتایج</div>
 
+                <?= $component->shot_clock($data['competition_type'],$game_id) ?>
+
             </div>
 
             <div class="card player-detail"
@@ -401,7 +408,23 @@ if($data["frame_status"] != "end_frame"){
 
         </div>
 
-        <div class="actions card ">
+        <div class="actions card flex justify-center align-center">
+            <?php if ($data['competition_type'] == 'sportHibal' || $data['competition_type'] == 'pocket'): ?>
+                <!-- دکمه ریست کردن تایمر برای داور -->
+                <form id="shot-clock-form" method="post" action="">
+                    <input type="hidden" name="mehr_panel_param" value="rfe_judge_shot_clock"> <!-- پارامتر جدید برای تشخیص در PHP -->
+                    <input type="hidden" name="frame_id_shot_clock" value="<?= $_GET["frame_id"] ?>">
+
+                    <button
+                            type="button"
+                            id="btn-reset-shot-clock"
+                            class="btn btn-warning"
+                            style="display: block; margin: 10px auto;"
+                    >
+                        Reset Shot Clock (60s)
+                    </button>
+                </form>
+            <?php endif; ?>
             <form method="post" action="">
                 <input type="hidden" name="mehr_panel_param" value="rfe_judge_game_board">
                 <input type="hidden" name="frame_id" value="<?= $_GET["frame_id"] ?>">
@@ -441,3 +464,33 @@ if($data["frame_status"] != "end_frame"){
 <?php
 }
 ?>
+
+<script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/game_timer.js?v=' . time() ?>"></script>
+
+<script src="https://js.pusher.com/8.2/pusher.min.js"></script>
+<script>
+
+    <?php
+    $pusherSetting = \App\model\mo_Setting::getPusher();
+    $existPusher = \App\model\mo_Setting::existPusher($pusherSetting);
+
+    if ($existPusher) {
+    // نکته مهم: مقادیر رشته‌ای باید داخل کوتیشن باشند
+    $auth_key = is_string($pusherSetting['auth_key']) ? "'" . $pusherSetting['auth_key'] . "'" : $pusherSetting['auth_key'];
+    $cluster = is_string($pusherSetting['cluster']) ? "'" . $pusherSetting['cluster'] . "'" : $pusherSetting['cluster']; ?>
+
+    let pusher = new Pusher(<?= $auth_key ?>, {
+        cluster: <?= $cluster ?>,
+        forceTLS: true, // حتما true باشه برای سرویس آنلاین
+        enabledTransports: ['ws', 'wss']
+    });
+
+    const channel = pusher.subscribe('game-' + <?= $game_id ?>);
+
+    channel.bind('reset_shot_clock', function(data) {
+        console.log('reset_shot_clock Update:', data);
+        startShotClock(0,true);
+    });
+     <?php } ?>
+    </script>
