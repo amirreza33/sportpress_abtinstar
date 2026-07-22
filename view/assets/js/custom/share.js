@@ -1,13 +1,3 @@
-function gameSahareArticle(btn) {
-    var url = btn.getAttribute('data-share-url');
-    var title = btn.getAttribute('data-share-title') || document.title;
-
-    if (navigator.share) {
-        navigator.share({ title: title, url: url }).catch(function () {});
-    } else {
-        gameCopyLink(btn);
-    }
-}
 
 let isSharing = false;
 let ticketImageCache = new WeakMap(); // کش فایل عکس هر تیکت
