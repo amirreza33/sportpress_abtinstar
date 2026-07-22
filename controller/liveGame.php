@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\Helper\LiveGameHelper;
 use App\inc\MatchSummary;
 use App\model\mo_automatic_match_time;
 use App\model\user;
@@ -12,6 +13,8 @@ class liveGame
      * وضعیتی که نشان می‌دهد بازی هنوز شروع نشده و اطلاعاتش قابل نمایش است.
      */
     private const STATUS_PENDING = 'pending';
+
+    private $liveGameHelper;
 
     /**
      * @var user
@@ -27,6 +30,7 @@ class liveGame
     {
         $this->userModel      = new user();
         $this->matchTimeModel = new mo_automatic_match_time();
+        $this->liveGameHelper = new LiveGameHelper();
     }
 
     protected function prepareGameData($frame_id,$player_1_id,$player_2_id): array
@@ -99,15 +103,9 @@ class liveGame
         $ids = [$game_id];
         if (!$game_id) $ids = $this->get_mo_games_with_aparat_link();
         $result = [];
-        $page_id  = get_option('as_player_game_details_page_id');
-        $page_id_live  = get_option('as_gallery_live_page_id');
-        $base_url = get_permalink($page_id);
-        $base_url_live = get_permalink($page_id_live);
         foreach ($ids as $id)
         {
             $item = $this->index($id);
-            $item['link']             = add_query_arg('game_id', $id, $base_url);
-            $item['live']             = add_query_arg('game_id', $id, $base_url_live);
 
             $result[] = $item;
         }
@@ -145,21 +143,7 @@ class liveGame
      */
     function get_mo_games_with_aparat_link()
     {
-        $aparat_query = new \WP_Query( array(
-            'post_type'      => 'mo_game',
-            'post_status'    => 'publish',
-            'posts_per_page' => -1,
-            'fields'         => 'ids',   // فقط آرایه‌ای از ID‌ها برمی‌گردونه
-            'meta_query'     => array(
-                array(
-                    'key'     => '_link_aparat',
-                    'compare' => 'EXISTS',
-                ),
-            ),
-        ) );
-
-        $post_ids = $aparat_query->posts;
-        return $post_ids;
+        return $this->liveGameHelper->getGameIdsByMetaKey('_link_aparat');
     }
 
 
@@ -408,9 +392,7 @@ class liveGame
      */
     private function statusGame(int $gamePostId)
     {
-        $status = get_post_meta($gamePostId, 'mo_game_status', true);
-
-        return $status ;
+        return $this->liveGameHelper->statusGame($gamePostId);
     }
 
     private function isGameEnd($gamePostId)
@@ -427,19 +409,7 @@ class liveGame
      */
     private function getGameMeta(int $gamePostId): array
     {
-        $match_id =  get_post_meta($gamePostId, 'match_id', true);
-        return [
-            'match_id'     =>  $match_id,
-            'competition_type'     => get_post_meta($match_id, 'competition_type', true),
-            'position_1'   => get_post_meta($gamePostId, 'position_1', true),
-            'position_2'   => get_post_meta($gamePostId, 'position_2', true),
-            'round_number' => get_post_meta($gamePostId, 'round_number', true),
-            'table_type'   => get_post_meta($gamePostId, 'table_type', true),
-            'player_1'     => get_post_meta($gamePostId, 'player_1', true),
-            'player_2'     => get_post_meta($gamePostId, 'player_2', true),
-            'iframe_code'   => $this->addAutoplayToIframe(get_post_meta($gamePostId, '_link_aparat', true))
-
-        ];
+        return $this->liveGameHelper->getGameMeta($gamePostId);
     }
 
     /**

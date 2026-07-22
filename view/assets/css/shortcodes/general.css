@@ -85,3 +85,11 @@ body .post-entry h3 {
 .swiper-button-prev.swiper-button-disabled {
     pointer-events: auto !important; /* اجازه کلیک دادن را دوباره فعال کن */
 }
+
+.p-avatar{
+    width:120px; height:120px; border-radius:50%;
+    background:radial-gradient(circle at 40% 30%, #333136, #19181c);
+    border:3px solid var(--iron-line);
+    display:flex; align-items:center; justify-content:center;
+}
+.p-avatar svg{width:56px; height:56px; fill:var(--bone-dim);}

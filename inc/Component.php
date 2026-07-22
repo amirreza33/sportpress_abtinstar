@@ -658,10 +658,11 @@ class Component
         </div>
     <?php }
 
+
     public function render_player($player,$dir='right')
     { ?>
-        <div class="image-container h-[86px] flex items-end justify-center relative rounded-2xl duration-300 border  lg:border-none bg-transparent !bg-[var(--surface-box)] w-[120px] h-[84px] md:w-[292px] md:h-[200px] rounded-lg w-[128px] image-container-left scale-x-[-1]  hover:!bg-[var(--primary-red)] ">
-            <img decoding="async" src="<?= $player['avatar'] ?? '' ?>" alt="<?= $player['name'] ?? '' ?>" class="object-contain object-bottom image w-[160px] h-[160px] md:h-[250px] md:w-[250px] image-left">
+        <div class="image-container h-[86px] flex items-end justify-center relative rounded-2xl duration-300 border  lg:border-none bg-transparent !bg-[var(--surface-box)] w-[120px] h-[84px] lg:w-[252px] lg:h-[150px] rounded-lg w-[128px] image-container-left scale-x-[-1]  hover:!bg-[var(--primary-red)] ">
+            <img decoding="async" src="<?= $player['avatar'] ?? '' ?>" alt="<?= $player['name'] ?? '' ?>" class="object-contain object-bottom image w-[100px] h-[100px] lg:h-[150px] lg:w-[150px] image-left ls-is-cached lazyloaded">
         </div>
 
         <div class="!my-3 !font-bold lg:leading10 font-primary text-clear !text-[var(--primary-white)] name-player !text-<?= $dir ?> md:!text-right"><?= $player['name'] ?? '' ?></div>
@@ -707,7 +708,7 @@ class Component
                         // دریافت کلمه جستجو شده برای حفظ در لینک‌ها
                         $category = $data['category'] ?? 'all';
                         ?>
-                        <!-- دکمه قبلی -->
+
                         <?php if ($pagination['current_page'] > 1): ?>
                             <a href="<?= add_query_arg('page_num', $pagination['current_page'] - 1) ?>"
                                class="cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
@@ -837,11 +838,13 @@ class Component
         return ob_get_clean();
     }
 
+
+
     public function render_single_product($product)
     {
         ob_start();
         ?>
-        <div class="product-card product-card-custom !max-w-[380px]">
+        <div class="product-card product-card-custom ">
 
             <div class="card-image">
                 <!-- جایگزین تصویر واقعی -->
@@ -898,15 +901,7 @@ class Component
     public function share_text($game)
     {
         ob_start();
-//        $share_text = sprintf(
-//            "%s\n%s مقابل %s\n📅 %s | ⏰ %s\nپخش زنده این مسابقه رو از دست ندید!",
-//            $game['match_name'] ?? '',
-//            $game['player_one']['display_name'] ?? 'نامشخص',
-//            $game['player_two']['display_name'] ?? 'نامشخص',
-//            $game['start_date'] ?? '',
-//            $game['start_time'] ?? ''
-//
-//        );
+
         $date_time_line = '';
         if (!empty($game['start_date']) && !empty($game['start_time'])) {
             $date_time_line = sprintf("📅 %s | ⏰ %s\n", $game['start_date'], $game['start_time']);
@@ -953,7 +948,7 @@ class Component
             </svg>
             <span class="copy-tooltip absolute -top-2 left-1/2 -translate-x-1/2 bg-black text-white !text-[10px] px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity whitespace-nowrap">کپی شد!</span>
         </button>
-    <?php
+        <?php
         return ob_get_clean();
     }
 
@@ -1524,70 +1519,70 @@ class Component
         </div>
 
 
-<!--        <style>-->
-<!---->
-<!--            :root {-->
-<!--                --brand: #CA0000;-->
-<!--                --brand-dark: #8E0000;-->
-<!--                --bg: #0B0B0C;-->
-<!--                --ivory: #EDE7DA;-->
-<!--            }-->
-<!--            .obs-overlay-wrap {-->
-<!--                position: fixed;-->
-<!--                left: 0; right: 0; bottom: 30px;-->
-<!--                display: flex; justify-content: center;-->
-<!--                z-index: 99999;-->
-<!--                pointer-events: none;-->
-<!--            }-->
-<!--            .obs-overlay-inner { width: auto }-->
-<!--            .font-score { font-family: 'Oswald', sans-serif; }-->
-<!--            .name-bar {-->
-<!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
-<!--                box-shadow: 0 1px 0 rgba(255,255,255,.15) inset;-->
-<!--            }-->
-<!--            .score-box {-->
-<!--                background: #111214;-->
-<!--                border: 1px solid rgba(255,255,255,.08);-->
-<!--            }-->
-<!--            .score-box.center {-->
-<!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
-<!--            }-->
-<!--            .p-avatar img {-->
-<!--                width: 200%; height: 200%; object-fit: cover;-->
-<!---->
-<!--                position: absolute;-->
-<!--                top: -85%;      /* این عدد تعیین می‌کند چقدر از بالا بیرون بزند (منفی یعنی به سمت بالا) */-->
-<!---->
-<!---->
-<!--                object-fit: cover;-->
-<!--                z-index: 1;     /* برای مدیریت لایه‌ها */-->
-<!--            }-->
-<!--            @keyframes pulse {-->
-<!--                0%,100% { box-shadow: 0 0 0 0 rgba(202,0,0,.6); }-->
-<!--                50% { box-shadow: 0 0 0 6px rgba(202,0,0,0); }-->
-<!--            }-->
-<!--            .post-entry-->
-<!--            {-->
-<!--                padding: 0;-->
-<!--            }-->
-<!--            .post-box-->
-<!--            {-->
-<!--                width:0;-->
-<!--            }-->
-<!---->
-<!--        </style>-->
-<!--        <link rel="stylesheet" href="--><?php //= AS_DIR_VIEW_URL ?><!--assets/css/custom/shot-clock.css">-->
-<!--        <div class="flex items-center justify-center px-4 py-2">-->
-<!--            <div class="shot-clock-wrap" id="shot_clock_wrap">-->
-<!--                <svg class="shot-clock-ring" viewBox="0 0 120 120">-->
-<!--                    <circle class="shot-clock-bg" cx="60" cy="60" r="52"></circle>-->
-<!--                    <circle class="shot-clock-progress" id="shot_clock_progress" cx="60" cy="60" r="52"></circle>-->
-<!--                </svg>-->
-<!--                <div class="shot-clock-number">-->
-<!--                    <span id="shot_clock_display" class="text-white">60</span>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </div>-->
+        <!--        <style>-->
+        <!---->
+        <!--            :root {-->
+        <!--                --brand: #CA0000;-->
+        <!--                --brand-dark: #8E0000;-->
+        <!--                --bg: #0B0B0C;-->
+        <!--                --ivory: #EDE7DA;-->
+        <!--            }-->
+        <!--            .obs-overlay-wrap {-->
+        <!--                position: fixed;-->
+        <!--                left: 0; right: 0; bottom: 30px;-->
+        <!--                display: flex; justify-content: center;-->
+        <!--                z-index: 99999;-->
+        <!--                pointer-events: none;-->
+        <!--            }-->
+        <!--            .obs-overlay-inner { width: auto }-->
+        <!--            .font-score { font-family: 'Oswald', sans-serif; }-->
+        <!--            .name-bar {-->
+        <!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
+        <!--                box-shadow: 0 1px 0 rgba(255,255,255,.15) inset;-->
+        <!--            }-->
+        <!--            .score-box {-->
+        <!--                background: #111214;-->
+        <!--                border: 1px solid rgba(255,255,255,.08);-->
+        <!--            }-->
+        <!--            .score-box.center {-->
+        <!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
+        <!--            }-->
+        <!--            .p-avatar img {-->
+        <!--                width: 200%; height: 200%; object-fit: cover;-->
+        <!---->
+        <!--                position: absolute;-->
+        <!--                top: -85%;      /* این عدد تعیین می‌کند چقدر از بالا بیرون بزند (منفی یعنی به سمت بالا) */-->
+        <!---->
+        <!---->
+        <!--                object-fit: cover;-->
+        <!--                z-index: 1;     /* برای مدیریت لایه‌ها */-->
+        <!--            }-->
+        <!--            @keyframes pulse {-->
+        <!--                0%,100% { box-shadow: 0 0 0 0 rgba(202,0,0,.6); }-->
+        <!--                50% { box-shadow: 0 0 0 6px rgba(202,0,0,0); }-->
+        <!--            }-->
+        <!--            .post-entry-->
+        <!--            {-->
+        <!--                padding: 0;-->
+        <!--            }-->
+        <!--            .post-box-->
+        <!--            {-->
+        <!--                width:0;-->
+        <!--            }-->
+        <!---->
+        <!--        </style>-->
+        <!--        <link rel="stylesheet" href="--><?php //= AS_DIR_VIEW_URL ?><!--assets/css/custom/shot-clock.css">-->
+        <!--        <div class="flex items-center justify-center px-4 py-2">-->
+        <!--            <div class="shot-clock-wrap" id="shot_clock_wrap">-->
+        <!--                <svg class="shot-clock-ring" viewBox="0 0 120 120">-->
+        <!--                    <circle class="shot-clock-bg" cx="60" cy="60" r="52"></circle>-->
+        <!--                    <circle class="shot-clock-progress" id="shot_clock_progress" cx="60" cy="60" r="52"></circle>-->
+        <!--                </svg>-->
+        <!--                <div class="shot-clock-number">-->
+        <!--                    <span id="shot_clock_display" class="text-white">60</span>-->
+        <!--                </div>-->
+        <!--            </div>-->
+        <!--        </div>-->
         <script>
             let config = {
                 'remaining': '<?= $remaining ?>'
@@ -1599,6 +1594,6 @@ class Component
         </script>
     <?php endif;
 
-    return ob_get_clean();
+        return ob_get_clean();
     }
 }

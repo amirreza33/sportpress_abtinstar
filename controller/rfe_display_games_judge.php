@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\PanelPaginator;
 use App\model\mo_game;
 use App\model\mo_match;
 use App\model\round1MatchesModel;
@@ -543,7 +544,6 @@ class rfe_display_games_judge extends dashboard
         return [
             'matches' => $games,
             'pagination' => $pagination,
-//            'pagination' => $pagination,
         ];
     }
 
@@ -607,14 +607,7 @@ class rfe_display_games_judge extends dashboard
      */
     private function paginate($totalItems, $perPage, $currentPage)
     {
-        $totalPages = (int) ceil($totalItems / $perPage);
-        return [
-            'totalPages' => $totalPages,
-            'currentPage' => $currentPage,
-            'hasPrev' => $currentPage > 1,
-            'hasNext' => $currentPage < $totalPages,
-            'prevPage' => max(1, $currentPage - 1),
-            'nextPage' => min($totalPages, $currentPage + 1),
-        ];
+        $paginator = new PanelPaginator();
+        return $paginator->paginationInfo($totalItems, $perPage, $currentPage);
     }
 }

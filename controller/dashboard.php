@@ -12,6 +12,7 @@ class dashboard extends controller
         "compeletion" => ["mo_player", "mo_organizer", "mo_Headmaster", "mo_referee", "subscriber"],
 
         "addMatch" => ["mo_organizer"],
+        "stream"   => ["mo_Headmaster"],
         "automatic_match_time" => ["mo_organizer"],
 
         "playerHome" => ["mo_player"],
@@ -268,6 +269,25 @@ class dashboard extends controller
             if (empty($menu[$section_index]['links'])) {
                 array_pop($menu);
             }
+        }
+
+        if ($is_admin) {
+
+            $menu[] = [
+                'title' =>  'مدیریت استریم ها',
+                'icon' => 'fa fa-link',
+                'active' => false,
+                'open' => false,
+                'links' => [
+                    [
+                        'route' => 'stream',
+                        'title' => 'نمایش نتیجه زنده',
+                        'active' => false,
+                        'url' => Helper::route('stream'),
+                        'show' => true
+                    ]
+                ]
+            ];
         }
 
         // 5. لینک خروج (همیشه، به عنوان بخش جدا بدون treeview)

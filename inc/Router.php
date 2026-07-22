@@ -29,6 +29,7 @@ class Router {
         'register' => [\App\controller\RegisterController::class, 'index'],
         'compeletion' => [\App\controller\compeletionOfInformation::class, 'index'],
         'addMatch' => [\App\controller\addMatch::class, 'index'],
+        'stream'   => [\App\controller\StreamController::class, 'index'],
         'automatic_match_time' => [\App\controller\automatic_match_time::class, 'index'],
         'register_round1_with_excel' => [\App\controller\org_create_round_1::class, 'get_excel_data_callback'],
 

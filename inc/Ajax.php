@@ -149,3 +149,16 @@ function reset_shot_clock_ajax()
 add_action('wp_ajax_reset_shot_clock_ajax', 'reset_shot_clock_ajax');
 add_action('wp_ajax_nopriv_reset_shot_clock_ajax', 'reset_shot_clock_ajax');
 
+
+function mo_get_team_lineup()
+{
+    $team_id = isset($_POST['team_id']) ? intval($_POST['team_id']) : 0;
+    $controller = new \App\controller\TeamController();
+
+    $result = $controller->get_team_matches_with_players($team_id);
+
+    wp_send_json_success($result); // نتیجه رو به صورت JSON برمیگردونه
+}
+
+add_action('wp_ajax_mo_get_team_lineup', 'mo_get_team_lineup');
+add_action('wp_ajax_nopriv_mo_get_team_lineup', 'mo_get_team_lineup');

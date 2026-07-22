@@ -153,4 +153,17 @@ class MatchSummary
             'link'    =>  add_query_arg('player_id', $user->ID, $page_url_player_single),
         ];
     }
+
+    public function formatPlayerDataOnlyIDAndName($user_id): ?array
+    {
+        if (!$user_id) return null;
+
+        $user = get_userdata($user_id);
+        if (!$user) return null;
+
+        return [
+            'id'           => $user->ID,
+            'display_name' => $user->display_name ?? 'نامشخص',
+        ];
+    }
 }

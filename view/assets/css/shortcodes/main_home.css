@@ -111,15 +111,15 @@
     }
 }
 
- :root{
-     --bg:#0c0c0d;
-     --surface:#141416;
-     --red:#ca0000;
-     --red-dim:rgba(202,0,0,0.35);
-     --ivory:#f1efe9;
-     --muted:#8b8b8e;
-     --hairline:rgba(255,255,255,0.08);
- }
+:root{
+    --bg:#0c0c0d;
+    --surface:#141416;
+    --red:#ca0000;
+    --red-dim:rgba(202,0,0,0.35);
+    --ivory:#f1efe9;
+    --muted:#8b8b8e;
+    --hairline:rgba(255,255,255,0.08);
+}
 
 .frame{
     position:relative;
@@ -128,15 +128,38 @@
     padding:52px 48px;
     background:var(--surface);
 }
-.corner{
-    position:absolute;
-    width:22px;
-    height:22px;
-}
+/*.corner{*/
+/*    position:absolute;*/
+/*    width:22px;*/
+/*    height:22px;*/
+/*}*/
 .corner.tl{ top:0; right:0; border-top:2px solid var(--red); border-right:2px solid var(--red); }
 .corner.tr{ top:0; left:0; border-top:2px solid var(--red); border-left:2px solid var(--red); }
-.corner.bl{ bottom:0; right:0; border-bottom:2px solid var(--red); border-right:2px solid var(--red); }
+/*.corner.bl{ bottom:0; right:0; border-bottom:2px solid var(--red); border-right:2px solid var(--red); }*/
 .corner.br{ bottom:0; left:0; border-bottom:2px solid var(--red); border-left:2px solid var(--red); }
+
+.corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+}
+
+.corner.bl {
+    bottom: 0;
+    right: 0;
+    /* حذف تمام Borderهای قبلی */
+    border: none;
+
+    /* استفاده از گرادینت برای ساختن قوس */
+    background:
+        /* ۱. ایجاد لایه برای خط افقی */
+            linear-gradient(to left, var(--red) 80%, transparent 80%) no-repeat bottom right / 15px 2px,
+                /* ۲. ایجاد لایه برای خط عمودی */
+            linear-gradient(to top, var(--red) 80%, transparent 80%) no-repeat bottom right / 2px 15px,
+                /* ۳. ایجاد لایه برای خودِ قوس (قوس جادویی) */
+            radial-gradient(circle at bottom right, transparent 13px, var(--red) 13px, var(--red) 15px, transparent 15px);
+}
+
 
 .content{ text-align:right; }
 

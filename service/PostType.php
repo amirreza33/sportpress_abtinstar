@@ -1,99 +1,99 @@
 <?php
-
 namespace AsService;
 
 class PostType {
 
-	protected string $post_type_name;
+    protected string $post_type_name;
     protected array $taxonomies = [];
     protected array $default_terms = []; // ذخیره ترم‌ها برای مرحله ثبت
 
-	protected string $label;
+    protected string $label;
 
-	public array $labels;
+    public array $labels;
 
-	protected string $description;
-	protected string $public;
+    protected string $description;
+    protected string $public;
     protected array $meta_fields = []; // ذخیره تنظیمات فیلدهای سفارشی
 
-	/**
-	 * @param string $post_type
-	 * @param string $label
-	 * @param string $description
-	 *
-	 * @return PostType
-	 */
-	public function setup( string $post_type, string $label, string $description = '',$public=true ) {
-		$this->label          = $label;
-		$this->description    = $description;
-		$this->post_type_name = $post_type;
-		$name                 = $label . ' ها';
+    protected array $supports = [ 'title', 'editor', 'excerpt', 'author', 'thumbnail', 'comments', 'revisions', 'custom-fields' ]; // مقدار پیش‌فرض
+    /**
+     * @param string $post_type
+     * @param string $label
+     * @param string $description
+     *
+     * @return PostType
+     */
+    public function setup( string $post_type, string $label, string $description = '',$public=true ) {
+        $this->label          = $label;
+        $this->description    = $description;
+        $this->post_type_name = $post_type;
+        $name                 = $label . ' ها';
         $this->public = $public ;
-		$this->labels         = [
-			'name'               => $name,
-			'singular_name'      => $label,
-			'menu_name'          => $name,
-			'parent_item_colon'  => 'Parent ' . $label,
-			'all_items'          => 'همه ' . $name,
-			'view_item'          => 'نمایش ' . $label,
-			'add_new_item'       => 'افزودن ' . $label . ' جدید',
-			'add_new'            => 'افزودن جدید',
-			'edit_item'          => 'ویرایش ' . $label,
-			'update_item'        => 'بروزرسانی ' . $label,
-			'search_items'       => 'جستجوی ' . $label,
-			'not_found'          => 'پیدا نشد',
-			'not_found_in_trash' => 'رکوردی در حذف شده ها پیدا نشد',
-		];
+        $this->labels         = [
+            'name'               => $name,
+            'singular_name'      => $label,
+            'menu_name'          => $name,
+            'parent_item_colon'  => 'Parent ' . $label,
+            'all_items'          => 'همه ' . $name,
+            'view_item'          => 'نمایش ' . $label,
+            'add_new_item'       => 'افزودن ' . $label . ' جدید',
+            'add_new'            => 'افزودن جدید',
+            'edit_item'          => 'ویرایش ' . $label,
+            'update_item'        => 'بروزرسانی ' . $label,
+            'search_items'       => 'جستجوی ' . $label,
+            'not_found'          => 'پیدا نشد',
+            'not_found_in_trash' => 'رکوردی در حذف شده ها پیدا نشد',
+        ];
 
-		return $this;
-	}
+        return $this;
+    }
 
-	/**
-	 * Creating a function to create our CPT
-	 */
-	public function register_post_type(): void {
+    /**
+     * Creating a function to create our CPT
+     */
+    public function register_post_type(): void {
 
-		// Set UI labels for Custom Post Type
+        // Set UI labels for Custom Post Type
 
-		// Set other options for Custom Post Type
-		$args = array(
-			'label'               => $this->label,
-			'description'         => $this->description,
-			'labels'              => $this->labels,
+        // Set other options for Custom Post Type
+        $args = array(
+            'label'               => $this->label,
+            'description'         => $this->description,
+            'labels'              => $this->labels,
 
-			// Features this CPT supports in Post Editor
-			'supports'            => array( 'title', 'editor', 'excerpt', 'author', 'thumbnail', 'comments', 'revisions', 'custom-fields', ),
+            // Features this CPT supports in Post Editor
+            'supports'            => $this->supports,
 
-			// You can associate this CPT with a taxonomy or custom taxonomy.
-			// 'taxonomies'          => array( 'genres' ),
+            // You can associate this CPT with a taxonomy or custom taxonomy.
+            // 'taxonomies'          => array( 'genres' ),
 
-			/* A hierarchical CPT is like Pages and can have
-			* Parent and child items. A non-hierarchical CPT
-			* is like Posts.
-			*/
-			'hierarchical'        => false,
-			'public'              => $this->public,
-			'show_ui'             => true,
-			'show_in_menu'        => true,
-			'show_in_nav_menus'   => true,
-			'show_in_admin_bar'   => true,
-			'menu_position'       => 5,
-			'can_export'          => true,
-			'has_archive'         => true,
-			'exclude_from_search' => true,
-			'publicly_queryable'  =>  $this->public,
-			'capability_type'     => 'post',
-			'show_in_rest'        => false,
+            /* A hierarchical CPT is like Pages and can have
+            * Parent and child items. A non-hierarchical CPT
+            * is like Posts.
+            */
+            'hierarchical'        => false,
+            'public'              => $this->public,
+            'show_ui'             => true,
+            'show_in_menu'        => true,
+            'show_in_nav_menus'   => true,
+            'show_in_admin_bar'   => true,
+            'menu_position'       => 5,
+            'can_export'          => true,
+            'has_archive'         => true,
+            'exclude_from_search' => true,
+            'publicly_queryable'  =>  $this->public,
+            'capability_type'     => 'post',
+            'show_in_rest'        => false,
 
-		);
+        );
 
-		// Registering your Custom Post Type
-		$result = register_post_type( $this->post_type_name, $args );
+        // Registering your Custom Post Type
+        $result = register_post_type( $this->post_type_name, $args );
 
-	}
+    }
 
-	public function register(): void {
-		add_action( 'init', [ $this, 'register_post_type' ], 0 );
+    public function register(): void {
+        add_action( 'init', [ $this, 'register_post_type' ], 0 );
         // 2. ثبت Taxonomyها (فقط اگر آرایه‌ی $this->taxonomies خالی نباشد)
         if ( ! empty( $this->taxonomies ) ) {
             add_action( 'init', [ $this, 'register_taxonomies' ], 0 );
@@ -112,9 +112,14 @@ class PostType {
                 add_action('quick_edit_custom_box', [$this, 'render_quick_edit_fields'], 10, 2);
                 add_action('admin_footer-edit.php', [$this, 'quick_edit_js']);
             }
+            if ($this->has_ajax_select_fields()) {
+                add_action('admin_enqueue_scripts', [$this, 'enqueue_ajax_select_assets']);
+            }
         }
 
-	}
+    }
+
+
 
     /**
      * بررسی اینکه آیا حداقل یک فیلد با show_in_quick_edit وجود دارد یا نه
@@ -273,6 +278,53 @@ class PostType {
         } elseif ($config['type'] === 'textarea') {
             echo '<textarea name="' . esc_attr($field_id) . '" class="widefat" rows="5">' . esc_textarea($value) . '</textarea>';
         }
+        elseif ($config['type'] === 'post_select') {
+            $target_post_type = $config['post_type'] ?? 'post';
+            $options = get_posts([
+                'post_type'      => $target_post_type,
+                'posts_per_page' => -1,
+                'orderby'        => 'title',
+                'order'          => 'ASC',
+                'post_status'    => 'publish',
+            ]);
+
+            echo '<select style="width:100%;" name="' . esc_attr($field_id) . '" class="">';
+            echo '<option value="">— انتخاب کنید —</option>';
+            foreach ($options as $opt) {
+                echo '<option value="' . esc_attr($opt->ID) . '" ' . selected($value, $opt->ID, false) . '>' . esc_html($opt->post_title) . '</option>';
+            }
+            echo '</select>';
+        }
+
+        elseif ($config['type'] === 'ajax_user_select') {
+            $depends_on   = $config['depends_on'] ?? '';
+            $ajax_action  = $config['ajax_action'] ?? '';
+            $current_id   = $value ? intval($value) : 0;
+            $current_text = '';
+
+            if ($current_id) {
+                $u = get_userdata($current_id);
+                if ($u) {
+                    $current_text = $u->display_name . ' (' . $u->user_login . ')';
+                }
+            }
+            ?>
+            <select
+                    name="<?php echo esc_attr($field_id); ?>"
+                    id="<?php echo esc_attr($field_id); ?>"
+                    class=" mo-ajax-user-select"
+                    data-depends-on="<?php echo esc_attr($depends_on); ?>"
+                    data-ajax-action="<?php echo esc_attr($ajax_action); ?>"
+                    style="width:100%;"
+            >
+                <?php if ($current_id) : ?>
+                    <option value="<?php echo esc_attr($current_id); ?>" selected><?php echo esc_html($current_text); ?></option>
+                <?php else : ?>
+                    <option value="">— اول مسابقه را انتخاب کنید —</option>
+                <?php endif; ?>
+            </select>
+            <?php
+        }
 
         echo '</div>';
     }
@@ -335,7 +387,7 @@ class PostType {
             else if ($config['type'] === 'textarea') {
                 $val = wp_unslash($_POST[$field_id]);
             }
-            else if ($config['type'] === 'number') {
+            else if ($config['type'] === 'number' || $config['type'] === 'post_select' || $config['type'] === 'ajax_user_select') {
                 $val = isset($_POST[$field_id]) ? intval(wp_unslash($_POST[$field_id])) : 0;
             }
             else {
@@ -344,7 +396,7 @@ class PostType {
             update_post_meta($post_id, '_' . $field_id, $val);
         }
 
-}
+    }
 
     /**
      * افزودن ستون مربوط به فیلدهای دارای show_in_quick_edit به لیست پست‌ها
@@ -472,4 +524,90 @@ class PostType {
         <?php
     }
 
+    protected function has_ajax_select_fields(): bool {
+        foreach ($this->meta_fields as $config) {
+            if (($config['type'] ?? '') === 'ajax_user_select') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function enqueue_ajax_select_assets($hook): void {
+        if (!in_array($hook, ['post.php', 'post-new.php'])) {
+            return;
+        }
+
+        global $post, $typenow;
+        $current_post_type = $typenow ?: ($_GET['post_type'] ?? ($post->post_type ?? ''));
+        if ($current_post_type !== $this->post_type_name) {
+            return;
+        }
+
+        wp_enqueue_style('select2', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0/css/select2.min.css', [], '4.1.0');
+        wp_enqueue_script('select2', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0/js/select2.min.js', ['jquery'], '4.1.0', true);
+
+        $nonce = wp_create_nonce('mo_ajax_select_nonce');
+
+        $js = "
+        jQuery(function(\$){
+            \$('.mo-ajax-user-select').each(function(){
+                var \$select = \$(this);
+                if (typeof \$.fn.select2 !== 'undefined') {
+                    \$select.select2({ width: '100%', dir: 'rtl' });
+                }
+
+                var dependsOn  = \$select.data('depends-on');
+                var ajaxAction = \$select.data('ajax-action');
+                var \$dependsField = \$('[name=\"' + dependsOn + '\"]');
+
+                \$dependsField.on('change', function(){
+                    var depVal = \$(this).val();
+                    \$select.empty();
+
+                    if (!depVal) {
+                        \$select.append('<option value=\"\">— اول مسابقه را انتخاب کنید —</option>');
+                        \$select.trigger('change');
+                        return;
+                    }
+
+                    \$select.append('<option value=\"\">در حال بارگذاری...</option>');
+                    \$select.trigger('change');
+
+                    \$.post(ajaxurl, {
+                        action: ajaxAction,
+                        ref_id: depVal,
+                        nonce: '" . esc_js($nonce) . "'
+                    }, function(response){
+                        \$select.empty();
+                        \$select.append('<option value=\"\">انتخاب بازیکن...</option>');
+                        if (response.success && response.data.length) {
+                            \$.each(response.data, function(i, item){
+                                \$select.append('<option value=\"' + item.id + '\">' + item.text + '</option>');
+                            });
+                        } else {
+                            \$select.append('<option value=\"\">بازیکنی برای این مسابقه ثبت‌نام نکرده</option>');
+                        }
+                        \$select.trigger('change');
+                    });
+                });
+            });
+        });
+        ";
+
+        wp_add_inline_script('select2', $js);
+    }
+
+    /**
+     * تعیین ویژگی‌هایی که این پست‌تایپ در ادیتور پشتیبانی می‌کند
+     * @param array $supports مثل ['title','editor','thumbnail',...] - آرایه خالی یعنی هیچکدام
+     * @return PostType
+     */
+    public function with_supports( array $supports ): PostType {
+        $this->supports = $supports;
+        return $this;
+    }
+
 }
+
+

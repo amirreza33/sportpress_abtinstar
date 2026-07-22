@@ -403,6 +403,39 @@
     </form>
 </div>
 <div class="wrap">
+    <h1>تنظیمات انتخاب برگه نمایش نتیجه زنده </h1>
+    <p>
+        <strong>راهنما:</strong>
+        برای نمایش محتوای نمایش نتیجه زنده، لطفاً  <code>[billiard_score_overlay_shortcode]</code> را کپی کرده و در محتوای برگه‌ای که در پایین انتخاب می‌کنید، قرار دهید.
+    </p>
+    <form method="post" action="">
+        <table class="form-table">
+            <input type="hidden" value="as_score_overlay_page_id" name="as_page">
+            <tr valign="top">
+                <th scope="row">برگه مورد نظر را انتخاب کنید:</th>
+                <td>
+                    <?php
+                    $selected_id = get_option('as_score_overlay_page_id');
+
+                    // ساخت دراپ‌دان تمام برگه‌ها
+                    wp_dropdown_pages(array(
+                        'name'              => 'page_id', // نام اینپوت برای ذخیره در دیتابیس
+                        'echo'              => 1,
+                        'show_option_none'  => '— انتخاب کنید —',
+                        'option_none_value' => '0',
+                        'selected'          => $selected_id, // نمایش برگه‌ای که قبلا ذخیره شده
+                    ));
+                    ?>
+                </td>
+            </tr>
+        </table>
+        <p class="submit">
+            <input type="submit" name="page_id-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
+<div class="wrap">
     <h1>تنظیمات انتخاب برگه محصولات </h1>
     <p>
         <strong>راهنما:</strong>

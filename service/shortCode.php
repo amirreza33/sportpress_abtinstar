@@ -168,5 +168,18 @@ class shortCode {
         return ob_get_clean();
     }
 
+    public function league_table_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/league_table.php';
+        return ob_get_clean();
+    }
+
+    public function team_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/team.php';
+        return ob_get_clean();
+    }
 
 }

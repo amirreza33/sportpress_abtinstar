@@ -8,13 +8,15 @@ use AsInc\Migration\LoserPoolMigration;
 use AsInc\Migration\GameSchedulesMigration;
 use AsInc\Migration\SMSMigration;
 use AsService\mo_Role;
+use AsInc\Lineup;
 
 
 class Init {
 
-	public static function boot(): void {
+    public static function boot(): void {
 
 
+        Lineup::register_hooks();
         $option = 'mo_match_title_1_and_title_2';
         if (get_option($option) === false)
         {
@@ -58,6 +60,35 @@ class Init {
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_team', 'تیم', 'توضیحات تیم',false )
+            ->register();
+
+        ( new \AsService\PostType )->setup( 'mo_lineup', 'لاین آپ', 'ترکیب بازیکنان هر تیم در هر مسابقه', false )
+            ->with_meta_fields([
+                'match_id' => [
+                    'label'               => 'مسابقه',
+                    'type'                => 'post_select',
+                    'post_type'           => 'mo_match',
+                    'show_in_quick_edit'  => false,
+                    'context'             => 'normal'
+
+                ],
+                'team_id' => [
+                    'label'               => 'تیم',
+                    'type'                => 'post_select',
+                    'post_type'           => 'mo_team',
+                    'show_in_quick_edit'  => false,
+                    'context'             => 'normal'
+                ],
+                'player_user_id' => [
+                    'label'               => 'بازیکن',
+                    'type'                => 'ajax_user_select',
+                    'depends_on'          => 'match_id',
+                    'ajax_action'         => 'mo_get_match_players',
+                    'show_in_quick_edit'  => false,
+                    'context'             => 'normal'
+                ]
+            ])
+            ->with_supports([ 'custom-fields' ])
             ->register();
 
         ( new \AsService\PostType )->setup( 'mo_game', 'بازی', 'توضیحات بازی',false )
@@ -151,6 +182,8 @@ class Init {
             ->register();
 
 
+
+
         round1MatchesMigration::up() ;
         ScoresMigration::up() ;
         LoserPoolMigration::up() ;
@@ -182,6 +215,10 @@ class Init {
         ( new \AsService\shortCode() )->setup("products_shortcode","products")->register();
         ( new \AsService\shortCode() )->setup("billiard_score_overlay_shortcode","billiard_score_overlay")->register();
 
+        ( new \AsService\shortCode() )->setup("league_table_shortcode","league_table")->register();
+
+        ( new \AsService\shortCode() )->setup("team_shortcode","team")->register();
+
 
         /*
          * create role
@@ -203,7 +240,7 @@ class Init {
 
         add_action('init', array(__CLASS__, 'register_templates'));
 
-		\AsInc\Router::boot();
+        \AsInc\Router::boot();
 
 
     }
