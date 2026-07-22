@@ -993,7 +993,7 @@ class Component
                                 <span class="date" style="display: block !important;"><?= $game['start_date'] ?></span>
                                 <?php
                             }else{ ?>
-                                <span id="">تایمی برای بازی مشخص نشده.</span>
+                                <span id="no-time">تایمی برای بازی مشخص نشده.</span>
                             <?php } ?>
                         </div>
                         <div class="fighters">

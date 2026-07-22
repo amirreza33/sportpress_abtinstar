@@ -51,6 +51,7 @@ async function gameShareArticleNew(btn) {
         $(clone).find('.game-share-btn, .game-copy-btn, .actions, .status').remove();
         $(clone).find('.ticket-top').remove();
         $(clone).find('.svg-date').remove();
+        $(clone).find('#no-time').empty();
         $(clone).find('.schedule').css('background','none');
         $(clone).find('.vs-seal').css('background','none');
         $(clone).find('.schedule').css('border','none');
