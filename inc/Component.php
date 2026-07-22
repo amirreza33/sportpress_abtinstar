@@ -978,6 +978,7 @@ class Component
                                     <?= $this->text_copy($game); ?>
 
                                 </div>
+
                             </div>
                             <div class="status <?= $class_status ?>"><span class="dot"></span><?= $status ?></div>
                         </div>
@@ -989,7 +990,7 @@ class Component
                                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
                                 <span><?= $game['start_time'] ?></span>
                                 <span class="sep">·</span>
-                                <span class="date"><?= $game['start_date'] ?></span>
+                                <span class="date" style="display: block !important;"><?= $game['start_date'] ?></span>
                                 <?php
                             }else{ ?>
                                 <span id="">تایمی برای بازی مشخص نشده.</span>

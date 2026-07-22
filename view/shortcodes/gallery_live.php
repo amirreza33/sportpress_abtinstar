@@ -14,6 +14,7 @@ $component = new \App\inc\Component();
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css?v=' . time() ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/live.css?v=' . time() ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/gallery_live.css?v=' . time() ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css?v=' . time() ?>">
 
 <div class="ar-page w-full !max-w-[1560px] mx-auto !bg-none">
     <div class="ar-wrap">
