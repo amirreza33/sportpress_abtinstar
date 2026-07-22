@@ -5,6 +5,7 @@ use AsInc\Helper;
 $game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
 $controller = new \App\controller\gameController();
 $data       = $controller->print($game_id);
+$status     = $data['status'];
 //$data       = $controller->print_other_matches($game_id);
 if(count($data) != 0)
 {
@@ -46,6 +47,7 @@ if(count($data) != 0)
         left: 50%;
         top: 50%;
         transform: translate(-50%, -50%);
+        margin-top: 80px !important;
 
         padding: 15mm;
         box-shadow: 0 0 20px rgba(0,0,0,0.5);
@@ -79,8 +81,23 @@ if(count($data) != 0)
         tr {
             page-break-inside: avoid;
         }
+    
+        body { background: none; padding: 0;margin: 0; display: block; }
+        .a4-container {
+            position: static !important;
+            top: auto !important;
+            left: auto !important;
+            transform: none !important;
+            box-shadow: none;
+            margin: 0 auto;
+            width: 210mm;
+            padding-top: 1mm !important;
+            margin-top: 8px !important;
+        }
+        tr {
+            page-break-inside: avoid;
+        }
     }
-
 
 </style>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -92,7 +109,7 @@ if(count($data) != 0)
     ?>
 </div>
 <?php if(count($data) != 0){ ?>
-    <div class="a4-container !text-black !mt-20  !mx-auto bg-white p-8 border">
+    <div class="a4-container !text-black  !mx-auto bg-white  border">
 
         <div class=" mx-auto gap-4 border-gray-400 flex items-center justify-between text-xs text-center">
             <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-3 !px-10 rounded-[30px]">
@@ -212,20 +229,20 @@ if(count($data) != 0)
             foreach ($keys as $key){
                 ?>
                 <tr class="h-8 !border-1 !border-block">
-                    <td class="!border-1 !border-block"><span><?= $result['player1']['frames'][$key]['break50'] ?></span></td>
-                    <td class="!border-1 !border-block"><span><?= $result['player1']['frames'][$key]['points'] ?></span></td>
-                    <td class="bg-gray-50 font-bold"><?= $result['player1']['frames'][$key]['number_frame'] ?></td>
-                    <td class="!border-1 !border-block"><span><?= $result['player2']['frames'][$key]['points'] ?></span></td>
-                    <td class="!border-1 !border-block"><span><?= $result['player2']['frames'][$key]['break50'] ?></span></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player1']['frames'][$key]['break50'] == 0 && $status != 'mo_end') ? '' : $result['player1']['frames'][$key]['break50'] ?></span></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player1']['frames'][$key]['points'] == 0 && $status != 'mo_end') ? '' : $result['player1']['frames'][$key]['points'] ?></span></td>
+                    <td class="bg-gray-50 font-bold"><?= $result['player1']['frames'][$key]['number_frame'] ?? '' ?></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player2']['frames'][$key]['points'] == 0 && $status != 'mo_end') ? '' : $result['player2']['frames'][$key]['points'] ?></span></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player2']['frames'][$key]['break50'] == 0 && $status != 'mo_end') ? '' : $result['player2']['frames'][$key]['break50'] ?></span></td>
                 </tr>
             <?php } ?>
             </tbody>
             <tfoot>
             <tr class="h-10">
                 <td class=""></td>
-                <td class="!border-1 !border-block bg-gray-50" ><?= $result['player1']['total_points'] ?? '' ?></td>
+                <td class="!border-1 !border-block bg-gray-50" ><?= ($result['player1']['total_points'] == 0 && $status != 'mo_end') ? '' : ($result['player1']['total_points'] ?? '') ?></td>
                 <td class="font-bold text-xs !border-1 bg-gray-50 !border-block">نتیجه بازی<br>Total</td>
-                <td class="!border-1 !border-block" ><?= $result['player2']['total_points'] ?? '' ?></td>
+                <td class="!border-1 !border-block" ><?= ($result['player2']['total_points'] == 0 && $status != 'mo_end') ? '' : ($result['player2']['total_points'] ?? '') ?></td>
                 <td class=""></td>
             </tr>
             <tr class="h-10 ">

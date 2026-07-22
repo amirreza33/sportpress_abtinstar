@@ -205,6 +205,8 @@ class rfe_display_games_judge extends dashboard
 
         $res = $this->getGamesByMathes( 1) ;
 
+        $res['matches'] = $this->add_print_link_to_games($res['matches']);
+
         foreach ($res AS $key => $value) {
             $data["$key"] = $value ;
         }
@@ -217,6 +219,27 @@ class rfe_display_games_judge extends dashboard
     }
 
 
+    private function add_print_link_to_games($games)
+    {
+        $snooker_page_id  = get_option('as_snooker_print_page_id');
+        $snooker_page_url = get_permalink($snooker_page_id);
+
+        $page_id  = get_option('as_other_games_print_page_id');
+        $page_url = get_permalink($page_id);
+        foreach ($games as &$game)
+        {
+            if ($game['competition_type'] == 'sportSnooker') {
+                $link = add_query_arg('game_id', $game['ID'], $snooker_page_url);
+            } else {
+                $link = add_query_arg('game_id', $game['ID'], $page_url);
+            }
+            $game['print_link'] = $link;
+        }
+        unset($game);
+
+        return $games;
+
+    }
 
     /**
      * دریافت مسابقات داور با صفحه بندی

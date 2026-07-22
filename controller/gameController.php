@@ -2,6 +2,7 @@
 
 namespace App\controller;
 use App\model\mo_automatic_match_time;
+use App\model\mo_game;
 use App\model\mo_match;
 use App\model\notice;
 use App\model\round1MatchesModel;
@@ -13,6 +14,7 @@ class gameController
     public $notice;  // Notice class (init در constructor یا external)
     public $user ;
     public $model_match ;
+    public $model_game;
     public $break1_50 ;
     public $break2_50;
     public $number_frames_1;
@@ -30,6 +32,7 @@ class gameController
         $this->break2_50 = 0;
         $this->number_frames_1 = [];
         $this->number_frames_2 = [];
+        $this->model_game = new mo_game() ;
     }
 
     public function index(int $game_id): array
@@ -68,6 +71,7 @@ class gameController
     public function print(int $game_id): array
     {
 
+        $status = get_post_meta($game_id, 'mo_game_status', true);
         $match_id = get_post_meta($game_id, 'match_id', true);
         if (!$match_id) {
             $this->notice->set_notice('invalid_match_id', 'مسابقه موجود نیست.', 'error');
@@ -145,10 +149,12 @@ class gameController
         $count = $repo->count_round_participants($match_id);
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
+        $data['status'] = $status;
         return $data;
     }
     public function print_other_matches(int $game_id): array
     {
+        $status = get_post_meta($game_id, 'mo_game_status', true);
         $match_id = get_post_meta($game_id, 'match_id', true);
 
         if (!$match_id) {
@@ -224,6 +230,7 @@ class gameController
         $count = $repo->count_round_participants($match_id);
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
+        $data['status'] = $status;
         return $data;
     }
 

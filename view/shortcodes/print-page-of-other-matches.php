@@ -2,6 +2,7 @@
 $game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
 $controller = new \App\controller\gameController();
 $data       = $controller->print_other_matches($game_id);
+$status= $data['status'] ?? '';
 if(count($data) != 0)
 {
     $result     = $data['frames'] ?? [];
@@ -14,79 +15,81 @@ if(count($data) != 0)
 ?>
 
 <style>
-    /* حذف هدر و فوتر در برگه شماره 6387 */
+    /* استایل‌های عمومی برای نمایش در مانیتور */
     .page-id-6387 header,
     .page-id-6387 footer,
     .page-id-6387 #site-header,
-    .page-id-6387 #site-footer,
-    .page-id-6387 .site-header,
-    .page-id-6387 .site-footer {
+    .page-id-6387 #site-footer {
         display: none !important;
     }
 
-    /* حذف حاشیه‌های اضافی احتمالی */
     .page-id-6387 {
-        margin-top: 0 !important;
-        padding-top: 0 !important;
-        background-color: white;
-    }
-
-    body {
-        background-color: white;
-        margin: 0 auto;
-        display: flex;
-        justify-content: center;
-
-        padding: 40px 0;
+        background-color: #f0f0f0;
+        margin: 0;
+        padding: 20px 0;
     }
 
     .a4-container {
-        background-color: white;
         width: 297mm;
-        max-height: 210mm;
-        min-height: 210mm;
-        height: 210mm;
+        min-height: 210mm; /* در مانیتور حداقل ارتفاع داشته باشد */
         margin: 0 auto;
-        position: absolute;
-        left: 50%;
-        top: 60%;
-        transform: translate(-50%, -50%);
-
-        padding: 15mm;
-        box-shadow: 0 0 20px rgba(0,0,0,0.5);
-        box-sizing: border-box;
-        /* ا
-        ین خط باعث می‌شود در مانیتور بزرگتر دیده شود */
-
         background-color: white;
-
-        /* ارتفاع ثابت را حذف کردیم */
-
-        padding: 5mm;
         box-sizing: border-box;
-        box-shadow: 0 0 15px rgba(0,0,0,0.5);
-        /* اجازه دهید ارتفاع بر اساس محتوا زیاد شود */
-
-        overflow: visible;
-
-
+        padding: 2mm 10mm;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        position: relative;
     }
 
+    .a4-container * {
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    /* --- بخش حیاتی: بهینه‌سازی برای چاپ --- */
     @media print {
-        body { background: none; padding: 0; }
-        .a4-container {
-            box-shadow: none;
+        @page {
+            size: A4 landscape !important;
             margin: 0;
-            width: 297mm; /* دقیق برای پرینتر */
         }
 
-        /* جلوگیری از نصف شدن ردیف‌های جدول در بین دو صفحه */
-        tr {
+        body {
+            background: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100%;
+        }
+
+        .page-id-6387 {
+            padding: 0 !important;
+            background: none !important;
+        }
+
+        .a4-container {
+            width: 100% !important; /* به جای عرض ثابت، از عرض کامل صفحه استفاده کن */
+            height: auto !important;  /* حذف ارتفاع ثابت! بسیار مهم */
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 10mm !important; /* حاشیه امن برای محتوا در داخل کاغذ */
+            box-shadow: none !important;
+            border: none !important;
+            page-break-after: avoid;
             page-break-inside: avoid;
+            overflow: visible !important; /* اجازه بده محتوا به درستی رندر شود */
+        }
+
+        /* جلوگیری از تکه‌تکه شدن جدول‌ها یا بخش‌های مهم */
+        tr, img, .important-section {
+            page-break-inside: avoid !important;
+        }
+
+        /* مخفی سازی المان‌های اضافی */
+        nav, footer, .sidebar, .ad-banner, .no-print {
+            display: none !important;
         }
     }
-
 </style>
+
+
 
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 
@@ -97,7 +100,9 @@ if(count($data) != 0)
     ?>
 </div>
 <?php if(count($data) != 0){ ?>
+
     <div class="mx-auto p-10 a4-container">
+
         <div class="!mb-6 !w-[100%] mx-auto mx-auto gap-4 border-gray-400 flex items-center justify-between text-xs text-center">
             <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-1 !px-8 rounded-[30px]">
                 <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
@@ -170,9 +175,9 @@ if(count($data) != 0)
                     </td>
                     <?php
                     foreach($keys as $key): ?>
-                        <td class="!border !font-bold !border-black"><?= $result['player1']['frames'][$key]['points'] ?></td>
+                        <td class="!border !font-bold !border-black"><?= ($result['player1']['frames'][$key]['points'] == 0 && $status != 'mo_end') ? '' : $result['player1']['frames'][$key]['points'] ?></td>
                     <?php endforeach;  ?>
-                    <td class=" font-black !border !border-black text-lg"><?= $result['player1']['total_points'] ?></td>
+                    <td class=" font-black !border !border-black text-lg"><?= ($result['player1']['total_points'] == 0 && $status != 'mo_end') ? '' : $result['player1']['total_points'] ?></td>
                 </tr>
                 <tr class="h-16 ">
                     <td class="px-4 text-center justify-between font-bold !border-t-black flex !border-t-1 text-sm">
@@ -183,9 +188,9 @@ if(count($data) != 0)
                     </td>
                     <?php
                     foreach($keys as $key): ?>
-                        <td class="!border !font-bold !border-black"><?= $result['player2']['frames'][$key]['points'] ?></td>
+                        <td class="!border !font-bold !border-black"><?= ($result['player2']['frames'][$key]['points'] == 0 && $status != 'mo_end') ? '' : $result['player2']['frames'][$key]['points'] ?></td>
                     <?php endforeach;  ?>
-                    <td class=" font-black !border !border-black text-lg"><?= $result['player2']['total_points'] ?></td>
+                    <td class=" font-black !border !border-black text-lg"><?= ($result['player2']['total_points'] == 0 && $status != 'mo_end') ? '' : $result['player2']['total_points'] ?></td>
                 </tr>
                 </tbody>
             </table>
