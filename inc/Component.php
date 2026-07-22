@@ -987,7 +987,7 @@ class Component
 
 
                             <?php if (!is_null($game['start_date'])) { ?>
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                                <svg class="svg-date" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
                                 <span><?= $game['start_time'] ?></span>
                                 <span class="sep">·</span>
                                 <span class="date" style="display: block !important;"><?= $game['start_date'] ?></span>
