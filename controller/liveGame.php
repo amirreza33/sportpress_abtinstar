@@ -207,7 +207,9 @@ class liveGame
             'start_date_timestamp' => $start_date_timestamp,
             'end_frame'            => $player_won_frame['end_frame'],
             'image_game'           => $thumbnail_url,
-            'match_id'             => $gameMeta['match_id']
+            'match_id'             => $gameMeta['match_id'],
+            'live'                 => $gameMeta['live'],
+            'link'                 => $gameMeta['link'],
         ];
     }
 
