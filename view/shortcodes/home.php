@@ -33,7 +33,7 @@ $player_single_page_url              = get_permalink($page_id);
 $page_id                              = get_option('as_games_match_page_id');
 $games_match_page_url                 = get_permalink($page_id);
 ?>
-<!--<link rel="stylesheet" href="--><?php //= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?><!--">-->
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/general.css' ?>">
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
 <section class=" flex flex-column justify-center items-center !w-[100%]" >
@@ -260,7 +260,8 @@ $games_match_page_url                 = get_permalink($page_id);
             ">
         <?php foreach ($matches as $match){  ?>
 
-            <div class=" bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
+            <div style="background:radial-gradient(circle at 40% 30%, #333136, #19181c);
+                border:3px solid var(--iron-line);" class=" w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
                 <div class="!w-[100%] !max-h-[254px] overflow-hidden">
                     <?php
                     $default_image = AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ;
@@ -272,7 +273,7 @@ $games_match_page_url                 = get_permalink($page_id);
 
                 </div>
                 <div class="flex justify-between items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
+            bg-gradient-to-l from-red-700 px-2 via-red-800  to-black
             text-white ">
 
 
@@ -484,7 +485,7 @@ $games_match_page_url                 = get_permalink($page_id);
                                     </div>
 
                                     <div class="flex justify-between items-center mx-auto
-                                        bg-gradient-to-l from-red-700 via-red-800 to-black
+                                        bg-gradient-to-l from-red-700 px-2 via-red-800 to-black
                                         text-white ">
                                        <h1
                       class="sm:!text-[16px] !cursor-pointer !text-[12px] !font-bold ml-4 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"

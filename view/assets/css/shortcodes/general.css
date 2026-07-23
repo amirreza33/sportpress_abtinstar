@@ -1,6 +1,8 @@
 :root {
     --secondary-color: #858585;
     --surface--base : #151515;
+    --box:#1E1E1E;
+    --iron-line:#2E2C31;
     /*--surface--base : #fff;*/
     --surface-section : #222222;
     --surface-btn : #222222;
@@ -31,7 +33,9 @@
 }
 body
 {
-    background-color: var(--surface-box) !important;
+
+    background-color: var(--surface--base) !important;
+    padding-top:12px !important;
 }
 .sidebar,.post-title
 {
