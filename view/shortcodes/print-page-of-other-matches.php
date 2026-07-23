@@ -71,7 +71,7 @@ if(count($data) != 0)
             height: auto !important;  /* حذف ارتفاع ثابت! بسیار مهم */
             min-height: 0 !important;
             margin: 0 !important;
-            padding: 10mm !important; /* حاشیه امن برای محتوا در داخل کاغذ */
+            padding: 3mm !important; /* حاشیه امن برای محتوا در داخل کاغذ */
             box-shadow: none !important;
             border: none !important;
             page-break-after: avoid;
@@ -120,7 +120,12 @@ if(count($data) != 0)
         <div class="!w-[70%] !mx-auto !mb-8 flex justify-center items-center">
             <div class="text-center">
                 <h1 class="text-2xl !text-black mb-2 italic "><?= $data['title1'] ?></h1>
-                <p class="text-lg !text-black font-bold border-b-2 border-black inline-block px-10"> <?= $data['title2'] ?> - <?= $data['season'] ?></p>
+                <p class="text-lg !text-black font-bold border-b-2 border-black inline-block px-10"> <?= $data['title2'] ?>
+                    <?php if (!empty($data['title1']) || !empty($data['title2'])) : ?>
+                    -
+                    <?php endif; ?>
+                        <?= $data['season'] ?>
+                </p>
             </div>
         </div>
         <div class="!w-[70%] !mx-auto !mb-10">
@@ -202,9 +207,9 @@ if(count($data) != 0)
         </div>
         <div class="!w-[80%] mx-auto">
             <div class="!w-[100%] flex !mt-5 !mb-9 justify-between items-center  px-4">
-                <div class="!text-black text-center w-64 border-t-2 border-black pt-2 font-bold">امضاء بازیکن برنده ( <?= $data['winner'] ?? '' ?> ) </div>
+                <div class="!text-black text-center  border-t-2 border-black pt-2 font-bold">امضاء بازیکن برنده ( <?= $data['winner'] ?? '' ?> ) </div>
                 <div class="!text-black text-center w-64 border-t-2 border-black pt-2 font-bold"></div>
-                <div class="!text-black text-center w-64 border-t-2 border-black pt-2 font-bold">امضاء بازیکن بازنده ( <?= $data['loser'] ?? '' ?> ) </div>
+                <div class="!text-black text-center  border-t-2 border-black pt-2 font-bold">امضاء بازیکن بازنده ( <?= $data['loser'] ?? '' ?> ) </div>
             </div>
             <div class="!w-[70%] mx-auto flex flex justify-around gap-4 text-sm font-bold italic mb-2">
                 <div class="!text-black text-center w-64 border-t-2 border-black pt-2 font-bold">مسئول برگزاری</div>

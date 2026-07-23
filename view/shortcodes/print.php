@@ -72,6 +72,10 @@ if(count($data) != 0)
     }
 
     @media print {
+        @page {
+            size: A4 !important;
+            margin: 0;
+        }
         body { background: none; padding: 0; }
         .a4-container {
             box-shadow: none;
@@ -93,8 +97,9 @@ if(count($data) != 0)
             box-shadow: none;
             margin: 0 auto;
             width: 210mm;
-            padding-top: 1mm !important;
-            margin-top: 8px !important;
+            padding: 1mm !important;
+            margin: 0 !important;
+            /*margin-bottom: 1mm !important;*/
         }
         tr {
             page-break-inside: avoid;
@@ -125,11 +130,15 @@ if(count($data) != 0)
                 <div class=""><img class="w-[140px] rounded-full" src="<?= $mainLogo ?>" alt=""></div>
             <?php endif; ?>
         </div>
-        <div class="flex justify-between items-start">
-            <div class="text-center !mt-10 !mb-5 flex-1">
-                <h1 class="!text-[18px] font-bold"><?= $data['title1'] ?></h1>
-                <h2 class="!mt-3 !text-[18px] font-semibold "> <?= $data['title2'] ?></h2>
-                <h3 class="!mt-3 !text-[18px] "><?= $data['season'] ?></h3>
+        <div class="!w-[90%] !mx-auto !mb-4 flex justify-center items-center">
+            <div class="text-center">
+                <h1 class="text-2xl !text-black mb-2 italic "><?= $data['title1'] ?></h1>
+                <p class="text-lg !text-black font-bold border-b-2 border-black inline-block px-10"> <?= $data['title2'] ?>
+                    <?php if (!empty($data['title1']) || !empty($data['title2'])) : ?>
+                        -
+                    <?php endif; ?>
+                    <?= $data['season'] ?>
+                </p>
             </div>
         </div>
 

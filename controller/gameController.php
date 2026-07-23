@@ -272,7 +272,7 @@ class gameController
 
     public function get_season()
     {
-        $date = jdate('Y/m/d');
+        $date = jdate('Y/m/d', time(), '', 'Asia/Tehran', 'en');
         $parts = explode('/', $date);
         $jm=$parts[1];
 
