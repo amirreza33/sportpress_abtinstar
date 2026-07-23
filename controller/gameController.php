@@ -68,9 +68,39 @@ class gameController
         return $data;
     }
 
+    private function getLogosForDisplay(): array
+    {
+        $ids = get_option('print_logos_attachment_ids', []);
+        if (!is_array($ids)) $ids = [];
+
+        $logos = [];
+        foreach ($ids as $id) {
+            $url = wp_get_attachment_url($id);
+            if ($url) {
+                $logos[] = $url;
+            }
+        }
+
+        return $logos;
+    }
+
+    private function getMainLogoForDisplay(): string
+    {
+        $id = get_option('main_logo_print_attachment_id', 0);
+
+        if (!$id) {
+            return '';
+        }
+
+        $url = wp_get_attachment_url($id);
+
+        return $url ?: '';
+    }
     public function print(int $game_id): array
     {
 
+        $mainLogo = $this->getMainLogoForDisplay();
+        $logos  = $this->getLogosForDisplay();
         $status = get_post_meta($game_id, 'mo_game_status', true);
         $match_id = get_post_meta($game_id, 'match_id', true);
         if (!$match_id) {
@@ -150,10 +180,14 @@ class gameController
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
         $data['status'] = $status;
+        $data['logos'] = $logos;
+        $data['mainLogo'] = $mainLogo;
         return $data;
     }
     public function print_other_matches(int $game_id): array
     {
+        $mainLogo = $this->getMainLogoForDisplay();
+        $logos  = $this->getLogosForDisplay();
         $status = get_post_meta($game_id, 'mo_game_status', true);
         $match_id = get_post_meta($game_id, 'match_id', true);
 
@@ -231,6 +265,8 @@ class gameController
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
         $data['status'] = $status;
+        $data['logos']  = $logos;
+        $data['mainLogo'] = $mainLogo;
         return $data;
     }
 

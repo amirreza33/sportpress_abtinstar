@@ -1144,6 +1144,230 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
     </form>
 </div>
 
+<div class="cmp-admin-container">
+    <h2>لوگوی اصلی صفحه‌ی پرینت</h2>
+
+    <?= $component->render_notification_options( $data['mainLogo']['errors'] ?? [], $data['mainLogo']['success'] ?? false) ?>
+
+    <form method="post" action="" enctype="multipart/form-data" id="cmp-main-logo-form">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">لوگوی اصلی</th>
+                <td>
+                    <?php $existingLogo = $data['mainLogo']['main_logo_print'] ?? null; ?>
+
+                    <div class="cmp-logo-row">
+                        <div class="cmp-logo-preview">
+                            <?php if (!empty($existingLogo)): ?>
+                                <img src="<?= esc_url($existingLogo) ?>" alt="لوگوی اصلی">
+                            <?php endif; ?>
+                        </div>
+
+                        <input type="file" name="main_logo_print" accept="image/*" class="cmp-logo-input">
+                    </div>
+
+                    <p class="description" style="margin-top: 5px;">
+                        فرمت مجاز: JPG, PNG, WEBP — حداکثر حجم 2 مگابایت.
+                    </p>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="main_logo_print_btn" class="save-ranking-btn" value="💾 ذخیره لوگوی اصلی">
+        </p>
+    </form>
+</div>
+
+<style>
+    .cmp-logo-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 8px 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #fafafa;
+    }
+    .cmp-logo-preview img {
+        max-height: 60px;
+        max-width: 150px;
+        display: block;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px;
+        background: #fff;
+    }
+    .cmp-logo-input {
+        flex: 1;
+    }
+</style>
+<div class="cmp-admin-container">
+    <h2>لوگوهای صفحه‌ی پرینت</h2>
+    <p class="description">شما می‌توانید حداکثر ۴ لوگو وارد کنید</p>
+
+    <?= $component->render_notification_options( $data['logosPrint']['errors'] ?? [], $data['logosPrint']['success'] ?? false) ?>
+
+    <form method="post" action="" enctype="multipart/form-data" id="cmp-print-logos-form">
+        <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
+
+        <table class="form-table">
+            <tr>
+                <th scope="row">لوگوها</th>
+                <td>
+                    <div id="cmp-logo-list">
+                        <?php
+                        $existingLogos = $data['logosPrint']['logos'] ?? [];
+                        $rowsCount = max(1, count($existingLogos));
+                        for ($i = 0; $i < $rowsCount; $i++):
+                            $logoItem = $existingLogos[$i] ?? null;
+                            $logoUrl  = $logoItem['url'] ?? '';
+                            $logoId   = $logoItem['id'] ?? '';
+                            ?>
+                            <div class="cmp-logo-row" data-index="<?= $i ?>">
+                                <div class="cmp-logo-preview">
+                                    <?php if (!empty($logoUrl)): ?>
+                                        <img src="<?= esc_url($logoUrl) ?>" alt="پیش‌نمایش لوگو">
+                                        <input type="hidden" name="existing_logos[<?= $i ?>]" value="<?= esc_attr($logoId) ?>">
+                                    <?php endif; ?>
+                                </div>
+                                <input type="file" name="logos[<?= $i ?>]" accept="image/*" class="cmp-logo-input">
+                                <button type="button" class="button cmp-remove-logo" title="حذف این لوگو">−</button>
+                            </div>
+                        <?php endfor; ?>
+                    </div>
+
+                    <p style="margin-top: 10px;">
+                        <button type="button" id="cmp-add-logo" class="button">+ افزودن لوگو</button>
+                    </p>
+
+                    <p class="description" id="cmp-logo-limit-msg" style="color:#a94442; display:none;">
+                        حداکثر ۴ لوگو قابل افزودن است.
+                    </p>
+                </td>
+            </tr>
+        </table>
+
+        <p class="submit">
+            <input type="submit" name="logos_print_btn" class="save-ranking-btn" value="💾 ذخیره لوگوها">
+        </p>
+    </form>
+</div>
+
+<style>
+    .cmp-logo-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding: 8px 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #fafafa;
+    }
+    .cmp-logo-preview img {
+        max-height: 60px;
+        max-width: 120px;
+        display: block;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px;
+        background: #fff;
+    }
+    .cmp-logo-input {
+        flex: 1;
+    }
+    .cmp-remove-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid #a94442;
+        background: #fff;
+        color: #a94442;
+        font-size: 18px;
+        font-weight: bold;
+        line-height: 1;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .cmp-remove-logo:hover {
+        background: #a94442;
+        color: #fff;
+        transform: scale(1.08);
+    }
+
+    .cmp-remove-logo:active {
+        transform: scale(0.95);
+    }
+    #cmp-add-logo:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+</style>
+
+<script>
+    (function () {
+        const MAX_LOGOS = 4;
+        const list = document.getElementById('cmp-logo-list');
+        const addBtn = document.getElementById('cmp-add-logo');
+        const limitMsg = document.getElementById('cmp-logo-limit-msg');
+
+        // شمارنده ایندکس بعدی، از تعداد ردیف‌های رندر شده توسط سرور شروع می‌شه
+        let nextIndex = list.querySelectorAll('.cmp-logo-row').length;
+
+        function updateAddButtonState() {
+            const rows = list.querySelectorAll('.cmp-logo-row').length;
+            addBtn.disabled = rows >= MAX_LOGOS;
+            limitMsg.style.display = rows >= MAX_LOGOS ? 'block' : 'none';
+        }
+
+        function bindRemove(row) {
+            row.querySelector('.cmp-remove-logo').addEventListener('click', function () {
+                if (list.querySelectorAll('.cmp-logo-row').length <= 1) {
+                    return;
+                }
+                row.remove();
+                updateAddButtonState();
+            });
+        }
+
+        function createRow(index) {
+            const row = document.createElement('div');
+            row.className = 'cmp-logo-row';
+            row.dataset.index = index;
+            row.innerHTML = `
+                <div class="cmp-logo-preview"></div>
+                <input type="file" name="logos[${index}]" accept="image/*" class="cmp-logo-input">
+                <button type="button" class="button cmp-remove-logo" title="حذف این لوگو">−</button>
+            `;
+            bindRemove(row);
+            return row;
+        }
+
+        addBtn.addEventListener('click', function () {
+            if (list.querySelectorAll('.cmp-logo-row').length >= MAX_LOGOS) return;
+            list.appendChild(createRow(nextIndex));
+            nextIndex++;
+            updateAddButtonState();
+        });
+
+        list.querySelectorAll('.cmp-logo-row').forEach(bindRemove);
+        updateAddButtonState();
+    })();
+</script>
+
+
+
+
+
 
 
 <script>

@@ -6,6 +6,8 @@ $game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
 $controller = new \App\controller\gameController();
 $data       = $controller->print($game_id);
 $status     = $data['status'];
+$logos      = $data['logos'];
+$mainLogo     = $data['mainLogo'];
 //$data       = $controller->print_other_matches($game_id);
 if(count($data) != 0)
 {
@@ -112,13 +114,16 @@ if(count($data) != 0)
     <div class="a4-container !text-black  !mx-auto bg-white  border">
 
         <div class=" mx-auto gap-4 border-gray-400 flex items-center justify-between text-xs text-center">
-            <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-3 !px-10 rounded-[30px]">
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (3).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (4).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-            </div>
-            <div class=""><img class="w-[140px] rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/logo-Billiard.jpg" alt=""></div>
+            <?php if (!empty($logos)): ?>
+                <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-3 !px-10 rounded-[30px]">
+                    <?php foreach ($logos as $logo) : ?>
+                        <img class="!w-[60px] !rounded-full" src="<?= $logo ?>" alt="" >
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+            <?php if (!empty($mainLogo)) : ?>
+                <div class=""><img class="w-[140px] rounded-full" src="<?= $mainLogo ?>" alt=""></div>
+            <?php endif; ?>
         </div>
         <div class="flex justify-between items-start">
             <div class="text-center !mt-10 !mb-5 flex-1">

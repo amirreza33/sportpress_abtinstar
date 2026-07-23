@@ -33,6 +33,8 @@ class options extends controller
 
         }
 
+        if (isset($_POST['logos_print_btn'])) $this->saveLogosPrint();
+
         if(isset($_POST["sms-submit"])) $this->handleSmsPanelSubmit();
 
         if(isset($_POST["snooker-print-page-submit"])) $this->handleSnookerPrintPageSubmit();
@@ -69,6 +71,8 @@ class options extends controller
 
         if(isset($_POST["default_new_round_avatar_btn"])) $this->handleDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id');
         if(isset($_POST["player_default_avatar_btn"])) $this->handleDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id');
+
+        if(isset($_POST["main_logo_print_btn"])) $this->handleDefaultAvatar('main_logo_print','main_logo_print_attachment_id');
 
         $social = mo_Setting::$social;
         if (isset($_POST['social-submit'])) $this->handleSocialSubmit($social);
@@ -108,15 +112,139 @@ class options extends controller
             'sms-password'    => $password,
             'sms-panel'       => $smsPanel,
             'rankingData'     => $rankingData,
+            'logosPrint'  => $this->getLogosPrint(),
             'comparePlayers'  => $this->getComparePlayers(),
             'avatarDefault'   => $this->getDefaultAvatar('default_avatar_file','default_avatar_attachment_id'),
             'imageMatch'     => $this->getDefaultAvatar('imageMatch','image_match_attachment_id'),
+            'mainLogo'      => $this->getDefaultAvatar('main_logo_print','main_logo_print_attachment_id'),
             'futureDays'      => $this->getFutureDays(),
             'defaultTournamentAvatar' => $this->getDefaultAvatar('default_tournament_avatar','default_tournament_avatar_attachment_id'),
             'defaultRulesAvatar' => $this->getDefaultAvatar('default_rules_avatar','default_rules_avatar_attachment_id'),
             'defaultNewRoundAvatar' => $this->getDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id'),
             'playerDefaultAvatar' => $this->getDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id'),
         ],0);
+    }
+
+    private function saveLogosPrint()
+    {
+        $option_name = 'print_logos_attachment_ids';
+        $max_logos   = 4;
+        $errors      = [];
+
+        $existing_ids = [];
+        if (isset($_POST['existing_logos']) && is_array($_POST['existing_logos'])) {
+            foreach ($_POST['existing_logos'] as $index => $id) {
+                $existing_ids[$index] = intval($id);
+            }
+        }
+
+        $old_ids = get_option($option_name, []);
+        if (!is_array($old_ids)) $old_ids = [];
+
+        $final_ids = [];
+
+        if (!current_user_can('upload_files')) {
+            $errors[] = 'شما دسترسی آپلود فایل ندارید.';
+        }
+
+        require_once(ABSPATH . 'wp-admin/includes/image.php');
+        require_once(ABSPATH . 'wp-admin/includes/file.php');
+        require_once(ABSPATH . 'wp-admin/includes/media.php');
+
+        $allowed_types = ['image/jpeg', 'image/png', 'image/webp'];
+
+        $indexes = [];
+        if (isset($_FILES['logos']['name']) && is_array($_FILES['logos']['name'])) {
+            $indexes = array_keys($_FILES['logos']['name']);
+        }
+        $indexes = array_unique(array_merge($indexes, array_keys($existing_ids)));
+
+        foreach ($indexes as $index) {
+
+            if (count($final_ids) >= $max_logos) {
+                $errors[] = 'حداکثر ۴ لوگو مجاز است.';
+                break;
+            }
+
+            $has_new_file = current_user_can('upload_files')
+                && isset($_FILES['logos']['error'][$index])
+                && $_FILES['logos']['error'][$index] === UPLOAD_ERR_OK;
+
+            if ($has_new_file) {
+                $type = $_FILES['logos']['type'][$index];
+                $size = $_FILES['logos']['size'][$index];
+
+                if (!in_array($type, $allowed_types)) {
+                    $errors[] = 'نوع فایل ردیف ' . ($index + 1) . ' مجاز نیست.';
+                    if (!empty($existing_ids[$index])) $final_ids[] = $existing_ids[$index];
+                    continue;
+                }
+
+                if ($size > 2 * 1024 * 1024) {
+                    $errors[] = 'حجم فایل ردیف ' . ($index + 1) . ' نباید بیشتر از ۲ مگابایت باشد.';
+                    if (!empty($existing_ids[$index])) $final_ids[] = $existing_ids[$index];
+                    continue;
+                }
+
+                $_FILES['logo_single_' . $index] = [
+                    'name'     => $_FILES['logos']['name'][$index],
+                    'type'     => $_FILES['logos']['type'][$index],
+                    'tmp_name' => $_FILES['logos']['tmp_name'][$index],
+                    'error'    => $_FILES['logos']['error'][$index],
+                    'size'     => $_FILES['logos']['size'][$index],
+                ];
+
+                $attachment_id = media_handle_upload('logo_single_' . $index, 0);
+
+                if (is_wp_error($attachment_id)) {
+                    $errors[] = 'خطا در آپلود لوگو ردیف ' . ($index + 1) . ': ' . $attachment_id->get_error_message();
+                    if (!empty($existing_ids[$index])) $final_ids[] = $existing_ids[$index];
+                    continue;
+                }
+
+                if (!empty($existing_ids[$index])) {
+                    wp_delete_attachment($existing_ids[$index], true);
+                }
+
+                $final_ids[] = $attachment_id;
+
+            } elseif (!empty($existing_ids[$index])) {
+                $final_ids[] = $existing_ids[$index];
+            }
+        }
+
+        $removed_ids = array_diff($old_ids, $final_ids);
+        foreach ($removed_ids as $removed_id) {
+            wp_delete_attachment($removed_id, true);
+        }
+
+        update_option($option_name, $final_ids);
+
+        if (empty($errors)) {
+            set_transient('logos_print_success', true, 30);
+        } else {
+            set_transient('logos_print_errors', $errors, 30);
+        }
+    }
+
+    private function getLogosPrint()
+    {
+        $notice = $this->getNotice('logos_print_errors', 'logos_print_success');
+
+        $ids = get_option('print_logos_attachment_ids', []);
+        if (!is_array($ids)) $ids = [];
+
+        $logos = [];
+        foreach ($ids as $id) {
+            $logos[] = [
+                'id'  => $id,
+                'url' => wp_get_attachment_url($id),
+            ];
+        }
+
+        $notice['logos'] = $logos;
+
+        return $notice;
     }
 
     private function handleSocialSubmit($social)
