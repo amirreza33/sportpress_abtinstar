@@ -9,6 +9,7 @@ use App\handler\orgEliminationTable\KnockoutHandler;
 use App\model\mo_frame;
 use App\model\mo_game;
 use App\model\mo_match;
+use App\model\notice;
 use App\model\round1MatchesModel;
 use App\model\user;
 use  App\handler\orgEliminationTable;
@@ -27,10 +28,11 @@ class OrgEliminationTableHelper extends dashboard
     public $orgDisplayPlayer ;
     public $type;
     protected $round1Model;
-    public function __construct()
+    public function __construct( notice $notice)
     {
         global $wpdb;
         parent::__construct();
+        $this->notice = $notice ;
         $this->user             = user::get_instance();
         $this->wpdb             = $wpdb;
         $this->table            = $wpdb->prefix . 'round1_matches';
@@ -44,10 +46,13 @@ class OrgEliminationTableHelper extends dashboard
     }
     public function resolve_handler($type,$inputs)
     {
+        //becase create first seed/round is like each other we use same class for some types
+        //maybe team type has diffrance
         return match ($type) {
-            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs),
+            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs,$this->notice),
 //            'doubleElimination'          => new DoubleEliminationHandler($this->table,$type,$inputs),
 //            'doubleEliminationGroup'     => new DoubleEliminationGroupHandler($this->table,$type,$inputs)
+            'doubleEliminationStandard'     => new orgEliminationTable\EliminationStandardHandler($this->table,$type,$inputs,$this->notice)
 
         };
     }
@@ -297,7 +302,7 @@ class OrgEliminationTableHelper extends dashboard
             if($matchType=="teamEvent"){
                 $insertData["team_id"] = $teamIdToSave ;
             }
-            elseif ($matchType=="Knockout" OR $matchType=="doubleElimination" OR $matchType=="doubleEliminationGroup"){
+            else{
 
                 $insertData["player_id"] = $teamIdToSave ;
             }
@@ -315,6 +320,7 @@ class OrgEliminationTableHelper extends dashboard
 
     public function getEliminationDataHelper($matchId,$knockout_type, $table_type)
     {
+
         global $wpdb;
         $table = $wpdb->prefix . 'round1_matches';
 
@@ -1029,8 +1035,10 @@ class OrgEliminationTableHelper extends dashboard
                 continue;
             }
 
-            if($match_type == "teamEvent")  $team_or_player = "team" ;
-            if($match_type == "Knockout" OR $match_type=="doubleElimination" OR $match_type=="doubleEliminationGroup")   $team_or_player = "player" ;
+            $team_or_player = "player" ;
+            if($match_type == "teamEvent")  {$team_or_player = "team"  ;}
+
+
 
 
             if ($matchPair[$team_or_player.'1'] === null && $matchPair[$team_or_player.'2'] === null) {

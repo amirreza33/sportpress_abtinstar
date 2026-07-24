@@ -17,15 +17,17 @@ class org_elimination_table extends dashboard
         parent::__construct() ;
         $this->model_match = new mo_match() ;
         $this->user        = user::get_instance();
-        $this->helper      = new OrgEliminationTableHelper();
+        $this->helper      = new OrgEliminationTableHelper($this->notice);
     }
 
     public function index()
     {
+
         $matchId = $this->inputs["match_id"] ;
         if ($matchId <= 0) {
             $this->notice->set_notice('no_match_id', 'شناسه مسابقه معتبر نیست.', 'error');
         }
+
 
         $type = $this->model_match->get_match_table_type($matchId);
         $this->type = $type;
@@ -35,11 +37,13 @@ class org_elimination_table extends dashboard
 
     public function getEliminationData($matchId)
     {
+
         if ($matchId <= 0) {
             $this->notice->set_notice('no_match_id', 'شناسه مسابقه معتبر نیست.', 'error');
         }
 
         $type = $this->model_match->get_match_table_type($matchId);
+
         $handler = $this->helper->resolve_handler($type,$this->inputs);
         return $handler->getEliminationData($matchId,$type);
     }

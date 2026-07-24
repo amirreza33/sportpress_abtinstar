@@ -23,7 +23,7 @@
 <!-- jQuery Knob Chart -->
 <script src="<?= AS_DIR_VIEW_URL ?>plugins/knob/jquery.knob.js"></script>
 <!-- daterangepicker -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.10.2/moment.min.js"></script>
+<script src="<?= AS_DIR_VIEW_URL ?>assets/js/moment.min.js"></script>
 <script src="<?= AS_DIR_VIEW_URL ?>plugins/daterangepicker/daterangepicker.js"></script>
 <!-- datepicker -->
 <script src="<?= AS_DIR_VIEW_URL ?>plugins/datepicker/bootstrap-datepicker.js"></script>

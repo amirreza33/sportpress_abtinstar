@@ -5,6 +5,7 @@ namespace App\handler\orgEliminationTable;
 use App\controller\dashboard;
 use App\inc\OrgEliminationTableHelper;
 use App\model\mo_match;
+use App\model\notice;
 
 class KnockoutHandler extends dashboard implements OrgEliminationTableInterface
 {
@@ -15,15 +16,16 @@ class KnockoutHandler extends dashboard implements OrgEliminationTableInterface
     public $model_match;
     public $helper;
 
-    public function __construct(string $table,string $type, array $inputs)
+    public function __construct(string $table,string $type, array $inputs,notice $notice)
     {
         parent::__construct();
+        $this->notice = $notice ;
         $this->type        = $type;
         $this->table       = $table;
         $this->inputs      = $inputs;
         $this->match_id    = $this->inputs["match_id"];
         $this->model_match = new mo_match() ;
-        $this->helper      = new OrgEliminationTableHelper();
+        $this->helper      = new OrgEliminationTableHelper($this->notice);
     }
     public function handle() : void
     {

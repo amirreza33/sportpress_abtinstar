@@ -2,7 +2,7 @@
 $controller = new \App\controller\addMatch();
 $referees = $data["referees"] ;
 ?>
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="<?php echo AS_DIR_VIEW_URL."assets/js/select2.min.css" ;?>" rel="stylesheet" />
 
 <div class="row">
     <section class="col-lg-12">
@@ -97,7 +97,7 @@ $referees = $data["referees"] ;
                                     <option value="Knockout" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'Knockout ') ? 'selected' : ''; ?>>حذفی ( تک حذفی )</option>
                                     <option value="doubleElimination" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleElimination') ? 'selected' : ''; ?>>دو حذفی</option>
                                     <option value="doubleEliminationGroup" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleEliminationGroup') ? 'selected' : ''; ?>>دو حذفی (گروهی)</option>
-                                    <option value="roundRobin" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'roundRobin' : ''; ?>>گروهی</option>
+                                    <option value="doubleEliminationStandard" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleEliminationStandard') ? 'selected' : ''; ?>>دو حذفی استاندارد</option>
                                     <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>>تیمی</option>
                                 </select>
                             </div>
