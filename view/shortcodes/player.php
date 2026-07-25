@@ -327,7 +327,13 @@ $player_games = $data['player_games'];
 
             // جمع‌آوری همه‌ی عکس‌ها در یک آرایه یکدست (برای شمارنده و ناوبری مودال)
             $all_images = [];
-
+            $clean = [];
+            foreach ($images_url as $key => $value) {
+                if ($value !== '') {
+                    $clean[$key] = $value;
+                }
+            }
+            $images_url = $clean;
             if (!empty($images_url)) {
                 foreach ($images_url as $url) {
                     $all_images[] = esc_url($url);

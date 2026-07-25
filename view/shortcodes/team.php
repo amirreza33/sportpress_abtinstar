@@ -219,7 +219,7 @@ if (!$data) {
         <div class="flex items-center  justify-start gap-3 z-[30]">
             <div class="!border-[#ca0000] !border-1 rounded-[67px] rounded-[67px] !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
                  :class="showTab === 'bio' ? 'bg-[#ca0000] text-white' : 'bg-black'"
-                 @click="showTab = 'bio'">بیو </div>
+                 @click="showTab = 'bio'">بایو </div>
             <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !px-4 !h-[35px] flex items-center justify-center cursor-pointer"
                  :class="showTab === 'players' ? 'bg-[#ca0000] text-white' : 'bg-black'"
                  @click="showTab = 'players'">بازیکنان شرکت کننده </div>
