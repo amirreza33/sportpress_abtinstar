@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\Component;
 use App\inc\Repository\MatchRepository;
 use App\inc\Repository\Round1MatchesRepository;
 use App\model\mo_match;
@@ -40,7 +41,7 @@ class matchesController
         $per_page = 12;
         $matches = $this->repo->getFinishedMatches($formData,$current_page,$per_page);
 
-        $data['matches'] = $matches;;
+        $data['matches'] = $matches;
         $match_ids = array_column($matches['data'], 'ID');
         $repo    = new round1MatchesModel();
         $users   = [];
@@ -59,7 +60,15 @@ class matchesController
         $data['selectedGender']          = $this->get_term_name($formData,$data,'gender');
         $data['selectedCompetitionType'] = $this->get_term_name($formData,$data,'competition_type');
 
-//        $matches = $this->get_users($matches);
+        $component = new Component();
+        $page_id                              = get_option('as_player_single_page_id');
+        $player_single_page_url              = get_permalink($page_id);
+
+        $page_id                              = get_option('as_games_match_page_id');
+        $games_match_page_url                 = get_permalink($page_id);
+
+        $data['html'] = $component->render_matches($data['matches']['data'] ?? [],$users,$player_single_page_url,$games_match_page_url);
+
         return $data;
     }
 

@@ -30,6 +30,7 @@ class newsController
         $post = $this->attach_time_ago($post);
         $post = $this->attach_thumbnail($post);
         $post = $this->attach_video($post);
+        $post->link = urldecode($this->get_news_single_url() . '?news=' . urlencode($post->post_name));
         return $post;
     }
 

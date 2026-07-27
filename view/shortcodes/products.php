@@ -12,10 +12,11 @@ $data= $controller->index();
 $pagination = $data['pagination'] ?? [];
 $products = $data['products'] ?? [];
 
-
+$homePageController = new \App\controller\HomePage();
+$bannerInfo       = $homePageController->banner();
 ?>
 
-<?php echo $component->render_banner(); ?>
+<?php echo $component->render_banner($bannerInfo); ?>
 <div class="w-full !max-w-[1560px] mx-auto !bg-none">
     <div class="grid grid-col-3 justify-center items-center" id="container">
         <?= $component->products_cart($products) ?>

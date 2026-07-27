@@ -1,11 +1,11 @@
 <?php
-    $controller = new \App\controller\newsController();
-    $categories = $controller->get_categories();
-    $news_data       = $controller->get_news_paginated();
-    $news       = $news_data['news'];
-    $component       = new \App\inc\Component();
-    $news_single_url = $controller->get_news_single_url();
-    $pagination = $news_data['pagination'] ?? [];
+$controller = new \App\controller\newsController();
+$categories = $controller->get_categories();
+$news_data       = $controller->get_news_paginated();
+$news       = $news_data['news'];
+$component       = new \App\inc\Component();
+$news_single_url = $controller->get_news_single_url();
+$pagination = $news_data['pagination'] ?? [];
 
 
 $controllerNews = new \App\controller\newsController();
@@ -24,10 +24,10 @@ $newsHome           = $controllerNews->get_news('all',4,'_show_in_featured_news'
         <div class="category-item cursor-pointer cursor-pointer !text-[var(--primary-white)] w-auto px-4 flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[var(--primary-red)]" data-slug="<?= $category->slug ?>"><?= $category->name ?></div>
     <?php } ?>
 </nav>
-<section id="news-container" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 !max-w-[1560px] mx-auto !mt-5 md:!mt-10 !p-5">
+<section id="news-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 !max-w-[1560px] mx-auto !mt-5 md:!mt-10 !p-5">
     <?php foreach ($news as $item){
         ?>
-        <article class="w-full !bg-[var(--surface-section)] relative !h-[450px] flex flex-col shadow-md overflow-hidden !rounded-2xl transition-shadow duration-[1200ms] !mb-2 md:!mb-20">
+        <article class="w-full !bg-[var(--surface-section)] relative !h-[450px] flex flex-col shadow-md overflow-hidden !rounded-2xl transition-shadow duration-[1200ms] !mb-10">
 
             <!-- بخش تصویر -->
             <div class="w-full aspect-video overflow-hidden">
@@ -44,9 +44,9 @@ $newsHome           = $controllerNews->get_news('all',4,'_show_in_featured_news'
             <div class="!bg-[var(--surface-section)] !p-5 flex flex-col flex-grow">
 
                 <!-- عنوان خبر: با line-clamp محدود شده تا ارتفاع کارت را خراب نکند -->
-                <h3 class="!text-[var(--primary-white)] line-clamp-2 min-h-[3em] mb-auto">
+                <h4 class="!text-[var(--primary-white)] line-clamp-2 !mt-0 min-h-[2em] mb-auto">
                     <?= $item->post_title ?>
-                </h3>
+                </h4>
 
                 <!-- بخش پایین: دسته‌بندی و دکمه (حالا با mt-auto به پایین می‌چسبد) -->
                 <div class="mt-4 w-full">

@@ -29,56 +29,6 @@ $iframe = $post->link_aparat ?? '';
 
 <div id="read-progress"></div>
 
-<!--<section class="dispatch-hero relative w-full h-[70vh] md:h-[85vh] overflow-hidden bg-[#0a0a0a]">-->
-<!---->
-<!--    <!-- لایه تصویر پس‌زمینه با افکت پارالاکس -->
-<!--    <div class="absolute inset-0 w-full h-full">-->
-<!--        <img-->
-<!--                src="--><?php //= e($thumbnail) ?><!--"-->
-<!--                alt="--><?php //= e($title) ?><!--"-->
-<!--                class="w-full h-full object-cover object-center scale-110"-->
-<!--                loading="eager"-->
-<!--        />-->
-<!--        <!-- اوورلی تیره و رنگی -->
-<!--        <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-[#0a3d0a]/40"></div>-->
-<!--        <!-- بافت دات‌ماتریکس (شبیه به سطح میز بیلیارد) -->
-<!--        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #22c55e 1px, transparent 1px); background-size: 30px 30px;"></div>-->
-<!--    </div>-->
-<!---->
-<!--    <!-- محتوای اصلی -->
-<!--    <div class="relative z-10 w-full h-full flex items-end justify-center md:justify-start px-6 md:px-20">-->
-<!---->
-<!--        <!-- کارت شیشه‌ای (Glassmorphism Card) -->
-<!--        <div class="w-full p-3 max-w-2xl backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 md:p-12 shadow-2xl shadow-black/50 hover:border-[var(--primary-green)]/30 transition-all duration-500">-->
-<!---->
-<!--            <!-- عنوان خبر -->
-<!--            <h1 class="text-white text-3xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">-->
-<!--                --><?php //= e($title) ?>
-<!--            </h1>-->
-<!---->
-<!--            <!-- خط جداکننده نئونی -->
-<!--            <div class="w-20 my-3 h-1 bg-gradient-to-r from-[var(--primary-green)] to-[var(--primary-red)] rounded-full mb-6"></div>-->
-<!---->
-<!--            <!-- اطلاعات خبر -->
-<!--            <div class="flex items-center gap-4 text-gray-400 text-sm mb-8">-->
-<!--                <div class="flex items-center gap-2">-->
-<!--                    <svg class="w-4 h-4 text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>-->
-<!--                    <span class="text-[var(--primary-white)]">--><?php //= $post->time_ago ?? 'لحظاتی پیش' ?><!--</span>-->
-<!--                </div>-->
-<!--                <span class="w-1 h-1 bg-gray-600 rounded-full"></span>-->
-<!--                --><?php //foreach ($categories as $category) : ?>
-<!--                    <div class="flex items-center gap-2">-->
-<!--                        <svg class="w-4 h-4 text-[var(--primary-red)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"></path></svg>-->
-<!--                        <span class="text-white font-bold">--><?php //= $category ?? 'بیلیارد' ?><!--</span>-->
-<!--                    </div>-->
-<!--                --><?php //endforeach; ?>
-<!--            </div>-->
-<!---->
-<!--        </div>-->
-<!--    </div>-->
-<!---->
-<!--</section>-->
-
 <section class="dispatch-hero relative w-full !max-w-[1560px] mx-auto my-6 md:my-8 h-[55vh] md:h-[65vh] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-2xl">
 
     <!-- لایه تصویر پس‌زمینه -->
@@ -172,21 +122,15 @@ $iframe = $post->link_aparat ?? '';
         <!-- ستون کناری -->
         <aside class="side-rail">
             <div class="side-card">
-                <div class="share-row">
-                    <button onclick="shareArticle()" class="share-btn">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
-                        </svg>
-                        اشتراک‌گذاری
-                    </button>
-                    <button onclick="copyLink(this)" class="share-btn is-outline">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-                        </svg>
-                        کپی لینک
-                        <span class="copy-tooltip">کپی شد!</span>
-                    </button>
-                </div>
+                <?php
+                $dataShare = [
+                    'title'   => $title,
+                    'link'      => $post->link,
+                    'time_ago'  => $post->time_ago,
+                    'thumbnail' => $thumbnail
+                ];
+                    echo $component->share_news($dataShare);
+                ?>
             </div>
 
             <div class="side-card side-card-news"
@@ -207,4 +151,6 @@ $iframe = $post->link_aparat ?? '';
     </div>
 </div>
 
+<script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . '/assets/js/custom/single_news.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/share.js' ?>"></script>

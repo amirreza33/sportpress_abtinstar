@@ -38,6 +38,10 @@ $products                 = $productController->index(1,true)['products'];
 $selected_id = get_option('as_products_page_id');
 $shop_link = get_permalink($selected_id);
 
+$homePageController = new \App\controller\HomePage();
+$homePageSections = $homePageController->getHomePageSections();
+$bannerInfo       = $homePageController->banner();
+
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <!-- با CDN -->
@@ -53,41 +57,26 @@ $shop_link = get_permalink($selected_id);
     <?php if(!empty($news_feature)) : ?>
         <section class="mb-5 container !w-[92%] mx-auto md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10">
             <div class="frame">
-                <div class="corner tl"></div>
-                <div class="corner tr"></div>
-                <div class="corner bl"></div>
-                <div class="corner br"></div>
+               <?= $component->render_corners() ?>
+               <?= $component->render_home_section_header($homePageSections['featured_news'],'خبرهای ویژه','اخبار و اعلامیه‌های ویژه مسابقات بیلیارد') ?>
+                <?php echo $component->render_category_features1($news_feature,''); ?>
+<!--                --><?php //echo $component->render_category_features5($news_feature,''); ?>
+                <?php echo $component->render_category_features16($news_feature,''); ?>
 
-                <div class="content">
-                    <h1>خبرهای ویژه</h1>
-                    <p class="sub">اخبار و اعلامیه‌های ویژه مسابقات بیلیارد</p>
-
-                    <div class="hr"></div>
-
-                </div>
-                <?php echo $component->render_category_features($news_feature,''); ?>
             </div>
         </section>
     <?php endif; ?>
-    <?php echo $component->render_banner(); ?>
+    <?php echo $component->render_banner($bannerInfo); ?>
 
     <?php include 'components/modal-player.php'; ?>
     <?php if(!empty($news)) : ?>
         <div class="!mt-10 container  !max-w-[1560px] !px-0 !py-2 !pb-4 rounded-none 2xl:rounded-lg
     ">
             <div class="frame">
-                <div class="corner tl"></div>
-                <div class="corner tr"></div>
-                <div class="corner bl"></div>
-                <div class="corner br"></div>
 
-                <div class="content">
-                    <h1>خبرهای مهم</h1>
-                    <p class="sub">تازه‌ترین اخبار و اعلامیه‌های مسابقات بیلیارد</p>
+                <?= $component->render_corners() ?>
+                <?= $component->render_home_section_header($homePageSections['important_news'],'خبرهای مهم','تازه‌ترین اخبار و اعلامیه‌های مسابقات بیلیارد') ?>
 
-                    <div class="hr"></div>
-
-                </div>
                 <div class="swiper swiper-top ">
                     <div class="swiper-wrapper !text-[var(--primary-white)]">
                         <?php foreach ($news as $item){ ?>
@@ -148,23 +137,9 @@ $shop_link = get_permalink($selected_id);
     ">
 
                 <div class="frame">
-                    <div class="corner tl"></div>
-                    <div class="corner tr"></div>
-                    <div class="corner bl"></div>
-                    <div class="corner br"></div>
-
-                    <div class="content">
-                        <h1>بازی‌های پیش‌رو</h1>
-                        <p class="sub">مسابقات زنده‌ی پیش‌ رو با بازیکنان آماده‌ی رقابت</p>
-
-                        <div class="hr"></div>
-
-                    </div>
-
-
-
+                    <?= $component->render_corners() ?>
+                    <?= $component->render_home_section_header($homePageSections['upcoming_games'],'بازی‌های پیش‌رو', 'مسابقات زنده‌ی پیش‌ رو با بازیکنان آماده‌ی رقابت') ?>
                     <!-- اسلایدر Swiper -->
-
                     <div class="swiper mySwiper w-full h-auto">
                         <div class="swiper-wrapper !w-[100%]" id="matches-wrapper">
                             <?php
@@ -180,7 +155,7 @@ $shop_link = get_permalink($selected_id);
                     <!-- Match Cards Container -->
 
                     <div class="footer !mt-10 flex !justify-center">
-                        <a href="<?php echo  $matches_page_url ?>" class="btn">
+                        <a href="<?php echo  $matches_page_url ?>" class="btn bg-[#CA0000]">
                             مشاهده مسابقات
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -197,22 +172,15 @@ $shop_link = get_permalink($selected_id);
     <?php //echo $component->render_category_features($news)?>
 
     <?php if (!empty($products)){ ?>
-        <section class="">
-            <div class="!mt-10 container  !max-w-[1560px] !px-0 !py-2 !pb-4 rounded-none 2xl:rounded-lg
-    ">
-                <div class="frame">
-                    <div class="corner tl"></div>
-                    <div class="corner tr"></div>
-                    <div class="corner bl"></div>
-                    <div class="corner br"></div>
 
-                    <div class="content">
-                        <h1>فروشگاه بیلیارد</h1>
-                        <p class="sub">تجهیزات اصل بیلیارد، انتخاب بازیکنان حرفه‌ای</p>
+        <div class="!mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
+        !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
 
-                        <div class="hr"></div>
-
-                    </div>
+            <!-- نوار بالای باکس برای مشخص شدن مرزش -->
+            <div class="h-1.5 rounded-t-2xl bg-gradient-to-l from-red-700 via-red-600 to-red-800"></div>
+                <div class="frame mb-8 pb-6 border-b border-neutral-700/80">
+<!--                    --><?php //= $component->render_corners() ?>
+                    <?= $component->render_home_section_header($homePageSections['shop_section'],'فروشگاه بیلیارد','تجهیزات اصل بیلیارد، انتخاب بازیکنان حرفه‌ای') ?>
                     <!-- Section Title -->
 
                     <div class="swiper swiperShop w-full h-auto" >
@@ -224,34 +192,18 @@ $shop_link = get_permalink($selected_id);
 
                     <!-- View All Button -->
                     <div class="footer !mt-10 flex !justify-center">
-                        <a href="<?php echo $shop_link ?>" class="btn">
-                            مشاهده محصولات
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="19" y1="12" x2="5" y2="12"></line>
-                                <polyline points="12 19 5 12 12 5"></polyline>
-                            </svg>
-                        </a>
+                        <?= $component->render_btn($shop_link,'مشاهده محصولات') ?>
                     </div>
                 </div>
             </div>
-        </section>
+
     <?php } ?>
 
     <?php if(!empty($videos)): ?>
         <div class="!max-w-[1560px] container !px-0 !mt-10 !py-2 score-play">
             <div class="frame">
-                <div class="corner tl"></div>
-                <div class="corner tr"></div>
-                <div class="corner bl"></div>
-                <div class="corner br"></div>
-
-                <div class="content">
-                    <h1>بیلیارد اسکور پلی</h1>
-                    <p class="sub">رقابت، امتیازدهی و پخش ویدیوی مسابقات بیلیارد</p>
-
-                    <div class="hr"></div>
-
-                </div>
+                <?= $component->render_corners() ?>
+                <?= $component->render_home_section_header($homePageSections['shop_section'],'بیلیارد اسکور پلی','تجهیزات اصل بیلیارد، انتخاب بازیکنان حرفه‌ای') ?>
 
                 <div class="swiper swiper-video" >
                     <div class="swiper-wrapper " id="wrapper-videos">
@@ -358,18 +310,8 @@ $shop_link = get_permalink($selected_id);
             <section class="!max-w-[1560px] container mx-auto !px-0 !mt-20 !py-10">
                 <div class="">
                     <div class="frame">
-                        <div class="corner tl"></div>
-                        <div class="corner tr"></div>
-                        <div class="corner bl"></div>
-                        <div class="corner br"></div>
-
-                        <div class="content">
-                            <h1>مقایسه بازیکنان</h1>
-                            <p class="sub">انتخاب کن و نتیجه رو در لحظه ببین</p>
-
-                            <div class="hr"></div>
-
-                        </div>
+                        <?= $component->render_corners() ?>
+                        <?= $component->render_home_section_header($homePageSections['player_comparison'],'مقایسه بازیکنان','انتخاب کن و نتیجه رو در لحظه ببین') ?>
                         <?php  $component->render_season_stats(); ?>
                         <div id="compare-players" class=" !w-full  grid grid-cols-2 justify-content-center !mt-15 md:mt-auto  md:flex items-center justify-center md:w-full content-wrapper md:flex-row">
 
@@ -428,18 +370,9 @@ $shop_link = get_permalink($selected_id);
     <?php if (!empty($manualRankingSportHibal) || !empty($rankingDB)) : ?>
         <section class=" !max-w-[1560px] container mx-auto !px-0 !pb-10 !mt-[95px]">
             <div class="frame">
-                <div class="corner tl"></div>
-                <div class="corner tr"></div>
-                <div class="corner bl"></div>
-                <div class="corner br"></div>
+                <?= $component->render_corners() ?>
+                <?= $component->render_home_section_header($homePageSections['player_ranking'],'رتبه‌بندی بازیکنان','برترین بازیکنان بیلیارد بر اساس امتیاز و عملکرد') ?>
 
-                <div class="content">
-                    <h1>رتبه‌بندی بازیکنان</h1>
-                    <p class="sub">برترین بازیکنان بیلیارد بر اساس امتیاز و عملکرد</p>
-
-                    <div class="hr"></div>
-
-                </div>
 
                 <?= $component->render_btn_ranking(
                     [
@@ -458,27 +391,18 @@ $shop_link = get_permalink($selected_id);
 
                 <div  class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
                     <div id="manualRanking" class="w-[100%]" data-gender="male">
-                        <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال کشوری آقایان',"tab-content-1") ?>
+<!--                        --><?php //= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال کشوری آقایان',"tab-content-1") ?>
+                        <?= $component->render_ranking($manualRankingSportHibal ,'رتبه بندی هی بال کشوری آقایان',"tab-content-1") ?>
                     </div>
                     <div id="DBRanking" class="w-[100%]" data-gender="male">
-                        <?= $component->render_player_ranking_card($rankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
+<!--                        --><?php //= $component->render_player_ranking_card($rankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
+                        <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
                     </div>
                 </div>
                 <div id="RankingSection" class="mb-5"></div>
                 <div class="flex items-center justify-center w-full p-8 ">
-
-
-
                     <div class="footer !mt-10 flex !justify-center">
-                        <a href="<?= $ranking_page_url ?>" class="btn">
-                            مشاهده رتبه بندی ها
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="19" y1="12" x2="5" y2="12"></line>
-                                <polyline points="12 19 5 12 12 5"></polyline>
-                            </svg>
-                            <svg  width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute top-[10px] left-[-34px] ml-[.5em]"><path data-v-bce00166="" fill-rule="evenodd" clip-rule="evenodd" d="M7.55113 1.58363L8.00016 0.20166L8.44919 1.58363H9.90227L8.7267 2.43773L9.17573 3.81969L8.00016 2.96559L6.82459 3.81969L7.27362 2.43773L6.09805 1.58363H7.55113ZM5.8335 5.53499C5.8335 5.44295 5.90812 5.36833 6.00016 5.36833H10.0002C10.0922 5.36833 10.1668 5.44295 10.1668 5.53499V14.8683H11.1668V11.3683H14.0002C14.0922 11.3683 14.1668 11.4429 14.1668 11.535V14.8683H15.1668V11.535C15.1668 10.8907 14.6445 10.3683 14.0002 10.3683H11.1668V5.53499C11.1668 4.89066 10.6445 4.36833 10.0002 4.36833H6.00016C5.35583 4.36833 4.8335 4.89066 4.8335 5.53499V7.70166H2.00016C1.35583 7.70166 0.833496 8.224 0.833496 8.86833V14.8683H1.8335V8.86833C1.8335 8.77628 1.90812 8.70166 2.00016 8.70166H4.8335V14.8683H5.8335V5.53499Z" fill="var(--primary-white)"></path></svg>
-
-                        </a>
+                        <?= $component->render_btn($ranking_page_url,'مشاهده رتبه بندی ها') ?>
 
                     </div>
                 </div>

@@ -33,6 +33,10 @@ class options extends controller
 
         }
 
+        $homepage_sections = mo_Setting::$homepage_sections;
+        $this->handleHomePageSectionSubmit($homepage_sections);
+
+
         if (isset($_POST['logos_print_btn'])) $this->saveLogosPrint();
 
         if(isset($_POST["sms-submit"])) $this->handleSmsPanelSubmit();
@@ -49,6 +53,8 @@ class options extends controller
 
         if(isset($_POST["page_id-submit"])) $this->handlePageSubmit();
 
+        if (isset($_POST['shop_banner-submit'])) $this->handleShopBannerSubmit();
+
         if(isset($_POST["shop_link-submit"])) $this->set('shop_link');
 
         $ranking_types = rankingModel::$ranking_types_manual;
@@ -63,7 +69,6 @@ class options extends controller
 
         if(isset($_POST["future_days_btn"])) $this->handleFutureDays();
 
-//        if(isset($_POST["default_tournament_avatar_btn"])) $this->handleDefaultTournamentAvatar();
         if(isset($_POST["default_tournament_avatar_btn"])) $this->handleDefaultAvatar('default_tournament_avatar','default_tournament_avatar_attachment_id');
         if(isset($_POST["image_match_btn"])) $this->handleDefaultAvatar('imageMatch','image_match_attachment_id');
 
@@ -109,9 +114,11 @@ class options extends controller
             "display_notice"  => $this->notice->show_notices_bootrtrap($this->notice),
             'options'         => $options,
             'sms-user-name'   => $userName,
+            'shop_banner'     => $this->getShopBannerData(),
             'sms-password'    => $password,
             'sms-panel'       => $smsPanel,
             'rankingData'     => $rankingData,
+            'homepage_sections' => $this->getHomePageSectionsData($homepage_sections),
             'logosPrint'  => $this->getLogosPrint(),
             'comparePlayers'  => $this->getComparePlayers(),
             'avatarDefault'   => $this->getDefaultAvatar('default_avatar_file','default_avatar_attachment_id'),
@@ -252,6 +259,44 @@ class options extends controller
         foreach ($social as $slug => $item) $this->set($slug);
     }
 
+    private function handleHomePageSectionSubmit($homepage_sections)
+    {
+        foreach ($homepage_sections as $section) {
+            $key = $section['key'];
+            if (isset($_POST["{$key}-submit"])) {
+                $this->set("{$key}_title", 'sanitize_text_field');
+                $this->set("{$key}_description", 'sanitize_textarea_field');
+            }
+        }
+    }
+
+    private function getHomePageSectionsData($homepage_sections)
+    {
+        $data = [];
+
+        foreach ($homepage_sections as $section) {
+            $key = $section['key'];
+
+            $data[$key]['title']       = get_option("{$key}_title", '');
+            $data[$key]['description'] = get_option("{$key}_description", '');
+
+            $errors = array_merge(
+                get_transient("{$key}_title_errors") ?: [],
+                get_transient("{$key}_description_errors") ?: []
+            );
+
+            $data[$key]['errors']  = $errors;
+            $data[$key]['success'] = get_transient("{$key}_title_success") || get_transient("{$key}_description_success");
+
+            delete_transient("{$key}_title_errors");
+            delete_transient("{$key}_description_errors");
+            delete_transient("{$key}_title_success");
+            delete_transient("{$key}_description_success");
+        }
+
+        return $data;
+    }
+
     private function getSocial($social)
     {
         $result = [];
@@ -260,16 +305,66 @@ class options extends controller
         return $result;
     }
 
-    private function set($input)
+    private function handleShopBannerSubmit()
+    {
+         $this->set('shop_banner_eyebrow', 'sanitize_text_field');
+         $this->set('shop_banner_title', 'sanitize_text_field');
+         $this->set('shop_banner_description', 'sanitize_textarea_field');
+         $this->set('shop_banner_cta_text', 'sanitize_text_field');
+    }
+
+    private function getShopBannerData()
+    {
+        $fields = ['eyebrow', 'title', 'description', 'cta_text'];
+
+        $data = [];
+        $errors  = [];
+        $success = false;
+
+        foreach ($fields as $field) {
+            $optionKey = "shop_banner_{$field}";
+            $result    = $this->get($optionKey);
+
+            // مقدار فیلد رو ست می‌کنیم (مثلاً $data['shop_banner']['title'])
+            $data[$field] = $result[$optionKey] ?? '';
+
+            if (!empty($result['errors'])) {
+                $errors = array_merge($errors, $result['errors']);
+            }
+
+            if (!empty($result['success'])) {
+                $success = true;
+            }
+        }
+
+        $data['errors']  = $errors;
+        $data['success'] = $success;
+
+        return $data;
+    }
+
+//    private function set($input)
+//    {
+//        if (isset($_POST[$input]) && !empty($_POST[$input])) {
+//            update_option($input, sanitize_text_field($_POST[$input]));
+//            set_transient($input.'_success', true, 30);
+//        }
+//        else {
+//            $errors = [];
+//            $errors[] = 'لطفا فیلد را پر کنید...';
+//            set_transient($input.'_errors', $errors, 30);
+//        }
+//    }
+
+    private function set($input, $sanitize_callback = 'sanitize_text_field')
     {
         if (isset($_POST[$input]) && !empty($_POST[$input])) {
-            update_option($input, sanitize_text_field($_POST[$input]));
-            set_transient($input.'_success', true, 30);
-        }
-        else {
-            $errors = [];
+            update_option($input, call_user_func($sanitize_callback, $_POST[$input]));
+            set_transient($input . '_success', true, 30);
+        } else {
+            $errors   = [];
             $errors[] = 'لطفا فیلد را پر کنید...';
-            set_transient($input.'_errors', $errors, 30);
+            set_transient($input . '_errors', $errors, 30);
         }
     }
 

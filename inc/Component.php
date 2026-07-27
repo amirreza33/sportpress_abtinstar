@@ -55,7 +55,214 @@ class Component
     }
 
 
-    public function render_category_features($news,$class='container !w-[92%] mx-auto md:!w-[100%]  md:!h-[507px] !max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10')
+    public function render_category_features16($news, $class = 'container !w-[92%] mx-auto md:!w-[100%] !max-w-[1560px] !mt-10')
+    { ?>
+        <div class="md:!h-[520px]  !rounded-2xl !p-0 md:!p-1.5 <?= $class ?>">
+            <div class="flex flex-col-reverse md:flex-row w-full !h-full gap-0">
+
+                <!-- ستون کناری — لیست خبری با خط زمانی -->
+                <div class="w-full md:!w-[35%] !bg-[#111] md:!rounded-r-2xl flex flex-col h-full !p-4 md:!p-5">
+
+
+                    <!-- لیست اخبار با خط زمانی -->
+                    <div class="relative flex flex-col justify-start flex-1 gap-10 md:gap-0">
+                        <!-- خط راهنمای عمودی — نازک‌تر -->
+                        <div class="hidden md:block absolute top-0 bottom-0 right-[7px] w-[1.5px] !bg-gradient-to-b !from-[#CA0000]/40 !via-white/10 !to-white/5"></div>
+
+                        <?php
+                        $limit = min(3, count($news) - 1);
+                        for ($i = 1; $i <= $limit; $i++) {
+                            $isFirst = $i === 1;
+                            $isLast = $i === $limit;
+                            ?>
+                            <a href="<?= $news[$i]->url ?>"
+                               class="group relative flex items-center gap-2.5 md:gap-3 py-1.5 md:!py-3 <?= $isFirst ? 'first:pt-0' : '' ?> <?= $isLast ? 'last:pb-0' : '' ?>">
+
+                                <!-- دایره راهنما — با افکت درخشش -->
+                                <span class="!mr-[1px] hidden md:flex relative z-10 shrink-0 w-3 h-3 rounded-full
+                                <?= $isFirst
+                                    ? '!bg-[#CA0000] shadow-[0_0_8px_rgba(202,0,0,0.5)]'
+                                    : '!bg-white/10 border border-white/10' ?>
+                                    hidden md:flex relative z-10 shrink-0 w-3.5 h-3.5 rounded-full mt-1.5 !bg-[#CA0000] pulse-dot
+
+">
+                            </span>
+
+                                <!-- عکس — بزرگتر و با فریم گرد -->
+                                <div class="w-[90px] h-[65px] md:w-[130px] md:h-[75px] rounded-xl overflow-hidden shrink-0
+                                        ring-1 ring-white/[0.04] group-hover:ring-[#CA0000]/30 transition-all duration-500">
+                                    <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                                         src="<?= $news[$i]->thumbnail_url ?? '' ?>"
+                                         alt="<?= $news[$i]->post_title ?? '' ?>"
+                                         loading="lazy">
+                                </div>
+
+                                <!-- محتوا -->
+                                <div class="flex-1 !mr-10 min-w-0">
+                                    <?= $this->render_category_time($news[$i]->categoryName ?? '',$news[$i]->time_ago ?? '') ?>
+                                    <h4 class="!text-[15px] md:text-[15px] font-semibold text-white/85 leading-snug line-clamp-2
+                                           group-hover:text-white transition-colors duration-200">
+                                        <?= $news[$i]->post_title ?? '' ?>
+                                    </h4>
+                                </div>
+
+                                <!-- فلش — نرم‌تر -->
+                                <svg class="w-3 h-3 text-white/10 group-hover:text-[#CA0000] transition-all duration-300 rotate-180 shrink-0
+                                        group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+
+
+                            <?php if (!$isLast) { ?>
+                                <div class="block h-px !mb-3 !bg-white/[0.06] mr-[26px]"></div>
+                            <?php } ?>
+                        <?php } ?>
+                    </div>
+                </div>
+
+                <!-- خبر اصلی — سینمایی‌تر -->
+                <?php if (!empty($news)) : ?>
+                    <a href="<?= $news[0]->url ?>"
+                       class="group relative w-full md:!w-[65%] h-[230px] md:h-full overflow-hidden">
+
+                        <img src="<?= $news[0]->thumbnail_url ?? '' ?>"
+                             alt="<?= $news[0]->post_title ?? '' ?>"
+                             class="w-full h-full object-cover transition-all duration-700
+                                group-hover:scale-105"
+                             loading="lazy">
+
+                        <!-- اوورلی — عمیق‌تر -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 via-40% to-transparent"></div>
+
+                        <!-- نوار قرمز بالای عکس -->
+                        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#CA0000] via-[#CA0000]/50 to-transparent"></div>
+
+
+                        <!-- متن اصلی — با فاصله بیشتر -->
+                        <div class="absolute bottom-0 left-0 right-0 p-5 md:p-10 z-10 max-w-[92%] md:max-w-[85%]">
+                            <h3 class="text-xl md:text-[32px] font-black text-white leading-[1.1] line-clamp-2
+                                   drop-shadow-2xl">
+                                <?= $news[0]->post_title ?? '' ?>
+                            </h3>
+                            <div class="flex items-center gap-3 mt-4">
+                                <div class="flex items-center gap-2 text-xs md:text-sm text-white/60">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#CA0000]"></span>
+                                    <?= $news[0]->categoryName ?? '' ?>
+                                    <span class="text-white/20">•</span>
+                                    <?= $news[0]->time_ago ?? '' ?>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 text-white/40 text-sm font-medium
+                                         group-hover:text-white group-hover:gap-3 transition-all duration-300">
+                                ادامه
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="rotate-180">
+                                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            </div>
+                        </div>
+                    </a>
+                <?php endif; ?>
+
+            </div>
+        </div>
+    <?php }
+
+    public function render_category_time($categoryName,$time_ago)
+    { ?>
+        <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="!text-[12px] text-[#CA0000] font-semibold tracking-wide"><?= $categoryName ?? '' ?></span>
+            <span class="!text-[11px] text-white/15">•</span>
+            <span class="!text-[11px] text-white/25"><?= $time_ago ?? '' ?></span>
+        </div>
+    <?php }
+
+    public function render_category_features5($news, $class = 'container !w-[92%] mx-auto md:!w-full md:max-h-[507px] max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10')
+    { ?>
+        <div class=" <?= $class ?>">
+            <div class="flex flex-col-reverse md:flex-row w-full gap-3 md:gap-4 h-full">
+
+                <!-- ========== بخش کناری (3 خبر کوچک) ========== -->
+                <div class="w-full md:w-[35%] flex flex-col gap-3 h-full">
+                    <?php
+                    $limit = min(3, count($news) - 1);
+                    for ($i = 1; $i <= $limit; $i++) {
+                        ?>
+                        <a href="<?= $news[$i]->url ?>"
+                           class="group flex w-full h-[110px] md:h-[32%] rounded-xl overflow-hidden
+                              bg-[var(--surface-box)] transition-all duration-300
+                              hover:shadow-lg hover:-translate-y-0.5">
+
+                            <!-- متن -->
+                            <div class="w-[60%] md:w-[55%] flex flex-col justify-between p-3">
+                                <h4 class="text-sm md:text-base font-medium text-[var(--primary-white)]
+                                       line-clamp-2 group-hover:text-[var(--primary-red)] transition-colors">
+                                    <?= $news[$i]->post_title ?? '' ?>
+                                </h4>
+                                <div class="text-xs mt-2 opacity-70">
+                                    <?= $this->category_and_time(
+                                        $news[$i]->categoryName ?? '',
+                                        $news[$i]->time_ago ?? '',
+                                        'var(--primary-red)',
+                                        'var(--primary-white)',
+                                        50,
+                                        'flex'
+                                    ) ?>
+                                </div>
+                            </div>
+
+                            <!-- عکس -->
+                            <div class="w-[40%] md:w-[45%] h-full overflow-hidden">
+                                <img class="w-full h-full object-cover transition-transform duration-500
+                                        group-hover:scale-110"
+                                     src="<?= $news[$i]->thumbnail_url ?? '' ?>"
+                                     alt="<?= $news[$i]->post_title ?? '' ?>"
+                                     loading="lazy">
+                            </div>
+                        </a>
+                    <?php } ?>
+                </div>
+
+                <!-- ========== بخش اصلی (خبر بزرگ) ========== -->
+                <?php if (!empty($news)) : ?>
+                    <a href="<?= $news[0]->url ?>"
+                       class="group relative w-full md:w-[65%] h-[192px] md:h-full
+                          rounded-xl overflow-hidden">
+
+                        <!-- عکس -->
+                        <img src="<?= $news[0]->thumbnail_url ?? '' ?>"
+                             alt="<?= $news[0]->post_title ?? '' ?>"
+                             class="w-full h-full object-cover transition-transform duration-700
+                                group-hover:scale-105"
+                             loading="lazy">
+
+                        <!-- گرادینت روی عکس -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent
+                                opacity-80 group-hover:opacity-90 transition-opacity"></div>
+
+                        <!-- متن روی عکس -->
+                        <div class="absolute bottom-0 left-0 right-0 p-4 md:p-6 z-10">
+                            <h3 class="text-lg md:text-2xl font-bold text-white line-clamp-2
+                                   group-hover:underline decoration-[var(--primary-red)] underline-offset-4">
+                                <?= $news[0]->post_title ?? '' ?>
+                            </h3>
+                            <div class="text-xs md:text-sm mt-2 text-white/80">
+                                <?= $this->category_and_time(
+                                    $news[0]->categoryName ?? '',
+                                    $news[0]->time_ago ?? '',
+                                    'var(--primary-white)',
+                                    'var(--primary-white)'
+                                ) ?>
+                            </div>
+                        </div>
+                    </a>
+                <?php endif; ?>
+
+            </div>
+        </div>
+    <?php }
+
+    public function render_category_features1($news,$class='container !w-[92%] mx-auto md:!w-[100%]  md:!h-[507px] !max-w-[1560px] !p-0 rounded-none md:rounded-lg !mt-10')
     { ?>
 
         <div class="md:!h-[507px] <?= $class ?>">
@@ -111,9 +318,8 @@ class Component
 
     <?php }
 
-    public function render_banner()
+    public function render_banner($b)
     {
-        $shopLink = esc_url(get_option('shop_link'));
         ?>
         <div class=" container !mb-15 !w-[92%] !p-0 mx-auto md:!w-[100%] !max-w-[1560px] !mt-10">
             <div class="bm-banner" >
@@ -123,24 +329,17 @@ class Component
 
                 <!-- لنگر ثابت برندینگ: کوچک، ساکت، بدون رقابت با صحنه -->
                 <div class="bm-banner__brand-anchor">
-                    <img src="<?= AS_DIR_VIEW_URL.'assets/images/logo-market.png' ?>" alt="بیلیارد مارکت" />
+                    <img src="<?= AS_DIR_VIEW_URL.'assets/images/logo-market.png' ?>" alt="<?= esc_attr($b['titleRaw']) ?>" />
                 </div>
 
                 <div class="bm-banner__inner">
 
                     <div class="bm-banner__text">
-                        <span class="bm-banner__eyebrow">فروشگاه تخصصی تجهیزات بیلیارد</span>
-                        <h3 class="bm-banner__title">بیلیارد <span>مارکت</span></h3>
+                        <span class="bm-banner__eyebrow"><?= esc_html($b['eyebrow']) ?></span>
+                        <h3 class="bm-banner__title"><?= esc_html($b['restTitle']) ?> <span><?= esc_html($b['lastWord']) ?></span></h3>
                         <div class="bm-banner__rule"></div>
-                        <p class="bm-banner__tagline">خرید با آرامش، از اولین ضربه تا آخرین برک</p>
-                        <a class="bm-banner__cta" href="<?= $shopLink ?>" aria-label="ورود به سایت بیلیارد مارکت">
-                            <div class="flex relative items-center">
-                                مشاهده فروشگاه
-                                <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M8.9374 0.316031L15.7175 7.26868C15.8202 7.37402 15.8932 7.48814 15.9363 7.61104C15.9788 7.73394 16 7.86562 16 8.00608C16 8.14653 15.9788 8.27821 15.9363 8.40111C15.8932 8.52401 15.8202 8.63814 15.7175 8.74348L8.9374 15.6961C8.74906 15.8893 8.51381 15.9904 8.23165 15.9995C7.94881 16.0079 7.70466 15.9068 7.4992 15.6961C7.29374 15.503 7.18656 15.2618 7.17766 14.9724C7.16944 14.6824 7.26806 14.432 7.47352 14.2213L12.5072 9.05951L1.02729 9.05951C0.736223 9.05951 0.492072 8.95873 0.294832 8.75718C0.0982774 8.55492 -6.56061e-07 8.30455 -6.81507e-07 8.00608C-7.06953e-07 7.70761 0.0982773 7.45759 0.294831 7.25604C0.492071 7.05378 0.736222 6.95265 1.02729 6.95265L12.5072 6.95265L7.47351 1.79083C7.28518 1.59771 7.18656 1.3519 7.17766 1.05343C7.16944 0.75496 7.26806 0.50916 7.47351 0.316031C7.66185 0.105345 7.90155 7.26007e-07 8.19262 6.99914e-07C8.48368 6.7382e-07 8.73194 0.105344 8.9374 0.316031Z" fill="currentColor"></path>
-                                </svg>
-                            </div>
-                        </a>
+                        <p class="bm-banner__tagline"><?= esc_html($b['tagline']) ?></p>
+                        <?= $this->render_btn($b['shopLink'],esc_html($b['ctaText'])) ?>
                     </div>
 
                     <div class="bm-banner__scene hidden md:block">
@@ -580,6 +779,368 @@ class Component
 
     <?php }
 
+    public function render_ranking1($rankingDB,$title , $id , $class = '')
+    { ?>
+
+            <style>
+                :root{
+                    --bg-page:#0b0c0e;
+                    --bg-sidebar:#101113;
+                    --bg-panel:#151619;
+                    --bg-row:#17181b;
+                    --bg-row-hover:#1d1e22;
+                    --line:#232428;
+                    --line-strong:#2c2d32;
+                    --text-main:#f2f3f5;
+                    --text-dim:#9799a1;
+                    --text-faint:#57585f;
+                    --accent:#ca0000;
+                    --accent-light:#ff3b3b;
+                    --accent-tint:rgba(202,0,0,.12);
+                    --gold:#e8b64c;
+                    --silver:#c3c7cd;
+                    --bronze:#c9895a;
+                    --up:#3aa66b;
+                    --down:#c94b4b;
+                }
+
+
+
+
+
+                .sidebar{ width:96px; background:var(--bg-sidebar); border-left:1px solid var(--line); flex-shrink:0; }
+
+                .main{ flex:1; padding:36px 44px 72px; max-width:980px; margin:0 auto; }
+
+                h1{ font-size:24px; font-weight:700; letter-spacing:-.3px; line-height:1.4; }
+
+
+                /* medal badge used inline on top-3 rows */
+                .medal{
+                    width:34px; height:34px; border-radius:10px;
+                    display:flex; align-items:center; justify-content:center;
+                    font-weight:800; font-size:14px; flex-shrink:0;
+                }
+                .row.rank-1 .medal{ background:linear-gradient(155deg,#ffe3b0,var(--gold)); color:#4a3407; }
+                .row.rank-2 .medal{ background:linear-gradient(155deg,#eef0f3,var(--silver)); color:#3b3d42; }
+                .row.rank-3 .medal{ background:linear-gradient(155deg,#f0c79a,var(--bronze)); color:#4a2c10; }
+
+                .row.rank-1{ border-color:#4a3b1c; background:linear-gradient(90deg, rgba(232,182,76,.08), var(--bg-row) 65%); }
+                .row.rank-2{ border-color:#37383d; background:linear-gradient(90deg, rgba(199,203,209,.06), var(--bg-row) 65%); }
+                .row.rank-3{ border-color:#3d2c1d; background:linear-gradient(90deg, rgba(201,137,90,.07), var(--bg-row) 65%); }
+
+
+
+                .list{ display:flex; flex-direction:column; gap:8px; }
+
+                .row{
+                    position:relative; display:flex; align-items:center;
+                    background:var(--bg-row); border:1px solid var(--line); border-radius:12px;
+                    padding:12px 18px;
+                    transition:background .15s ease, border-color .15s ease;
+                }
+                .row:hover{ background:var(--bg-row-hover); border-color:var(--line-strong); }
+
+                .rank-num{
+                    width:34px; text-align:center; font-weight:700; font-size:14px; color:var(--text-dim); flex-shrink:0;
+                }
+
+                .avatar{
+                    width:38px; height:38px; border-radius:50%;
+                    background:#212225; border:1px solid var(--line);
+                    display:flex; align-items:center; justify-content:center;
+                    color:var(--text-faint); flex-shrink:0; margin-inline-start:14px;
+                }
+                .avatar svg{ width:18px; height:18px; opacity:.5; }
+
+                .name-block{ flex:1; margin-inline-start:14px; min-width:0; }
+                .name{ font-size:14px; font-weight:600; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+                .handle{ font-size:11px; color:var(--text-faint); direction:ltr; text-align:right; unicode-bidi:isolate; margin-top:1px; }
+
+
+                @media (max-width:720px){
+                    .sidebar{ display:none; }
+                    .main{ padding:24px 16px 48px; }
+                }
+            </style>
+
+
+        <div class="sidebar"></div>
+
+        <div class="main">
+
+            <div class="list">
+
+                <div class="row rank-1">
+                    <div class="medal">۱</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">testuser</div>
+                        <div class="handle">testuser</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-flat">—</span></div>
+                    <div class="score">۲٬۴۸۰</div>
+                </div>
+
+                <div class="row rank-2">
+                    <div class="medal">۲</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">user new1</div>
+                        <div class="handle">user new1</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>1</span></div>
+                    <div class="score">۲٬۳۱۰</div>
+                </div>
+
+                <div class="row rank-3">
+                    <div class="medal">۳</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">leila</div>
+                        <div class="handle">leila</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12l7 7 7-7"/></svg>1</span></div>
+                    <div class="score">۲٬۱۹۰</div>
+                </div>
+
+                <div class="row">
+                    <div class="rank-num">۴</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">user test 8</div>
+                        <div class="handle">user test 8</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>2</span></div>
+                    <div class="score">۱٬۹۸۰</div>
+                </div>
+
+                <div class="row">
+                    <div class="rank-num">۵</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">user test 10</div>
+                        <div class="handle">user test 10</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12l7 7 7-7"/></svg>1</span></div>
+                    <div class="score">۱٬۸۶۰</div>
+                </div>
+
+                <div class="row">
+                    <div class="rank-num">۶</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">user 6</div>
+                        <div class="handle">user 6</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-flat">—</span></div>
+                    <div class="score">۱٬۷۴۰</div>
+                </div>
+
+                <div class="row">
+                    <div class="rank-num">۷</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">user 11</div>
+                        <div class="handle">user 11</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>3</span></div>
+                    <div class="score">۱٬۶۲۰</div>
+                </div>
+
+                <div class="row">
+                    <div class="rank-num">۹</div>
+                    <div class="avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                    </div>
+                    <div class="name-block">
+                        <div class="name">نیما اکرمی</div>
+                        <div class="handle">Nima Akrami</div>
+                    </div>
+                    <div class="trend"><span class="trend-pill trend-flat">—</span></div>
+                    <div class="score">۱٬۳۹۰</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    <?php }
+    public function render_ranking($rankingDB, $title, $id, $class = '')
+    {
+        if (empty($rankingDB)) {
+            return;
+        }
+        ob_start();
+        ?>
+        <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> tab-content ranking-list-wrapper dark !text-[var(--primary-white)]">
+            <style>
+                :root{
+                    --bg-page:#0b0c0e;
+                    --bg-sidebar:#101113;
+                    --bg-panel:#151619;
+                    --bg-row:#17181b;
+                    --bg-row-hover:#1d1e22;
+                    --line:#232428;
+                    --line-strong:#2c2d32;
+                    --text-main:#f2f3f5;
+                    --text-dim:#9799a1;
+                    --text-faint:#57585f;
+                    --accent:#ca0000;
+                    --accent-light:#ff3b3b;
+                    --accent-tint:rgba(202,0,0,.12);
+                    --gold:#e8b64c;
+                    --silver:#c3c7cd;
+                    --bronze:#c9895a;
+                    --up:#3aa66b;
+                    --down:#c94b4b;
+                }
+
+                .ranking-list-wrapper .main{ flex:1; padding:36px 44px 72px; max-width:980px; margin:0 auto; }
+                .ranking-list-wrapper h1{ font-size:24px; font-weight:700; letter-spacing:-.3px; line-height:1.4; }
+
+                .ranking-list-wrapper .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+                .ranking-list-wrapper .info-btn{
+                    width:36px; height:36px; border-radius:10px;
+                    background:var(--bg-panel); border:1px solid var(--line); color:var(--text-dim);
+                    display:flex; align-items:center; justify-content:center;
+                    font-style:italic; font-weight:700; font-size:14px; cursor:pointer;
+                }
+
+                /* medal badge used inline on top-3 rows */
+                .ranking-list-wrapper .medal{
+                    width:34px; height:34px; border-radius:10px;
+                    display:flex; align-items:center; justify-content:center;
+                    font-weight:800; font-size:14px; flex-shrink:0;
+                }
+                .ranking-list-wrapper .row.rank-1 .medal{ background:linear-gradient(155deg,#ffe3b0,var(--gold)); color:#4a3407; }
+                .ranking-list-wrapper .row.rank-2 .medal{ background:linear-gradient(155deg,#eef0f3,var(--silver)); color:#3b3d42; }
+                .ranking-list-wrapper .row.rank-3 .medal{ background:linear-gradient(155deg,#f0c79a,var(--bronze)); color:#4a2c10; }
+
+                .ranking-list-wrapper .row.rank-1{ border-color:#4a3b1c; background:linear-gradient(90deg, rgba(232,182,76,.08), var(--bg-row) 65%); }
+                .ranking-list-wrapper .row.rank-2{ border-color:#37383d; background:linear-gradient(90deg, rgba(199,203,209,.06), var(--bg-row) 65%); }
+                .ranking-list-wrapper .row.rank-3{ border-color:#3d2c1d; background:linear-gradient(90deg, rgba(201,137,90,.07), var(--bg-row) 65%); }
+
+                .ranking-list-wrapper .list{ display:flex; flex-direction:column; gap:8px; }
+
+                .ranking-list-wrapper .row-link{ text-decoration:none; display:block; }
+
+                .ranking-list-wrapper .row{
+                    position:relative; display:flex; align-items:center;
+                    background:var(--bg-row); border:1px solid var(--line); border-radius:12px;
+                    padding:12px 18px;
+                    transition:background .15s ease, border-color .15s ease;
+                }
+                .ranking-list-wrapper .row:hover{ background:var(--bg-row-hover); border-color:var(--line-strong); }
+
+                .ranking-list-wrapper .rank-num{
+                    width:34px; text-align:center; font-weight:700; font-size:14px; color:var(--text-dim); flex-shrink:0;
+                }
+
+                .ranking-list-wrapper .avatar{
+                    width:38px; height:38px; border-radius:50%;
+                    background:#212225; border:1px solid var(--line);
+                    display:flex; align-items:center; justify-content:center;
+                    color:var(--text-faint); flex-shrink:0; margin-inline-start:14px;
+                    overflow:hidden;
+                }
+                .ranking-list-wrapper .avatar svg{ width:18px; height:18px; opacity:.5; }
+                .ranking-list-wrapper .avatar img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+                .ranking-list-wrapper .name-block{ flex:1; margin-inline-start:14px; min-width:0; }
+                .ranking-list-wrapper .name{ font-size:14px; font-weight:600; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+                .ranking-list-wrapper .handle{ font-size:11px; color:var(--text-faint); direction:ltr; text-align:right; unicode-bidi:isolate; margin-top:1px; }
+
+                .ranking-list-wrapper .trend{ width:56px; display:flex; justify-content:center; flex-shrink:0; }
+                .ranking-list-wrapper .trend-pill{
+                    display:flex; align-items:center; gap:3px; font-size:11px; font-weight:600;
+                    padding:3px 7px; border-radius:12px;
+                }
+                .ranking-list-wrapper .trend-up{ background:rgba(58,166,107,.12); color:var(--up); }
+                .ranking-list-wrapper .trend-down{ background:rgba(201,75,75,.12); color:var(--down); }
+                .ranking-list-wrapper .trend-flat{ color:var(--text-faint); }
+                .ranking-list-wrapper .trend svg{ width:11px; height:11px; }
+
+                .ranking-list-wrapper .score{ width:90px; text-align:center; font-size:13px; font-weight:600; color:var(--text-main); flex-shrink:0; }
+                .ranking-list-wrapper .score span{ display:block; font-size:10px; font-weight:400; color:var(--text-faint); margin-top:1px; }
+
+                @media (max-width:720px){
+                    .ranking-list-wrapper .main{ padding:24px 16px 48px; }
+                    .ranking-list-wrapper .trend{ display:none; }
+                    .ranking-list-wrapper .score{ width:auto; }
+                    .ranking-list-wrapper .handle{ display:none; }
+                }
+            </style>
+
+            <div class="main">
+
+                <div class="topbar">
+                    <h1><?= $title ?></h1>
+                    <span class="info-btn" aria-label="راهنما">i</span>
+                </div>
+
+                <div class="list">
+                    <?php foreach ($rankingDB as $i => $result) :
+                        foreach ($result as $item) :
+                        $rankClass = '';
+                        if ($i == 1) {
+                            $rankClass = 'rank-1';
+                        } elseif ($i == 2) {
+                            $rankClass = 'rank-2';
+                        } elseif ($i == 3) {
+                            $rankClass = 'rank-3';
+                        }
+                        ?>
+                        <a href="<?= $item['page_url'] ?? '#' ?>" class="row-link">
+                            <div class="row <?= $rankClass ?>">
+
+                                <?php if ($rankClass) : ?>
+                                    <div class="medal"><?= $i ?></div>
+                                <?php else : ?>
+                                    <div class="rank-num"><?= $i ?></div>
+                                <?php endif; ?>
+
+                                <div class="avatar">
+                                    <?php if (!empty($item['avatar_url'])) : ?>
+                                        <img src="<?= $item['avatar_url'] ?>" alt="<?= $item['name'] ?? '' ?>">
+                                    <?php else : ?>
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="name-block">
+                                    <div class="name"><?= $item['name'] ?? '' ?></div>
+                                </div>
+
+                            </div>
+                        </a>
+                    <?php
+                        endforeach;
+                    endforeach;
+                    ?>
+                </div>
+
+            </div>
+        </section>
+        <?php
+        $output = ob_get_clean();
+        return $output;
+    }
+
     public function render_player_ranking_card($rankingDB , $title , $id , $class = '')
     {
         if (empty($rankingDB)) {
@@ -594,9 +1155,6 @@ class Component
                         <div class="table-wrapper">
                             <div  id="world_rankings" class="flex flex-col items-center scroll-m-14 table w-full">
                                 <div class="flex flex-col items-center justify-between w-full mb-[38px] heading-wrapper">
-                                    <!--                                        <div class="h-[62px] w-full !mb-4 flex justify-center">-->
-                                    <!---->
-                                    <!--                                        </div>-->
                                     <div class="flex items-center  !mb-5 justify-between w-full h-[32px]">
                                         <h3  class="!font-bold">
                                             <?= $title ?>
@@ -675,6 +1233,34 @@ class Component
         </div>
         <?php $output = ob_get_clean();
         return $output;
+    }
+
+    public function render_corners()
+    {
+        ob_start();
+        ?>
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <?php
+        return ob_get_clean();
+    }
+
+    public function render_home_section_header($data, $default_title = '', $default_description = '')
+    {
+        $title       = !empty($data['title']) ? $data['title'] : $default_title;
+        $description = !empty($data['description']) ? $data['description'] : $default_description;
+
+        ob_start();
+        ?>
+        <div class="content">
+            <h1><?= esc_html($title) ?></h1>
+            <p class="sub"><?= esc_html($description) ?></p>
+            <div class="hr"></div>
+        </div>
+        <?php
+        return ob_get_clean();
     }
     public function render_player($player,$dir='right')
     {
@@ -924,6 +1510,40 @@ class Component
         return ob_get_clean();
     }
 
+    public function share_news(array $data)
+    {
+        ob_start();
+        $share_text = sprintf(
+            "📰 %s\n\n🕒 منتشر شده: %s\n\n📖 مطالعهٔ کامل خبر:\n%s",
+            $data['title'],
+            $data['time_ago'],
+            $data['link']
+        );
+        ?>
+            <div class="share-row">
+                <button type="button" title="اشتراک‌گذاری"
+                        class="share-btn cursor-pointer new-icon  game-share-btn flex justify-center items-center rounded-full  transition-colors"
+                        data-share-url="<?= $data['link'] ?? '#' ?>"
+                        data-share-title="<?= htmlspecialchars($share_text) ?>"
+                        data-share-image="<?= $data['thumbnail'] ?>"
+                        onclick="gameShareArticleNew(this)">
+                        اشتراک گزاری
+                        <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                        </svg>
+                </button>
+                <button onclick="copyLink(this)" class="share-btn is-outline">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                </svg>
+                کپی لینک
+                <span class="copy-tooltip">کپی شد!</span>
+            </button>
+            </div>
+        <?php
+        return ob_get_clean();
+    }
+
     public function share_text($game)
     {
         ob_start();
@@ -952,12 +1572,12 @@ class Component
                 data-share-title="<?= htmlspecialchars($share_text) ?>"
                 data-share-image=""
                 onclick="gameShareArticleNew(this)">
-            <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
-            </svg>
+
+                <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                </svg>
         </button>
         <?php
-
         return ob_get_clean();
     }
 
@@ -969,6 +1589,7 @@ class Component
                 class="cursor-pointer game-copy-btn relative flex justify-center items-center p-2 rounded-full bg-black/40 !text-white new-icon transition-colors"
                 data-share-url="<?= $game['live'] ?? '#' ?>"
                 onclick="gameCopyLink(this)">
+
             <svg class="w-3.5 h-3.5 !text-[var(--primary-white)]" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
             </svg>
@@ -1545,71 +2166,6 @@ class Component
             </div>
         </div>
 
-
-        <!--        <style>-->
-        <!---->
-        <!--            :root {-->
-        <!--                --brand: #CA0000;-->
-        <!--                --brand-dark: #8E0000;-->
-        <!--                --bg: #0B0B0C;-->
-        <!--                --ivory: #EDE7DA;-->
-        <!--            }-->
-        <!--            .obs-overlay-wrap {-->
-        <!--                position: fixed;-->
-        <!--                left: 0; right: 0; bottom: 30px;-->
-        <!--                display: flex; justify-content: center;-->
-        <!--                z-index: 99999;-->
-        <!--                pointer-events: none;-->
-        <!--            }-->
-        <!--            .obs-overlay-inner { width: auto }-->
-        <!--            .font-score { font-family: 'Oswald', sans-serif; }-->
-        <!--            .name-bar {-->
-        <!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
-        <!--                box-shadow: 0 1px 0 rgba(255,255,255,.15) inset;-->
-        <!--            }-->
-        <!--            .score-box {-->
-        <!--                background: #111214;-->
-        <!--                border: 1px solid rgba(255,255,255,.08);-->
-        <!--            }-->
-        <!--            .score-box.center {-->
-        <!--                background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);-->
-        <!--            }-->
-        <!--            .p-avatar img {-->
-        <!--                width: 200%; height: 200%; object-fit: cover;-->
-        <!---->
-        <!--                position: absolute;-->
-        <!--                top: -85%;      /* این عدد تعیین می‌کند چقدر از بالا بیرون بزند (منفی یعنی به سمت بالا) */-->
-        <!---->
-        <!---->
-        <!--                object-fit: cover;-->
-        <!--                z-index: 1;     /* برای مدیریت لایه‌ها */-->
-        <!--            }-->
-        <!--            @keyframes pulse {-->
-        <!--                0%,100% { box-shadow: 0 0 0 0 rgba(202,0,0,.6); }-->
-        <!--                50% { box-shadow: 0 0 0 6px rgba(202,0,0,0); }-->
-        <!--            }-->
-        <!--            .post-entry-->
-        <!--            {-->
-        <!--                padding: 0;-->
-        <!--            }-->
-        <!--            .post-box-->
-        <!--            {-->
-        <!--                width:0;-->
-        <!--            }-->
-        <!---->
-        <!--        </style>-->
-        <!--        <link rel="stylesheet" href="--><?php //= AS_DIR_VIEW_URL ?><!--assets/css/custom/shot-clock.css">-->
-        <!--        <div class="flex items-center justify-center px-4 py-2">-->
-        <!--            <div class="shot-clock-wrap" id="shot_clock_wrap">-->
-        <!--                <svg class="shot-clock-ring" viewBox="0 0 120 120">-->
-        <!--                    <circle class="shot-clock-bg" cx="60" cy="60" r="52"></circle>-->
-        <!--                    <circle class="shot-clock-progress" id="shot_clock_progress" cx="60" cy="60" r="52"></circle>-->
-        <!--                </svg>-->
-        <!--                <div class="shot-clock-number">-->
-        <!--                    <span id="shot_clock_display" class="text-white">60</span>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </div>-->
         <script>
             let config = {
                 'remaining': '<?= $remaining ?>'
@@ -1621,6 +2177,130 @@ class Component
         </script>
     <?php endif;
 
+        return ob_get_clean();
+    }
+
+    public function render_matches($matches,$users,$player_single_page_url,$games_match_page_url)
+    {
+        ob_start();
+        foreach ($matches as $match) echo $this->render_single_match($match,$users,$player_single_page_url,$games_match_page_url);
+        return ob_get_clean();
+    }
+
+    public function render_single_match($match,$users,$player_single_page_url,$games_match_page_url)
+    {
+        ob_start(); ?>
+
+        <div  class="!border !border-[#322F31] w-[300px] !w-[100%] !bg-[var(--box)] lg:!w-[389px] !rounded-lg pb-4">
+            <div class="!w-[100%]  relative !max-h-[254px] overflow-hidden">
+                <?php
+                $default_image = AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ;
+
+                // اگر $match->thumbnail خالی (empty) بود، از تصویر پیش‌فرض استفاده کن.
+                $image_src = empty( $match->thumbnail ) ? $default_image : $match->thumbnail;
+                ?>
+                <img class="!rounded-t-lg !w-full md:!w-[100%]"  src="<?= $image_src ?>" alt="<?= $match->title ?? '' ?>">
+                <div class="absolute inset-0" style="background: linear-gradient(180deg, #CA0000 22 0%, transparent 40%, #00000090 100%);"></div>
+            </div>
+            <div class="flex justify-between items-center mx-auto
+                    bg-gradient-to-l from-red-700 px-2 via-red-800  to-black
+                    text-white ">
+
+
+                <h1
+                        class="sm:!text-[16px] !text-[12px] !font-bold ml-2 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"
+                        title="  <?= $match->title ?? '' ?>"
+                >
+                    <?= $match->title ?? '' ?>
+                </h1>
+
+                <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
+                                جوایز
+                            </span>
+            </div>
+            <?php
+            $class = '';
+            if ($match->status != 'end_match')
+            {
+                $class = 'flex justify-center align-center';
+            }
+            ?>
+
+            <div class="mx-2 mt-3 w-[100%]">
+                <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[96%] ">لیست برنده ها</div>
+                <div class="!h-[158px] !text-white <?= $class ?>" id="playersContainer-<?= $match->ID ?? '' ?>">
+                    <?php
+
+                    if ($match->status == 'end_match'){
+                        $i = 1; foreach ($users[$match->ID] as $user){
+                            foreach ($user as $round) {
+                                $user_id                = get_post_meta($round["player_id"],"user_id",true) ;
+                                $player_single_page_url = add_query_arg('player_id', $user_id, $player_single_page_url);
+                                ?>
+                                <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[96%] flex justify-between">
+                                    <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
+                                        <span class="!text-[12px] !font-bold bg-[#eaff00] <?php if ($i == 2){ ?> !bg-[#989898] <?php }elseif ($i==3){ ?> !bg-[#ff9500]<?php } ?> flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1"><?= $i++ ?></span>
+
+                                        <a href="<?php echo $player_single_page_url ?>"> <?= $round['name'] ?></a>
+                                    </div>
+
+                                    <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
+                                        <?php if ($i == 4){ ?> سوم مشترک   <?php }
+
+                                        if ($i == 3){ ?>  جام نایب قهرمانی
+                                        <?php } ?>
+
+
+                                        <?php if ($i == 2){ ?>
+                                        <?php }elseif ($i == 4 ) $i=3 ?>
+
+                                        <?php if ($i == 2){ ?>  جام قهرمانی
+                                        <?php } ?>
+
+                                    </div>
+                                </div>
+                            <?php } }
+                    } else { ?>
+                        <div class="empty-winners">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/>
+                                <path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>
+                            </svg>
+                            <span>هنوز برنده‌ای اعلام نشده</span>
+                        </div>
+                    <?php }
+                    ?>
+                </div>
+            </div>
+            <div class="flex justify-center items-center mt-3">
+                <?php
+                $games_match_page_url = add_query_arg('match_id', $match->ID, $games_match_page_url);
+                ?>
+                <a class="w-full" href="<?php echo $games_match_page_url ?>" >
+                    <div class="cursor-pointer !text-white w-[96%] mx-auto flex justify-center items-center h-[40px] !border-2 rounded-[5px] !border-[#CA0000] !bg-[#CA0000]">جزئیات مسابقه</div>
+
+                </a>
+            </div>
+        </div>
+
+        <?php return ob_get_clean();
+
+    }
+
+    public function render_btn($link,$label)
+    {
+        ob_start()
+        ?>
+
+        <a href="<?= $link ?>" class="btn !bg-[#CA0000]">
+            <?= $label ?>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </a>
+
+        <?php
         return ob_get_clean();
     }
 }

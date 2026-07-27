@@ -664,6 +664,98 @@
     </form>
 </div>
 
+<?php
+$homepage_sections = \App\model\mo_Setting::$homepage_sections;
+$homepage_sections_data = $data['homepage_sections'];
+?>
+
+<?php foreach ($homepage_sections as $section): ?>
+    <div class="cmp-admin-container">
+        <h2 class="field__title"><?php echo esc_html($section['title']); ?></h2>
+
+        <?= $component->render_notification_options(
+            $homepage_sections_data[$section['key']]['errors'] ?? '',
+                $homepage_sections_data[$section['key']]['success'] ?? false
+        ) ?>
+
+        <form action="" method="post">
+            <label class="field__label" for="<?php echo esc_attr($section['key']); ?>_title">تایتل بخش</label>
+            <input
+                    type="text"
+                    name="<?php echo esc_attr($section['key']); ?>_title"
+                    id="<?php echo esc_attr($section['key']); ?>_title"
+                    class="field__input !w-[100%]"
+                    placeholder="عنوان بخش را وارد کنید"
+                    value="<?php echo esc_attr($homepage_sections_data[$section['key']]['title'] ?? ''); ?>"
+            >
+
+            <label class="field__label" for="<?php echo esc_attr($section['key']); ?>_description">توضیحات بخش</label>
+            <textarea
+                    name="<?php echo esc_attr($section['key']); ?>_description"
+                    id="<?php echo esc_attr($section['key']); ?>_description"
+                    class="field__input !w-[100%]"
+                    rows="3"
+                    placeholder="توضیح کوتاهی برای این بخش بنویسید"
+            ><?php echo esc_textarea($homepage_sections_data[$section['key']]['description'] ?? ''); ?></textarea>
+
+            <p class="submit">
+                <input type="submit" name="<?php echo esc_attr($section['key']); ?>-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+            </p>
+        </form>
+    </div>
+<?php endforeach; ?>
+
+<div class="cmp-admin-container">
+    <h2 class="field__title">🛒 بخش بنر فروشگاه</h2>
+
+    <?= $component->render_notification_options($data['shop_banner']['errors'] ?? '', $data['shop_banner']['success'] ?? false) ?>
+
+    <form action="" method="post">
+        <label class="field__label" for="shopBannerEyebrow">متن بالای تایتل (Eyebrow)</label>
+        <input
+                type="text"
+                name="shop_banner_eyebrow"
+                id="shopBannerEyebrow"
+                class="field__input !w-[100%]"
+                placeholder="فروشگاه تخصصی تجهیزات بیلیارد"
+                value="<?php echo esc_attr($data['shop_banner']['eyebrow'] ?? ''); ?>"
+        >
+
+        <label class="field__label" for="shopBannerTitle">تایتل بنر</label>
+        <input
+                type="text"
+                name="shop_banner_title"
+                id="shopBannerTitle"
+                class="field__input !w-[100%]"
+                placeholder="بیلیارد مارکت"
+                value="<?php echo esc_attr($data['shop_banner']['title'] ?? ''); ?>"
+        >
+
+        <label class="field__label" for="shopBannerDescription">تگ‌لاین / توضیحات</label>
+        <textarea
+                name="shop_banner_description"
+                id="shopBannerDescription"
+                class="field__input !w-[100%]"
+                rows="3"
+                placeholder="خرید با آرامش، از اولین ضربه تا آخرین برک"
+        ><?php echo esc_textarea($data['shop_banner']['description'] ?? ''); ?></textarea>
+
+        <label class="field__label" for="shopBannerCtaText">متن دکمه (CTA)</label>
+        <input
+                type="text"
+                name="shop_banner_cta_text"
+                id="shopBannerCtaText"
+                class="field__input !w-[100%]"
+                placeholder="مشاهده فروشگاه"
+                value="<?php echo esc_attr($data['shop_banner']['cta_text'] ?? ''); ?>"
+        >
+
+        <p class="submit">
+            <input type="submit" name="shop_banner-submit" class="button button-primary" value="ذخیرهٔ تغییرات">
+        </p>
+    </form>
+</div>
+
 <div class="cmp-admin-container">
     <h2 class="field__title">🔗 لینک فروشگاه</h2>
 

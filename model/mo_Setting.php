@@ -29,6 +29,37 @@ class mo_Setting
         'description' => 'توضیح مختصری درباره حوزه فعالیت'
     ];
 
+    public static $homepage_sections = [
+        [
+        'key'   => 'featured_news',
+        'title' => '📰 بخش خبرهای ویژه',
+        ],
+        [
+        'key'   => 'upcoming_games',
+        'title' => '🎮 بخش بازی‌های پیش‌رو',
+        ],
+        [
+        'key'   => 'important_news',
+        'title' => '📌 بخش خبرهای مهم',
+        ],
+        [
+        'key'   => 'shop_section',
+        'title' => '🛒 بخش فروشگاه',
+        ],
+        [
+        'key'   => 'videos',
+        'title' => '🎬 بخش ویدیوها',
+        ],
+        [
+        'key'   => 'player_comparison',
+        'title' => '⚖️ بخش مقایسه بازیکنان',
+        ],
+        [
+        'key'   => 'player_ranking',
+        'title' => '🏆 بخش رتبه‌بندی بازیکنان',
+        ],
+        ];
+
     public static function getSocial()
     {
         $result = [];
