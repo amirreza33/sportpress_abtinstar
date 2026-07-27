@@ -55,12 +55,13 @@ $bannerInfo       = $homePageController->banner();
 
 <div class=" ">
     <?php if(!empty($news_feature)) : ?>
-        <section class="mb-5 container !w-[92%] mx-auto md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10">
+        <section class="mb-5 container !w-[92%]  md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
+        !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
+
+                <!-- نوار بالای باکس برای مشخص شدن مرزش -->
+                <?= $component->render_player_ranking_card_with_top_accent() ?>
             <div class="frame">
-               <?= $component->render_corners() ?>
                <?= $component->render_home_section_header($homePageSections['featured_news'],'خبرهای ویژه','اخبار و اعلامیه‌های ویژه مسابقات بیلیارد') ?>
-                <?php echo $component->render_category_features1($news_feature,''); ?>
-<!--                --><?php //echo $component->render_category_features5($news_feature,''); ?>
                 <?php echo $component->render_category_features16($news_feature,''); ?>
 
             </div>
@@ -70,11 +71,13 @@ $bannerInfo       = $homePageController->banner();
 
     <?php include 'components/modal-player.php'; ?>
     <?php if(!empty($news)) : ?>
-        <div class="!mt-10 container  !max-w-[1560px] !px-0 !py-2 !pb-4 rounded-none 2xl:rounded-lg
-    ">
+    <div class="mb-5 container !w-[92%]  md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
+        !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
+
+        <!-- نوار بالای باکس برای مشخص شدن مرزش -->
+        <?= $component->render_player_ranking_card_with_top_accent() ?>
             <div class="frame">
 
-                <?= $component->render_corners() ?>
                 <?= $component->render_home_section_header($homePageSections['important_news'],'خبرهای مهم','تازه‌ترین اخبار و اعلامیه‌های مسابقات بیلیارد') ?>
 
                 <div class="swiper swiper-top ">
@@ -133,11 +136,12 @@ $bannerInfo       = $homePageController->banner();
     if (!empty($initial_games)): ?>
 
         <section class="">
-            <div class="container !max-w-[1560px] !px-0 !py-2 !pb-4 rounded-none 2xl:rounded-lg
-    ">
+            <div class="mb-5 container !w-[92%]  md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
+        !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
 
+                <!-- نوار بالای باکس برای مشخص شدن مرزش -->
+                <?= $component->render_player_ranking_card_with_top_accent() ?>
                 <div class="frame">
-                    <?= $component->render_corners() ?>
                     <?= $component->render_home_section_header($homePageSections['upcoming_games'],'بازی‌های پیش‌رو', 'مسابقات زنده‌ی پیش‌ رو با بازیکنان آماده‌ی رقابت') ?>
                     <!-- اسلایدر Swiper -->
                     <div class="swiper mySwiper w-full h-auto">
@@ -169,18 +173,15 @@ $bannerInfo       = $homePageController->banner();
 
     <?php endif; ?>
 
-    <?php //echo $component->render_category_features($news)?>
-
     <?php if (!empty($products)){ ?>
 
         <div class="!mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
         !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
 
             <!-- نوار بالای باکس برای مشخص شدن مرزش -->
-            <div class="h-1.5 rounded-t-2xl bg-gradient-to-l from-red-700 via-red-600 to-red-800"></div>
+                <?= $component->render_player_ranking_card_with_top_accent() ?>
                 <div class="frame mb-8 pb-6 border-b border-neutral-700/80">
-<!--                    --><?php //= $component->render_corners() ?>
-                    <?= $component->render_home_section_header($homePageSections['shop_section'],'فروشگاه بیلیارد','تجهیزات اصل بیلیارد، انتخاب بازیکنان حرفه‌ای') ?>
+                    <?= $component->render_home_section_header($homePageSections['videos'],'فروشگاه بیلیارد','تجهیزات اصل بیلیارد، انتخاب بازیکنان حرفه‌ای') ?>
                     <!-- Section Title -->
 
                     <div class="swiper swiperShop w-full h-auto" >
@@ -200,9 +201,11 @@ $bannerInfo       = $homePageController->banner();
     <?php } ?>
 
     <?php if(!empty($videos)): ?>
-        <div class="!max-w-[1560px] container !px-0 !mt-10 !py-2 score-play">
+            <div class="!mt-10 score-play container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
+        !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
+                <!-- نوار بالای باکس برای مشخص شدن مرزش -->
+                <?= $component->render_player_ranking_card_with_top_accent() ?>
             <div class="frame">
-                <?= $component->render_corners() ?>
                 <?= $component->render_home_section_header($homePageSections['shop_section'],'بیلیارد اسکور پلی','تجهیزات اصل بیلیارد، انتخاب بازیکنان حرفه‌ای') ?>
 
                 <div class="swiper swiper-video" >
@@ -306,11 +309,13 @@ $bannerInfo       = $homePageController->banner();
     <?php endif; ?>
 
     <?php if (!is_null($cmp_home_player_right) and !is_null($cmp_home_player_left)) : ?>
-        <div class="">
-            <section class="!max-w-[1560px] container mx-auto !px-0 !mt-20 !py-10">
-                <div class="">
+
+            <section class="!max-w-[1560px] container mx-auto !px-0 !mt-20 !py-0 !mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
+        !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
+                    <!-- نوار بالای باکس برای مشخص شدن مرزش -->
+                    <?= $component->render_player_ranking_card_with_top_accent() ?>
+
                     <div class="frame">
-                        <?= $component->render_corners() ?>
                         <?= $component->render_home_section_header($homePageSections['player_comparison'],'مقایسه بازیکنان','انتخاب کن و نتیجه رو در لحظه ببین') ?>
                         <?php  $component->render_season_stats(); ?>
                         <div id="compare-players" class=" !w-full  grid grid-cols-2 justify-content-center !mt-15 md:mt-auto  md:flex items-center justify-center md:w-full content-wrapper md:flex-row">
@@ -362,15 +367,18 @@ $bannerInfo       = $homePageController->banner();
 
                         </div>
                     </div>
-                </div>
+
             </section>
-        </div>
+
     <?php endif; ?>
 
     <?php if (!empty($manualRankingSportHibal) || !empty($rankingDB)) : ?>
-        <section class=" !max-w-[1560px] container mx-auto !px-0 !pb-10 !mt-[95px]">
+        <section class="mb-5 container !w-[92%]  md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
+        !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
+
+            <!-- نوار بالای باکس برای مشخص شدن مرزش -->
+            <?= $component->render_player_ranking_card_with_top_accent() ?>
             <div class="frame">
-                <?= $component->render_corners() ?>
                 <?= $component->render_home_section_header($homePageSections['player_ranking'],'رتبه‌بندی بازیکنان','برترین بازیکنان بیلیارد بر اساس امتیاز و عملکرد') ?>
 
 
@@ -389,14 +397,12 @@ $bannerInfo       = $homePageController->banner();
                     ]
                 )?>
 
-                <div  class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container md:pl-0 !max-w-[1560px] ">
+                <div  class="!mt-10 flex flex-col md:flex-row gap-10 items-center md:items-start justify-center container !px-0 md:pl-0 !max-w-[1560px] ">
                     <div id="manualRanking" class="w-[100%]" data-gender="male">
-<!--                        --><?php //= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال کشوری آقایان',"tab-content-1") ?>
-                        <?= $component->render_ranking($manualRankingSportHibal ,'رتبه بندی هی بال کشوری آقایان',"tab-content-1") ?>
+                        <?= $component->render_player_ranking_card($manualRankingSportHibal ,'رتبه بندی هی بال کشوری آقایان',"tab-content-1") ?>
                     </div>
                     <div id="DBRanking" class="w-[100%]" data-gender="male">
-<!--                        --><?php //= $component->render_player_ranking_card($rankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
-                        <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
+                        <?= $component->render_player_ranking_card($rankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
                     </div>
                 </div>
                 <div id="RankingSection" class="mb-5"></div>
