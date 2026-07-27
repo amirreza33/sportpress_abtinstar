@@ -1219,7 +1219,12 @@ class Component
                     --shadow-color:rgba(0,0,0,.35);
                 }
 
-                .ranking-list-wrapper .rl-main{ flex:1; padding:32px 36px 64px; max-width:960px; margin:0 auto; }
+                .ranking-list-wrapper .rl-main
+                {
+                    flex:1;
+                    padding:32px 5px;
+                    max-width:960px; margin:0 auto;
+                }
 
                 .ranking-list-wrapper .rl-heading-wrapper{ display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; width:100%; }
                 .ranking-list-wrapper h3{
@@ -1344,7 +1349,7 @@ class Component
                 .ranking-list-wrapper .rl-row.rank-1 .rl-name{ font-size:16px; }
 
                 @media (max-width:720px){
-                    .ranking-list-wrapper .rl-main{ padding:28px 0px; }
+                    .ranking-list-wrapper .rl-main{ padding:28px 5px; }
                     .ranking-list-wrapper .rl-row{ padding:12px 14px; }
                     .ranking-list-wrapper .rl-avatar{ width:44px; height:44px; margin-inline-start:12px; }
                     .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{ width:68px; height:94px; }
@@ -1443,7 +1448,10 @@ class Component
                     --shadow-color:rgba(0,0,0,.35);
                 }
 
-                .ranking-list-wrapper .rl-main{ flex:1; padding:32px 36px 64px; max-width:960px; margin:0 auto; }
+                .ranking-list-wrapper .rl-main{ flex:1;
+                    /*padding:32px 36px 64px;*/
+                    padding:32px 5px;
+                    max-width:960px; margin:0 auto; }
 
                 .ranking-list-wrapper .rl-heading-wrapper{ display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; width:100%; }
                 .ranking-list-wrapper h3{
@@ -1560,7 +1568,7 @@ class Component
                 .ranking-list-wrapper .rl-row.rank-1 .rl-name{ font-size:16px; }
 
                 @media (max-width:720px){
-                    .ranking-list-wrapper .rl-main{ padding:28px 16px 56px; }
+                    .ranking-list-wrapper .rl-main{ padding:28px 5px; }
                     .ranking-list-wrapper .rl-row{ padding:12px 14px !important; }
                     .ranking-list-wrapper .rl-avatar{ width:44px; height:44px; margin-inline-start:12px; }
                     .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{ width:68px; height:94px; }
