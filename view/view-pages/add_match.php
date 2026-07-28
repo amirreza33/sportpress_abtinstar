@@ -6,6 +6,8 @@ $referees = $data["referees"] ;
 <!-- استایل‌های کتابخانه Quill -->
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/quill.snow.css' ?>">
 <link href="<?= AS_DIR_VIEW_URL . '/assets/css/custom/quill.css' ?>" rel="stylesheet">
+<link href="<?= AS_DIR_VIEW_URL . '/assets/css/custom/general-panel.css' ?>" rel="stylesheet">
+
 
 <div class="row">
     <section class="col-lg-12">
@@ -100,8 +102,10 @@ $referees = $data["referees"] ;
                                     <option value="Knockout" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'Knockout ') ? 'selected' : ''; ?>>حذفی ( تک حذفی )</option>
                                     <option value="doubleElimination" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleElimination') ? 'selected' : ''; ?>>دو حذفی</option>
                                     <option value="doubleEliminationGroup" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleEliminationGroup') ? 'selected' : ''; ?>>دو حذفی (گروهی)</option>
-                                    <option value="roundRobin" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'roundRobin' : ''; ?>>گروهی</option>
-                                    <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>>تیمی</option>
+                                    <option value="roundRobin" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'selected' : ''; ?>>گروهی</option>
+<!--                                    <option value="roundRobin" echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'roundRobin' : ''; گروهی</option>-->
+                                    <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'teamEvent') ? 'selected' : ''; ?>>تیمی</option>
+<!--                                    <option value="teamEvent" echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>تیمی</option>-->
                                 </select>
                             </div>
 
