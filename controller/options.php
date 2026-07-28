@@ -575,48 +575,76 @@ class options extends controller
             $sport = $parts[0];
             $gender = $parts[1];
 
-            // کلید متا که در هنگام ذخیره استفاده کردیم
-            $meta_key = "mo_ranking_{$sport}_{$gender}";
 
-            // پیدا کردن تمام کاربرانی که برای این ورزش و جنسیت رنک دارند
-            $meta_query = [
-                [
-                    'key'     => $meta_key,
-                    'compare' => 'EXISTS',
-                ],
-            ];
-            $users_with_rank = get_users(['meta_query' => $meta_query, 'fields' => ['ID']]);
 
-            // ساختار ردیف‌ها برای این دسته
-            $saved_rankings = [];
-            $max_rank_found = 0;
 
-            foreach ($users_with_rank as $user) {
-                $rank = (int) get_user_meta($user->ID, $meta_key, true);
-                if ($rank > 0) {
-                    // ذخیره بازیکن در رتبه خودش (ساختار: $saved_rankings[rank_number][] = player_id)
-                    $saved_rankings[$rank][] = $user->ID;
-                    if ($rank > $max_rank_found) {
-                        $max_rank_found = $rank;
-                    }
+            if (count($parts) == 2)
+            {
+                $meta_key     = "mo_ranking_{$sport}_{$gender}";
+                $response = $this->get_ranking($meta_key);
+                // ۴. پر کردن آرایه نهایی با ساختار مورد نیاز View
+                // ما می‌خواهیم ساختار به این شکل باشد: $data['rankingData'][gender][sport]
+                $result['rankingData'][$gender][$sport]['adult'] = [
+                    'max_rank'       => max($response['max_rank_found'], 1), // حداقل 1 ردیف نمایش بده
+                    'saved_rankings' => $response['saved_rankings'],
+                    'errors'         => get_transient('mo_ranking_errors_'.$slug) ?: [],
+                    'success'        => get_transient('mo_ranking_success_'.$slug) ?: false,
+                ];
+            }else if (count($parts) == 3)
+            {
+                $meta_key_u21 = "mo_ranking_{$sport}_{$gender}_u21";
+                $response = $this->get_ranking($meta_key_u21);
 
-                }
+                // ۴. پر کردن آرایه نهایی با ساختار مورد نیاز View
+                // ما می‌خواهیم ساختار به این شکل باشد: $data['rankingData'][gender][sport]
+                $result['rankingData'][$gender][$sport]['u21'] = [
+                    'max_rank'       => max($response['max_rank_found'], 1), // حداقل 1 ردیف نمایش بده
+                    'saved_rankings' => $response['saved_rankings'],
+                    'errors'         => get_transient('mo_ranking_errors_'.$slug) ?: [],
+                    'success'        => get_transient('mo_ranking_success_'.$slug) ?: false,
+                ];
             }
 
-            // ۴. پر کردن آرایه نهایی با ساختار مورد نیاز View
-            // ما می‌خواهیم ساختار به این شکل باشد: $data['rankingData'][gender][sport]
-            $result['rankingData'][$gender][$sport] = [
-                'max_rank'       => max($max_rank_found, 1), // حداقل 1 ردیف نمایش بده
-                'saved_rankings' => $saved_rankings,
-                'errors'         => get_transient('mo_ranking_errors_'.$slug) ?: [],
-                'success'        => get_transient('mo_ranking_success_'.$slug) ?: false,
-            ];
+
+
 
             delete_transient('mo_ranking_errors_'.$slug);
             delete_transient('mo_ranking_success_'.$slug);
         }
 
         return $result;
+    }
+
+    public function get_ranking($meta_key)
+    {
+        // پیدا کردن تمام کاربرانی که برای این ورزش و جنسیت رنک دارند
+        $meta_query = [
+            [
+                'key'     => $meta_key,
+                'compare' => 'EXISTS',
+            ],
+        ];
+        $users_with_rank = get_users(['meta_query' => $meta_query, 'fields' => ['ID']]);
+
+        // ساختار ردیف‌ها برای این دسته
+        $saved_rankings = [];
+        $max_rank_found = 0;
+
+        foreach ($users_with_rank as $user) {
+            $rank = (int) get_user_meta($user->ID, $meta_key, true);
+            if ($rank > 0) {
+                // ذخیره بازیکن در رتبه خودش (ساختار: $saved_rankings[rank_number][] = player_id)
+                $saved_rankings[$rank][] = $user->ID;
+                if ($rank > $max_rank_found) {
+                    $max_rank_found = $rank;
+                }
+
+            }
+        }
+        return [
+            'max_rank_found' => $max_rank_found,
+            'saved_rankings' => $saved_rankings
+        ];
     }
 
     public function handleSaveRanking($type)
@@ -656,12 +684,17 @@ class options extends controller
         if (count($parts) < 2) {
             return;
         }
-
         $gender = $parts[1];
         $sport  = $parts[0];
-        //  تعیین کلید متا برای ذخیره در دیتابیس (مطابق استراتژی قبلی)
-        // این کلید برای هر ترکیب جنسیت و ورزش منحصربه‌فرد است
-        $meta_key = "mo_ranking_{$sport}_{$gender}";
+        if (count($parts) == 2)
+        {
+            //  تعیین کلید متا برای ذخیره در دیتابیس (مطابق استراتژی قبلی)
+            // این کلید برای هر ترکیب جنسیت و ورزش منحصربه‌فرد است
+            $meta_key = "mo_ranking_{$sport}_{$gender}";
+        }elseif(count($parts) == 3)
+        {
+            $meta_key = "mo_ranking_{$sport}_{$gender}_u21";
+        }
 
         //  منطق پاکسازی و ذخیره‌سازی
         // ابتدا تمام بازیکنانی که در این دسته (مثلاً هی بال آقا) رنک داشتند را پیدا می‌کنیم

@@ -6,13 +6,14 @@ use AsInc\Helper;
 
 class mo_ManualRanking
 {
-    public function get($gender,$sport,$count)
+    public function get($gender,$sport,$count,$age = 'adult')
     {
         $page_id                              = get_option('as_player_single_page_id');
         $player_single_page_url              = get_permalink($page_id);
 
         // کلید متا که در هنگام ذخیره استفاده کردیم
         $meta_key = "mo_ranking_{$sport}_{$gender}";
+        if ($age == 'u21') $meta_key = "mo_ranking_{$sport}_{$gender}_{$age}";
         // پیدا کردن تمام کاربرانی که برای این ورزش و جنسیت رنک دارند
         $meta_query = [
             [
@@ -20,14 +21,6 @@ class mo_ManualRanking
                 'compare' => 'EXISTS',
             ],
         ];
-//        $users_with_rank = get_users([
-//            'meta_query' => $meta_query,
-//            'orderby'   => 'meta_value_num', // بسیار مهم: مرتب‌سازی بر اساس عددِ رتبه
-//            'order'      => 'ASC',           // رتبه ۱ بهتر از رتبه ۱۰ است، پس از کوچک به بزرگ
-//            'meta_key'   => $meta_key,      // مشخص کردن کلیدی که باید بر اساس آن مرتب شود
-//            'fields'     => ['ID', 'display_name'],
-//            'number'     => $count,
-//        ]);
 
         $users_with_rank = get_users([
             'meta_key'   => $meta_key,      // مستقیماً کلید را مشخص کنید

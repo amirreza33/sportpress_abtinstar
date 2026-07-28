@@ -9,10 +9,10 @@ use App\model\mo_match;
 
 class rankingController
 {
-    public function manual_ranking($sport,$count,$gender)
+    public function manual_ranking($sport,$count,$gender,$age = 'adult')
     {
         $class = new mo_ManualRanking();
-        $saved_rankings = $class->get($gender,$sport,$count);
+        $saved_rankings = $class->get($gender,$sport,$count,$age);
         return $saved_rankings;
     }
 
@@ -45,6 +45,47 @@ class rankingController
 
             // دریافت داده‌ها (تغییر نام متغیر برای جلوگیری از تداخل)
             $sportData = $this->manual_ranking($sport, $count, $gender);
+            // اضافه کردن HTML به آرایه
+            $html_parts[] = $component->render_player_ranking_card($sportData, $title, $id);
+        }
+
+        // ترکیب نهایی
+        return implode('', $html_parts);
+    }
+
+    public function get_manual_ranking_all_u21($gender, $count ,$is_home)
+    {
+        $genderFa = ($gender === 'female') ? 'بانوان' : 'آقایان';
+
+        $competition_type = mo_match::$valid_types;
+
+        $component = new Component();
+
+        if ($is_home)  $sports = mo_match::$competition_type_for_manual_only_sportHibal;
+        else $sports = mo_match::$competition_type_for_manual;
+
+        $html_parts = []; // استفاده از آرایه برای جمع‌آوری HTML
+
+        foreach ($sports as $sport) {
+            // اگر اسپورت در لیست تعریف نشده بود، رد شو
+            if (!isset($competition_type[$sport])) {
+                continue;
+            }
+
+            $sportFa = $competition_type[$sport];
+
+            $title = "
+            رتبه‌بندی {$sportFa}
+             کشوری 
+             {$genderFa}
+             زیر 21 سال
+             ";
+            $id = ($gender === 'female')
+                ? "tab-content-2_manual_{$sport}_{$gender}_u21"
+                : "tab-content-1_manual_{$sport}_{$gender}_u21";
+
+            // دریافت داده‌ها (تغییر نام متغیر برای جلوگیری از تداخل)
+            $sportData = $this->manual_ranking($sport, $count, $gender,'u21');
             // اضافه کردن HTML به آرایه
             $html_parts[] = $component->render_player_ranking_card($sportData, $title, $id);
         }

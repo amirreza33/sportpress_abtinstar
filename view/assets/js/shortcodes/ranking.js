@@ -1,5 +1,6 @@
 $(document).ready(function() {
     let rankingSection         = $('#manualRanking');
+    let manualRankingU21       = $('#manualRankingU21');
     let DBRanking              = $('#DBRanking');
     let initialGender        = rankingSection.data('gender'); // جنسیتی که در HTML تعریف شده
 
@@ -16,6 +17,7 @@ $(document).ready(function() {
 
         content[initialGender]['manual_ranking'] = rankingSection.html();
         content[initialGender]['ranking_db']     = DBRanking.html();
+        content[initialGender]['manual_ranking_u21']     = manualRankingU21.html();
     }
 
     $('.tab-item').on('click', function() {
@@ -61,6 +63,9 @@ $(document).ready(function() {
 
             DBRanking.html(response.data.ranking_db);
             DBRanking.data('gender', targetGender);
+
+            manualRankingU21.html(response.data.manual_ranking_u21);
+            manualRankingU21.data('gender', targetGender);
         }
         else {
             $('#RankingSection').html('<p>داده‌ای برای نمایش یافت نشد.</p>');

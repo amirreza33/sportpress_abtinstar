@@ -20,11 +20,17 @@ class rankingModel extends  model
 
     public static $ranking_types_manual = [
             'sportHibal_male'   ,
+            'sportHibal_male_u21',
             'sportHibal_female' ,
+            'sportHibal_female_u21' ,
             'pocket_male' ,
+            'pocket_male_u21' ,
             'pocket_female' ,
+            'pocket_female_u21' ,
             'sportSnooker_male' ,
+            'sportSnooker_male_u21' ,
             'sportSnooker_female',
+            'sportSnooker_female_u21',
     ];
 
     public function __construct()

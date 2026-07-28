@@ -16,6 +16,7 @@ $news_feature           = $controllerNews->get_news('all',4,'_show_in_featured_n
 $controllerRanking = new \App\controller\rankingController();
 $count = 8;
 $manualRankingSportHibal  = $controllerRanking->manual_ranking('sportHibal',$count,'male');
+$manualRankingSportHibalU21  = $controllerRanking->manual_ranking('sportHibal',$count,'male','u21');
 
 $rankingSportHibal            = $controllerRanking->ranking_db('sportHibal',$count,'آقایان');
 
@@ -372,7 +373,7 @@ $bannerInfo       = $homePageController->banner();
 
     <?php endif; ?>
 
-    <?php if (!empty($manualRankingSportHibal) || !empty($rankingDB)) : ?>
+    <?php if (!empty($manualRankingSportHibal) || !empty($rankingDB) || !empty($manualRankingSportHibalU21)) : ?>
         <section class="mb-5 container !w-[92%]  md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
         !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">
 
@@ -403,6 +404,9 @@ $bannerInfo       = $homePageController->banner();
                     </div>
                     <div id="DBRanking" class="w-[100%]" data-gender="male">
                         <?= $component->render_player_ranking_card($rankingSportHibal,' رتبه بندی هی بال آقایان',"tab-content-1" ) ?>
+                    </div>
+                    <div id="manualRankingU21" class="w-[100%]" data-gender="male">
+                        <?= $component->render_player_ranking_card($manualRankingSportHibalU21,' رتبه بندی هی بال آقایان زیر 21 سال',"tab-content-1" ) ?>
                     </div>
                 </div>
                 <div id="RankingSection" class="mb-5"></div>

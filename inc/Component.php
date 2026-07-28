@@ -1203,14 +1203,14 @@ class Component
         $output = ob_get_clean();
         return $output;
     }
-    public function render_player_ranking_card($rankingDB, $title, $id, $class = '',$class_cart = '')
+    public function render_player_ranking_card2($rankingDB, $title, $id, $class = '')
     {
         if (empty($rankingDB)) {
             return;
         }
         ob_start();
         ?>
-        <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> <?= $class_cart ?> tab-content ranking-list-wrapper dark !text-[var(--primary-white)]">
+        <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> tab-content ranking-list-wrapper dark !text-[var(--primary-white)]">
             <style>
                 :root{
                     --bg-page:#0b0c0e;
@@ -1365,8 +1365,727 @@ class Component
 
             <div class="rl-main">
 
+                <div class="rl-heading-wrapper ">
+                    <h4><?= $title ?></h4>
+                    <span class="rl-info-btn" aria-label="راهنما" title="اطلاعات بیشتر">i</span>
+                </div>
+
+                <div class="rl-list">
+                    <?php foreach ($rankingDB as $i => $result) :
+                        foreach ($result as $item) :
+                            $rankClass = '';
+                            if ($i == 1) {
+                                $rankClass = 'rank-1';
+                            } elseif ($i == 2) {
+                                $rankClass = 'rank-2';
+                            } elseif ($i == 3) {
+                                $rankClass = 'rank-3';
+                            }
+                            $playerName = $item['name'] ?? '';
+                            $initial = $playerName !== '' ? mb_substr(trim($playerName), 0, 1, 'UTF-8') : '?';
+                            ?>
+                            <a href="<?= $item['page_url'] ?? '#' ?>" class="rl-row-link" aria-label="مشاهده پروفایل <?= $playerName ?>">
+                                <div class="rl-row !w-full <?= $rankClass ?>">
+
+                                    <?php if ($rankClass) : ?>
+                                        <div class="rl-medal"><?= $i ?></div>
+                                    <?php else : ?>
+                                        <div class="rl-rank-num"><?= $i ?></div>
+                                    <?php endif; ?>
+
+                                    <div class="w-[40%]">
+                                        <div class="rl-avatar">
+                                            <?php if (!empty($item['avatar_url'])) : ?>
+                                                <img src="<?= $item['avatar_url'] ?>" alt="آواتار <?= $playerName ?>">
+                                            <?php else : ?>
+                                                <span class="rl-avatar-initial"><?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+
+                                    <div class="rl-name-block !w-[50%] overflow-hidden">
+                                        <div class="rl-name"><?= $playerName ?></div>
+                                    </div>
+
+                                </div>
+                            </a>
+                        <?php
+                        endforeach;
+                    endforeach;
+                    ?>
+                </div>
+
+            </div>
+        </section>
+        <?php
+        $output = ob_get_clean();
+        return $output;
+    }
+
+    public function render_player_ranking_card($rankingDB, $title, $id, $class = '')
+    {
+        if (empty($rankingDB)) {
+            return;
+        }
+        ob_start();
+        ?>
+        <section id="<?= $id . '_' . $class ?>" class="<?= $class ?> tab-content ranking-list-wrapper dark !text-[var(--primary-white)]">
+            <style>
+                :root{
+                    --bg-page:#0b0c0e;
+                    --bg-panel:#151619;
+                    --bg-row:#16171a;
+                    --bg-row-hover:#1b1c20;
+                    --line:#232428;
+                    --line-strong:#303136;
+                    --text-main:#f5f5f6;
+                    --text-dim:#8b8d96;
+                    --text-faint:#54565f;
+                    --accent:#ca0000;
+                    --accent-light:#ff4d4d;
+                    --accent-dim:#7a0000;
+                    --accent-tint:rgba(202,0,0,.10);
+                    --shadow-color:rgba(0,0,0,.35);
+                }
+
+                .ranking-list-wrapper .rl-main{
+                    flex:1;
+                    padding:32px 5px;
+                    max-width:960px; margin:0 auto;
+                }
+
+                /* --- FIX 2: فاصله بین تیتر و آیکون info --- */
+                .ranking-list-wrapper .rl-heading-wrapper{
+                    display:flex; align-items:center; justify-content:space-between;
+                    gap:12px;
+                    margin-bottom:26px; width:100%;
+                }
+                .ranking-list-wrapper h3, .ranking-list-wrapper h4{
+                    font-size:20px; font-weight:700; letter-spacing:-.2px; line-height:1.4;
+                    position:relative; padding-inline-start:14px; margin:0;
+                }
+                .ranking-list-wrapper h3::before, .ranking-list-wrapper h4::before{
+                    content:""; position:absolute; inset-inline-start:0; top:2px; bottom:2px;
+                    width:3px; border-radius:2px; background:var(--accent);
+                }
+                .ranking-list-wrapper .rl-info-btn{
+                    width:34px; height:34px; border-radius:9px; flex-shrink:0;
+                    background:var(--bg-panel); border:1px solid var(--line); color:var(--text-dim);
+                    display:flex; align-items:center; justify-content:center;
+                    font-style:italic; font-weight:700; font-size:13px; cursor:pointer;
+                    transition:border-color .15s ease, color .15s ease;
+                }
+                .ranking-list-wrapper .rl-info-btn:hover{ border-color:var(--accent); color:var(--accent-light); }
+
+                .ranking-list-wrapper .rl-list{ display:flex; flex-direction:column; gap:5px; }
+
+                .ranking-list-wrapper .rl-row-link{ text-decoration:none; display:block; }
+
+                .ranking-list-wrapper .rl-row{
+                    position:relative; display:flex; align-items:center;
+                    background:var(--bg-row); border:1px solid var(--line); border-radius:12px;
+                    padding:13px 20px;
+                    transition:background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+                }
+                .ranking-list-wrapper .rl-row:hover{
+                    background:var(--bg-row-hover); border-color:var(--line-strong);
+                    transform:translateY(-1px);
+                    box-shadow:0 8px 20px -12px var(--shadow-color);
+                }
+
+                .ranking-list-wrapper .rl-rank-num{
+                    width:30px; text-align:center; flex-shrink:0;
+                    font-size:14px; font-weight:600; color:var(--text-dim);
+                    font-variant-numeric:tabular-nums;
+                }
+
+                /* FIX 1+3: بج رتبه دیگه جعبه‌ی جداگانه توی flow نیست، بلکه دقیقاً روی
+                   گوشه‌ی آواتار می‌شینه (مثل نشان مدال) با یک ring هم‌رنگ پس‌زمینه‌ی ردیف
+                   که باعث می‌شه از روی آواتار "جدا" دیده بشه، نه اینکه رویش overlap بشه. */
+                .ranking-list-wrapper .rl-avatar-wrap{
+                    position:relative; flex-shrink:0; display:flex;
+                }
+                .ranking-list-wrapper .rl-medal{
+                    position:absolute; right:-6px; bottom:-6px;
+                    width:24px; height:24px; border-radius:50%;
+                    display:flex; align-items:center; justify-content:center;
+                    font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;
+                    background:var(--accent); color:#fff;
+                    border:2px solid var(--bg-row);
+                    box-shadow:0 2px 6px rgba(0,0,0,.4);
+                }
+                .ranking-list-wrapper .rl-row.rank-2 .rl-medal{ opacity:.92; }
+                .ranking-list-wrapper .rl-row.rank-3 .rl-medal{ opacity:.85; }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-medal{
+                    width:30px; height:30px; font-size:14px;
+                    right:-8px; bottom:-8px;
+                    border:3px solid var(--bg-row);
+                    box-shadow:0 4px 10px rgba(202,0,0,.5);
+                }
+
+                .ranking-list-wrapper .rl-row.rank-1{
+                    margin-top:36px;
+                    overflow:visible;
+                    z-index:2;
+                    padding-inline-start:24px;
+                    border-color:var(--accent-dim);
+                    background:linear-gradient(90deg, var(--accent-tint), var(--bg-row) 60%);
+                    /* FIX 4: سایه‌ی قرمز ملایم دور کل ردیف نفر اول تا از بقیه واضح‌تر جدا بشه */
+                    box-shadow:0 0 0 1px var(--accent-dim), 0 12px 28px -16px rgba(202,0,0,.5);
+                }
+                .ranking-list-wrapper .rl-row.rank-1:hover{
+                    box-shadow:0 0 0 1px var(--accent), 0 14px 30px -14px rgba(202,0,0,.6);
+                }
+                .ranking-list-wrapper .rl-row.rank-2{
+                    border-color:#3a1414;
+                    background:linear-gradient(90deg, rgba(202,0,0,.06), var(--bg-row) 60%);
+                }
+                .ranking-list-wrapper .rl-row.rank-3{
+                    border-color:#2f1414;
+                    background:linear-gradient(90deg, rgba(202,0,0,.04), var(--bg-row) 60%);
+                }
+
+                .ranking-list-wrapper .rl-avatar-wrap{ margin-inline-start:16px; }
+                .ranking-list-wrapper .rl-avatar{
+                    width:52px; height:52px; border-radius:50%;
+                    background:#1d1e22; border:1px solid var(--line);
+                    display:flex; align-items:center; justify-content:center;
+                    color:var(--text-faint); flex-shrink:0;
+                    overflow:hidden;
+                }
+                .ranking-list-wrapper .rl-avatar svg{ width:24px; height:24px; opacity:.5; }
+                .ranking-list-wrapper .rl-avatar img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+                .ranking-list-wrapper .rl-avatar-initial{
+                    font-size:16px; font-weight:700; color:var(--accent-light);
+                    letter-spacing:0; text-transform:uppercase;
+                }
+
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar-wrap{
+                    align-self:flex-end;
+                    margin-top:-36px;
+                    margin-inline-start:16px;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{
+                    width:84px; height:116px;
+                    border-radius:16px 16px 6px 6px;
+                    background:#1d1e22;
+                    border:1.5px solid var(--accent);
+                    box-shadow:0 10px 24px -10px rgba(202,0,0,.45);
+                    overflow:hidden;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar img{
+                    border-radius:14.5px 14.5px 4.5px 4.5px;
+                    object-fit:cover;
+                    object-position:top;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar svg{ width:30px; height:30px; opacity:.7; }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar-initial{ font-size:30px; }
+
+                .ranking-list-wrapper .rl-name-block{ flex:1; margin-inline-start:16px; min-width:0; }
+                .ranking-list-wrapper .rl-name{
+                    font-size:14.5px; font-weight:600; color:var(--text-main);
+                    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+                    letter-spacing:-.1px;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-name{ font-size:16px; }
+
+                @media (max-width:720px){
+                    .ranking-list-wrapper .rl-main{ padding:28px 5px; }
+                    .ranking-list-wrapper .rl-row{ padding:12px 14px !important; }
+                    .ranking-list-wrapper .rl-avatar{ width:44px; height:44px; }
+                    .ranking-list-wrapper .rl-avatar-wrap{ margin-inline-start:12px; }
+                    .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{ width:68px; height:94px; }
+                }
+                @media (max-width:720px){
+                    .ranking-list-wrapper .rl-row.rank-1 {
+                        margin-top: 24px;
+                    }
+                }
+            </style>
+
+            <div class="rl-main">
+
                 <div class="rl-heading-wrapper">
-                    <h3><?= $title ?></h3>
+                    <h4><?= $title ?></h4>
+                </div>
+
+                <div class="rl-list">
+                    <?php
+                    foreach ($rankingDB as $i => $result) :
+                        foreach ($result as $item) :
+                            $rankClass = '';
+                            if ($i == 1) {
+                                $rankClass = 'rank-1';
+                            } elseif ($i == 2) {
+                                $rankClass = 'rank-2';
+                            } elseif ($i == 3) {
+                                $rankClass = 'rank-3';
+                            }
+                            $playerName = $item['name'] ?? '';
+                            $initial = $playerName !== '' ? mb_substr(trim($playerName), 0, 1, 'UTF-8') : '?';
+                            ?>
+                            <a href="<?= $item['page_url'] ?? '#' ?>" class="rl-row-link" aria-label="مشاهده پروفایل <?= $playerName ?>">
+                                <div class="rl-row !w-full <?= $rankClass ?>">
+
+<!--                                    --><?php //if (!$rankClass) : ?>
+<!--                                        <div class="rl-rank-num">--><?php //= $i ?><!--</div>-->
+<!--                                    --><?php //endif; ?>
+
+                                    <div class="w-[40%]">
+                                        <div class="rl-avatar-wrap">
+                                            <div class="rl-avatar">
+                                                <?php if (!empty($item['avatar_url'])) : ?>
+                                                    <img src="<?= $item['avatar_url'] ?>" alt="آواتار <?= $playerName ?>">
+                                                <?php else : ?>
+                                                    <span class="rl-avatar-initial"><?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?></span>
+                                                <?php endif; ?>
+                                            </div>
+<!--                                            --><?php //if ($rankClass) : ?>
+                                                <div class="rl-medal"><?= $i ?></div>
+<!--                                            --><?php //endif; ?>
+                                        </div>
+                                    </div>
+
+                                    <div class="rl-name-block !w-[50%] overflow-hidden">
+                                        <div class="rl-name"><?= $playerName ?></div>
+                                    </div>
+
+                                </div>
+                            </a>
+                        <?php
+                        endforeach;
+                    endforeach;
+                    ?>
+                </div>
+
+            </div>
+        </section>
+        <?php
+        $output = ob_get_clean();
+        return $output;
+    }
+
+    public function render_player_ranking_card5($rankingDB, $title, $id, $class = '')
+    {
+        if (empty($rankingDB)) {
+            return;
+        }
+        ob_start();
+        ?>
+        <section id="<?= $id . '_' . $class ?>" class="<?= $class ?> tab-content ranking-list-wrapper dark !text-[var(--primary-white)]">
+            <style>
+                :root{
+                    --bg-page:#0b0c0e;
+                    --bg-panel:#151619;
+                    --bg-row:#16171a;
+                    --bg-row-hover:#1b1c20;
+                    --line:#232428;
+                    --line-strong:#303136;
+                    --text-main:#f5f5f6;
+                    --text-dim:#8b8d96;
+                    --text-faint:#54565f;
+                    --accent:#ca0000;
+                    --accent-light:#ff4d4d;
+                    --accent-dim:#7a0000;
+                    --accent-tint:rgba(202,0,0,.10);
+                    --shadow-color:rgba(0,0,0,.35);
+                }
+
+                .ranking-list-wrapper .rl-main{
+                    flex:1;
+                    padding:32px 5px;
+                    max-width:960px; margin:0 auto;
+                }
+
+                /* --- FIX 2: فاصله بین تیتر و آیکون info --- */
+                .ranking-list-wrapper .rl-heading-wrapper{
+                    display:flex; align-items:center; justify-content:space-between;
+                    gap:12px;
+                    margin-bottom:26px; width:100%;
+                }
+                .ranking-list-wrapper h3, .ranking-list-wrapper h4{
+                    font-size:20px; font-weight:700; letter-spacing:-.2px; line-height:1.4;
+                    position:relative; padding-inline-start:14px; margin:0;
+                }
+                .ranking-list-wrapper h3::before, .ranking-list-wrapper h4::before{
+                    content:""; position:absolute; inset-inline-start:0; top:2px; bottom:2px;
+                    width:3px; border-radius:2px; background:var(--accent);
+                }
+                .ranking-list-wrapper .rl-info-btn{
+                    width:34px; height:34px; border-radius:9px; flex-shrink:0;
+                    background:var(--bg-panel); border:1px solid var(--line); color:var(--text-dim);
+                    display:flex; align-items:center; justify-content:center;
+                    font-style:italic; font-weight:700; font-size:13px; cursor:pointer;
+                    transition:border-color .15s ease, color .15s ease;
+                }
+                .ranking-list-wrapper .rl-info-btn:hover{ border-color:var(--accent); color:var(--accent-light); }
+
+                .ranking-list-wrapper .rl-list{ display:flex; flex-direction:column; gap:5px; }
+
+                .ranking-list-wrapper .rl-row-link{ text-decoration:none; display:block; }
+
+                .ranking-list-wrapper .rl-row{
+                    position:relative; display:flex; align-items:center;
+                    background:var(--bg-row); border:1px solid var(--line); border-radius:12px;
+                    padding:13px 20px;
+                    transition:background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+                }
+                .ranking-list-wrapper .rl-row:hover{
+                    background:var(--bg-row-hover); border-color:var(--line-strong);
+                    transform:translateY(-1px);
+                    box-shadow:0 8px 20px -12px var(--shadow-color);
+                }
+
+                .ranking-list-wrapper .rl-rank-num{
+                    width:30px; text-align:center; flex-shrink:0;
+                    font-size:14px; font-weight:600; color:var(--text-dim);
+                    font-variant-numeric:tabular-nums;
+                }
+
+                .ranking-list-wrapper .rl-medal{
+                    width:32px; height:32px; border-radius:9px; flex-shrink:0;
+                    display:flex; align-items:center; justify-content:center;
+                    font-weight:800; font-size:14px; font-variant-numeric:tabular-nums;
+                    border:1.5px solid var(--accent);
+                    background:var(--accent-tint);
+                    color:var(--accent-light);
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-medal{
+                    background:var(--accent); border-color:var(--accent); color:#fff;
+                    /* FIX 1: حذف align-self:flex-end و margin-bottom
+                       قبلا این دو خط باعث می‌شد بج دقیقا وسط آواتار بزرگ نفر اول بیفته.
+                       حالا بج مثل بقیه ردیف‌ها وسط‌چین ارتفاع row می‌مونه و روی آواتار نمی‌افته. */
+                }
+                .ranking-list-wrapper .rl-row.rank-2 .rl-medal{ opacity:.92; }
+                .ranking-list-wrapper .rl-row.rank-3 .rl-medal{ opacity:.8; }
+
+                .ranking-list-wrapper .rl-row.rank-1{
+                    margin-top:36px;
+                    overflow:visible;
+                    z-index:2;
+                    padding-inline-start:24px;
+                    border-color:var(--accent-dim);
+                    background:linear-gradient(90deg, var(--accent-tint), var(--bg-row) 60%);
+                }
+                .ranking-list-wrapper .rl-row.rank-2{
+                    border-color:#3a1414;
+                    background:linear-gradient(90deg, rgba(202,0,0,.06), var(--bg-row) 60%);
+                }
+                .ranking-list-wrapper .rl-row.rank-3{
+                    border-color:#2f1414;
+                    background:linear-gradient(90deg, rgba(202,0,0,.04), var(--bg-row) 60%);
+                }
+
+                .ranking-list-wrapper .rl-avatar{
+                    width:52px; height:52px; border-radius:50%;
+                    background:#1d1e22; border:1px solid var(--line);
+                    display:flex; align-items:center; justify-content:center;
+                    color:var(--text-faint); flex-shrink:0; margin-inline-start:16px;
+                    overflow:hidden;
+                }
+                .ranking-list-wrapper .rl-avatar svg{ width:24px; height:24px; opacity:.5; }
+                .ranking-list-wrapper .rl-avatar img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+                .ranking-list-wrapper .rl-avatar-initial{
+                    font-size:16px; font-weight:700; color:var(--accent-light);
+                    letter-spacing:0; text-transform:uppercase;
+                }
+
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{
+                    width:84px; height:116px;
+                    border-radius:16px 16px 6px 6px;
+                    align-self:flex-end;
+                    margin-top:-36px;
+                    margin-inline-start:16px;
+                    background:#1d1e22;
+                    border:1.5px solid var(--accent);
+                    box-shadow:0 10px 24px -10px rgba(202,0,0,.45);
+                    overflow:hidden;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar img{
+                    border-radius:14.5px 14.5px 4.5px 4.5px;
+                    object-fit:cover;
+                    object-position:top;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar svg{ width:30px; height:30px; opacity:.7; }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar-initial{ font-size:30px; }
+
+                .ranking-list-wrapper .rl-name-block{ flex:1; margin-inline-start:16px; min-width:0; }
+                .ranking-list-wrapper .rl-name{
+                    font-size:14.5px; font-weight:600; color:var(--text-main);
+                    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+                    letter-spacing:-.1px;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-name{ font-size:16px; }
+
+                /* --- FIX 3: ردیف‌های خالی برای هماهنگی ارتفاع بین ستون‌ها --- */
+                .ranking-list-wrapper .rl-row.rl-empty{
+                    border-style:dashed;
+                    border-color:var(--line);
+                    background:transparent;
+                    color:var(--text-faint);
+                    justify-content:center;
+                    font-size:13px;
+                }
+                .ranking-list-wrapper .rl-row.rl-empty:hover{
+                    transform:none; box-shadow:none; background:transparent; border-color:var(--line);
+                }
+
+                @media (max-width:720px){
+                    .ranking-list-wrapper .rl-main{ padding:28px 5px; }
+                    .ranking-list-wrapper .rl-row{ padding:12px 14px !important; }
+                    .ranking-list-wrapper .rl-avatar{ width:44px; height:44px; margin-inline-start:12px; }
+                    .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{ width:68px; height:94px; }
+                }
+                @media (max-width:720px){
+                    .ranking-list-wrapper .rl-row.rank-1 {
+                        margin-top: 24px;
+                    }
+                }
+            </style>
+
+            <div class="rl-main">
+
+                <div class="rl-heading-wrapper">
+                    <h4><?= $title ?></h4>
+                    <span class="rl-info-btn" aria-label="راهنما" title="اطلاعات بیشتر">i</span>
+                </div>
+
+                <div class="rl-list">
+                    <?php
+                    foreach ($rankingDB as $i => $result) :
+                        foreach ($result as $item) :
+                            $rankClass = '';
+                            if ($i == 1) {
+                                $rankClass = 'rank-1';
+                            } elseif ($i == 2) {
+                                $rankClass = 'rank-2';
+                            } elseif ($i == 3) {
+                                $rankClass = 'rank-3';
+                            }
+                            $playerName = $item['name'] ?? '';
+                            $initial = $playerName !== '' ? mb_substr(trim($playerName), 0, 1, 'UTF-8') : '?';
+                            ?>
+                            <a href="<?= $item['page_url'] ?? '#' ?>" class="rl-row-link" aria-label="مشاهده پروفایل <?= $playerName ?>">
+                                <div class="rl-row !w-full <?= $rankClass ?>">
+
+                                    <?php if ($rankClass) : ?>
+                                        <div class="rl-medal"><?= $i ?></div>
+                                    <?php else : ?>
+                                        <div class="rl-rank-num"><?= $i ?></div>
+                                    <?php endif; ?>
+
+                                    <div class="w-[40%]">
+                                        <div class="rl-avatar">
+                                            <?php if (!empty($item['avatar_url'])) : ?>
+                                                <img src="<?= $item['avatar_url'] ?>" alt="آواتار <?= $playerName ?>">
+                                            <?php else : ?>
+                                                <span class="rl-avatar-initial"><?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+
+                                    <div class="rl-name-block !w-[50%] overflow-hidden">
+                                        <div class="rl-name"><?= $playerName ?></div>
+                                    </div>
+
+                                </div>
+                            </a>
+                        <?php
+                        endforeach;
+                    endforeach;
+
+                   ?>
+
+                </div>
+
+            </div>
+        </section>
+        <?php
+        $output = ob_get_clean();
+        return $output;
+    }
+
+
+
+    public function render_player_ranking_card1($rankingDB, $title, $id, $class = '')
+    {
+        if (empty($rankingDB)) {
+            return;
+        }
+        ob_start();
+        ?>
+        <section id="<?= $id.'_'.$class ?>" class="<?= $class ?> tab-content ranking-list-wrapper dark !text-[var(--primary-white)]">
+            <style>
+                :root{
+                    --bg-page:#0b0c0e;
+                    --bg-panel:#151619;
+                    --bg-row:#16171a;
+                    --bg-row-hover:#1b1c20;
+                    --line:#232428;
+                    --line-strong:#303136;
+                    --text-main:#f5f5f6;
+                    --text-dim:#8b8d96;
+                    --text-faint:#54565f;
+                    --accent:#ca0000;
+                    --accent-light:#ff4d4d;
+                    --accent-dim:#7a0000;
+                    --accent-tint:rgba(202,0,0,.10);
+                    --shadow-color:rgba(0,0,0,.35);
+
+                    /* rank medal colors — order carries real meaning here, so each tier gets its own identity */
+                    --gold-1:#f5d78b;
+                    --gold-2:#b8860b;
+                    --silver-1:#e8ebef;
+                    --silver-2:#9aa3ad;
+                    --bronze-1:#d79a6a;
+                    --bronze-2:#8a5327;
+                }
+
+                .ranking-list-wrapper .rl-main{
+                    flex:1;
+                    padding:32px 5px;
+                    max-width:960px; margin:0 auto;
+                }
+
+                .ranking-list-wrapper .rl-heading-wrapper{ display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; width:100%; }
+                .ranking-list-wrapper h3, .ranking-list-wrapper h4{
+                    font-size:20px; font-weight:700; letter-spacing:-.2px; line-height:1.4;
+                    position:relative; padding-inline-start:14px; margin:0;
+                }
+                .ranking-list-wrapper h4::before{
+                    content:""; position:absolute; inset-inline-start:0; top:2px; bottom:2px;
+                    width:3px; border-radius:2px; background:var(--accent);
+                }
+                .ranking-list-wrapper .rl-info-btn{
+                    width:34px; height:34px; border-radius:9px;
+                    background:var(--bg-panel); border:1px solid var(--line); color:var(--text-dim);
+                    display:flex; align-items:center; justify-content:center;
+                    font-style:italic; font-weight:700; font-size:13px; cursor:pointer;
+                    transition:border-color .15s ease, color .15s ease;
+                }
+                .ranking-list-wrapper .rl-info-btn:hover{ border-color:var(--accent); color:var(--accent-light); }
+
+                .ranking-list-wrapper .rl-list{ display:flex; flex-direction:column; gap:5px; }
+
+                .ranking-list-wrapper .rl-row-link{ text-decoration:none; display:block; }
+
+                .ranking-list-wrapper .rl-row{
+                    position:relative; display:flex; align-items:center;
+                    background:var(--bg-row); border:1px solid var(--line); border-radius:12px;
+                    padding:13px 20px;
+                    transition:background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+                }
+                .ranking-list-wrapper .rl-row:hover{
+                    background:var(--bg-row-hover); border-color:var(--line-strong);
+                    transform:translateY(-1px);
+                    box-shadow:0 8px 20px -12px var(--shadow-color);
+                }
+
+                .ranking-list-wrapper .rl-rank-num{
+                    width:30px; text-align:center; flex-shrink:0;
+                    font-size:14px; font-weight:600; color:var(--text-dim);
+                    font-variant-numeric:tabular-nums;
+                }
+
+                /* Base medal (rank 1-3) */
+                .ranking-list-wrapper .rl-medal{
+                    width:32px; height:32px; border-radius:9px; flex-shrink:0;
+                    display:flex; align-items:center; justify-content:center;
+                    font-weight:800; font-size:14px; font-variant-numeric:tabular-nums;
+                }
+
+                /* Rank 1 — gold, elevated podium card (kept from original, colors updated) */
+                .ranking-list-wrapper .rl-row.rank-1{
+                    margin-top:36px;
+                    overflow:visible;
+                    z-index:2;
+                    padding-inline-start:24px;
+                    border-color:var(--gold-2);
+                    background:linear-gradient(90deg, rgba(245,215,139,.08), var(--bg-row) 60%);
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-medal{
+                    background:linear-gradient(135deg, var(--gold-1), var(--gold-2));
+                    color:#1a1200;
+                    align-self:flex-end;
+                    margin-bottom:24px;
+                    box-shadow:0 4px 14px -4px rgba(184,134,11,.5);
+                }
+
+                /* Rank 2 — silver */
+                .ranking-list-wrapper .rl-row.rank-2{
+                    border-color:#3a3c40;
+                    background:linear-gradient(90deg, rgba(230,233,238,.05), var(--bg-row) 60%);
+                }
+                .ranking-list-wrapper .rl-row.rank-2 .rl-medal{
+                    background:linear-gradient(135deg, var(--silver-1), var(--silver-2));
+                    color:#14161a;
+                }
+
+                /* Rank 3 — bronze */
+                .ranking-list-wrapper .rl-row.rank-3{
+                    border-color:#3a2414;
+                    background:linear-gradient(90deg, rgba(215,154,106,.06), var(--bg-row) 60%);
+                }
+                .ranking-list-wrapper .rl-row.rank-3 .rl-medal{
+                    background:linear-gradient(135deg, var(--bronze-1), var(--bronze-2));
+                    color:#1a0f05;
+                }
+
+                .ranking-list-wrapper .rl-avatar{
+                    width:52px; height:52px; border-radius:50%;
+                    background:#1d1e22; border:1px solid var(--line);
+                    display:flex; align-items:center; justify-content:center;
+                    color:var(--text-faint); flex-shrink:0; margin-inline-start:16px;
+                    overflow:hidden;
+                }
+                .ranking-list-wrapper .rl-avatar svg{ width:24px; height:24px; opacity:.5; }
+                .ranking-list-wrapper .rl-avatar img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+                .ranking-list-wrapper .rl-avatar-initial{
+                    font-size:16px; font-weight:700; color:var(--accent-light);
+                    letter-spacing:0; text-transform:uppercase;
+                }
+
+                /* Podium avatar for rank 1 — border now matches gold instead of red */
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{
+                    width:84px; height:116px;
+                    border-radius:16px 16px 6px 6px;
+                    align-self:flex-end;
+                    margin-top:-36px;
+                    margin-inline-start:16px;
+                    background:#1d1e22;
+                    border:1.5px solid var(--gold-2);
+                    box-shadow:0 10px 24px -10px rgba(184,134,11,.45);
+                    overflow:hidden;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar img{
+                    border-radius:14.5px 14.5px 4.5px 4.5px;
+                    object-fit:cover;
+                    object-position:top;
+                }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar svg{ width:30px; height:30px; opacity:.7; }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-avatar-initial{ font-size:30px; color:var(--gold-1); }
+                .ranking-list-wrapper .rl-row.rank-1 .rl-name{ font-size:16px; }
+
+                .ranking-list-wrapper .rl-name-block{ flex:1; margin-inline-start:16px; min-width:0; }
+                .ranking-list-wrapper .rl-name{
+                    font-size:14.5px; font-weight:600; color:var(--text-main);
+                    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+                    letter-spacing:-.1px;
+                }
+
+                @media (max-width:720px){
+                    .ranking-list-wrapper .rl-main{ padding:28px 5px; }
+                    .ranking-list-wrapper .rl-row{ padding:12px 14px !important; }
+                    .ranking-list-wrapper .rl-avatar{ width:44px; height:44px; margin-inline-start:12px; }
+                    .ranking-list-wrapper .rl-row.rank-1 .rl-avatar{ width:68px; height:94px; }
+                    .ranking-list-wrapper .rl-row.rank-1{ margin-top:24px; }
+                }
+            </style>
+
+            <div class="rl-main">
+
+                <div class="rl-heading-wrapper">
+                    <h4><?= $title ?></h4>
                     <span class="rl-info-btn" aria-label="راهنما" title="اطلاعات بیشتر">i</span>
                 </div>
 

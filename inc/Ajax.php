@@ -112,6 +112,7 @@ function get_rankings_ajax()
 
     $controller = new \App\controller\rankingController();
     $result['manual_ranking'] = $controller->get_manual_ranking_all($gender,$count,$is_home);
+    $result['manual_ranking_u21'] = $controller->get_manual_ranking_all_u21($gender,$count,$is_home);
 
     $result['ranking_db'] = $controller->ranking_db_all($count,$gender,$is_home);
 

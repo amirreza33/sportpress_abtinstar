@@ -908,12 +908,18 @@ $homepage_sections_data = $data['homepage_sections'];
 $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 ?>
 
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportHibal'],$data['players'],'انتخاب بازیکنان آقا برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportHibal'],$data['players'],'انتخاب بازیکنان خانم برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_female') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['pocket'],$data['players'],'انتخاب بازیکنان آقا برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['pocket'],$data['players'],'انتخاب بازیکنان خانم برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_female') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportSnooker'],$data['players'],'انتخاب بازیکنان آقا برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportSnooker'],$data['players'],'انتخاب بازیکنان خانم برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_female') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportHibal']['adult'],$data['players'],'انتخاب بازیکنان آقا برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_male') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportHibal']['u21'],$data['players'],'انتخاب بازیکنان آقا زیر 21 سال برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_male_u21') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportHibal']['adult'],$data['players'],'انتخاب بازیکنان خانم برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_female') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportHibal']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال خانم برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_female_u21') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['pocket']['adult'],$data['players'],'انتخاب بازیکنان آقا برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_male') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['pocket']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال آقا برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_male_u21') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['pocket']['adult'],$data['players'],'انتخاب بازیکنان خانم برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_female') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['pocket']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال خانم برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_female_u21') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportSnooker']['adult'],$data['players'],'انتخاب بازیکنان آقا برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_male') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportSnooker']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال آقا برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_male_u21') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportSnooker']['adult'],$data['players'],'انتخاب بازیکنان خانم برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_female') ?>
+<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportSnooker']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال خانم برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_female_u21') ?>
 
 <div class="cmp-admin-container">
     <h2>⚖️ مقایسه بازیکنان</h2>
