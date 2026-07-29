@@ -37,8 +37,14 @@ $rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker'
     ]
 ])
 ?>
+<style>
+    .post-box
+    {
+        padding: 30px;
+    }
+</style>
 <?php
-$classRanking = '!bg-[var(--box)] !border !border-neutral-700/80 rounded-lg !mt-20 grid grid-cols-1 lg:grid-cols-3 gap-4 items-start justify-start container md:pl-0 !max-w-[1560px]';
+$classRanking = '!bg-[var(--box)] !border !border-neutral-700/80 rounded-lg !mt-20 grid grid-cols-1 lg:grid-cols-3 gap-4 items-start justify-start container !max-w-[1560px]';
 
 
 if(!empty($manualRankingSportSnooker) || !empty($manualRankingSportHibal) || !empty($manualRankingEightBall)) :

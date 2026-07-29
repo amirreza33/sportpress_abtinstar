@@ -22,6 +22,14 @@ $(document).ready(function() {
 
     $('.tab-item').on('click', function() {
         let targetGender = $(this).data('gender');
+        rankingSection.removeClass('!border');
+        rankingSection.removeClass('!border-neutral-700/80');
+
+        manualRankingU21.removeClass('!border');
+        manualRankingU21.removeClass('!border-neutral-700/80');
+
+        DBRanking.removeClass('!border');
+        DBRanking.removeClass('!border-neutral-700/80');
 
         // 1. چک کن آیا داده‌ها قبلاً لود شده‌اند؟
         if (content[targetGender]) {
@@ -57,15 +65,30 @@ $(document).ready(function() {
         $('#RankingSection').empty();
         // اگر پاسخ AJAX به صورت آبجکت با success و data باشد:
         if (response.success && response.data) {
+            if (response.data.manual_ranking != '')
+            {
+                rankingSection.addClass('!border');
+                rankingSection.addClass('!border-neutral-700/80');
+            }
             rankingSection.html(response.data.manual_ranking);
             rankingSection.data('gender', targetGender);
             content[targetGender] = response.data; // ذخیره برای دفعات بعد
 
             DBRanking.html(response.data.ranking_db);
             DBRanking.data('gender', targetGender);
+            if (response.data.ranking_db != '')
+            {
+                DBRanking.addClass('!border');
+                DBRanking.addClass('!border-neutral-700/80');
+            }
 
             manualRankingU21.html(response.data.manual_ranking_u21);
             manualRankingU21.data('gender', targetGender);
+            if (response.data.manual_ranking_u21 != '')
+            {
+                manualRankingU21.addClass('!border');
+                manualRankingU21.addClass('!border-neutral-700/80');
+            }
         }
         else {
             $('#RankingSection').html('<p>داده‌ای برای نمایش یافت نشد.</p>');
