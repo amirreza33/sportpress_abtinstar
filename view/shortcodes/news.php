@@ -16,7 +16,7 @@ $newsHome           = $controllerNews->get_news('all',4,'_show_in_featured_news'
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css' ?>">
 
-<?php echo $component->render_category_features($newsHome)?>
+<?php echo $component->render_category_features16($newsHome)?>
 
 <nav id="category-nav" class="container !w-[92%] mx-auto mt-5 !text-[var(--primary-white)] gap-4 relative z-[5] flex flex-row justify-center items-center flex-wrap py-3 px-0 md:p-3 w-full mx-auto">
     <div class="cursor-pointer category-item cursor-pointer !text-[var(--primary-white)] px-4 w-auto flex justify-center items-center h-[40px] !border-2 rounded-[67px] !border-[var(--primary-red)]" data-slug="all">همه</div>
