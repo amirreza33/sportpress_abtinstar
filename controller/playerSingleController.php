@@ -2,10 +2,10 @@
 
 namespace App\controller;
 
-use App\inc\Component;
+use App\inc\Frontend\Components\PlayerComparisonComponent;
+use App\model\mo_game;
 use App\model\mo_match;
 use App\model\rankingModel;
-use App\model\mo_game;
 use App\model\user;
 use AsInc\Helper;
 
@@ -84,11 +84,13 @@ class playerSingleController
             return;
         }
 
-        $component = new Component();
+        $component = new PlayerComparisonComponent();
 
         // آماده‌سازی داده‌ها
         $player_info = $this->get_player_info($player_id, $player_type);
-        $player_info['htmlJS'] = $component->render_player($player_info);
+        $player_info['htmlJS'] = $component->render_player_card([
+            'player' => $player_info
+        ]);
         $total_score = $this->calculate_user_score($player_id,10); // امتیاز کل
         $player_games = $this->get_player_games($player_id);
         $player_games = $this->preparePlayerGames($player_games,$player_info['name'],$player_id);

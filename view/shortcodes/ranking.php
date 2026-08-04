@@ -1,5 +1,6 @@
 <?php
-$component                = new \App\inc\Component();
+$component                = new \App\inc\Frontend\Components\Component();
+$ranking_component        = new \App\inc\Frontend\Components\RankingComponent();
 
 $controllerRanking        = new \App\controller\rankingController();
 $count = 12;
@@ -24,19 +25,11 @@ $rankingSportSnooker             = $controllerRanking->ranking_db('sportSnooker'
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/ranking.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css' ?>">
 
-<?= $component->render_btn_ranking([
-    'active' => [
-        'title' => 'آقایان',
-        'id'    => "tab-content-1",
-        'gender' => 'male'
-    ],
-    'no_active' => [
-        'title' => 'بانوان',
-        'id'    => "tab-content-2",
-        'gender' => 'female'
-    ]
-])
-?>
+<?= $ranking_component->render_tabs( [
+    'active_tab'   => [ 'id' => 'tab-content-1', 'gender' => 'male', 'title' => 'مردان' ],
+    'inactive_tab' => [ 'id' => 'tab-content-2', 'gender' => 'female', 'title' => 'بانوان' ],
+    'class'        => 'my-4',
+] ); ?>
 <style>
     .post-box
     {
@@ -50,36 +43,68 @@ $classRanking = '!bg-[var(--box)] !border !border-neutral-700/80 rounded-lg !mt-
 if(!empty($manualRankingSportSnooker) || !empty($manualRankingSportHibal) || !empty($manualRankingEightBall)) :
 ?>
 <div id="manualRanking" class="<?= $classRanking ?> " data-gender="male">
-    <?= $component->render_player_ranking_card($manualRankingSportSnooker,' رتبه بندی اسنوکر کشوری آقایان',"tab-content-1_manual_sportSnooker_male",'') ?>
-    <?= $component->render_player_ranking_card($manualRankingSportHibal,' رتبه بندی هی بال کشوری آقایان ',"tab-content-1_manual_sportHibal_male" ,'') ?>
-    <?= $component->render_player_ranking_card($manualRankingEightBall,' رتبه بندی ایت بال کشوری آقایان ',"tab-content-1_manual_pocket_male",'' ) ?>
-</div>
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $manualRankingSportSnooker,
+        'title'   => 'رتبه بندی اسنوکر کشوری آقایان',
+        'id'      => 'tab-content-1_manual_sportSnooker_male',
+    ]); ?>
 
-<!-- Section divider — faded line + label, separates "کشوری" from "داخلی" rankings -->
-<!--<div class="!max-w-[1560px] container md:pl-0 flex items-center gap-3 my-14 !mt-10">-->
-<!--    <div class="flex-1 h-px" style="background:linear-gradient(90deg, transparent, rgba(202,0,0,.35), transparent);"></div>-->
-<!--    <span class="flex items-center gap-1.5 text-[11px] text-[#8b8d96] bg-white/[0.04] border border-white/10 px-3 py-1.5 rounded-full whitespace-nowrap">-->
-<!--        <svg class="w-3 h-3" style="color:#ff4d4d" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>-->
-<!--        رتبه‌بندی داخلی باشگاه-->
-<!--    </span>-->
-<!--    <div class="flex-1 h-px" style="background:linear-gradient(90deg, transparent, rgba(202,0,0,.35), transparent);"></div>-->
-<!--</div>-->
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $manualRankingSportHibal,
+        'title'   => 'رتبه بندی هی بال کشوری آقایان',
+        'id'      => 'tab-content-1_manual_sportHibal_male',
+    ]); ?>
+
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $manualRankingEightBall,
+        'title'   => 'رتبه بندی ایت بال کشوری آقایان',
+        'id'      => 'tab-content-1_manual_pocket_male',
+    ]); ?>
+</div>
 
 <?php
 endif;
 if (!empty($rankingSportSnooker) || !empty($rankingSportHibal) || !empty($rankingPocket)) : ?>
 <div id="DBRanking" class="<?= $classRanking ?>" data-gender="male">
-    <?= $component->render_player_ranking_card($rankingSportSnooker,'رتبه بندی اسنوکر ',"tab-content-1_sportSnooker_male",'') ?>
-    <?= $component->render_player_ranking_card($rankingSportHibal,'رتبه بندی هی بال',"tab-content-1_sportHibal_male",'' ) ?>
-    <?= $component->render_player_ranking_card($rankingPocket,'رتبه بندی ایت بال',"tab-content-1_pocket_male",'') ?>
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $rankingSportSnooker,
+        'title'   => 'رتبه بندی اسنوکر',
+        'id'      => 'tab-content-1_sportSnooker_male',
+    ]); ?>
+
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $rankingSportHibal,
+        'title'   => 'رتبه بندی هی بال',
+        'id'      => 'tab-content-1_sportHibal_male',
+    ]); ?>
+
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $rankingPocket,
+        'title'   => 'رتبه بندی ایت بال',
+        'id'      => 'tab-content-1_pocket_male',
+    ]); ?>
 </div>
 <?php endif;
 if(!empty($manualRankingSportSnookerU21) || !empty($manualRankingSportHibalU21) || !empty($manualRankingEightBallU21)) :
 ?>
 <div id="manualRankingU21" class="<?= $classRanking ?>" data-gender="male">
-    <?= $component->render_player_ranking_card($manualRankingSportSnookerU21,' زیر 21 سال رتبه بندی اسنوکر کشوری آقایان',"tab-content-1_manual_sportSnooker_male") ?>
-    <?= $component->render_player_ranking_card($manualRankingSportHibalU21,' رتبه بندی هی بال کشوری آقایان زیر 21 سال ',"tab-content-1_manual_sportHibal_male" ) ?>
-    <?= $component->render_player_ranking_card($manualRankingEightBallU21,' رتبه بندی ایت بال کشوری آقایان زیر 21 سال ',"tab-content-1_manual_pocket_male") ?>
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $manualRankingSportSnookerU21,
+        'title'   => 'زیر 21 سال رتبه بندی اسنوکر کشوری آقایان',
+        'id'      => 'tab-content-1_manual_sportSnooker_male',
+    ]); ?>
+
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $manualRankingSportHibalU21,
+        'title'   => 'رتبه بندی هی بال کشوری آقایان زیر 21 سال',
+        'id'      => 'tab-content-1_manual_sportHibal_male',
+    ]); ?>
+
+    <?= $ranking_component->render_player_ranking_list([
+        'ranking' => $manualRankingEightBallU21,
+        'title'   => 'رتبه بندی ایت بال کشوری آقایان زیر 21 سال',
+        'id'      => 'tab-content-1_manual_pocket_male',
+    ]); ?>
 </div>
 <?php endif; ?>
 <div id="RankingSection" class="mb-5"></div>

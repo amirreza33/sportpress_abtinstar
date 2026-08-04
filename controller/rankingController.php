@@ -2,13 +2,17 @@
 
 namespace App\controller;
 
-use App\inc\Component;
+use App\inc\Frontend\Components\Component;
 use App\inc\mo_ManualRanking;
 use App\inc\mo_Rankings;
 use App\model\mo_match;
 
 class rankingController
 {
+    public $ranking_component;
+    public function __construct() {
+        $this->ranking_component  = new \App\inc\Frontend\Components\RankingComponent();
+    }
     public function manual_ranking($sport,$count,$gender,$age = 'adult')
     {
         $class = new mo_ManualRanking();
@@ -46,7 +50,11 @@ class rankingController
             // دریافت داده‌ها (تغییر نام متغیر برای جلوگیری از تداخل)
             $sportData = $this->manual_ranking($sport, $count, $gender);
             // اضافه کردن HTML به آرایه
-            $html_parts[] = $component->render_player_ranking_card($sportData, $title, $id);
+            $html_parts[] = $this->ranking_component->render_player_ranking_list([
+                'ranking' => $sportData,
+                'title'   => $title,
+                'id'      => $id
+            ]);
         }
 
         // ترکیب نهایی
@@ -87,7 +95,11 @@ class rankingController
             // دریافت داده‌ها (تغییر نام متغیر برای جلوگیری از تداخل)
             $sportData = $this->manual_ranking($sport, $count, $gender,'u21');
             // اضافه کردن HTML به آرایه
-            $html_parts[] = $component->render_player_ranking_card($sportData, $title, $id);
+            $html_parts[] = $this->ranking_component->render_player_ranking_list([
+                'ranking' => $sportData,
+                'title'   => $title,
+                'id'      => $id
+            ]);
         }
 
         // ترکیب نهایی
@@ -132,7 +144,11 @@ class rankingController
             $sportData = $this->ranking_db($sport, $count, $genderFa);
 
             // اضافه کردن HTML به آرایه
-            $html_parts[] = $component->render_player_ranking_card($sportData, $title, $id);
+            $html_parts[] = $this->ranking_component->render_player_ranking_list([
+                'ranking' => $sportData,
+                'title'   => $title,
+                'id'      => $id
+            ]);
         }
 
         // ترکیب نهایی

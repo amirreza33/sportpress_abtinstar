@@ -1,5 +1,6 @@
 <?php
-$component  = new \App\inc\Component();
+$component  = new \App\inc\Frontend\Components\Component();
+$news_component  = new \App\inc\Frontend\Components\NewsComponent();
 $post_slug  = $_GET['news'] ?? '';
 $controller = new \App\controller\newsController();
 $post       = $controller->get_news_by_slug($post_slug);
@@ -123,13 +124,14 @@ $iframe = $post->link_aparat ?? '';
         <aside class="side-rail">
             <div class="side-card">
                 <?php
-                $dataShare = [
-                    'title'   => $title,
-                    'link'      => $post->link,
-                    'time_ago'  => $post->time_ago,
-                    'thumbnail' => $thumbnail
+                $share_data = [
+                    'title'         => $title,
+                    'link'          => $post->link,
+                    'time_ago'      => $post->time_ago,
+                    'thumbnail_url' => $thumbnail,
                 ];
-                    echo $component->share_news($dataShare);
+
+                echo $news_component->render_share_buttons( $share_data );
                 ?>
             </div>
 

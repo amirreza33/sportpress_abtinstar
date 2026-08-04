@@ -2,7 +2,8 @@
 
 namespace App\controller;
 
-use App\inc\Component;
+use App\inc\Frontend\Components\Component;
+use App\inc\JalaliDatepicker;
 
 class videosController
 {
@@ -32,6 +33,11 @@ class videosController
         ];
 
         $videos = get_posts($args);
+        foreach ($videos as &$video)
+        {
+            $post_date = $video->post_date_gmt;
+            $video->time_ago = JalaliDatepicker::timeAgo($post_date);
+        }
 
         // محاسبه تعداد کل صفحات برای استفاده در فرانت‌اند
         $total_posts = wp_count_posts('mo_video')->publish;

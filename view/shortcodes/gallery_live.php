@@ -1,13 +1,13 @@
 <?php
 
-use App\model\mo_Setting;
-
 $game_id = isset($_GET['game_id']) ? intval($_GET['game_id']) : 0;
 $controller = new \App\controller\liveGame();
 $games = $controller->getGames();
 $index = $controller->get_initial_game($games,$game_id) ?? 0;
 $data = $games[$index] ?? [];
-$component = new \App\inc\Component();
+$component = new \App\inc\Frontend\Components\Component();
+$game_component = new \App\inc\Frontend\Components\GameComponent(new \App\inc\Status\GameStatus());
+$game_live_component = new \App\inc\Frontend\Components\GameLivePlayerComponent();
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <link rel="stylesheet" href="<?= AS_URl_assets . '/css/swiper-bundle.min.css' ?>" />
@@ -64,7 +64,9 @@ $component = new \App\inc\Component();
                             <div class="ar-empty-sub">جهت مشاهده پخش زنده، پس از پایان زمان انتظار، بر روی دکمه پخش کلیک نمایید. </div>
                         </div>
 
-                        <?= $component->render_video($game_id,$data) ?>
+                        <?= $game_live_component->render_video([
+                                'iframe_code' => $data['iframe_code'] ?? ''
+                        ]) ?>
 
                     </div>
                 </div>
@@ -72,7 +74,9 @@ $component = new \App\inc\Component();
             <?php endif; ?>
             <div class="swiper swiperLive !mt-10  w-full h-auto">
                 <div class="swiper-wrapper " id="matches-wrapper">
-                    <?= $component->render_games_with_slider($games) ?>
+                    <?= $game_component->render_list([
+                            'games' => $games
+                    ]) ?>
                 </div>
                 <!-- دکمه‌های قبلی و بعدی -->
                 <div class="swiper-button-next bg-[var(--surface-section)] rounded-full text-[var(--primary-red)] !w-10 !h-10 after:text-lg"></div>

@@ -2,9 +2,9 @@
 
 namespace App\controller;
 
-use App\inc\Component;
+use App\inc\Frontend\Components\MatchComponent;
 use App\inc\Repository\MatchRepository;
-use App\inc\Repository\Round1MatchesRepository;
+use App\inc\Status\MatchStatus;
 use App\model\mo_match;
 use App\model\round1MatchesModel;
 use App\model\user;
@@ -14,10 +14,12 @@ class matchesController
 
     protected $repo;
     protected $matchModel;
+    protected $component;
     public function __construct()
     {
         $this->repo = new MatchRepository();
         $this->matchModel = new mo_match();
+        $this->component = new MatchComponent(new MatchStatus());
     }
 
     public function get_terms()
@@ -39,7 +41,17 @@ class matchesController
 
 // تعداد آیتم‌ها در هر صفحه
         $per_page = 12;
+        $page_id                              = get_option('as_player_single_page_id');
+        $player_single_page_url              = get_permalink($page_id);
+
+        $page_id                              = get_option('as_games_match_page_id');
+        $games_match_page_url                 = get_permalink($page_id);
         $matches = $this->repo->getFinishedMatches($formData,$current_page,$per_page);
+        foreach ($matches['data'] as &$match)
+        {
+            $match->url = add_query_arg('match_id', $match->ID, $games_match_page_url);
+            $match->thumbnail = ! empty( $match->thumbnail ) ? $match->thumbnail : AS_DIR_VIEW_URL . 'assets/images/default_img_match.jpeg';
+        }
 
         $data['matches'] = $matches;
         $match_ids = array_column($matches['data'], 'ID');
@@ -48,7 +60,7 @@ class matchesController
         if (!empty($match_ids))
         {
             $matches = $repo->getMatchesLast7ByTime($match_ids);
-            $users = $this->groupAndFilterUniquePlayers($matches);
+            $users = $this->groupAndFilterUniquePlayers($matches,$player_single_page_url);
         }
         $data['terms'] = $this->get_terms();
 
@@ -60,14 +72,11 @@ class matchesController
         $data['selectedGender']          = $this->get_term_name($formData,$data,'gender');
         $data['selectedCompetitionType'] = $this->get_term_name($formData,$data,'competition_type');
 
-        $component = new Component();
-        $page_id                              = get_option('as_player_single_page_id');
-        $player_single_page_url              = get_permalink($page_id);
 
-        $page_id                              = get_option('as_games_match_page_id');
-        $games_match_page_url                 = get_permalink($page_id);
-
-        $data['html'] = $component->render_matches($data['matches']['data'] ?? [],$users,$player_single_page_url,$games_match_page_url);
+        $data['html'] = $this->component->render_list([
+            'matches' => $data['matches']['data'] ?? [],
+            'users'   => $users
+        ]);
 
         return $data;
     }
@@ -109,7 +118,7 @@ class matchesController
      * @param array $matches آرایه‌ای از آبجکت‌ها شامل رکوردهای مسابقه.
      * @return array آرایه گروه‌بندی شده و فیلتر شده.
      */
-    public function groupAndFilterUniquePlayers(array $matches): array
+    public function groupAndFilterUniquePlayers(array $matches,$player_single_page_url = ''): array
     {
         $user = new user();
         $grouped_items = [];
@@ -152,9 +161,12 @@ class matchesController
                                 continue ;
                             }
 
+                            $user_id     = get_post_meta( $player_id, 'user_id', true );
+                            $url = add_query_arg( 'player_id', $user_id, $player_single_page_url );
                             $item = [
                                 'player_id' => $player_id,
-                                'name'      => $name
+                                'name'      => $name,
+                                'url'       => $url
                             ];
 
                             if (isset($match_types[$match_id]))

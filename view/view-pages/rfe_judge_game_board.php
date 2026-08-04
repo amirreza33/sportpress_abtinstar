@@ -94,7 +94,8 @@
 <script src="<?= plugin_dir_url(__DIR__) . '../assets/js/sweetalert2@11.min.js' ?>"></script>
 <script src="<?= plugin_dir_url(dirname(dirname(__FILE__))) . 'assets/js/alpine.min.js' ?>"></script>
 <?php
-$component = new \App\inc\Component();
+$component = new \App\inc\Frontend\Components\Component();
+$game_live_component = new \App\inc\Frontend\Components\GameLivePlayerComponent();
 
 $game = [
         'frame_id' => 111,
@@ -356,7 +357,10 @@ if($data["frame_status"] != "end_frame"){
                 <p x-text="selectedPlayer.name + ' to break'"></p>
                 <div class="card " style="align-content: center; align-items: center;">تابلو نتایج</div>
 
-                <?= $component->shot_clock($data['competition_type'],$game_id) ?>
+                <?= $game_live_component->render_shot_clock([
+                    'competition_type' => $data['competition_type'],
+                    'game_id'          => $game_id
+                ]) ?>
 
             </div>
 

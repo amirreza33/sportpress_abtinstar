@@ -11,7 +11,7 @@ $selected_category = 'all';
 $selected_gender = '';
 $selected_competition_type = '';
 $current_page = $result['current_page'] ?? 1;
-$component  = new \App\inc\Component();
+$component  = new \App\inc\Frontend\Components\Component();
 
 if (isset($result['formData']['category']))
 {

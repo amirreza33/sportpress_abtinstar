@@ -10,6 +10,11 @@ use AsInc\Helper;
 
 class newsController
 {
+    public $news_component ;
+    public function __construct()
+    {
+        $this->news_component  = new \App\inc\Frontend\Components\NewsComponent();
+    }
 
     public function get_news_by_slug($post_name)
     {
@@ -104,11 +109,14 @@ class newsController
         // ۵. آماده‌سازی دیتای پست‌ها
         $news_items = array_map(function($post) use ($category_slug, $player_game_details_page_url) {
             $post = $this->attach_category($post, $category_slug);
+            $post = $this->attach_category_and_time_html($post, $category_slug);
             $post = $this->attach_time_ago($post);
             $post = $this->attach_thumbnail($post);
             $post = $this->attach_link($post, $player_game_details_page_url);
             return $post;
         }, $query->posts); // از $query->posts استفاده می‌کنیم
+
+        $news_html = $this->get_news_section_html($news_items);
 
         $pagination = [
             'current_page' => $current_page,
@@ -117,8 +125,27 @@ class newsController
         ];
         return [
             'news'         => $news_items,
+            'news_html'    => $news_html,
             'pagination'   => $pagination
         ];
+    }
+
+    public function attach_category_and_time_html($post, $category_slug)
+    {
+        $category_and_time_html = $this->news_component->render_category_and_time([
+            'category' => $category_slug,
+            'time_ago' => $post->time_ago
+        ]);
+        $post->category_and_time_html = $category_and_time_html;
+        return $post;
+    }
+
+    public function get_news_section_html($news)
+    {
+        $news_section_html = $this->news_component->render_news_section([
+            'news' => $news,
+        ]);
+        return $news_section_html;
     }
 
 

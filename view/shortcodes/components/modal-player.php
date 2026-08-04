@@ -8,7 +8,7 @@
 </div>
 <div id="modal" class="!mt-10 md:!mt-auto hidden p-4 scroll-container fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[var(--surface--base)] text-[var(--primary-white)] rounded-xl shadow-lg w-[90%] max-w-md p-6 z-50 w-11/12 !max-w-[1280px] h-5/6 max-h-[680px] rounded-lg shadow-2xl p-0 lg:px-6 custom-scroll !overflow-y-scroll">
 
-    <?php $component->render_season_stats(); ?>
+    <?= $comparison_component->render_header(); ?>
     <!-- باکس جستجو -->
     <div class="cursor-pointer relative mx-auto !my-6 px-4">
         <div class="relative !w-[450px] mx-auto">

@@ -1,4 +1,6 @@
-<?php $component = new \App\inc\Component(); ?>
+<?php
+$option_component  = new \App\inc\Frontend\Components\OptionComponent();
+?>
 <link href="<?php echo AS_DIR_VIEW_URL ?>assets/css/select2.min.css" rel="stylesheet" />
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
 <link href="<?php echo AS_DIR_VIEW_URL ?>assets/css/custom/option.css" rel="stylesheet">
@@ -673,10 +675,10 @@ $homepage_sections_data = $data['homepage_sections'];
     <div class="cmp-admin-container">
         <h2 class="field__title"><?php echo esc_html($section['title']); ?></h2>
 
-        <?= $component->render_notification_options(
-            $homepage_sections_data[$section['key']]['errors'] ?? '',
-                $homepage_sections_data[$section['key']]['success'] ?? false
-        ) ?>
+        <?= $option_component->render_notification_options( [
+            'errors'  => $homepage_sections_data[ $section['key'] ]['errors'] ?? [],
+            'success' => $homepage_sections_data[ $section['key'] ]['success'] ?? false,
+        ] ); ?>
 
         <form action="" method="post">
             <label class="field__label" for="<?php echo esc_attr($section['key']); ?>_title">تایتل بخش</label>
@@ -708,8 +710,10 @@ $homepage_sections_data = $data['homepage_sections'];
 <div class="cmp-admin-container">
     <h2 class="field__title">🛒 بخش بنر فروشگاه</h2>
 
-    <?= $component->render_notification_options($data['shop_banner']['errors'] ?? '', $data['shop_banner']['success'] ?? false) ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['shop_banner']['errors'] ?? [],
+        'success' => $data['shop_banner']['success'] ?? false,
+    ] ); ?>
     <form action="" method="post">
         <label class="field__label" for="shopBannerEyebrow">متن بالای تایتل (Eyebrow)</label>
         <input
@@ -759,7 +763,10 @@ $homepage_sections_data = $data['homepage_sections'];
 <div class="cmp-admin-container">
     <h2 class="field__title">🔗 لینک فروشگاه</h2>
 
-    <?= $component->render_notification_options($data['shop_link']['errors'] ?? '',$data['shop_link']['success'] ?? false)  ?>
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['shop_link']['errors'] ?? [],
+        'success' => $data['shop_link']['success'] ?? false,
+    ] ); ?>
 
     <form action="" method="post">
         <input
@@ -787,8 +794,11 @@ $homepage_sections_data = $data['homepage_sections'];
         <?php foreach ($social as $slug => $item) : ?>
 
 
-            <?= $component->render_notification_options($data['social'][$slug]['errors'] ?? '',$data['social'][$slug]['success'] ?? false,$condition)  ?>
-
+            <?= $option_component->render_notification_options( [
+                'errors'      => $data['social'][ $slug ]['errors'] ?? [],
+                'success'     => $data['social'][ $slug ]['success'] ?? false,
+                'show_notice' => $condition,
+            ] ); ?>
             <?php $condition = false ?>
             <lable style="margin-top: 10px"> <?= $item ?> </lable>
             <input
@@ -817,8 +827,11 @@ $homepage_sections_data = $data['homepage_sections'];
 
         <?php foreach ($contactUs as $slug => $item) : ?>
 
-
-            <?= $component->render_notification_options($data['contactUs'][$slug]['errors'] ?? '',$data['contactUs'][$slug]['success'] ?? false,$condition)  ?>
+            <?= $option_component->render_notification_options( [
+                'errors'      => $data['contactUs'][ $slug ]['errors'] ?? [],
+                'success'     => $data['contactUs'][ $slug ]['success'] ?? false,
+                'show_notice' => $condition,
+            ] ); ?>
 
             <?php $condition = false ?>
             <lable style="margin-top: 10px"> <?= $item ?> </lable>
@@ -848,8 +861,11 @@ $homepage_sections_data = $data['homepage_sections'];
 
         <?php foreach ($pusher as $slug => $item) : ?>
 
-
-            <?= $component->render_notification_options($data['pusher'][$slug]['errors'] ?? '',$data['pusher'][$slug]['success'] ?? false,$condition)  ?>
+            <?= $option_component->render_notification_options( [
+                'errors'      => $data['pusher'][ $slug ]['errors'] ?? [],
+                'success'     => $data['pusher'][ $slug ]['success'] ?? false,
+                'show_notice' => $condition,
+            ] ); ?>
 
             <?php $condition = false ?>
             <lable style="margin-top: 10px"> <?= $item ?> </lable>
@@ -882,7 +898,11 @@ $homepage_sections_data = $data['homepage_sections'];
         <?php foreach ($footer_logo as $slug => $item) : ?>
 
 
-            <?= $component->render_notification_options($data['footerLogo'][$slug]['errors'] ?? '',$data['footerLogo'][$slug]['success'] ?? false,$condition)  ?>
+            <?= $option_component->render_notification_options( [
+                'errors'      => $data['footerLogo'][ $slug ]['errors'] ?? [],
+                'success'     => $data['footerLogo'][ $slug ]['success'] ?? false,
+                'show_notice' => $condition,
+            ] ); ?>
 
             <?php $condition = false ?>
             <lable style="margin-top: 10px"> <?= $item ?> </lable>
@@ -908,25 +928,91 @@ $homepage_sections_data = $data['homepage_sections'];
 $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 ?>
 
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportHibal']['adult'],$data['players'],'انتخاب بازیکنان آقا برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportHibal']['u21'],$data['players'],'انتخاب بازیکنان آقا زیر 21 سال برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_male_u21') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportHibal']['adult'],$data['players'],'انتخاب بازیکنان خانم برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_female') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportHibal']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال خانم برای رشته هی بال بر اساس رتبه بندی کشوری ','sportHibal_female_u21') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['pocket']['adult'],$data['players'],'انتخاب بازیکنان آقا برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['pocket']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال آقا برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_male_u21') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['pocket']['adult'],$data['players'],'انتخاب بازیکنان خانم برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_female') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['pocket']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال خانم برای رشته ایت بال بر اساس رتبه بندی کشوری ','pocket_female_u21') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportSnooker']['adult'],$data['players'],'انتخاب بازیکنان آقا برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_male') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['male']['sportSnooker']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال آقا برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_male_u21') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportSnooker']['adult'],$data['players'],'انتخاب بازیکنان خانم برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_female') ?>
-<?php echo $component->render_ranking_manager($data['rankingData']['female']['sportSnooker']['u21'],$data['players'],'انتخاب بازیکنان زیر 21 سال خانم برای رشته اسنوکر بر اساس رتبه بندی کشوری ','sportSnooker_female_u21') ?>
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['male']['sportHibal']['adult'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان آقا برای رشته هی بال بر اساس رتبه بندی کشوری',
+    'class'        => 'sportHibal_male',
+] ); ?>
 
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['male']['sportHibal']['u21'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان آقا زیر 21 سال برای رشته هی بال بر اساس رتبه بندی کشوری',
+    'class'        => 'sportHibal_male_u21',
+] ); ?>
+
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['female']['sportHibal']['adult'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان خانم برای رشته هی بال بر اساس رتبه بندی کشوری',
+    'class'        => 'sportHibal_female',
+] ); ?>
+
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['female']['sportHibal']['u21'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان زیر 21 سال خانم برای رشته هی بال بر اساس رتبه بندی کشوری',
+    'class'        => 'sportHibal_female_u21',
+] ); ?>
+
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['male']['pocket']['adult'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان آقا برای رشته ایت بال بر اساس رتبه بندی کشوری',
+    'class'        => 'pocket_male',
+] ); ?>
+
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['male']['pocket']['u21'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان زیر 21 سال آقا برای رشته ایت بال بر اساس رتبه بندی کشوری',
+    'class'        => 'pocket_male_u21',
+] ); ?>
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['female']['pocket']['adult'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان خانم برای رشته ایت بال بر اساس رتبه بندی کشوری',
+    'class'        => 'pocket_female',
+] ); ?>
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['female']['pocket']['u21'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان زیر 21 سال خانم برای رشته ایت بال بر اساس رتبه بندی کشوری',
+    'class'        => 'pocket_female_u21',
+] ); ?>
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['male']['sportSnooker']['adult'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان آقا برای رشته اسنوکر بر اساس رتبه بندی کشوری',
+    'class'        => 'sportSnooker_male',
+] ); ?>
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['male']['sportSnooker']['u21'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان زیر 21 سال آقا برای رشته اسنوکر بر اساس رتبه بندی کشوری',
+    'class'        => 'sportSnooker_male_u21',
+] ); ?>
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['female']['sportSnooker']['adult'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان خانم برای رشته اسنوکر بر اساس رتبه بندی کشوری',
+    'class'        => 'sportSnooker_female',
+] ); ?>
+<?= $option_component->render_ranking_form( [
+    'ranking_data' => $data['rankingData']['female']['sportSnooker']['u21'],
+    'players'      => $data['players'],
+    'title'        => 'انتخاب بازیکنان زیر 21 سال خانم برای رشته اسنوکر بر اساس رتبه بندی کشوری',
+    'class'        => 'sportSnooker_female_u21',
+] ); ?>
 <div class="cmp-admin-container">
     <h2>⚖️ مقایسه بازیکنان</h2>
     <p class="description">دو بازیکن را انتخاب کنید تا در صفحه اصلی سایت مقایسه شوند.</p>
 
-    <?= $component->render_notification_options($data['comparePlayers']['errors'] ?? '',$data['comparePlayers']['success'] ?? false)  ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['comparePlayers']['errors'] ?? [],
+        'success' => $data['comparePlayers']['success'] ?? false,
+    ] ); ?>
 
     <form method="post" action="">
         <?php wp_nonce_field('cmp_save_action', 'cmp_save_nonce'); ?>
@@ -975,8 +1061,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 <div class="cmp-admin-container">
     <h2>🖼️ تصویر بالای صفحه ی مسابقات </h2>
 
-    <?= $component->render_notification_options($data['imageMatch']['errors'] ?? [],$data['imageMatch']['success'] ?? false)  ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['imageMatch']['errors'] ?? [],
+        'success' => $data['imageMatch']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 
@@ -1012,8 +1100,11 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 <div class="cmp-admin-container">
     <h2>🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای کاربران </h2>
     <p class="description">تصویری که برای کاربران بدون آواتار نمایش داده می‌شود را اینجا آپلود کنید.</p>
-    <?= $component->render_notification_options($data['avatarDefault']['errors'] ?? [],$data['avatarDefault']['success'] ?? false)  ?>
 
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['avatarDefault']['errors'] ?? [],
+        'success' => $data['avatarDefault']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 
@@ -1050,8 +1141,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 <div class="cmp-admin-container">
     <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای خبر های مربوط به دسته بندی تورنومنت  </h2>
     <p class="description">تصویر پیش‌فرض اخبار تورنمنت را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
-    <?= $component->render_notification_options($data['defaultTournamentAvatar']['errors'] ?? [],$data['defaultTournamentAvatar']['success'] ?? false)  ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['defaultTournamentAvatar']['errors'] ?? [],
+        'success' => $data['defaultTournamentAvatar']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 
@@ -1088,8 +1181,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 <div class="cmp-admin-container">
     <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای خبرهای مربوط به دسته بندی قوانین و مقررات  </h2>
     <p class="description">تصویر پیش‌فرض اخبار تورنمنت را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
-    <?= $component->render_notification_options($data['defaultRulesAvatar']['errors'] ?? [],$data['defaultRulesAvatar']['success'] ?? false)  ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['defaultRulesAvatar']['errors'] ?? [],
+        'success' => $data['defaultRulesAvatar']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 
@@ -1126,8 +1221,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 <div class="cmp-admin-container">
     <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای خبر ثبت راند جدید  </h2>
     <p class="description">تصویر پیش‌فرض خبر ثبت راند جدید را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
-    <?= $component->render_notification_options($data['defaultNewRoundAvatar']['errors'] ?? [],$data['defaultRulesAvatar']['success'] ?? false)  ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['defaultNewRoundAvatar']['errors'] ?? [],
+        'success' => $data['defaultNewRoundAvatar']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 
@@ -1164,8 +1261,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 <div class="cmp-admin-container">
     <h2>   🖼️ تنظیمات عمومی و تصویر پیش‌فرض برای اخبار مربوط به دسته بندی بازیکن  </h2>
     <p class="description">تصویر پیش‌فرض خبر مربوط به دسته بندی بازیکن را در اینجا بارگذاری کنید. (در صورت نبود تصویر اختصاصی نمایش داده می‌شود)</p>
-    <?= $component->render_notification_options($data['playerDefaultAvatar']['errors'] ?? [],$data['playerDefaultAvatar']['success'] ?? false)  ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['playerDefaultAvatar']['errors'] ?? [],
+        'success' => $data['playerDefaultAvatar']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 
@@ -1204,7 +1303,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
     <h2>📅 تنظیمات نمایش بازی‌های آینده</h2>
     <p class="description">تعداد روزی که بازی‌های آینده رو نمایش می‌دهید (مثلاً ۳ یعنی بازی‌های ۳ روز آینده).</p>
 
-    <?= $component->render_notification_options( [], $data['futureDays']['success'] ?? false) ?>
+    <?= $option_component->render_notification_options( [
+        'errors'  => [],
+        'success' => $data['futureDays']['success'] ?? false,
+    ] ); ?>
 
     <form method="post" action="" enctype="multipart/form-data">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
@@ -1244,9 +1346,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 
 <div class="cmp-admin-container">
     <h2>لوگوی اصلی صفحه‌ی پرینت</h2>
-
-    <?= $component->render_notification_options( $data['mainLogo']['errors'] ?? [], $data['mainLogo']['success'] ?? false) ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['mainLogo']['errors'] ?? [],
+        'success' => $data['mainLogo']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data" id="cmp-main-logo-form">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 
@@ -1305,9 +1408,10 @@ $ranking_types = \App\model\rankingModel::$ranking_types_manual;
 <div class="cmp-admin-container">
     <h2>لوگوهای صفحه‌ی پرینت</h2>
     <p class="description">شما می‌توانید حداکثر ۴ لوگو وارد کنید</p>
-
-    <?= $component->render_notification_options( $data['logosPrint']['errors'] ?? [], $data['logosPrint']['success'] ?? false) ?>
-
+    <?= $option_component->render_notification_options( [
+        'errors'  => $data['logosPrint']['errors'] ?? [],
+        'success' => $data['logosPrint']['success'] ?? false,
+    ] ); ?>
     <form method="post" action="" enctype="multipart/form-data" id="cmp-print-logos-form">
         <?php wp_nonce_field('cmp_save_settings_action', 'cmp_settings_nonce'); ?>
 

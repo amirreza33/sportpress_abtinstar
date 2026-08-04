@@ -440,3 +440,347 @@
 
 
 
+.match-name{ text-align:right; font-size:12.5px; color:var(--muted); margin-bottom:10px; }
+.bm-banner__brand-anchor{
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    opacity: 0.85;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 4px 10px -4px rgba(0,0,0,0.6);
+}
+.bm-banner__brand-anchor img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+
+ :root{
+     --primary-red:#d40000;
+     --primary-white:#f4f4f2;
+     --surface-box:#161616;
+     --surface-section:#0a0a0a;
+     --page-bg:#242422;
+ }
+*{box-sizing:border-box;}
+body{
+    background:var(--page-bg);
+    font-family:'Vazirmatn','Segoe UI',Tahoma,sans-serif;
+    padding:40px 20px;
+    margin:0;
+    color:var(--primary-white);
+}
+h2.variant-label{
+    color:var(--primary-white);
+    opacity:0.8;
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 14px 0;
+    padding-right:6px;
+    border-right:3px solid var(--primary-red);
+}
+.wrapper{max-width:1180px;margin:0 auto;}
+.block{margin-bottom:56px;}
+
+/* ===================== بنر پایه ===================== */
+.bm-banner{
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 14px;
+    background:
+            radial-gradient(60% 140% at 8% 20%, rgba(255,255,255,0.05) 0%, transparent 55%),
+            radial-gradient(50% 120% at 96% 85%, rgba(202,0,0,0.16) 0%, transparent 60%),
+            linear-gradient(120deg, #0a0a0a 0%, var(--surface-box) 45%, var(--surface-section) 100%);
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.6);
+    text-decoration: none;
+    isolation: isolate;
+}
+
+.bm-banner__felt{
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 6px);
+    pointer-events: none;
+}
+
+.bm-banner__rail{
+    position: absolute;
+    right: 0; left: 0; bottom: 0;
+    height: 6px;
+    background: linear-gradient(90deg, transparent, rgba(202,0,0,0.55), transparent);
+    opacity: 0.8;
+}
+
+.bm-banner__inner{
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 236px;
+    z-index: 2;
+    padding: 0 44px 0 0;
+    gap: 12px;
+}
+
+.bm-banner__text{
+    flex: 0 0 auto;
+    width: 40%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.bm-banner__eyebrow{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    color: var(--primary-white);
+    opacity: 0.6;
+}
+
+.bm-banner__eyebrow::before{
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary-red);
+    box-shadow: 0 0 8px var(--primary-red);
+    flex-shrink: 0;
+}
+
+.bm-banner__title{
+    font-weight: 800;
+    font-size: clamp(22px, 3vw, 40px);
+    line-height: 1.25;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.bm-banner__title span{ color: var(--primary-red); }
+
+.bm-banner__rule{
+    width: 46px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--primary-red);
+    margin: 2px 0 4px;
+}
+
+.bm-banner__tagline{
+    font-size: clamp(13px, 1.3vw, 16px);
+    color: var(--primary-white);
+    opacity: 0.65;
+    margin: 0;
+}
+
+.bm-banner__cta{
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 8px 8px 16px;
+    border-radius: 6px;
+    background: var(--primary-red);
+    color: var(--primary-white);
+    font-weight: 600;
+    font-size: 15px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    white-space: nowrap;
+}
+
+.bm-banner:hover .bm-banner__cta{
+    transform: translateX(-4px);
+    box-shadow: 0 10px 25px -8px var(--primary-red);
+}
+
+.bm-banner__cta svg{
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    transform: rotate(180deg);
+    flex-shrink: 0;
+}
+
+.bm-banner__scene{
+    flex: 1 1 auto;
+    position: relative;
+    height: 236px;
+    min-width: 0;
+    -webkit-mask-image: linear-gradient(to left, transparent 0%, black 18%);
+    mask-image: linear-gradient(to left, transparent 0%, black 18%);
+}
+
+.bm-banner__scene svg{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.bm-banner__cueball{ transition: transform 0.6s ease; }
+.bm-banner:hover .bm-banner__cueball{ transform: translateX(6px); }
+
+.bm-banner__redball{
+    animation: bm-roll 2.6s ease-in-out infinite;
+    transform-origin: center;
+}
+
+@keyframes bm-roll{
+    0%, 100%{ transform: translateX(0) rotate(0deg); }
+    50%{ transform: translateX(10px) rotate(25deg); }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .bm-banner__redball{ animation: none; }
+}
+
+/* ===================== لوگوی نمونه ===================== */
+.sample-logo{
+    width:64px; height:64px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #2a2a2a, #0d0d0d 70%);
+    border:2px solid var(--primary-red);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+}
+.sample-logo svg{width:36px;height:36px;}
+
+/* Variant 1: badge کنج بالا-راست */
+.v1 .logo-slot{
+    position:absolute; top:16px; right:16px; z-index:5;
+    transform:rotate(-6deg);
+}
+.v1 .logo-slot .sample-logo{ box-shadow:0 8px 20px -6px rgba(0,0,0,0.7); }
+
+/* Variant 2: لوگو کنار متن */
+.v2 .logo-lockup{
+    display:flex; align-items:center; gap:12px; margin-bottom:4px;
+}
+.v2 .logo-lockup .sample-logo{ width:48px; height:48px; }
+.v2 .logo-lockup .sample-logo svg{ width:26px; height:26px; }
+.v2 .logo-lockup span{ font-size:13px; font-weight:600; opacity:0.55; letter-spacing:0.5px; }
+
+/* Variant 3: مدال روی خط اتصال */
+.v3 .logo-slot{
+    position:absolute; top:50%; left:41%; transform:translate(-50%,-50%);
+    z-index:6;
+}
+.v3 .logo-slot .bm-banner__logo{
+    width:84px; height:84px;
+    border-radius:50%;
+    border:3px solid var(--primary-red);
+    box-shadow:0 0 0 6px var(--surface-section), 0 10px 30px -8px rgba(0,0,0,0.8);
+    object-fit: cover;
+}
+
+/* Variant 4: واترمارک کم‌رنگ */
+.v4 .logo-slot{
+    position:absolute; bottom:10px; left:16px; z-index:4; opacity:0.5;
+}
+.v4 .logo-slot .sample-logo{ width:52px; height:52px; border-color:rgba(212,0,0,0.5); }
+
+/* لنگر برندینگ ثابت */
+.bm-banner__brand-anchor{
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    opacity: 0.85;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 4px 10px -4px rgba(0,0,0,0.6);
+}
+.bm-banner__brand-anchor img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ===================== ریسپانسیو: تبلت ===================== */
+@media (max-width: 860px){
+    .bm-banner__inner{
+        flex-direction: column-reverse;
+        min-height: unset;
+        padding: 28px 20px 22px;
+        gap: 18px;
+    }
+    .bm-banner__text{
+        width: 100%;
+        align-items: center;
+        text-align: center;
+    }
+    .bm-banner__scene{
+        width: 100%;
+        height: 170px;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    /* روی موبایل، مدال وسط (v3) خیلی وسط صحنه بماند نه بین متن/صحنه */
+    .v3 .logo-slot{
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .v3 .logo-slot .bm-banner__logo{
+        width: 64px;
+        height: 64px;
+    }
+
+    .v1 .logo-slot{ top: 12px; right: 12px; }
+    .v1 .logo-slot .sample-logo{ width: 52px; height: 52px; }
+    .v1 .logo-slot .sample-logo svg{ width: 30px; height: 30px; }
+
+    .v4 .logo-slot{ bottom: 8px; left: 12px; }
+    .v4 .logo-slot .sample-logo{ width: 44px; height: 44px; }
+
+    .bm-banner__brand-anchor{
+        top: 12px;
+        right: 12px;
+        width: 30px;
+        height: 30px;
+    }
+}
+
+/* ===================== ریسپانسیو: موبایل کوچک ===================== */
+@media (max-width: 480px){
+    body{ padding: 24px 12px; }
+
+    .bm-banner__inner{
+        padding: 22px 14px 18px;
+        gap: 14px;
+    }
+    .bm-banner__scene{ height: 130px; }
+
+    .bm-banner__title{ font-size: 22px; }
+    .bm-banner__tagline{ font-size: 13px; }
+    .bm-banner__cta{
+        font-size: 13px;
+        padding: 7px 7px 7px 12px;
+    }
+
+    .v2 .logo-lockup{ justify-content: center; }
+    .v2 .logo-lockup .sample-logo{ width: 40px; height: 40px; }
+
+    .v3 .logo-slot .bm-banner__logo{ width: 52px; height: 52px; }
+
+    .bm-banner__logo{
+        width: 90px !important;
+        height: 90px !important;
+    }
+}

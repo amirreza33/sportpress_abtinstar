@@ -2,7 +2,7 @@
 
 namespace App\controller;
 
-use App\inc\Component;
+use App\inc\Frontend\Components\Component;
 use App\inc\NumberFormatter;
 use WP_Query;
 

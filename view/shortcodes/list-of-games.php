@@ -1,7 +1,7 @@
 <?php
 
+use App\inc\Frontend\Components\Component;
 use AsInc\Helper;
-use App\inc\Component;
 
 $component = new Component();
 

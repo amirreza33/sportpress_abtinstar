@@ -1,5 +1,6 @@
 <?php
-$component = new \App\inc\Component();
+$component = new \App\inc\Frontend\Components\Component();
+$game_live_component = new \App\inc\Frontend\Components\GameLivePlayerComponent();
 $game_id = isset($_GET['game_id']) ? intval($_GET['game_id']) : 0;
 $controller = new \App\controller\liveGame();
 if ($game_id) $games = $controller->getGames($game_id);
@@ -77,76 +78,6 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
 </style>
 
 <div class="obs-overlay-wrap">
-<!--    <div class="obs-overlay-inner" id="my-custom-box-competition">-->
-<!--        <div class="rounded-xl  border border-white/10 ">-->
-<!--            <div class="flex justify-between items-center">-->
-<!--                --><?php //= $component->shot_clock($data['competition_type'],$game_id) ?>
-<!--                <!-- Player One -->
-<!--                <div class="name-bar flex  items-center justify-center gap-2.5 px-2 py-1 rounded-md rounded-l-none">-->
-<!---->
-<!--                    <div class="avatar p-avatar relative !w-12 !h-7 !border-2 border-white/20 " id="active_player_avatar_--><?php //= $data['player_one']['player_id'] ?><!--">-->
-<!--                        <img src="--><?php //= htmlspecialchars($data['player_one']['avatar'] ?? '') ?><!--" alt="">-->
-<!--                    </div>-->
-<!--                    <span class="font-semibold text-[10px] md:text-base text-white">-->
-<!--                        --><?php //= htmlspecialchars($data['player_one']['display_name'] ?? 'Player 1') ?>
-<!--                    </span>-->
-<!--                </div>-->
-<!---->
-<!---->
-<!--                <!-- Scores Section -->
-<!--                <div class="flex items-center justify-center">-->
-<!--                    --><?php //if($data['competition_type'] == 'sportSnooker') : ?>
-<!--                        <div class="score-box flex items-center justify-center px-4 font-score text-xl md:text-2xl text-white" id="active_player_id_--><?php //= $data['player_one']['player_id'] ?><!--">-->
-<!--                            --><?php //= $data['player_one']['current_score'] ?? '0' ?>
-<!--                        </div>-->
-<!--                    --><?php //endif; ?>
-<!---->
-<!--                    <div class="score-box center flex items-center justify-center px-4 font-score text-xl md:text-2xl text-white gap-2">-->
-<!--                        <span  class="font-score" id="frames_won_--><?php //= $data['player_one']['player_id'] ?><!--">--><?php //= $data['player_one']['frames_won'] ?? '0' ?><!--</span>-->
-<!--                        <span class="text-white/60 text-sm font-score" id="number_frame">(--><?php //= $data['end_frame'] ?? '0' ?><!--)</span>-->
-<!--                        <span class="font-score" id="frames_won_--><?php //= $data['player_two']['player_id'] ?><!--">--><?php //= $data['player_two']['frames_won'] ?? '0' ?><!--</span>-->
-<!--                    </div>-->
-<!---->
-<!--                    --><?php //if($data['competition_type'] == 'sportSnooker') : ?>
-<!--                        <div class="score-box flex items-center justify-center px-4 font-score text-xl md:text-2xl text-white" id="active_player_id_--><?php //= $data['player_two']['player_id'] ?><!--">-->
-<!--                            --><?php //= $data['player_two']['current_score'] ?? '0' ?>
-<!--                        </div>-->
-<!--                    --><?php //endif; ?>
-<!--                </div>-->
-<!---->
-<!--                <!-- Player Two -->
-<!--                <div class="name-bar rounded-md rounded-r-none flex items-center justify-center gap-2.5 px-2 py-1">-->
-<!---->
-<!---->
-<!--                    <span class="font-semibold text-[10px] md:text-base text-white">-->
-<!--                        --><?php //= htmlspecialchars($data['player_two']['display_name'] ?? 'Player 2') ?>
-<!--                    </span>-->
-<!--                    <div class="avatar p-avatar relative !w-12 !h-7 !border-2 border-white/20 " id="active_player_avatar_--><?php //= $data['player_two']['player_id'] ?><!--">-->
-<!--                        <img src="--><?php //= htmlspecialchars($data['player_two']['avatar'] ?? '') ?><!--" alt="">-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            </div>-->
-<!---->
-<!--            --><?php //if($data['competition_type'] == 'sportSnooker') : ?>
-<!--                <!-- Bottom Info Bar -->
-<!--                <div class="flex items-center justify-center px-4 py-1 gap-0">-->
-<!--                <div class="flex justify-center">-->
-<!--                    <span class="name-bar rounded-md rounded-l-none px-3 py-1.5 text-xs md:text-sm font-medium text-white">0</span>-->
-<!--                </div>-->
-<!---->
-<!--                <div class="flex items-center text-xs font-score tracking-widest uppercase text-[var(--ivory)]/70 !bg-[#0D0E0F] p-2 ">-->
-<!--                    Break +100-->
-<!--                </div>-->
-<!---->
-<!--                <div class="flex justify-center">-->
-<!--                    <span class="name-bar rounded-md rounded-r-none px-3 py-1.5 text-xs md:text-sm font-medium text-white">0</span>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--            --><?php //endif; ?>
-<!--           --><?php //= $component->shot_clock($data['competition_type'],$game_id) ?>
-<!---->
-<!--        </div>-->
-<!--    </div>-->
 
     <!--start-->
 
@@ -322,52 +253,12 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
                     <?php endif; ?>
 
         <!-- shared 60s shot clock — tucked under the center plate -->
-        <?= $component->shot_clock($data['competition_type'],$game_id) ?>
+        <?= $game_live_component->render_shot_clock([
+            'competition_type' => $data['competition_type'],
+            'game_id'          => $game_id
+        ]) ?>
 
     </div>
-
-<!--    <script>-->
-<!--        let matchSeconds = 0, matchRunning = false, matchInt = null;-->
-<!--        function fmt(s){ const m=Math.floor(s/60); const ss=s%60; return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0'); }-->
-<!--        function toggleMatch(){-->
-<!--            matchRunning = !matchRunning;-->
-<!--            document.getElementById('matchBtn').textContent = matchRunning ? 'توقف زمان' : 'شروع زمان';-->
-<!--            if(matchRunning){-->
-<!--                matchInt = setInterval(()=>{ matchSeconds++; document.getElementById('matchTime').textContent = fmt(matchSeconds); }, 1000);-->
-<!--            } else clearInterval(matchInt);-->
-<!--        }-->
-<!--        function resetMatch(){-->
-<!--            matchRunning = false; clearInterval(matchInt); matchSeconds = 0;-->
-<!--            document.getElementById('matchTime').textContent = '00:00';-->
-<!--            document.getElementById('matchBtn').textContent = 'شروع زمان';-->
-<!--        }-->
-<!---->
-<!--        const CIRC = 2 * Math.PI * 42;-->
-<!--        const clock = { time:60, running:false, int:null };-->
-<!--        function paintRing(){-->
-<!--            const ring = document.getElementById('ring');-->
-<!--            const frac = clock.time / 60;-->
-<!--            ring.style.strokeDasharray = CIRC;-->
-<!--            ring.style.strokeDashoffset = CIRC * (1 - frac);-->
-<!--            ring.classList.toggle('danger', clock.time <= 10);-->
-<!--            document.getElementById('clock').textContent = clock.time;-->
-<!--            document.getElementById('ringWrap').classList.toggle('buzz', clock.time <= 5 && clock.time > 0);-->
-<!--        }-->
-<!--        function startClock(){-->
-<!--            if(clock.running) return;-->
-<!--            clock.running = true;-->
-<!--            clock.int = setInterval(()=>{-->
-<!--                if(clock.time > 0){ clock.time--; paintRing(); }-->
-<!--                if(clock.time === 0){ clearInterval(clock.int); clock.running=false; }-->
-<!--            }, 1000);-->
-<!--        }-->
-<!--        function resetClock(){-->
-<!--            clearInterval(clock.int); clock.running=false; clock.time = 60;-->
-<!--            paintRing();-->
-<!--        }-->
-<!--        paintRing();-->
-<!--    </script>-->
-
 
     <!--end-->
 </div>

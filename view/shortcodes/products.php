@@ -6,7 +6,9 @@
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/banner.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/responsive.css' ?>">
 <?php
-$component = new \App\inc\Component();
+$component = new \App\inc\Frontend\Components\Component();
+$banner_component   = new \App\inc\Frontend\Components\BannerComponent();
+$product_component  = new \App\inc\Frontend\Components\ProductComponent();
 $controller = new \App\controller\ProductController();
 $data= $controller->index();
 $pagination = $data['pagination'] ?? [];
@@ -16,10 +18,12 @@ $homePageController = new \App\controller\HomePage();
 $bannerInfo       = $homePageController->banner();
 ?>
 
-<?php echo $component->render_banner($bannerInfo); ?>
+<?php echo $banner_component->render($bannerInfo); ?>
 <div class="w-full !max-w-[1560px] mx-auto !bg-none">
     <div class="grid grid-col-3 justify-center items-center" id="container">
-        <?= $component->products_cart($products) ?>
+        <?= $product_component->render_products_grid([
+                'products' => $products
+        ]) ?>
     </div>
 
     <?= $component->render_paginate($pagination) ?>

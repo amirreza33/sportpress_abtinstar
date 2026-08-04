@@ -2,9 +2,11 @@
 
 namespace App\controller;
 
-use App\inc\Component;
+use App\inc\Frontend\Components\Component;
+use App\inc\Frontend\Components\GameComponent;
 use App\inc\JalaliDatepicker;
 use App\inc\MatchSummary;
+use App\inc\Status\GameStatus;
 use App\model\mo_automatic_match_time;
 use App\model\mo_match;
 use App\model\notice;
@@ -26,6 +28,7 @@ class matchGamesController
     public $user ;
     public $model_match ;
     public $component;
+    public $game_component;
 
     public function __construct()
     {
@@ -36,6 +39,7 @@ class matchGamesController
         $this->user = \App\model\user::get_instance() ;
         $this->model_match = new mo_match() ;
         $this->component = new Component();
+        $this->game_component = new GameComponent(new GameStatus());
     }
 
     /**
@@ -191,7 +195,7 @@ class matchGamesController
             }
         });
 
-        $component = new Component();
+        $component = new GameComponent(new GameStatus());
         foreach ($games as &$game)
         {
             $match_id =  get_post_meta($game['game_id'], 'match_id', true);
@@ -626,7 +630,10 @@ class matchGamesController
     public function getUpcomingGamesJS($upcoming_days,$page_num)
     {
         $games = $this->getUpcomingGames($upcoming_days,$page_num);
-        $html  = $this->component->render_games_with_slider($games,true);
+        $html  = $this->game_component->render_list([
+            'games'   => $games,
+            'is_home' => true
+        ]);
         return $html;
     }
 
