@@ -1,5 +1,7 @@
 <?php
 
+use AsInc\Helper;
+
 $controller   = new \App\controller\matchesController();
 $result       =  $controller->get_matches();
 $matches      = $result['matches']['data'] ?? [];
@@ -9,6 +11,7 @@ $selected_category = 'all';
 $selected_gender = '';
 $selected_competition_type = '';
 $current_page = $result['current_page'] ?? 1;
+$component  = new \App\inc\Frontend\Components\Component();
 
 if (isset($result['formData']['category']))
 {
@@ -25,8 +28,29 @@ if (isset($result['formData']['competition_type']))
     $selected_competition_type = $result['formData']['competition_type'];
 
 }
+$page_id                              = get_option('as_player_single_page_id');
+$player_single_page_url              = get_permalink($page_id);
+
+$page_id                              = get_option('as_games_match_page_id');
+$games_match_page_url                 = get_permalink($page_id);
 ?>
-<!--<link rel="stylesheet" href="--><?php //= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?><!--">-->
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/general.css' ?>">
+<style>
+    .empty-winners {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: var(--text-muted);
+        font-size: 12px;
+        padding: 16px 0;
+    }
+    .empty-winners svg { opacity: 0.5;
+    }
+
+</style>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
 <section class=" flex flex-column justify-center items-center !w-[100%]" >
@@ -34,9 +58,10 @@ if (isset($result['formData']['competition_type']))
     <div class="bg-[#222128] [@media(max-width:680px)]:!px-7 flex flex-col-reverse md:flex-row justify-between w-[100%]">
         <div class=" max-w-[1438px] overflow-hidden mx-auto flex flex-col-reverse md:flex-row gap-10 w-full">
 
+            <?php $image = Helper::getAvatar('image_match_attachment_id'); ?>
             <!-- تصویر -->
             <div class="md:w-[43%] flex justify-center items-center">
-                <img class="[@media(max-width:680px)]:rounded-md [@media(max-width:680px)]:mb-3 md:w-auto md:h-auto scale-x-[-1]" src="<?= AS_DIR_VIEW_URL . 'assets/images/hero.png' ?>" alt="">
+                <img class="[@media(max-width:680px)]:rounded-md [@media(max-width:680px)]:mb-3 md:w-auto md:h-auto scale-x-[-1]" src="<?= $image?>" alt="">
             </div>
 
             <!-- متن -->
@@ -72,13 +97,13 @@ if (isset($result['formData']['competition_type']))
 
 
         <form>
-            <div class="hidden md:grid mx-auto w-full !space-x-1 justify-items-center pt-5
+            <div class="hidden md:grid mx-auto w-full justify-items-center justify-center !space-x-1 justify-items-center pt-5
             grid-cols-2
             gap-7
            max-w-[1200px]
             md:grid-cols-4
             lg:grid-cols-5
-            xl:grid-cols-9
+            xl:grid-cols-7
 
            " x-data="{selectedCategory: '<?= $selected_category ?>'}" >
 
@@ -250,78 +275,9 @@ if (isset($result['formData']['competition_type']))
             [@media(min-width:1828px)]:grid-cols-4
             [@media(max-width:680px)]:!mx-7
             ">
-        <?php foreach ($matches as $match){  ?>
-
-            <div class=" bg-[#131313] w-[300px] !w-[100%]  lg:!w-[389px] !rounded-lg pb-4">
-                <div class="!w-[100%] !max-h-[254px] overflow-hidden">
-                    <?php
-                    $default_image = AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ;
-
-                    // اگر $match->thumbnail خالی (empty) بود، از تصویر پیش‌فرض استفاده کن.
-                    $image_src = empty( $match->thumbnail ) ? $default_image : $match->thumbnail;
-                    ?>
-                    <img class="!rounded-t-lg !w-full md:!w-[100%]"  src="<?= $image_src ?>" alt="<?= $match->title ?? '' ?>">
-
-                </div>
-                <div class="flex justify-between items-center mx-auto
-            bg-gradient-to-l from-red-700 via-red-800  to-black
-            text-white ">
-
-
-                    <h1
-                            class="sm:!text-[16px] !text-[12px] !font-bold ml-2 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"
-                            title="  <?= $match->title ?? '' ?>"
-                    >
-                        <?= $match->title ?? '' ?>
-                    </h1>
-
-                    <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                        جوایز
-                    </span>
-                </div>
-
-                <div class="mx-2 mt-3 w-[100%]">
-                    <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%] ">لیست برنده ها</div>
-                    <div class="!h-[158px] !text-white" id="playersContainer-<?= $match->ID ?? '' ?>">
-                        <?php
-                        if ($match->status == 'end_match'){
-                        $i = 1; foreach ($users[$match->ID] as $user){
-                            foreach ($user as $round) {
-                                $user_id = get_post_meta($round["player_id"],"user_id",true) ;
-                                ?>
-                                <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-                                    <div class="flex items-center  !border-l-2 w-[70%] !border-[#5c5c5c]">
-                                        <span class="!text-[12px] !font-bold bg-[#eaff00] <?php if ($i == 2){ ?> !bg-[#989898] <?php }elseif ($i==3){ ?> !bg-[#ff9500]<?php } ?> flex items-center justify-center !w-[20px] !h-[20px] rounded-full ml-1"><?= $i++ ?></span>
-
-                                        <a href="https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/?player_id=<?= $user_id ?>"> <?= $round['name'] ?></a>
-                                    </div>
-
-                                    <div class="w-[30%] h-[30px] flex items-center  pr-2 bg-gradient-to-r from-black to-red-600">
-                                        <?php if ($i == 4){ ?> سوم مشترک   <?php }
-
-                                        if ($i == 3){ ?>  جام نایب قهرمانی
-                                        <?php } ?>
-
-
-                                        <?php if ($i == 2){ ?>
-                                        <?php }elseif ($i == 4 ) $i=3 ?>
-
-                                        <?php if ($i == 2){ ?>  جام قهرمانی
-                                        <?php } ?>
-
-                                    </div>
-                                </div>
-                            <?php } } }?>
-                    </div>
-                </div>
-                <div class="flex justify-center items-center mt-3">
-                    <a href="https://billiardscore.com/%d8%b5%d9%81%d8%ad%d9%87-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d9%87-%d8%aa%da%a9%db%8c/?match_id=<?php echo $match->ID  ; ?>" >
-                        <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">جزئیات مسابقه</div>
-
-                    </a>
-                </div>
-            </div>
-        <?php } ?>
+        <?=
+        $result['html'];
+        ?>
     </div>
 
     </div>
@@ -391,251 +347,12 @@ if (isset($result['formData']['competition_type']))
     </div>
 
 </section>
-
-<!-- jQuery آخرین نسخه -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-
-
 <script>
-    let currentFilters = {}; // فیلترهای فعال
-    $(document).on('click', '.page-btn', function(e){
-        e.preventDefault();
-        let page = $(this).data('page');
-
-        loadMatches(page,currentFilters)
-
-    });
-
-    $(document).ready(function() {
-        // وقتی دکمه با name apply-filter کلیک شد
-        $('button[name="apply-filter"]').on('click', function(e) {
-            e.preventDefault(); // جلوی submit شدن فرم و رفرش صفحه
-
-            // گرفتن مقادیر فیلترها
-            const gender = $('input[name="gender"]').val();
-            const competitionType = $('input[name="competition_type"]').val();
-            const category = $('input[name="category"]').val();
-
-            currentFilters = {
-                gender: gender,
-                competition_type: competitionType,
-                category: category
-            };
-            // نمونه AJAX به سرور
-            loadMatches(1,currentFilters)
-        });
-    });
-    function loadMatches(page = 1, filters = {})
-    {
-        let url = new URL(window.location.href);
-        url.searchParams.set('page_num', page);
-        window.history.replaceState({}, '', url);
-        // 1) خالی کردن کامل لیست قبلی
-        $("#matches").empty();
-        $("#pagination").empty();
-        // نمایش لودر
-        $('#matchesLoader').removeClass('hidden');
-        $.ajax({
-            url: '<?= admin_url("admin-ajax.php") ?>', // آدرس سرور
-            type: 'POST',
-            data: {
-                action: 'get_matches',
-                page_num: page,
-                gender: filters.gender || '',
-                competition_type: filters.competition_type || '',
-                category: filters.category || ''
-            },
-            success: function(response) {
-                const matches = response.data.matches.data ?? [];
-                const pagination = response.data.matches.pagination ?? {};
-                const users = response.data.users ?? [];
-
-                $('#matchesLoader').addClass('hidden'); // مخفی کردن لودر
-                // 2) اگر خالی بود، پیام بده
-                if (matches.length === 0) {
-                    $("#matches").html('<p class="!text-white text-center">موردی یافت نشد...</p>');
-                    return;
-                }
-                // 3) ساخت HTML جدید و اضافه کردن
-                matches.forEach(function (match) {
-
-                    const imageSrc = match.thumbnail && match.thumbnail !== ""
-                        ? match.thumbnail
-                        : "<?= AS_DIR_VIEW_URL . 'assets/images/WhatsApp Image 2025-12-18 at 16.22.39.jpeg' ?>";
-
-                    const cardHtml = `
-                                <div class="bg-[#131313] w-[300px] !w-[100%] lg:!w-[389px] !rounded-lg pb-4">
-                                    <div class="!w-[100%] !max-h-[254px] overflow-hidden">
-                                        <img class="!rounded-t-lg !w-full md:!w-[100%]" src="${imageSrc}" alt="${match.title ?? ''}">
-                                    </div>
-
-                                    <div class="flex justify-between items-center mx-auto
-                                        bg-gradient-to-l from-red-700 via-red-800 to-black
-                                        text-white ">
-                                       <h1
-                      class="sm:!text-[16px] !cursor-pointer !text-[12px] !font-bold ml-4 py-2 px-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[260px]"
-                      title="${match.title ?? ''}"
-                    >
-                       ${match.title ?? ''}
-                    </h1>
-
-
-
-                                        <span class="text-white font-bold px-8 whitespace-nowrap !text-[12px]">
-                                            جوایز
-                                        </span>
-                                    </div>
-
-                                    <div class="mx-2 mt-3 w-[100%]">
-                                        <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[93%]">
-                                            لیست برنده ها
-                                        </div>
-                                        <div class="!h-[158px]" id="playersContainer-${match.ID ?? ''}"></div>
-`;
-
-                    `</div>
-                                </div>
-                            `;
-
-
-                    // افزودن کارت جدید
-                    $("#matches").append(cardHtml);
-                    let i = 1;
-                    let itemsObj = users[match.ID ?? ''] ?? {};
-                    let items = Object.values(itemsObj).flat().reverse();
-                    if (items.length > 3) {
-                        let lastIndex = items.length - 1;
-                        let temp = items[lastIndex];
-                        items[lastIndex] = items[lastIndex - 1];
-                        items[lastIndex - 1] = temp;
-                    }
-                    // همه آرایه‌ها را یکجا در می‌آورد
-
-
-                    items.forEach(user => {
-                        // هر user خودش یک آبجکت هست (نیازی به foreach دوم نیست)
-                        const round = user;
-
-                        // ساخت رنگ رتبه
-                        let rankBg = "bg-[#eaff00]";
-                        if (i === 2) rankBg = "bg-[#989898]";
-                        else if (i === 3 || i === 4) rankBg = "bg-[#ff9500]";
-
-                        // ساخت قیمت
-                        let price = "";
-                        if (i === 1) price = "50 میلیون ریال";
-                        else if (i === 4) i = 3; // همون شرط عجیب PHP :)
-
-                        // ساخت HTML
-                        let html = `
-        <div class="!text-[12px] !text-white !border-b-2 !border-[#5c5c5c] w-[93%] flex justify-between">
-            <div class="flex items-center !border-l-2 w-[70%] !border-[#5c5c5c]">
-                <span class="!text-[12px] !font-bold ${rankBg}
-                        flex items-center justify-center !w-[20px] !h-[20px]
-                        rounded-full ml-1">${i++}</span>
-                <a href="#">${round.name}</a>
-            </div>
-
-            <div class="w-[30%] h-[30px] flex items-center pr-2 bg-gradient-to-r from-black to-red-600">
-                ${price}
-            </div>
-        </div>
-    `;
-
-                        $(`#playersContainer-${match.ID ?? ''}`).append(html);
-
-
-
-                    });
-                    const moreView = `<div class="mx-2 flex justify-center items-center mt-3">
-                              <a href="https://billiardscore.com/%d8%b5%d9%81%d8%ad%d9%87-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d9%87-%d8%aa%da%a9%db%8c/?match_id=<?php echo $match->ID  ; ?>" >
-                        <div class="cursor-pointer !text-white w-[150px] flex justify-center items-center h-[35px] !border-2 rounded-[67px] !border-[#CA0000]">جزئیات مسابقه</div>
-                        </div>`;
-                    $(`#playersContainer-${match.ID ?? ''}`).after(moreView);
-
-                });
-                // ───────────────────────────
-                //     ساخت پیجینیشن جدید
-                // ───────────────────────────
-                buildPagination(pagination);
-
-                // گرفتن URL فعلی
-                // let url = new URL(window.location.href);
-
-
-// حذف پارامتر page_num
-//                 url.searchParams.delete('page_num');
-//
-// // جایگزینی URL در نوار مرورگر بدون رفرش صفحه
-//                 window.history.replaceState({}, '', url);
-
-            },
-            error: function(err) {
-                console.error('خطا در ارسال:', err);
-            }
-        });
+    // این شیء آدرس‌های مورد نیاز PHP را در اختیار جاوااسکریپت قرار می‌دهد-->
+    let config = {
+        ajax_url: '<?php echo admin_url("admin-ajax.php"); ?>',
+        loading_url : '<?php echo AS_DIR_VIEW_URL."assets/images/loading.svg" ?>'
     }
-    function buildPagination(p) {
-
-        let html = '';
-
-        if (p.total_pages <= 1) {
-            $("#pagination").html('');
-            return;
-        }
-
-        html += `<div class="mt-6 flex justify-center items-center space-x-2 flex-wrap gap-2">`;
-
-        // دکمه قبلی
-        if (p.current_page > 1) {
-            html += `<a href="?page_num=${p.current_page-1}"
-            class="page-btn cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px]
-                 !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]" data-page="${p.current_page-1}" >قبلی</a>`;
-        } else {
-            html += `<span class="cursor-not-allowed !text-white w-[80px] flex justify-center items-center h-[35px]
-                  !border-2 rounded-[12px] !border-gray-700 bg-gray-800">قبلی</span>`;
-        }
-
-        // شماره صفحات
-        const total = p.total_pages;
-        const current = p.current_page;
-        const range = 2;
-        let last = 0;
-
-        for (let i = 1; i <= total; i++) {
-            if (i === 1 || i === total || (i >= current - range && i <= current + range)) {
-
-                if (last && i - last > 1) {
-                    html += `<span class="cursor-default !text-white w-[40px] flex justify-center items-center h-[35px]">…</span>`;
-                }
-                last = i;
-
-                if (i === current) {
-                    html += `<span class="cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px]
-                          !border-2 rounded-[12px] !border-[#CA0000] bg-[#CA0000] font-bold">${i}</span>`;
-                } else {
-                    html += ` <a href="?page_num=${i}" data-page="${i}"
-                         class="page-btn cursor-pointer !text-white w-[40px] flex justify-center items-center h-[35px]
-                         !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">${i}</a>`;
-                }
-            }
-        }
-
-        // دکمه بعدی
-        if (p.current_page < p.total_pages) {
-            html += `<a href="?page_num=${p.current_page + 1}" data-page="${p.current_page + 1}"
-                 class="page-btn cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px]
-                 !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">بعدی</a>`;
-        } else {
-            html += `<span class="cursor-not-allowed !text-white w-[80px] flex justify-center items-center h-[35px]
-                  !border-2 rounded-[12px] !border-gray-700 bg-gray-800">بعدی</span>`;
-        }
-
-        html += `</div>`;
-
-        $("#pagination").html(html);
-
-    }
-
-
 </script>
+<script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/matches.js' ?>"></script>

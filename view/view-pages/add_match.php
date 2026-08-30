@@ -2,7 +2,12 @@
 $controller = new \App\controller\addMatch();
 $referees = $data["referees"] ;
 ?>
-<link href="<?php echo AS_DIR_VIEW_URL."assets/js/select2.min.css" ;?>" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<!-- استایل‌های کتابخانه Quill -->
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/quill.snow.css' ?>">
+<link href="<?= AS_DIR_VIEW_URL . '/assets/css/custom/quill.css' ?>" rel="stylesheet">
+<link href="<?= AS_DIR_VIEW_URL . '/assets/css/custom/general-panel.css' ?>" rel="stylesheet">
+
 
 <div class="row">
     <section class="col-lg-12">
@@ -77,8 +82,8 @@ $referees = $data["referees"] ;
                                     <option value="">انتخاب رشته...</option>
                                     <option value="sportSnooker" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportSnooker') ? 'selected' : ''; ?>>اسنوکر</option>
                                     <option value="sportFoosball" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportFoosball') ? 'selected' : ''; ?>>فوتبال دستی</option>
-                                    <option value="sportHibal" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportHibal') ? 'selected' : ''; ?>>هیبال</option>
-                                    <option value="pocket" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'pocket') ? 'selected' : ''; ?>>پاکت</option>
+                                    <option value="sportHibal" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'sportHibal') ? 'selected' : ''; ?>>هی بال</option>
+                                    <option value="pocket" <?php echo (isset($data['formData']['competition_type']) && $data['formData']['competition_type'] == 'pocket') ? 'selected' : ''; ?>>ایت بال</option>
                                 </select>
                             </div>
 
@@ -97,8 +102,10 @@ $referees = $data["referees"] ;
                                     <option value="Knockout" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'Knockout ') ? 'selected' : ''; ?>>حذفی ( تک حذفی )</option>
                                     <option value="doubleElimination" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleElimination') ? 'selected' : ''; ?>>دو حذفی</option>
                                     <option value="doubleEliminationGroup" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleEliminationGroup') ? 'selected' : ''; ?>>دو حذفی (گروهی)</option>
-                                    <option value="doubleEliminationStandard" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleEliminationStandard') ? 'selected' : ''; ?>>دو حذفی استاندارد</option>
-                                    <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>>تیمی</option>
+                                    <option value="roundRobin" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'selected' : ''; ?>>گروهی</option>
+<!--                                    <option value="roundRobin" echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'roundRobin' : ''; گروهی</option>-->
+                                    <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'teamEvent') ? 'selected' : ''; ?>>تیمی</option>
+<!--                                    <option value="teamEvent" echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>تیمی</option>-->
                                 </select>
                             </div>
 
@@ -107,8 +114,19 @@ $referees = $data["referees"] ;
                                 <input type="number" class="form-control" id="framesPerGame" name="framesPerGame" min="2" max="512" placeholder="تعداد فریم بازی ها" required
                                        value="<?php echo isset($data['formData']['framesPerGame']) ? intval($data['formData']['framesPerGame']) : ''; ?>">
                             </div>
-                        </div>
-                        <div class="row g-3 mt-3">
+
+                            <div class="col-md-12 mt-3">
+                                <label for="competitionRules" class="form-label">قوانین مسابقه</label>
+                                <div class="editor-container">
+                                    <!-- باکس متن -->
+                                    <div id="editor">
+                                        <p></p>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="competitionRules" id="competitionRules">
+                            </div>
+
+                            <div class="col-md-12 g-3 mt-3 mb-3">
                             <!-- دکمه ثبت -->
                             <div class="col-md-4 d-flex align-items-end">
                                 <button type="submit" name="insertmatch" value="1" class="btn btn-primary w-100">ثبت</button>
@@ -136,12 +154,7 @@ $referees = $data["referees"] ;
                                     <td>
                                         <?php
                                         // تبدیل کد رشته به نام رشته
-                                        $types = [
-                                            'sportSnooker' => 'اسنوکر',
-                                            'sportFoosball' => 'فوتبال دستی',
-                                            'sportHibal' => 'هیبال',
-                                            'pocket' => 'پاکت',
-                                        ];
+                                        $types = \App\model\mo_match::$valid_types;
                                         echo isset($types[$match['competition_type']]) ? $types[$match['competition_type']] : 'نامشخص';
                                         ?>
                                     </td>
@@ -267,3 +280,13 @@ $referees = $data["referees"] ;
 
 
 </div>
+
+<!-- اسکریپت کتابخانه Quill -->
+<script src="<?= AS_DIR_VIEW_URL . '/assets/js/quill.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . '/assets/js/custom/quill.js' ?>"></script>
+<script>
+    // قبل از ارسال فرم
+    document.querySelector('form').onsubmit = function() {
+        document.getElementById('competitionRules').value = document.querySelector('#editor .ql-editor').innerHTML;
+    };
+</script>

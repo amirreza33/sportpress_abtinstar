@@ -56,7 +56,7 @@ $controller = new \App\controller\compeletionOfInformation();
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="sportHibal" name="player_sports[]" value="hibal" required
                                     <?php echo (isset($data['user_data']['player_sports']) && in_array('hibal', $data['user_data']['player_sports'])) ? 'checked' : ''; ?>>
-                                <label class="form-check-label" for="sportHibal">هیبال</label>
+                                <label class="form-check-label" for="sportHibal">هی بال</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="sportFoosball" name="player_sports[]" value="foosball" required
@@ -66,7 +66,7 @@ $controller = new \App\controller\compeletionOfInformation();
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="pocket" name="player_sports[]" value="pocket" required
                                     <?php echo (isset($data['user_data']['player_sports']) && in_array('pocket', $data['user_data']['player_sports'])) ? 'checked' : ''; ?>>
-                                <label class="form-check-label" for="pocket">پاکت</label>
+                                <label class="form-check-label" for="pocket">ایت بال</label>
                             </div>
                             <?php if ($this->notice->get_notice('player_sports', 'error')): ?>
                                 <div class="text-danger small mt-2"><?php echo $this->notice->get_notice('player_sports', 'error'); ?></div>

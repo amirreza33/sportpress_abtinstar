@@ -2,6 +2,7 @@
 
 namespace App\controller;
 use App\model\mo_automatic_match_time;
+use App\model\mo_game;
 use App\model\mo_match;
 use App\model\notice;
 use App\model\round1MatchesModel;
@@ -13,6 +14,7 @@ class gameController
     public $notice;  // Notice class (init در constructor یا external)
     public $user ;
     public $model_match ;
+    public $model_game;
     public $break1_50 ;
     public $break2_50;
     public $number_frames_1;
@@ -30,6 +32,7 @@ class gameController
         $this->break2_50 = 0;
         $this->number_frames_1 = [];
         $this->number_frames_2 = [];
+        $this->model_game = new mo_game() ;
     }
 
     public function index(int $game_id): array
@@ -65,9 +68,40 @@ class gameController
         return $data;
     }
 
+    private function getLogosForDisplay(): array
+    {
+        $ids = get_option('print_logos_attachment_ids', []);
+        if (!is_array($ids)) $ids = [];
+
+        $logos = [];
+        foreach ($ids as $id) {
+            $url = wp_get_attachment_url($id);
+            if ($url) {
+                $logos[] = $url;
+            }
+        }
+
+        return $logos;
+    }
+
+    private function getMainLogoForDisplay(): string
+    {
+        $id = get_option('main_logo_print_attachment_id', 0);
+
+        if (!$id) {
+            return '';
+        }
+
+        $url = wp_get_attachment_url($id);
+
+        return $url ?: '';
+    }
     public function print(int $game_id): array
     {
 
+        $mainLogo = $this->getMainLogoForDisplay();
+        $logos  = $this->getLogosForDisplay();
+        $status = get_post_meta($game_id, 'mo_game_status', true);
         $match_id = get_post_meta($game_id, 'match_id', true);
         if (!$match_id) {
             $this->notice->set_notice('invalid_match_id', 'مسابقه موجود نیست.', 'error');
@@ -83,7 +117,12 @@ class gameController
 
         if ($competition_type != 'sportSnooker')
         {
-            header('Location:https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$game_id);
+            $page_id  = get_option('as_other_games_print_page_id');
+            $page_url = get_permalink($page_id);
+
+// استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
+            $link = add_query_arg('game_id', $game_id, $page_url);
+            header('Location:'.$link.'/?game_id='.$game_id);
             exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
 
         }
@@ -140,10 +179,16 @@ class gameController
         $count = $repo->count_round_participants($match_id);
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
+        $data['status'] = $status;
+        $data['logos'] = $logos;
+        $data['mainLogo'] = $mainLogo;
         return $data;
     }
     public function print_other_matches(int $game_id): array
     {
+        $mainLogo = $this->getMainLogoForDisplay();
+        $logos  = $this->getLogosForDisplay();
+        $status = get_post_meta($game_id, 'mo_game_status', true);
         $match_id = get_post_meta($game_id, 'match_id', true);
 
         if (!$match_id) {
@@ -159,7 +204,11 @@ class gameController
 
         if ($competition_type == 'sportSnooker')
         {
-            header('Location:https://billiardscore.com/%D9%BE%D8%B1%DB%8C%D9%86%D8%AA-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%D8%B3%D9%86%D9%88%DA%A9%D8%B1/?game_id='.$game_id);
+            $page_id  = get_option('as_snooker_print_page_id');
+            $page_url = get_permalink($page_id);
+// استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
+            $link = add_query_arg('game_id', $game_id, $page_url);
+            header('Location:'.$link.'/?game_id='.$game_id);
             exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
 
         }
@@ -215,12 +264,15 @@ class gameController
         $count = $repo->count_round_participants($match_id);
         $result = $this->get_round_name_by_count($count,$round_number);
         $data['step'] = $result;
+        $data['status'] = $status;
+        $data['logos']  = $logos;
+        $data['mainLogo'] = $mainLogo;
         return $data;
     }
 
     public function get_season()
     {
-        $date = jdate('Y/m/d');
+        $date = jdate('Y/m/d', time(), '', 'Asia/Tehran', 'en');
         $parts = explode('/', $date);
         $jm=$parts[1];
 
@@ -342,7 +394,10 @@ class gameController
         ]);
 
 
-        $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;
+        $page_id     = get_option('as_player_single_page_id');
+        $page_url    = get_permalink($page_id);
+        $template_url = $page_url ;
+//        $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;
         $avatar1 = $this->get_player_avatar($player_1_user_id);
         $avatar2 = $this->get_player_avatar($player_2_user_id);
         $player_1_url = $template_url."?player_id=$player_1_user_id";

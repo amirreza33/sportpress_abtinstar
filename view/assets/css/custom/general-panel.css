@@ -1,0 +1,26 @@
+.select2,select.form-control
+{
+    width: 100% !important;
+}
+
+select.form-control {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+select.form-control option {
+    max-width: 100%;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+
+@media (max-width: 786px) {
+    label {
+        margin-top: 15px;
+    }
+    .row
+    {
+        margin-top: 0 !important;
+    }
+}

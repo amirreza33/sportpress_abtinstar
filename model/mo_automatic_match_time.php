@@ -89,6 +89,25 @@ class mo_automatic_match_time extends crud
         return $updated !== false; // true اگر موفق بود، false اگر خطا
     }
 
+    public function getDataByMatchIDs($matchIds)
+    {
+        $table_name = $this->table_name;
+        $placeholders = implode(',', array_fill(0, count($matchIds), '%d'));
+
+        $query = "
+            SELECT *
+            FROM $table_name
+            WHERE match_id IN ($placeholders)
+            ORDER BY round_number ASC, start_date ASC, player_1_position ASC
+        ";
+
+        $results = $this->wpdb->get_results(
+            $this->wpdb->prepare($query, ...$matchIds),
+            ARRAY_A
+        );
+        return $results;
+    }
+
     public function getAll($match_id,$filters = [])
     {
 // نام جدول
@@ -128,8 +147,16 @@ class mo_automatic_match_time extends crud
 //
         foreach ($results as $key => &$r)
         {
+            $r['start_date_timestamp'] = $r['start_date'];
+            $r['end_date_timestamp']   = $r['end_date'];
+
+            $r['start_date_format'] = jdate('d F Y ', $r['start_date']);
+            $r['start_time_format'] = jdate('H:i', $r['start_date']);
+            $r['end_date_format'] = jdate('d F Y - H:i', $r['end_date']);
+
             $r['start_date'] = jdate('Y/m/d H:i:s', $r['start_date']);
             $r['end_date'] = jdate('Y/m/d H:i:s', $r['end_date']);
+
         }
 
         return $results;
@@ -173,6 +200,8 @@ class mo_automatic_match_time extends crud
 //            $this->wpdb->prepare($query, ...$params)
 //        );
 //    }
+
+
 
     public function hasTimeOverlap($match_id, $new_start, $new_end, $filters = [])
     {
@@ -418,6 +447,26 @@ class mo_automatic_match_time extends crud
         }
         return $item;
     }
+
+    public function get_upcoming_games($target_date)
+    {
+        global $wpdb;
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT *
+            FROM 
+                $this->table_name
+            WHERE 
+                start_date > %d
+            ORDER BY 
+                start_date ASC",
+                $target_date
+            )
+        );
+
+        return $results;
+    }
+
 
     //end
     /**

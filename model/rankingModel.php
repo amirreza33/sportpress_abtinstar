@@ -11,10 +11,27 @@
 
 namespace App\model ;
 
+use AsInc\Helper;
+
 class rankingModel extends  model
 {
     private $wpdb;
     private $user ;
+
+    public static $ranking_types_manual = [
+            'sportHibal_male'   ,
+            'sportHibal_male_u21',
+            'sportHibal_female' ,
+            'sportHibal_female_u21' ,
+            'pocket_male' ,
+            'pocket_male_u21' ,
+            'pocket_female' ,
+            'pocket_female_u21' ,
+            'sportSnooker_male' ,
+            'sportSnooker_male_u21' ,
+            'sportSnooker_female',
+            'sportSnooker_female_u21',
+    ];
 
     public function __construct()
     {
@@ -520,7 +537,7 @@ class rankingModel extends  model
                         }
                     }
 
-                        $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] : AS_URl_assets."/avatar.jpg" ;
+                        $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] :  Helper::getAvatar('default_avatar_attachment_id') ;
                     $result .= '<tr>
                     <td class="rank" style="width: 10%; background: '.$bg_color.'  ;  color:'.$text_color.' ">'.$rank["rank"].'</td>
 
@@ -639,7 +656,7 @@ class rankingModel extends  model
         foreach ($this->get_rankings($match_id,$competition_type) as $rank) {
             $height     = ($i == 1) ? 100 : 70;
             $height_img = ($i == 1) ? ($height + 30) : 90;
-            $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] : AS_URl_assets."/avatar.jpg" ;
+            $avatar = $rank["avatar_url"] != null ? $rank["avatar_url"] :  Helper::getAvatar('default_avatar_attachment_id') ;
             $result .= '
             <div class="relative bg-white h-[' . ($height - 20) . 'px] sm:h-[' . $height . 'px] w-[100%] rounded-2xl flex   items-center !border-2 !border-[#' . $bg[$rank["rank"]] . '] mt-2">      
                <div class=" !w-[60%] flex h-full gap-6 items-center over">

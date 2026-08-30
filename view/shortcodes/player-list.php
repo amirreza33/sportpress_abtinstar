@@ -1,4 +1,7 @@
 <?php
+
+use AsInc\Helper;
+
 $controller = new \App\controller\playersListController();
 $data = $controller->index();
 $pagination = $data['pagination'] ?? [];
@@ -6,12 +9,12 @@ $pagination = $data['pagination'] ?? [];
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
 
-<div class="  !bg-black">
+<div class=" px-3 md:px-auto  !max-w-[1560px] mx-auto">
     <main class="py-20">
 
-        <h1 class="!mb-20 text-center text-4xl !font-bold !text-white">لیست بازیکنان</h1>
+        <h1 class="!mb-20 !mt-13 text-center text-4xl !font-bold !text-white">لیست بازیکنان</h1>
 
-        <div class="text-center mb-16 flex justify-center">
+        <div class="text-center !mb-22 flex justify-center">
 
             <div class="relative w-full max-w-md group">
                 <div class="absolute -inset-0.5 bg-[#CA0000] rounded-[11px] opacity-20 group-focus-within:opacity-30 blur transition duration-300"></div>
@@ -52,26 +55,28 @@ $pagination = $data['pagination'] ?? [];
         </div>
 
         <!-- players list -->
-        <div class="lg:px-20 grid place-items-center grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 !mt-20
+        <div class="lg:px-20 grid place-items-center grid-cols-2 md:grid-cols-5 !justify-content-center lg:grid-cols-7 gap-3 md:gap-6 !mt-20
 
 ">
             <?php foreach ($data['players'] as $player) { ?>
                 <div class="p-3 w-full sm:w-1/4 player-item !mb-20" >
                     <a href="<?= $player['url'] ?>" class="group flex flex-col items-center gap-4 transition-transform duration-300 hover:scale-105">
-                        <div class="!border-[#CA0000] rounded-[10px] !border-[1px] relative flex h-24 w-48 items-center justify-center rounded-xl border border-red-600 bg-gray-900/50 md:h-32 md:w-52">
+                        <div class="!border-[#CA0000] rounded-[10px] !border-[1px] relative flex h-24 w-40 items-center justify-center rounded-xl border border-red-600 bg-gray-900/50">
+<!--                        <div class="!border-[#CA0000] rounded-[10px] !border-[1px] relative flex h-24 w-48 items-center justify-center rounded-xl border border-red-600 bg-gray-900/50 md:h-28 md:w-47">-->
                             <img
-                                    src="<?= $player['avatar'] ?? AS_URl_assets . '/avatar.jpg' ?>"
+                                    src="<?= $player['avatar'] ??  Helper::getAvatar('default_avatar_attachment_id') ?>"
                                     alt="<?= esc_attr($player['name']); ?>"
                                     class="absolute bottom-0 h-[150%] w-full object-contain drop-shadow-lg"
                             >
                         </div>
-                        <div class="w-48 md:w-52">
-                            <h3 class="w-[80%] text-center !mb-3 !mx-auto text-xl font-black text-white drop-shadow-md group-hover:text-red-500 transition-colors">
+<!--                        <div class="w-48 md:w-52">-->
+                        <div class="w-40 ">
+                            <p class="w-full !text-center !mb-3 !mx-auto font-black text-white drop-shadow-md group-hover:text-red-500 transition-colors">
                                 <?= esc_html($player['name']); ?>
-                            </h3>
+                            </p>
 
-                            <div class="w-[45%] !mx-auto flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full border border-white/20 backdrop-blur-sm">
-                                <span class="text-xs text-gray-400 font-medium">امتیاز:</span>
+                            <div class="w-full !mx-auto flex items-center gap-2 bg-white/10 justify-center py-1 rounded-full border border-white/20 backdrop-blur-sm">
+                                <span class=" text-gray-400 font-medium">امتیاز:</span>
                                 <span class="text-base font-bold text-red-500 tracking-wider">
                                     <?= esc_html($player['ranking']); ?>
                                 </span>

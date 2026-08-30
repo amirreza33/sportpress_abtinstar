@@ -3,6 +3,7 @@ namespace App\controller;
 
 use App\model\mo_match;
 use App\model\user;
+use AsInc\Helper;
 
 class playerHome extends dashboard
 {
@@ -141,7 +142,7 @@ class playerHome extends dashboard
 
         $this->render_view("player_home", [
             "display_user_name" => $this->user->get_current_user_display_name(),
-            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
+            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : Helper::getAvatar('default_avatar_attachment_id'),
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "matches" => $matches,
             "pagination" => $pagination,

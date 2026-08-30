@@ -2,12 +2,15 @@
 
 namespace App\controller;
 
+use App\inc\Frontend\Components\Component;
+use App\inc\Frontend\Components\GameComponent;
 use App\inc\JalaliDatepicker;
+use App\inc\MatchSummary;
+use App\inc\Status\GameStatus;
 use App\model\mo_automatic_match_time;
 use App\model\mo_match;
 use App\model\notice;
 use AsInc\Helper;
-use http\Client\Curl\User;
 
 /**
  * MatchGamesController: کنترلر برای گرفتن آرایه بازی‌های یک مسابقه
@@ -24,6 +27,8 @@ class matchGamesController
     public $notice;  // Notice class (init در constructor یا external)
     public $user ;
     public $model_match ;
+    public $component;
+    public $game_component;
 
     public function __construct()
     {
@@ -33,6 +38,8 @@ class matchGamesController
         $this->notice = new notice() ;
         $this->user = \App\model\user::get_instance() ;
         $this->model_match = new mo_match() ;
+        $this->component = new Component();
+        $this->game_component = new GameComponent(new GameStatus());
     }
 
     /**
@@ -90,9 +97,22 @@ class matchGamesController
 
         // گام 2: حلقه روی game_ids – استخراج info و اضافه به آرایه (با توابع جدید name/avatar)
         $game_count = count($game_ids);  // مستقیم از posts
+        $page_id     = get_option('as_player_single_page_id');
+        $page_url    = get_permalink($page_id);
+
+        $page_id                              = get_option('as_player_game_details_page_id');
+        $player_game_details_page_url         = get_permalink($page_id);
+
+        $page_id_live                      = get_option('as_gallery_live_page_id');;
+        $page_live_url                 = get_permalink($page_id_live);
+
         foreach ($game_ids as $game_id) {
             $player_1 = get_post_meta($game_id, 'player_1', true);
             $player_2 = get_post_meta($game_id, 'player_2', true);
+            $status = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
+
+            $check_iframe = metadata_exists('post', $game_id, '_link_aparat');
+            if ($status == 'mo_end') $check_iframe = false;
 
             $player_1_user_id = get_post_meta($player_1, 'user_id', true);
             $player_2_user_id = get_post_meta($player_2, 'user_id', true);
@@ -100,7 +120,6 @@ class matchGamesController
             // metaهای لازم
             $winner_id = get_post_meta($game_id, 'final_winner_id', true);
             $loser_id = get_post_meta($game_id, 'final_loser_id', true);
-            $status = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
             $date = get_the_date('Y-m-d H:i', $game_id) ?: 'نامشخص';
             $match_type = $this->model_match->get_match_table_type($match_id) ;
 //            var_dump($winner_id,$loser_id,$times);
@@ -116,8 +135,8 @@ class matchGamesController
             if($referee_id){
                 $referee_name =  $this->user->get_user_display_name($referee_id) ;
             }
-           // $template_url = Helper::get_link_of_templates() ;
-            $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;
+
+            $template_url = $page_url ;
 
             // اضافه کردن round و position
             $round = (int) (get_post_meta($game_id, 'round_number', true) ?: 0);
@@ -159,6 +178,9 @@ class matchGamesController
                 'frames_data' => $this->get_match_frames_data($game_scores),
                 'round' => $round,
                 'position' => $position,
+                'iframe_code' => $check_iframe,
+                'live'       => add_query_arg('game_id', $game_id, $page_live_url),
+                'link_show_details'       => add_query_arg('game_id', $game_id, $player_game_details_page_url),
                 // اگر meta دیگه (مثل score, round) بخوای، اضافه کن
             ];
 
@@ -172,6 +194,21 @@ class matchGamesController
                 return $a['position'] <=> $b['position'];
             }
         });
+
+        $component = new GameComponent(new GameStatus());
+        foreach ($games as &$game)
+        {
+            $match_id =  get_post_meta($game['game_id'], 'match_id', true);
+            $game['player_one']['display_name'] = $game['player_1_name'];
+            $game['player_two']['display_name'] = $game['player_2_name'];
+            $game['start_time'] = $game['time'];
+            $game['start_date'] = $game['date'];
+            $game['match_name'] = get_the_title($match_id);
+            $thumbnail_url = get_the_post_thumbnail_url($game['game_id'], 'full',true);
+            $game['image_game'] = $thumbnail_url;
+            $game['btn'] = $component->share_text($game);
+            $game['copy'] = $component->text_copy($game);
+        }
 
         // Notice موفقیت (اختیاری)
 //        $this->notice->set_notice('games_loaded', "تعداد {$game_count} بازی برای مسابقه {$match_id} بارگیری شد.", 'success');
@@ -581,6 +618,25 @@ class matchGamesController
 
         return $player_stats;
     }
+
+
+    public function getUpcomingGames($upcoming_days,$page_num)
+    {
+        $class = new MatchSummary($page_num);
+        $games = $class->getSummary($upcoming_days);
+        return $games;
+    }
+
+    public function getUpcomingGamesJS($upcoming_days,$page_num)
+    {
+        $games = $this->getUpcomingGames($upcoming_days,$page_num);
+        $html  = $this->game_component->render_list([
+            'games'   => $games,
+            'is_home' => true
+        ]);
+        return $html;
+    }
+
 
 
 }

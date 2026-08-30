@@ -90,12 +90,7 @@ $display_notice = $data["display_notice"] ;
                                 <td><?php echo $match['match_title']; ?></td>
                                 <td>
                                     <?php
-                                    $types = [
-                                        'sportSnooker' => 'اسنوکر',
-                                        'sportFoosball' => 'فوتبال دستی',
-                                        'sportHibal' => 'هیبال',
-                                        'pocket' => 'پاکت',
-                                    ];
+                                    $types = \App\model\mo_match::$valid_types;
                                     echo isset($types[$match['competition_type']]) ? $types[$match['competition_type']] : 'نامشخص';
                                     ?>
                                 </td>
@@ -153,10 +148,11 @@ $display_notice = $data["display_notice"] ;
                                 <td>
                                     بزودی
                                 </td>
-                                <td>
+                                <td style="display: flex;flex-direction: column;gap: 10px">
                                     <?php
                                     if($match["link_judge_game"] != ""){
                                         ?>
+                                        <a href="<?= $match["print_link"] ?? '#' ?>" class="btn btn-info" >پرینت</a>
                                         <a href="<?= $match["link_judge_game"] ?>" class="btn btn-warning" >قضاوت بازی و ثبت امتیازات</a>
                                         <?php
                                     }else{

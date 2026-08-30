@@ -2,12 +2,12 @@
 namespace App\handler;
 
 use App\controller\dashboard;
-use App\Handler\EliminationTableHandlerInterface;
 use App\inc\SMS;
 use App\model\mo_game;
 use App\model\mo_match;
-use App\model\notice;
+use App\model\mo_news;
 use AsInc\EliminationHandlerHelper;
+use AsInc\Helper;
 
 class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterface
 {
@@ -22,16 +22,15 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
     public $gameModel;
     public $frames_count;
     public $frames = [];
-    public function __construct(string $table,string $type, array $inputs , notice $notice)
+    public function __construct(string $table,string $type, array $inputs)
     {
         parent::__construct();
-        $this->notice = $notice ;
         $this->type       = $type;
         $this->table      = $table;
         $this->inputs     = $inputs;
         $this->game_id    = $inputs['game_id'];
         $this->sms        = new SMS();
-        $this->helper     = new EliminationHandlerHelper($this->notice);
+        $this->helper     = new EliminationHandlerHelper();
         $this->matchModel = new mo_match();
         $this->gameModel =  new mo_game();
     }
@@ -106,6 +105,8 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
                                 $this->type, // matchType
                                 $table_type  // ADDED: table_type='winner'
                             );
+
+
                         }
 
                         if ($is_final_round) {
@@ -137,7 +138,8 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
                                 '_or_position' => $saved["next_pos"]
                             ];
                             $this->sms->prepareNextGameSMS($filter,$winner_id,$match_id);
-                            $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round,$table_type);
+                             $this->sms->prepareCongratsRound16Onwards($match_id,$nextRoundNumber,$winner_id,$is_final_round,$table_type);
+                            $this->getEliminationDataHelper($match_id,$table_type,$currentRoundNumber);
                         }
 
                     }
@@ -160,7 +162,7 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
             'frames'         => $this->helper->prepareFramesForView($this->game_id, $this->match_id, $this->frames),
             'display_notice' => $this->notice->show_notices_bootrtrap($this->notice),
             'user_name'      => $this->user->get_current_user_display_name(),
-            'user_avatar'    => $this->user->get_avatar_url() ?: AS_URl_assets . "/avatar.jpg",
+            'user_avatar'    => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             'game_id'        => $this->game_id,
             'game_title'     => get_the_title($this->game_id),
         ];
@@ -183,18 +185,54 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
 
         if ($competition_type == 'sportSnooker')
         {
-            //use this short code for the  pages print_page_of_other_matches_shortcode
-            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c-%d8%a7%d8%b3%d9%86%d9%88%da%a9%d8%b1/?game_id='.$data['game_id'];
+            $page_id  = get_option('as_snooker_print_page_id');
         }else
         {
-            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$data['game_id'];
+            $page_id  = get_option('as_other_games_print_page_id');
         }
+        $page_url = get_permalink($page_id);
+
+// استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
+        $data['link'] = add_query_arg('game_id', $data['game_id'], $page_url);
 
         $this->render_view('rfe_display_frames', $data);
 
 
     }
+    public function getEliminationDataHelper($matchId,$bracketType,$currentRoundNumber)
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'round1_matches';
+        ++$currentRoundNumber;
+        $firstRoundCount = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = 1 AND table_type = %s",
+            $matchId,
+            $bracketType
+        ));
 
+        if ($currentRoundNumber)
+        {
+            $count = $firstRoundCount / ((2) ** ($currentRoundNumber-1));
 
+            $roundCount = $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = $currentRoundNumber AND table_type = %s",
+                $matchId,
+                $bracketType
+            ));
+
+            if ($count == $roundCount)
+            {
+                $data                       = [];
+                $data['firstRoundCount']    = $firstRoundCount;
+                $data['match_id']           = $matchId;
+                $data['roundNumber']        = $currentRoundNumber;
+                $data['table_type']         = $bracketType;
+                $handler                    = new NewsHandler();
+                $action                     = mo_news::ACTIONS[mo_news::ACT_NEXT_ROUND];
+                $handler->handle($action, $data);
+            }
+
+        }
+    }
 
 }

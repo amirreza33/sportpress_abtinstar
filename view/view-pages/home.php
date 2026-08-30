@@ -81,12 +81,12 @@ $controller = new \App\controller\home() ;
             <?= $data["snooker_ranking"] ?>
         </div>
         <div class="col-lg-4">
-            <h2>هیبال رنکینگ</h2>
+            <h2>هی بال رنکینگ</h2>
            <?=  $data["hibal_ranking" ] ?>
         </div>
 
         <div class="col-lg-4">
-            <h2>پاکت رنکینگ </h2>
+            <h2>ایت بال رنکینگ </h2>
             <?=  $data["pocket_ranking" ] ?>
 
         </div>

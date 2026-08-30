@@ -1,0 +1,220 @@
+
+
+.flag {
+    width: 20px; /* Adjust flag size as needed */
+    height: auto;
+}
+.button-border:before {
+    background: var(--surface-box);
+    z-index: 2;
+    content: "";
+    position: absolute;
+    width: 40px;
+    height: 30px;
+    right: .5px;
+    top: 0;
+    opacity: 0;
+    clip-path: polygon(calc(100% - 5.7366px) 3.98616px, calc(100% - 5.7366px) 3.98616px, calc(100% - 6.20067px) 3.27515px, calc(100% - 6.73149px) 2.62441px, calc(100% - 7.32309px) 2.03736px, calc(100% - 7.96951px) 1.51744px, calc(100% - 8.66476px) 1.06809px, calc(100% - 9.4029px) .69274px, calc(100% - 10.17794px) .39482px, calc(100% - 10.98391px) .17776px, calc(100% - 11.81484px) .04501px, calc(100% - 12.66477px) 0, calc(100% - 15.33239px) 0, calc(100% - 18px) 0, 100% 18px, 100% 16.024px, 100% 16.024px, calc(100% - .01105px) 15.60506px, calc
+    calc(100% - .04407px)
+    (100% - .04407px) 15.18842px, calc(100% - .09881px) 14.77491px, calc(100% - .17507px) 14.36537px, calc(100% - .27261px) 13.96063px, calc(100% - .39122px) 13.5615px, calc(100% - .53067px) 13.16882px, calc(100% - .69073px) 12.78343px, calc(100% - .87118px) 12.40615px, calc(100% - 1.0718px) 12.0378px, calc(100% - 5.7366px) 3.98616px);
+}
+
+.swiper-pagination-bullet
+{
+    width: 8px !important;
+    height: 8px !important;
+    border: 1px solid var(--primary-red) !important;
+    border-radius: 100% !important;
+    cursor: pointer !important;
+    background: var(--surface-section) !important;
+    opacity: 1 !important;
+}
+.swiper-pagination-bullet-active
+{
+    background:var(--primary-red) !important;
+}
+.swiper-shop .swiper-slide
+{
+    transform: scale(0.8);
+    transition: all 0.3s ease;
+}
+
+
+
+/* اسلایدهای کناری نصف عرض */
+.swiper-shop .swiper-slide-prev,
+.swiper-shop .swiper-slide-next {
+    width: 50% !important;
+}
+
+/* اسلایدهای وسط کامل */
+.swiper-shop .swiper-slide-active {
+    width: 100% !important;
+}
+
+.comparison-table td:first-child,.comparison-table td:last-child {
+    font-weight: bolder;
+    font-size: 24px;
+}
+.comparison-table td:nth-child(2)
+{
+    color: rgb(133 133 133);
+    font-size: 15px;
+    font-weight: bold;
+}
+
+@media (max-width: 1500px) {
+    .post-entry {
+        padding: 15px 0;
+    }
+
+}
+
+/*scroll*/
+/* کل کانتینر */
+.scroll-container {
+    overflow-y: auto;
+    height: 600px;
+}
+
+/* استایل اسکرول بار */
+.scroll-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+/* مسیر اسکرول */
+.scroll-container::-webkit-scrollbar-track {
+    background: var(--surface-section);
+    border-radius: 2px;
+}
+
+/* وقتی موس روشه */
+.scroll-container::-webkit-scrollbar-thumb:hover {
+    background: var(--surface-section-hover);
+}
+.custom-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+
+    .comparison-table td:first-child, .comparison-table td:last-child {
+        font-size: 18px;
+    }
+    .frame
+    {
+        padding:12px !important;
+    }
+}
+
+:root{
+    --bg:#0c0c0d;
+    --surface:#141416;
+    --red:#ca0000;
+    --red-dim:rgba(202,0,0,0.35);
+    --ivory:#f1efe9;
+    --muted:#8b8b8e;
+    --hairline:rgba(255,255,255,0.08);
+}
+
+.frame{
+    position:relative;
+    width:100%;
+    max-width:600px;
+    padding:52px 48px;
+    background:var(--box);
+}
+/*.corner{*/
+/*    position:absolute;*/
+/*    width:22px;*/
+/*    height:22px;*/
+/*}*/
+.corner.tl{ top:0; right:0; border-top:2px solid var(--red); border-right:2px solid var(--red); }
+.corner.tr{ top:0; left:0; border-top:2px solid var(--red); border-left:2px solid var(--red); }
+.corner.bl{ bottom:0; right:0; border-bottom:2px solid var(--red); border-right:2px solid var(--red); }
+.corner.br{ bottom:0; left:0; border-bottom:2px solid var(--red); border-left:2px solid var(--red); }
+
+.corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+}
+
+/*.corner.bl {*/
+/*    bottom: 0;*/
+/*    right: 0;*/
+/*    !* حذف تمام Borderهای قبلی *!*/
+/*    border: none;*/
+
+/*    !* استفاده از گرادینت برای ساختن قوس *!*/
+/*    background:*/
+/*        !* ۱. ایجاد لایه برای خط افقی *!*/
+/*            linear-gradient(to left, var(--red) 80%, transparent 80%) no-repeat bottom right / 15px 2px,*/
+/*                !* ۲. ایجاد لایه برای خط عمودی *!*/
+/*            linear-gradient(to top, var(--red) 80%, transparent 80%) no-repeat bottom right / 2px 15px,*/
+/*                !* ۳. ایجاد لایه برای خودِ قوس (قوس جادویی) *!*/
+/*            radial-gradient(circle at bottom right, transparent 13px, var(--red) 13px, var(--red) 15px, transparent 15px);*/
+/*}*/
+
+
+.content{ text-align:right; }
+
+.eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.08em;
+    color:var(--red);
+    margin-bottom:14px;
+}
+.eyebrow::before{
+    content:"";
+    width:14px;
+    height:1.5px;
+    background:var(--red);
+}
+
+h1{
+    margin:0;
+    font-size:28px;
+    font-weight:800;
+    color:var(--ivory);
+    line-height:1.35;
+}
+.sub{
+    margin:10px 0 0;
+    font-size:14px;
+    font-weight:400;
+    color:var(--muted);
+    max-width:38ch;
+    /*margin-inline-start:auto;*/
+}
+
+.hr{
+    height:1px;
+    background:var(--hairline);
+    margin:34px 0;
+    position:relative;
+}
+.hr::after{
+    content:"";
+    position:absolute;
+    top:-1.5px;
+    right:0;
+    width:34px;
+    height:4px;
+    background:var(--red);
+}
+
+.footer{
+    display:flex;
+    justify-content:flex-start;
+}
+
+

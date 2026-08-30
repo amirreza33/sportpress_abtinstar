@@ -9,6 +9,20 @@ class round1MatchesModel extends crud
     public $table_name;
     public $wpdb;
 
+    private const ALLOWED_FILTER_COLUMNS = [
+        'id',
+        'match_id',
+        'round_number',
+        'position',
+        'table_type',
+        'team_id',
+        'player_id',
+        'match_type',
+        'game_id',
+        'created_at',
+        'updated_at',
+    ];
+
     public function __construct()
     {
         global $wpdb;
@@ -296,8 +310,9 @@ class round1MatchesModel extends crud
 
         return $matches;
     }
+
     //add
-    public function count_round_participants($match_id,$round_number  = 1)
+    public function count_round_participants($match_id, $round_number = 1)
     {
 
         global $wpdb;
@@ -308,10 +323,11 @@ class round1MatchesModel extends crud
         SELECT COUNT(*)
         FROM {$table}
         WHERE match_id = %d AND round_number = %d
-    ", $match_id,$round_number);
+    ", $match_id, $round_number);
 
-        return (int) $wpdb->get_var($query);
+        return (int)$wpdb->get_var($query);
     }
+
     //end
 
     public function getMaxRoundNumber(array $whereConditions, array $params): int
@@ -319,14 +335,14 @@ class round1MatchesModel extends crud
         // کوئری برای MAX(round_number)
         $sql = "SELECT MAX(round_number) FROM $this->table_name WHERE " . implode(" AND ", $whereConditions);
         $currentRound = $this->wpdb->get_var($this->wpdb->prepare($sql, ...$params));
-        $currentRound = (int) ($currentRound ?? 0);
+        $currentRound = (int)($currentRound ?? 0);
         return $currentRound;
     }
 
     public function countRecordsByConditions(array $conditions, array $params): int
     {
         $sql = "SELECT COUNT(*) FROM {$this->table_name} WHERE " . implode(' AND ', $conditions);
-        return (int) $this->wpdb->get_var(
+        return (int)$this->wpdb->get_var(
             $this->wpdb->prepare($sql, ...$params)
         );
     }
@@ -360,6 +376,24 @@ class round1MatchesModel extends crud
         return $actualPositions;
     }
 
+    public function get_players_by_schedules($params,$conditions)
+    {
+        global $wpdb;
+
+        $where_clause = implode(' OR ', $conditions);
+
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT player_id, position, match_id
+                FROM $this->table_name
+                WHERE $where_clause",
+                        $params
+                )
+        );
+        return $results;
+
+    }
+
     public function findOneBy(array $conditions, array $params): ?array
     {
         $sql = "SELECT * FROM {$this->table_name} WHERE " . implode(' AND ', $conditions) . " LIMIT 1";
@@ -372,6 +406,79 @@ class round1MatchesModel extends crud
     }
 
 
+    /**
+     * رکوردهای جدول mo_round1_matches را بر اساس یک آرایه فیلتر دلخواه واکشی می‌کند.
+     *
+     * مقدار هر فیلتر می‌تواند:
+     *  - یک مقدار ساده باشد (مثلاً 'match_id' => 12)  => تولید شرط "="
+     *  - یک آرایه باشد (مثلاً 'round_number' => [3, 4, 5]) => تولید شرط "IN (...)"
+     *
+     * @param array<string, mixed> $filters نگاشت ستون => مقدار یا آرایه مقادیر
+     * @param string                $orderBy ستون مرتب‌سازی (پیش‌فرض round_number)
+     * @param string                $order   جهت مرتب‌سازی ASC یا DESC
+     * @return array<int, object> لیست ردیف‌های نتیجه
+     */
+    public function get_matches_by_filters(
+        array $filters,
+        string $orderBy = 'round_number',
+        string $order = 'ASC'
+    ): array {
+        global $wpdb;
 
+        $table =  $this->table_name;
+
+        $whereClauses = [];
+        $params       = [];
+
+        foreach ($filters as $column => $value) {
+
+            // امنیت: فقط ستون‌های مجاز پردازش می‌شوند
+            if (!in_array($column, self::ALLOWED_FILTER_COLUMNS, true)) {
+                continue;
+            }
+
+            if (is_array($value)) {
+                if (empty($value)) {
+                    continue;
+                }
+
+                $placeholders   = implode(',', array_fill(0, count($value), $this->getPlaceholderType($column)));
+                $whereClauses[] = "{$column} IN ({$placeholders})";
+                $params         = array_merge($params, array_values($value));
+            } else {
+                $whereClauses[] = "{$column} = {$this->getPlaceholderType($column)}";
+                $params[]       = $value;
+            }
+        }
+
+        // امنیت: مرتب‌سازی هم باید از ستون‌های مجاز باشد
+        if (!in_array($orderBy, self::ALLOWED_FILTER_COLUMNS, true)) {
+            $orderBy = 'round_number';
+        }
+        $order = strtoupper($order) === 'ASC' ? 'ASC' : 'DESC';
+
+        $whereSql = !empty($whereClauses) ? 'WHERE ' . implode(' AND ', $whereClauses) : '';
+
+        $sql = "SELECT * FROM {$table} {$whereSql} ORDER BY {$orderBy} {$order}";
+
+        if (!empty($params)) {
+            $sql = $wpdb->prepare($sql, $params);
+        }
+
+        return $wpdb->get_results($sql);
+    }
+
+    /**
+     * نوع placeholder مناسب برای هر ستون را برمی‌گرداند (%d برای عددی، %s برای رشته‌ای).
+     *
+     * @param string $column
+     * @return string
+     */
+    private function getPlaceholderType(string $column): string
+    {
+        $integerColumns = ['id', 'match_id', 'round_number', 'position', 'team_id', 'player_id', 'game_id'];
+
+        return in_array($column, $integerColumns, true) ? '%d' : '%s';
+    }
 
 }

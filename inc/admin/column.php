@@ -69,12 +69,7 @@ add_action('manage_mo_match_posts_custom_column', function($column, $post_id) {
 
         case 'competition_type':
             $type = get_post_meta($post_id, 'competition_type', true);
-            $types = [
-                'sportSnooker' => 'اسنوکر',
-                'sportFoosball' => 'فوتبال دستی',
-                'sportHibal' => 'هیبال',
-                'pocket' => 'پاکت',
-            ];
+            $types = \App\model\mo_match::$valid_types;
             echo isset($types[$type]) ? esc_html($types[$type]) : 'نامشخص';
             break;
 

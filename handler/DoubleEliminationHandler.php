@@ -8,6 +8,7 @@ use App\inc\SMS;
 use App\model\mo_game;
 use App\model\mo_match;
 use AsInc\EliminationHandlerHelper;
+use AsInc\Helper;
 
 class DoubleEliminationHandler extends dashboard implements RfeDisplayFramesHandlerInterface
 {
@@ -214,7 +215,7 @@ class DoubleEliminationHandler extends dashboard implements RfeDisplayFramesHand
             'frames' => $this->helper->prepareFramesForView($this->game_id, $this->match_id, $this->frames),
             'display_notice' => $this->notice->show_notices_bootrtrap($this->notice),
             'user_name' => $this->user->get_current_user_display_name(),
-            'user_avatar' => $this->user->get_avatar_url() ?: AS_URl_assets . "/avatar.jpg",
+            'user_avatar' => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             'game_id' => $this->game_id,
             'game_title' => get_the_title($this->game_id),
         ];
@@ -235,13 +236,24 @@ class DoubleEliminationHandler extends dashboard implements RfeDisplayFramesHand
             $competition_type = get_post_meta($match_id, 'competition_type', true);
         }
 
+//        if ($competition_type == 'sportSnooker')
+//        {
+//            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c-%d8%a7%d8%b3%d9%86%d9%88%da%a9%d8%b1/?game_id='.$data['game_id'];
+//        }else
+//        {
+//            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$data['game_id'];
+//        }
         if ($competition_type == 'sportSnooker')
         {
-            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%a8%d8%a7%d8%b2%db%8c-%d8%a7%d8%b3%d9%86%d9%88%da%a9%d8%b1/?game_id='.$data['game_id'];
+            $page_id  = get_option('as_snooker_print_page_id');
         }else
         {
-            $data['link'] = 'https://billiardscore.com/%d9%be%d8%b1%db%8c%d9%86%d8%aa-%d8%af%db%8c%da%af%d8%b1-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa/?game_id='.$data['game_id'];
+            $page_id  = get_option('as_other_games_print_page_id');
         }
+        $page_url = get_permalink($page_id);
+
+// استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
+        $data['link'] = add_query_arg('game_id', $data['game_id'], $page_url);
 
         $this->render_view('rfe_display_frames', $data);
     }

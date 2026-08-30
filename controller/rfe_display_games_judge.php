@@ -2,6 +2,7 @@
 
 namespace App\controller;
 
+use App\inc\PanelPaginator;
 use App\model\mo_game;
 use App\model\mo_match;
 use App\model\round1MatchesModel;
@@ -204,18 +205,41 @@ class rfe_display_games_judge extends dashboard
 
         $res = $this->getGamesByMathes( 1) ;
 
+        $res['matches'] = $this->add_print_link_to_games($res['matches']);
+
         foreach ($res AS $key => $value) {
             $data["$key"] = $value ;
         }
 
         $data["display_user_name"] =$this->user->get_current_user_display_name() ;
-        $data["user_avatar"] = $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg" ;
+        $data["user_avatar"] = $this->user->get_avatar_url() ? $this->user->get_avatar_url() :  Helper::getAvatar('default_avatar_attachment_id') ;
         $data["display_notice"] =$this->notice->show_notices_bootrtrap($this->notice) ;
         $data["search"] =  $this->inputs["search"] ?? ""  ;
         $this->render_view("rfe_display_games_judge", $data);
     }
 
 
+    private function add_print_link_to_games($games)
+    {
+        $snooker_page_id  = get_option('as_snooker_print_page_id');
+        $snooker_page_url = get_permalink($snooker_page_id);
+
+        $page_id  = get_option('as_other_games_print_page_id');
+        $page_url = get_permalink($page_id);
+        foreach ($games as &$game)
+        {
+            if ($game['competition_type'] == 'sportSnooker') {
+                $link = add_query_arg('game_id', $game['ID'], $snooker_page_url);
+            } else {
+                $link = add_query_arg('game_id', $game['ID'], $page_url);
+            }
+            $game['print_link'] = $link;
+        }
+        unset($game);
+
+        return $games;
+
+    }
 
     /**
      * دریافت مسابقات داور با صفحه بندی
@@ -250,12 +274,7 @@ class rfe_display_games_judge extends dashboard
             'groupDouble' => 'دو حذفی گروهی',
         ];
 
-        $competition_type = [
-            'sportSnooker' => 'اسنوکر',
-            'sportFoosball' => 'فوتبال دستی',
-            'sportHibal' => 'هیبال',
-            'pocket' => 'پاکت',
-        ];
+        $competition_type = mo_match::$valid_types;
         // گرفتن لیست IDهای پست‌ها که شرایط را دارند
         $postIds = [];
         if (!empty($search)) {
@@ -548,7 +567,6 @@ class rfe_display_games_judge extends dashboard
         return [
             'matches' => $games,
             'pagination' => $pagination,
-//            'pagination' => $pagination,
         ];
     }
 
@@ -612,14 +630,7 @@ class rfe_display_games_judge extends dashboard
      */
     private function paginate($totalItems, $perPage, $currentPage)
     {
-        $totalPages = (int) ceil($totalItems / $perPage);
-        return [
-            'totalPages' => $totalPages,
-            'currentPage' => $currentPage,
-            'hasPrev' => $currentPage > 1,
-            'hasNext' => $currentPage < $totalPages,
-            'prevPage' => max(1, $currentPage - 1),
-            'nextPage' => min($totalPages, $currentPage + 1),
-        ];
+        $paginator = new PanelPaginator();
+        return $paginator->paginationInfo($totalItems, $perPage, $currentPage);
     }
 }

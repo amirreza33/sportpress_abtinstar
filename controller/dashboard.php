@@ -12,6 +12,7 @@ class dashboard extends controller
         "compeletion" => ["mo_player", "mo_organizer", "mo_Headmaster", "mo_referee", "subscriber"],
 
         "addMatch" => ["mo_organizer"],
+        "stream"   => ["mo_Headmaster"],
         "automatic_match_time" => ["mo_organizer"],
 
         "playerHome" => ["mo_player"],
@@ -73,7 +74,7 @@ class dashboard extends controller
     protected function render_view($view,  $data=[],$layout=1) {
         $route  = $view ;
         $data["menu"] = $this->get_menu_data() ;
-        $data["user_avatar"] =   $this->user->get_avatar_url()?  $this->user->get_avatar_url() : AS_URl_assets."/avatar.jpg" ;
+        $data["user_avatar"] =   $this->user->get_avatar_url()?  $this->user->get_avatar_url() :  Helper::getAvatar('default_avatar_attachment_id') ;
         $data["display_user_name"] =   $this->user->get_current_user_display_name() ;
         if($layout==1){
             include_once AS_DIR_VIEW."layout.php" ;
@@ -268,6 +269,25 @@ class dashboard extends controller
             if (empty($menu[$section_index]['links'])) {
                 array_pop($menu);
             }
+        }
+
+        if ($is_admin) {
+
+            $menu[] = [
+                'title' =>  'مدیریت استریم ها',
+                'icon' => 'fa fa-link',
+                'active' => false,
+                'open' => false,
+                'links' => [
+                    [
+                        'route' => 'stream',
+                        'title' => 'نمایش نتیجه زنده',
+                        'active' => false,
+                        'url' => Helper::route('stream'),
+                        'show' => true
+                    ]
+                ]
+            ];
         }
 
         // 5. لینک خروج (همیشه، به عنوان بخش جدا بدون treeview)

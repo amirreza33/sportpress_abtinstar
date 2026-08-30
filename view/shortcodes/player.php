@@ -3,7 +3,7 @@
 // فرض: کنترلر را include کنی یا autoload
 $controller = new \App\controller\playerSingleController();
 $data = $controller->index(); // آرایه داده‌ها
-
+$player_id = intval($_GET['player_id'] ?? 0);
 // اگر داده‌ها وجود ندارد، پیام خطا نمایش بده
 if (!$data) {
     echo '<p>داده‌های بازیکن یافت نشد.</p>';
@@ -70,20 +70,21 @@ $player_games = $data['player_games'];
             fetch(url)
                 .then(response => response.json())
                 .then(data => {
+                    console.log(data);
                     const gamesContainer = document.getElementById('games-container');
                     if (gamesContainer && data) {
                         let html = ''; // متغیر برای کل محتوا
 
                         // ۱. ابتدا هدر جدول را اضافه می‌کنیم (فقط یک بار)
                         html += `
-                <tr class="!bg-[#5F5F5F] !border-[#CA0000] !border-1">
-                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !py-8 !font-bold">تاریخ</th>
-                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">رویداد</th>
-                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">حریف</th>
-                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نوع بازی</th>
-                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نتیجه</th>
-                    <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">وضعیت</th>
-                </tr>`;
+                        <tr class="!bg-[#5F5F5F] !border-[#CA0000] !border-1">
+                            <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !py-8 !font-bold">تاریخ</th>
+                            <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">رویداد</th>
+                            <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">حریف</th>
+                            <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نوع بازی</th>
+                            <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">نتیجه</th>
+                            <th class="!text-white !text-[12px] sm:!text-[13px] md:!text-[15px] lg:!text-[18px] !font-bold">وضعیت</th>
+                        </tr>`;
 
                         if (data.player_games && Array.isArray(data.player_games)) {
                             // ۲. روی داده‌های دریافتی (data) حلقه می‌زنیم
@@ -103,14 +104,14 @@ $player_games = $data['player_games'];
 
                                 // اضافه کردن سطر بازی به html
                                 html += `
-                    <tr class="!border-[#CA0000] !border-1">
-                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !py-8 !font-bold">${game.time ?? ''}</th>
-                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.match_name ?? ''}</th>
-                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.rival ?? ''}</th>
-                        <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.competition_type ?? ''}</th>
-                        <th class="!text-${color} !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${p1}-${p2}</th>
-                        <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-${color} !w-[60px] !h-[35px] lg:!w-[90px] lg:!h-[46px] rounded-[44px] flex !justify-center !items-center mx-auto">${game.result ?? ''}</div></th>
-                    </tr>`;
+                                <tr class="!border-[#CA0000] !border-1">
+                                    <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !py-8 !font-bold">${game.time ?? ''}</th>
+                                    <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.match_name ?? ''}</th>
+                                    <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.rival ?? ''}</th>
+                                    <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${game.competition_type ?? ''}</th>
+                                    <th class="!text-${color} !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold">${p1}-${p2}</th>
+                                    <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-${color} !w-[60px] !h-[35px] lg:!w-[90px] lg:!h-[46px] rounded-[44px] flex !justify-center !items-center mx-auto">${game.result ?? ''}</div></th>
+                                </tr>`;
 
                                 // اگر نیاز داری framesHtml را هم جایی نشان دهی، باید اینجا مدیریت کنی
                             });
@@ -120,7 +121,7 @@ $player_games = $data['player_games'];
                         gamesContainer.innerHTML = html;
                     }
                 })
-                .catch(error => console.error('Error fetching games:', error));
+                .catch();
         }
 
 
@@ -132,18 +133,32 @@ $player_games = $data['player_games'];
 
 
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/home.css' ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . 'assets/css/shortcodes/general.css' ?>">
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <script defer src="<?php echo AS_DIR_VIEW_URL ?>assets/js/alpine.min.js"></script>
 <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"
 />
+<!--<div id="imageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">-->
+<!--    <button-->
+<!--            type="button"-->
+<!--            class="absolute top-4 right-4 !bg-black/80 !text-white !w-4 !h-4  !rounded-full text-3xl "-->
+<!--            onclick="closeImageModal()"-->
+<!--    >-->
+<!--        &times;-->
+<!--    </button>-->
+<!---->
+<!--    <img id="modalImage" src="" class="max-h-[90vh] max-w-[90vw] rounded shadow-lg" alt="Preview">-->
+<!--</div>-->
+
+
 <section class="">
     <div class="h-[1550px] top-15 xl:top-0 sm:h-[1550px] md:h-[1000px] lg:h-[900px] !border-[#ca0000] relative !border-1 !rounded-[30px] !w-[97%] mx-auto flex flex-col items-center justify-center">
         <div class="absolute z-2 -top-17 xl:-top-6 -right-6 w-[100px] h-[103px] md:w-[180px] md:h-[180px] bg-black rounded-full md:flex hidden items-center justify-center overflow-hidden  ">
             <img class="!w-[80%] !h-[80%]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player1.jpg" alt="">
         </div>
-        <div class="!bg-red-500 relative !mt-[-60px] xl:!mt-[0px] !rounded-t-[30px] w-[100%] h-[50%] !overflow-hidden z-1 ">
+        <div class="relative !mt-[-60px] xl:!mt-[0px] !rounded-t-[30px] w-[100%] h-[50%] !overflow-hidden z-1 ">
             <div class=" flex justify-end items-center h-[100%] z-2 top-0 -left-0 opacity-[20%]">
                 <img class="h-[200%] sm:h-[400%] !ml-[-100px] sm:!ml-[-200px] !mt-[100px]" src="<?= AS_DIR_VIEW_URL ?>/assets/images/player.png" alt="">
             </div>
@@ -232,7 +247,13 @@ $player_games = $data['player_games'];
             <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !w-[101px] !h-[35px] flex items-center justify-center cursor-pointer"
                  :class="showTab === 'videos' ? 'bg-[#ca0000] text-white' : 'bg-black'"
                  @click="showTab = 'videos'">ویدیو ها </div>
+            <div class="!border-[#ca0000] !border-1 rounded-[67px]  !text-white !px-4 !h-[35px] flex items-center justify-center cursor-pointer"
+                 :class="showTab === 'images' ? 'bg-[#ca0000] text-white' : 'bg-black'"
+                 @click="showTab = 'images'">گالری </div>
         </div>
+
+
+
         <div class="relative  !text-white mx-auto  sm:!mx-1 !text-[16px] md:!text-[24px] !font-bold !indent-0 !my-10 text-justify leading-relaxed w-[95%]"
              x-show="showTab === 'bio'"><?= $player_info['description'] ?></div>
         <style>
@@ -291,6 +312,145 @@ $player_games = $data['player_games'];
                 } ?>
             </div>
         </div>
+
+        <div class="relative !my-6" x-show="showTab === 'images'">
+
+            <?php
+            /**
+             * Player Images Slider + Lightbox Modal
+             * نسخه بازطراحی‌شده با UI/UX بهتر
+             */
+
+            $image_files    = get_user_meta($player_id, 'direct_image_upload', true);
+            $upload_dir_url = content_url('/uploads/sportpress/');
+            $images_url     = (array) get_user_meta($player_id, 'player_images_url', true);
+
+            // جمع‌آوری همه‌ی عکس‌ها در یک آرایه یکدست (برای شمارنده و ناوبری مودال)
+            $all_images = [];
+            $clean = [];
+            foreach ($images_url as $key => $value) {
+                if ($value !== '') {
+                    $clean[$key] = $value;
+                }
+            }
+            $images_url = $clean;
+            if (!empty($images_url)) {
+                foreach ($images_url as $url) {
+                    $all_images[] = esc_url($url);
+                }
+            }
+
+            if (!empty($image_files) && is_array($image_files)) {
+                foreach ($image_files as $filename) {
+                    $all_images[] = esc_url($upload_dir_url . $filename);
+                }
+            }
+
+            if (!empty($all_images)) :
+                ?>
+
+                <div class="player-gallery-wrap relative">
+
+                    <div class="swiper swiperImages !pb-10">
+                        <div class="swiper-wrapper">
+                            <?php foreach ($all_images as $index => $image_url) : ?>
+                                <div class="player-image-item swiper-slide group relative h-[220px] w-[260px] overflow-hidden rounded-2xl border border-white/10 bg-[var(--surface-btn)] shadow-lg shadow-black/20 transition-transform duration-300">
+                                    <img
+                                            src="<?php echo $image_url; ?>"
+                                            loading="lazy"
+                                            alt="Player image <?php echo $index + 1; ?>"
+                                            class="h-full w-full object-cover cursor-pointer transition-transform duration-500 ease-out group-hover:scale-110"
+                                            onclick="openImageModal(<?php echo (int) $index; ?>)"
+                                    >
+
+                                    <!-- Overlay هاور -->
+                                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/30 group-hover:opacity-100">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#CA0000]/90 text-white shadow-lg scale-75 transition-transform duration-300 group-hover:scale-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="M21 21l-4.3-4.3"></path>
+                                <path d="M11 8v6M8 11h6"></path>
+                            </svg>
+                        </span>
+                                    </div>
+
+                                    <!-- شمارنده روی هر عکس -->
+                                    <span class="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
+                        <?php echo $index + 1; ?> / <?php echo count($all_images); ?>
+                    </span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div class="swiper-pagination !bottom-0"></div>
+
+                        <div class="swiper-button-next !text-[#CA0000] after:!text-lg !h-10 !w-10 rounded-full bg-[var(--surface-btn)] shadow-md"></div>
+                        <div class="swiper-button-prev !text-[#CA0000] after:!text-lg !h-10 !w-10 rounded-full bg-[var(--surface-btn)] shadow-md"></div>
+                    </div>
+                </div>
+
+                <!-- ================= LIGHTBOX MODAL ================= -->
+                <div id="imageModal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-black/90 p-4 backdrop-blur-sm">
+
+                    <!-- دکمه بستن -->
+                    <button
+                            type="button"
+                            class="absolute top-4 right-4 !bg-black/80 !text-white !w-4 !h-4  !rounded-full text-3xl"
+                            onclick="closeImageModal()"
+                            aria-label="Close"
+                    >&times;</button>
+
+                    <!-- شمارنده مودال -->
+                    <div id="modalCounter" class="absolute top-6 left-1/2 -translate-x-1/2 !rounded-full bg-white/10 px-4 py-1 text-sm !text-white"></div>
+
+                    <!-- دکمه قبلی -->
+                    <button
+                            type="button"
+                            onclick="changeModalImage(-1)"
+                            class="z-100 absolute left-3 md:left-8 flex !h-12 !w-12 items-center justify-center !rounded-full !bg-white/10 !text-white text-xl transition hover:bg-[#CA0000]"
+                            aria-label="Previous"
+                    >&#10095;</button>
+
+                    <!-- تصویر -->
+                    <div class="relative flex items-center justify-center max-h-[85vh] max-w-[90vw]">
+                        <img id="modalImage" src="" alt="Preview"
+                             class="max-h-[85vh] max-w-[90vw] rounded-xl shadow-2xl transition-opacity duration-200 opacity-0">
+                    </div>
+
+                    <!-- دکمه بعدی -->
+                    <button
+                            type="button"
+                            onclick="changeModalImage(1)"
+                            class="absolute right-3 md:right-8 flex h-12 w-12 items-center justify-center !rounded-full !bg-white/10 !text-white text-xl transition hover:!bg-[#CA0000]"
+                            aria-label="Next"
+                    >&#10094;</button>
+                </div>
+
+                <style>
+                    /* دات‌های سواپر */
+                    .swiperImages .swiper-pagination-bullet {
+                        background: var(--primary-white, #fff);
+                        opacity: .4;
+                        width: 8px;
+                        height: 8px;
+                        transition: all .25s ease;
+                    }
+                    .swiperImages .swiper-pagination-bullet-active {
+                        opacity: 1;
+                        background: #CA0000;
+                        width: 22px;
+                        border-radius: 6px;
+                    }
+
+                    #imageModal.flex { display: flex; }
+
+                    #imageModal img.modal-show { opacity: 1 !important; }
+                </style>
+
+
+
+            <?php endif; ?>
+        </div>
     </div>
     <div class="w-[97%] mx-auto mt-2">
         <div class="rounded-[20px] !border-[#CA0000] !border-1">
@@ -332,9 +492,29 @@ $player_games = $data['player_games'];
     </div>
 </section>
 
+<style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+    .swiperImages {
+        overflow: hidden;
+    }
+
+    .swiperImages .swiper-slide {
+        width: auto !important;
+        flex-shrink: 0;
+    }
+
+    .swiperImages .swiper-slide img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
+    }
+
+
+</style>
+
+<script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
+<script src="<?= AS_URl_assets . '/js/swiper-bundle.min.js' ?>"></script>
 
 <script>
     const swiper = new Swiper('.swiper', {
@@ -360,5 +540,93 @@ $player_games = $data['player_games'];
         scrollbar: {
             el: '.swiper-scrollbar',
         },
+    });
+</script>
+
+<script>
+    (function () {
+        const galleryImages = <?php echo wp_json_encode($all_images); ?>;
+        let currentIndex = 0;
+
+        function renderModalImage() {
+            const modalImage = document.getElementById('modalImage');
+            const counter = document.getElementById('modalCounter');
+
+            modalImage.classList.remove('modal-show');
+            // کوچک fade برای تعویض روان
+            setTimeout(() => {
+                modalImage.src = galleryImages[currentIndex];
+                modalImage.onload = () => modalImage.classList.add('modal-show');
+            }, 100);
+
+            counter.textContent = (currentIndex + 1) + ' / ' + galleryImages.length;
+        }
+
+        window.openImageModal = function (index) {
+            currentIndex = index;
+            const modal = document.getElementById('imageModal');
+
+            renderModalImage();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflowY = 'hidden';
+        };
+
+        window.closeImageModal = function () {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalImage.classList.remove('modal-show');
+            modalImage.src = '';
+            document.body.style.overflowY = 'auto';
+        };
+
+        window.changeModalImage = function (direction) {
+            currentIndex = (currentIndex + direction + galleryImages.length) % galleryImages.length;
+            renderModalImage();
+        };
+
+        document.getElementById('imageModal').addEventListener('click', function (e) {
+            if (e.target.id === 'imageModal') {
+                closeImageModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            const modal = document.getElementById('imageModal');
+            if (modal.classList.contains('hidden')) return;
+
+            if (e.key === 'Escape') closeImageModal();
+            if (e.key === 'ArrowLeft') changeModalImage(-1);
+            if (e.key === 'ArrowRight') changeModalImage(1);
+        });
+    })();
+</script>
+
+<!-- ================= SWIPER INIT ================= -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Swiper === 'undefined') return;
+
+        new Swiper('.swiperImages', {
+            slidesPerView: 'auto',
+            spaceBetween: 16,
+            centeredSlides: false,
+            grabCursor: true,
+            pagination: {
+                el: '.swiperImages .swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiperImages .swiper-button-next',
+                prevEl: '.swiperImages .swiper-button-prev',
+            },
+            breakpoints: {
+                0:   { spaceBetween: 10 },
+                768: { spaceBetween: 16 },
+            },
+        });
     });
 </script>

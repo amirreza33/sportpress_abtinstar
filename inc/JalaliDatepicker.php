@@ -76,4 +76,48 @@ class JalaliDatepicker
         return $result;
     }
 
+    public static function timeAgo(int|string|\DateTimeInterface $input): string
+    {
+        try {
+            $now = new \DateTime();
+            $date = ($input instanceof \DateTimeInterface) ? $input : new \DateTime($input);
+
+            // اگر تاریخ در آینده باشد (احتمال خطا در دیتابیس یا تنظیمات سرور)
+            if ($date > $now) {
+                return 'به زودی';
+            }
+
+            $diff = $now->diff($date);
+
+            // اولویت‌بندی از بزرگترین واحد به کوچکترین یا برعکس
+            // اما برای نمایش "زمان قبل"، بهتر است از بزرگترین واحد شروع کنیم تا کاربر گیج نشود
+
+            if ($diff->y > 0) {
+                return $diff->y . ' سال پیش';
+            }
+            if ($diff->m > 0) {
+                return $diff->m . ' ماه پیش';
+            }
+            if ($diff->d > 0) {
+                return $diff->d . ' روز پیش';
+            }
+            if ($diff->h > 0) {
+                return $diff->h . ' ساعت پیش';
+            }
+            if ($diff->i > 0) {
+                return $diff->i . ' دقیقه پیش';
+            }
+
+            return 'همین الان';
+
+        } catch (\Exception $e) {
+            // در صورت بروز هرگونه خطا در تبدیل تاریخ، یک مقدار ایمن برگردان
+            return 'نامشخص';
+        }
+    }
+
+
+
+
+
 }

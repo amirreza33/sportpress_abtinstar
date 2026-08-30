@@ -16,7 +16,7 @@ use AsInc\Helper;
 class playersListController
 {
     private $userModel;
-    private $per_page = 10; // تعداد بازیکن در هر صفحه
+    private $per_page = 49; // تعداد بازیکن در هر صفحه
 
     public function __construct()
     {
@@ -39,17 +39,17 @@ class playersListController
 
         // آماده‌سازی داده‌ها برای تمپلیت
         $data = [];
+        $page_id     = get_option('as_player_single_page_id');
+        $page_url    = get_permalink($page_id);
         foreach ($players as $player) {
             $player_id = $player->ID;
             $score = $this->calculate_user_score($player_id); // محاسبه امتیاز
-            //$template_url = Helper::get_link_of_templates() ;
-            $template_url = "https://billiardscore.com/%D8%B5%D9%81%D8%AD%D9%87-%D8%AA%DA%A9%DB%8C-%D8%A8%D8%A7%D8%B2%DA%A9/" ;  //TODO dinamic link
             $data[] = [
                 'id' => $player_id,
                 'name' => $player->display_name,
                 'avatar' => $this->userModel->get_avatar_url($player_id),
                 'ranking' => $score, // رتبه/امتیاز
-                'url' => $template_url."?player_id=$player_id", // فرض URL تمپلیت
+                'url' => $page_url."?player_id=$player_id", // فرض URL تمپلیت
             ];
         }
 

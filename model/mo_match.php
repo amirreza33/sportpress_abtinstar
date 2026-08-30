@@ -8,6 +8,19 @@ class mo_match extends model
 {
     public $post_type="mo_match" ;
     protected $wpdb;
+    public static  $valid_types = [
+        'sportSnooker' => 'اسنوکر',
+        'sportFoosball' => 'فوتبال دستی',
+        'sportHibal' => 'هی بال',
+        'pocket' => 'ایت بال',
+    ];
+
+    public static  $valid_types_only_sportHibal = [
+        'sportHibal' => 'هی بال',
+    ];
+
+    public static $competition_type_for_manual = ['sportHibal', 'pocket', 'sportSnooker'];
+    public static $competition_type_for_manual_only_sportHibal = ['sportHibal'];
 
     public function __construct()
     {
@@ -178,6 +191,16 @@ class mo_match extends model
 
         return false ;
     }
+
+    public function is_match_ended_table_winner($match_id):bool
+    {
+        $current = get_post_meta($match_id, 'tournament_champion_id', true);
+        if (!empty($current) && (int) $current > 0) {
+           return true;
+        }
+        return false;
+    }
+
     public function isMatchStarted($match_id): bool
     {
         $status = get_post_meta($match_id, 'mo_match_status', true);
@@ -263,6 +286,24 @@ class mo_match extends model
     public function getMetaValue($game_id,$key)
     {
         return get_post_meta($game_id, $key, true);
+    }
+
+    /**
+     * دریافت پست مسابقه بر اساس آی‌دی با بررسی نوع پست
+     *
+     * @param int $id
+     * @return object|null
+     */
+    public static function getById(int $id): ?object
+    {
+        $post = get_post($id);
+
+        // چون داخل کلاس mo_match هستیم، چک می‌کنیم که حتماً از همین نوع باشد
+        if ($post && $post->post_type === 'mo_match') {
+            return $post;
+        }
+
+        return null;
     }
 
 }

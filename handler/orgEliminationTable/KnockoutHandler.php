@@ -5,7 +5,7 @@ namespace App\handler\orgEliminationTable;
 use App\controller\dashboard;
 use App\inc\OrgEliminationTableHelper;
 use App\model\mo_match;
-use App\model\notice;
+use AsInc\Helper;
 
 class KnockoutHandler extends dashboard implements OrgEliminationTableInterface
 {
@@ -16,16 +16,15 @@ class KnockoutHandler extends dashboard implements OrgEliminationTableInterface
     public $model_match;
     public $helper;
 
-    public function __construct(string $table,string $type, array $inputs,notice $notice)
+    public function __construct(string $table,string $type, array $inputs)
     {
         parent::__construct();
-        $this->notice = $notice ;
         $this->type        = $type;
         $this->table       = $table;
         $this->inputs      = $inputs;
         $this->match_id    = $this->inputs["match_id"];
         $this->model_match = new mo_match() ;
-        $this->helper      = new OrgEliminationTableHelper($this->notice);
+        $this->helper      = new OrgEliminationTableHelper();
     }
     public function handle() : void
     {
@@ -45,6 +44,7 @@ class KnockoutHandler extends dashboard implements OrgEliminationTableInterface
 
             if(!$this->model_match->is_match_after_create_table($matchId)) {
                 $this->index_create_table();
+
             }
 
             if($this->model_match->validation_start_match($this->notice,$this->user) AND $matchId
@@ -56,7 +56,7 @@ class KnockoutHandler extends dashboard implements OrgEliminationTableInterface
         }
         $this->render_view("org_elimination_table", array(
             "display_user_name" => $this->user->get_current_user_display_name(),
-            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
+            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : Helper::getAvatar('default_avatar_attachment_id'),
 
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "match_id" => $this->match_id,

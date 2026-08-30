@@ -6,12 +6,12 @@ use App\controller\dashboard;
 use App\handler\DoubleEliminationGroupHandler;
 use App\handler\DoubleEliminationHandler;
 use App\handler\KnockoutHandler;
+use App\handler\NewsHandler;
 use App\inc\EliminationCalculator;
 use App\inc\RoundMatchInputPreparer;
 use App\model\mo_frame;
 use App\model\mo_game;
-use App\model\mo_match;
-use App\model\notice;
+use App\model\mo_news;
 use App\model\round1MatchesModel;
 use App\model\user;
 
@@ -27,11 +27,10 @@ class EliminationHandlerHelper extends dashboard
     public $user;
     public $calculator;
 
-    public function __construct(notice $notice)
+    public function __construct()
     {
         global $wpdb;
         parent::__construct();
-        $this->notice = $notice ;
         $this->user       = user::get_instance();
         $this->wpdb       = $wpdb;
         $this->table      = $wpdb->prefix . 'round1_matches';
@@ -45,7 +44,7 @@ class EliminationHandlerHelper extends dashboard
     public function resolve_handler($type,$inputs)
     {
         return match ($type) {
-            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs,$this->notice),
+            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs),
             'doubleElimination'          => new DoubleEliminationHandler($this->table,$type,$inputs),
             'doubleEliminationGroup'     => new DoubleEliminationGroupHandler($this->table,$type,$inputs)
 
@@ -396,7 +395,6 @@ class EliminationHandlerHelper extends dashboard
                 "جایگاه {$positionNextRound} در راند {$nextRoundNumber} قبلاً پر شده است.",
                 'error'
             );
-            var_dump('2');
             return false;
         }
 
@@ -449,6 +447,22 @@ class EliminationHandlerHelper extends dashboard
         update_post_meta($match_id, 'tournament_champion_id', $final_winner_id);
         update_post_meta($match_id, 'tournament_champion_name', $champion_name);
         update_post_meta($match_id, 'mo_match_status', 'end_match');
+
+        $handler = new NewsHandler();
+        $action = mo_news::ACTIONS[mo_news::ACT_TOURNAMENT_CHAMPION];
+        $dataNews = [
+            'match_id'                 => $match_id,
+            'tournament_champion_name' => $champion_name,
+            'tournament_champion_id'   => $final_winner_id,
+        ];
+        $handler->handle($action,$dataNews);
+
+        $handler = new NewsHandler();
+        $action = mo_news::ACTIONS[mo_news::ACT_RANKING];
+        $dataNews = [
+            'match_id'                 => $match_id,
+        ];
+        $handler->handle($action,$dataNews);
 
         $this->notice->set_notice('champion_announced', "قهرمان مسابقه: {$champion_name} ! تورنمنت با موفقیت به پایان رسید.", 'success');
     }

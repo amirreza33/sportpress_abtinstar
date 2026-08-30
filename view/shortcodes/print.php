@@ -1,9 +1,14 @@
 <?php
-$game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
 
+use AsInc\Helper;
+
+$game_id = intval($_GET['game_id'] ?? 0);  // استخراج match_id از URL
 $controller = new \App\controller\gameController();
 $data       = $controller->print($game_id);
-$data       = $controller->print_other_matches($game_id);
+$status     = $data['status'];
+$logos      = $data['logos'];
+$mainLogo     = $data['mainLogo'];
+//$data       = $controller->print_other_matches($game_id);
 if(count($data) != 0)
 {
     $result     = $data['frames'] ?? [];
@@ -44,6 +49,7 @@ if(count($data) != 0)
         left: 50%;
         top: 50%;
         transform: translate(-50%, -50%);
+        margin-top: 80px !important;
 
         padding: 15mm;
         box-shadow: 0 0 20px rgba(0,0,0,0.5);
@@ -66,6 +72,10 @@ if(count($data) != 0)
     }
 
     @media print {
+        @page {
+            size: A4 !important;
+            margin: 0;
+        }
         body { background: none; padding: 0; }
         .a4-container {
             box-shadow: none;
@@ -77,8 +87,24 @@ if(count($data) != 0)
         tr {
             page-break-inside: avoid;
         }
+    
+        body { background: none; padding: 0;margin: 0; display: block; }
+        .a4-container {
+            position: static !important;
+            top: auto !important;
+            left: auto !important;
+            transform: none !important;
+            box-shadow: none;
+            margin: 0 auto;
+            width: 210mm;
+            padding: 1mm !important;
+            margin: 0 !important;
+            /*margin-bottom: 1mm !important;*/
+        }
+        tr {
+            page-break-inside: avoid;
+        }
     }
-
 
 </style>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
@@ -90,22 +116,29 @@ if(count($data) != 0)
     ?>
 </div>
 <?php if(count($data) != 0){ ?>
-    <div class="a4-container !text-black !mt-20  !mx-auto bg-white p-8 border">
+    <div class="a4-container !text-black  !mx-auto bg-white  border">
 
         <div class=" mx-auto gap-4 border-gray-400 flex items-center justify-between text-xs text-center">
-            <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-3 !px-10 rounded-[30px]">
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (3).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (4).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-                <img class="!w-[60px] !rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/images (2).jpg" alt="<?= $result['player2']['name'] ?? '' ?>" >
-            </div>
-            <div class=""><img class="w-[140px] rounded-full" src="<?= AS_DIR_VIEW_URL ?>assets/images/test/logo-Billiard.jpg" alt=""></div>
+            <?php if (!empty($logos)): ?>
+                <div class="flex items-center justify-center text-center gap-4 !border-1 !border-black !p-3 !px-10 rounded-[30px]">
+                    <?php foreach ($logos as $logo) : ?>
+                        <img class="!w-[60px] !rounded-full" src="<?= $logo ?>" alt="" >
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+            <?php if (!empty($mainLogo)) : ?>
+                <div class=""><img class="w-[140px] rounded-full" src="<?= $mainLogo ?>" alt=""></div>
+            <?php endif; ?>
         </div>
-        <div class="flex justify-between items-start">
-            <div class="text-center !mt-10 !mb-5 flex-1">
-                <h1 class="!text-[18px] font-bold"><?= $data['title1'] ?></h1>
-                <h2 class="!mt-3 !text-[18px] font-semibold "> <?= $data['title2'] ?></h2>
-                <h3 class="!mt-3 !text-[18px] "><?= $data['season'] ?></h3>
+        <div class="!w-[90%] !mx-auto !mb-4 flex justify-center items-center">
+            <div class="text-center">
+                <h1 class="text-2xl !text-black mb-2 italic "><?= $data['title1'] ?></h1>
+                <p class="text-lg !text-black font-bold border-b-2 border-black inline-block px-10"> <?= $data['title2'] ?>
+                    <?php if (!empty($data['title1']) || !empty($data['title2'])) : ?>
+                        -
+                    <?php endif; ?>
+                    <?= $data['season'] ?>
+                </p>
             </div>
         </div>
 
@@ -159,7 +192,7 @@ if(count($data) != 0)
                                         absolute
 
                                        ">
-                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_1_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_1_avatar'] ??   Helper::getAvatar('default_avatar_attachment_id') ?>"  alt="">
                 </div>
             </div>
             <div class="relative">
@@ -188,7 +221,7 @@ if(count($data) != 0)
                                         absolute
 
                                        ">
-                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_2_avatar'] ??  AS_URl_assets . '/avatar.jpg' ?>"  alt="">
+                    <img class="absolute !rounded-[10px] !bottom-[-20px]  !w-[70px] object-contain" src="<?= $game['player_2_avatar'] ??   Helper::getAvatar('default_avatar_attachment_id') ?>"  alt="">
                 </div>
             </div>
         </div>
@@ -210,20 +243,20 @@ if(count($data) != 0)
             foreach ($keys as $key){
                 ?>
                 <tr class="h-8 !border-1 !border-block">
-                    <td class="!border-1 !border-block"><span><?= $result['player1']['frames'][$key]['break50'] ?></span></td>
-                    <td class="!border-1 !border-block"><span><?= $result['player1']['frames'][$key]['points'] ?></span></td>
-                    <td class="bg-gray-50 font-bold"><?= $result['player1']['frames'][$key]['number_frame'] ?></td>
-                    <td class="!border-1 !border-block"><span><?= $result['player2']['frames'][$key]['points'] ?></span></td>
-                    <td class="!border-1 !border-block"><span><?= $result['player2']['frames'][$key]['break50'] ?></span></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player1']['frames'][$key]['break50'] == 0 && $status != 'mo_end') ? '' : $result['player1']['frames'][$key]['break50'] ?></span></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player1']['frames'][$key]['points'] == 0 && $status != 'mo_end') ? '' : $result['player1']['frames'][$key]['points'] ?></span></td>
+                    <td class="bg-gray-50 font-bold"><?= $result['player1']['frames'][$key]['number_frame'] ?? '' ?></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player2']['frames'][$key]['points'] == 0 && $status != 'mo_end') ? '' : $result['player2']['frames'][$key]['points'] ?></span></td>
+                    <td class="!border-1 !border-block"><span><?= ($result['player2']['frames'][$key]['break50'] == 0 && $status != 'mo_end') ? '' : $result['player2']['frames'][$key]['break50'] ?></span></td>
                 </tr>
             <?php } ?>
             </tbody>
             <tfoot>
             <tr class="h-10">
                 <td class=""></td>
-                <td class="!border-1 !border-block bg-gray-50" ><?= $result['player1']['total_points'] ?? '' ?></td>
+                <td class="!border-1 !border-block bg-gray-50" ><?= ($result['player1']['total_points'] == 0 && $status != 'mo_end') ? '' : ($result['player1']['total_points'] ?? '') ?></td>
                 <td class="font-bold text-xs !border-1 bg-gray-50 !border-block">نتیجه بازی<br>Total</td>
-                <td class="!border-1 !border-block" ><?= $result['player2']['total_points'] ?? '' ?></td>
+                <td class="!border-1 !border-block" ><?= ($result['player2']['total_points'] == 0 && $status != 'mo_end') ? '' : ($result['player2']['total_points'] ?? '') ?></td>
                 <td class=""></td>
             </tr>
             <tr class="h-10 ">

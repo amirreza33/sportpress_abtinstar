@@ -4,7 +4,7 @@ function custom_show_extra_profile_fields($user) {
     global $wpdb;
     ?>
     <h2>اطلاعات تکمیلی کاربر</h2>
-    <table class="form-table" x-data="{ videoType: '' }">
+    <table class="form-table" x-data="{ videoType: '' ,imageType: '' }">
 
         <tr>
             <th><label for="user_mobile">موبایل</label></th>
@@ -194,6 +194,95 @@ function custom_show_extra_profile_fields($user) {
             </td>
         </tr>
 
+<!--        image-->
+
+        <tr>
+            <th>
+                <label>افزودن تصویر</label>
+            </th>
+        </tr>
+        <tr>
+            <th scope="row">نوع تصویر</th>
+            <td>
+                <label>
+                    <input type="radio" name="image_type" value="upload" @click="imageType = 'upload'">
+                    آپلود مستقیم
+                </label>
+                &nbsp;&nbsp;
+                <label>
+                    <input type="radio" name="image_type" value="url" @click="imageType = 'url'">
+                    نشانی (URL)
+                </label>
+            </td>
+        </tr>
+        <tr x-show="imageType === 'url'">
+            <th scope="row">نشانی تصویر</th>
+            <td>
+                <?php
+                $images_url = (array) get_user_meta($user->ID, 'player_images_url', true);
+                ?>
+                <div id="player-images-url-wrapper">
+                    <?php foreach ($images_url as $img_url): ?>
+                        <div class="player-image-item" style="margin-bottom:8px;display: flex;align-items: center;gap: 10px">
+                            <input type="url"
+                                   name="player_images_url[]"
+                                   value="<?php echo esc_attr($img_url); ?>"
+                                   class="regular-text" />
+                            <div style="width: 200px">
+                                <img src="<?php echo esc_url($img_url); ?>" style="max-width: 100%; max-height: 80px; border-radius: 4px;">
+                            </div>
+                            <button type="button"
+                                    class="button remove-image-url btn-danger" style="width: 30px;height: 30px">−</button>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button"
+                        class="button button-primary bg-blue-500"
+                        id="add-player-image-url">
+                    +
+                </button>
+                <p class="description">نشانی اینترنتی تصویر</p>
+            </td>
+        </tr>
+        <tr x-show="imageType === 'upload'" class="image-upload-field">
+            <th scope="row">آپلود تصویر</th>
+            <td>
+                <div id="player-images-upload-wrapper">
+                    <?php
+                    $image_files = get_user_meta($user->ID, 'direct_image_upload', true);
+                    $upload_dir_url = content_url('/uploads/sportpress/');
+
+                    if (!empty($image_files) && is_array($image_files)) {
+                        foreach ($image_files as $filename) {
+                            $image_url = $upload_dir_url . $filename;
+                            ?>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <div>
+                                    <img src="<?php echo esc_url($image_url); ?>"
+                                         style="max-width: 150px; max-height: 100px; border-radius: 8px;">
+                                </div>
+                                <input type="hidden" name="upload_image_dir[]" value="<?php echo esc_attr($filename); ?>">
+                                <button type="button"
+                                        class="button remove-image-upload btn-danger" style="width: 30px;height: 30px">−</button>
+                            </div>
+                            <?php
+                        }
+                    } else {
+                        echo '<p>هیچ تصویری برای این کاربر یافت نشد.</p>';
+                    }
+                    ?>
+                </div>
+                <button type="button"
+                        class="button button-primary bg-blue-500"
+                        id="add-player-upload-image">
+                    +
+                </button>
+                <p class="description">آپلود تصویر از دستگاه</p>
+            </td>
+        </tr>
+
+
+        <!--        end image-->
 
         <tr>
             <th><label>نقش‌های اضافی (Multiple Roles)</label></th>
@@ -258,6 +347,87 @@ function custom_show_extra_profile_fields($user) {
                 jQuery('#your-profile').submit();
             });
         })(jQuery);
+
+    </script>
+
+    <script>
+        // ========== مدیریت تصاویر URL ==========
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.id === 'add-player-image-url') {
+                let wrapper = document.getElementById('player-images-url-wrapper');
+                let newItem = document.createElement('div');
+                newItem.className = 'player-image-item';
+                newItem.style.cssText = 'margin-bottom:8px;display: flex;align-items: center;gap: 10px';
+                newItem.innerHTML = `
+            <input type="text"
+                   name="player_images_url[]"
+                   value=""
+                   class="regular-text"
+                   placeholder="https://example.com/image.jpg"
+                   style="direction: ltr;" />
+            <button type="button"
+                    class="button remove-image-url btn-danger"
+                    style="width: 30px;height: 30px">−</button>
+        `;
+                wrapper.appendChild(newItem);
+            }
+        });
+
+        // حذف آیتم URL
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('remove-image-url')) {
+                e.target.closest('.player-image-item').remove();
+            }
+        });
+
+        // ========== مدیریت آپلود تصویر ==========
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.id === 'add-player-upload-image') {
+                let wrapper = document.getElementById('player-images-upload-wrapper');
+                let newItem = document.createElement('div');
+                newItem.style.cssText = 'display: flex; align-items: center; gap: 12px; margin-bottom: 8px;';
+                newItem.innerHTML = `
+            <input type="file"
+                   name="direct_image_upload[]"
+                   accept="image/*"
+                   class="image-upload-input" />
+            <button type="button"
+                    class="button remove-image-upload btn-danger"
+                    style="width: 30px;height: 30px">−</button>
+        `;
+                wrapper.appendChild(newItem);
+            }
+        });
+
+        // حذف آیتم آپلود
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('remove-image-upload')) {
+                e.target.closest('div[style*="display: flex"]').remove();
+            }
+        });
+
+        // نمایش پیش‌نمایش قبل از آپلود
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.classList.contains('image-upload-input')) {
+                let file = e.target.files[0];
+                if (file) {
+                    let reader = new FileReader();
+                    reader.onload = function(event) {
+                        let preview = document.createElement('img');
+                        preview.src = event.target.result;
+                        preview.style.cssText = 'max-width: 150px; max-height: 100px; border-radius: 8px;';
+                        let parent = e.target.closest('div[style*="display: flex"]');
+                        let existingPreview = parent.querySelector('img');
+                        if (existingPreview) {
+                            existingPreview.src = event.target.result;
+                        } else {
+                            parent.insertBefore(preview, e.target);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
 
     </script>
 
@@ -533,6 +703,34 @@ function custom_save_extra_profile_fields($user_id)
         update_user_meta($user_id, 'mo_user_status', $_POST['custom_mo_user_status']);
     }
 
+
+    //    image
+    if (isset($_POST['player_images_url'])) {
+        update_user_meta($user_id, 'player_images_url', array_filter($_POST['player_images_url']));
+    }
+
+    // ذخیره تصاویر آپلودی
+    if (!empty($_FILES['direct_image_upload']['name'][0])) {
+        $uploaded = [];
+        foreach ($_FILES['direct_image_upload']['name'] as $key => $name) {
+            if ($_FILES['direct_image_upload']['error'][$key] === UPLOAD_ERR_OK) {
+                $tmp_name = $_FILES['direct_image_upload']['tmp_name'][$key];
+                $filename = time() . '_' . sanitize_file_name($name);
+                $upload_dir = WP_CONTENT_DIR . '/uploads/sportpress/';
+                if (!file_exists($upload_dir)) {
+                    wp_mkdir_p($upload_dir);
+                }
+                if (move_uploaded_file($tmp_name, $upload_dir . $filename)) {
+                    $uploaded[] = $filename;
+                }
+            }
+        }
+        if (!empty($uploaded)) {
+            $existing = get_user_meta($user_id, 'direct_image_upload', true) ?: [];
+            update_user_meta($user_id, 'direct_image_upload', array_merge($existing, $uploaded));
+        }
+    }
+
 }
 
 add_action('personal_options_update', 'custom_save_extra_profile_fields',100);
@@ -569,3 +767,6 @@ function enqueue_alpine_js() {
     wp_enqueue_script('alpine-js', AS_DIR_VIEW_URL . 'assets/js/alpine.min.js', [], null, true);
 }
 add_action('admin_enqueue_scripts', 'enqueue_alpine_js');
+
+?>
+

@@ -5,15 +5,14 @@ namespace App\inc;
 use App\controller\dashboard;
 use App\controller\org_create_round_1;
 use App\controller\orgDisPlayer;
+use App\handler\NewsHandler;
 use App\handler\orgEliminationTable\KnockoutHandler;
 use App\model\mo_frame;
 use App\model\mo_game;
 use App\model\mo_match;
-use App\model\notice;
+use App\model\mo_news;
 use App\model\round1MatchesModel;
 use App\model\user;
-use  App\handler\orgEliminationTable;
-
 class OrgEliminationTableHelper extends dashboard
 {
     protected $wpdb ;
@@ -28,11 +27,10 @@ class OrgEliminationTableHelper extends dashboard
     public $orgDisplayPlayer ;
     public $type;
     protected $round1Model;
-    public function __construct( notice $notice)
+    public function __construct()
     {
         global $wpdb;
         parent::__construct();
-        $this->notice = $notice ;
         $this->user             = user::get_instance();
         $this->wpdb             = $wpdb;
         $this->table            = $wpdb->prefix . 'round1_matches';
@@ -46,13 +44,10 @@ class OrgEliminationTableHelper extends dashboard
     }
     public function resolve_handler($type,$inputs)
     {
-        //becase create first seed/round is like each other we use same class for some types
-        //maybe team type has diffrance
         return match ($type) {
-            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs,$this->notice),
+            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs),
 //            'doubleElimination'          => new DoubleEliminationHandler($this->table,$type,$inputs),
 //            'doubleEliminationGroup'     => new DoubleEliminationGroupHandler($this->table,$type,$inputs)
-            'doubleEliminationStandard'     => new orgEliminationTable\EliminationStandardHandler($this->table,$type,$inputs,$this->notice)
 
         };
     }
@@ -302,7 +297,7 @@ class OrgEliminationTableHelper extends dashboard
             if($matchType=="teamEvent"){
                 $insertData["team_id"] = $teamIdToSave ;
             }
-            else{
+            elseif ($matchType=="Knockout" OR $matchType=="doubleElimination" OR $matchType=="doubleEliminationGroup"){
 
                 $insertData["player_id"] = $teamIdToSave ;
             }
@@ -320,7 +315,6 @@ class OrgEliminationTableHelper extends dashboard
 
     public function getEliminationDataHelper($matchId,$knockout_type, $table_type)
     {
-
         global $wpdb;
         $table = $wpdb->prefix . 'round1_matches';
 
@@ -833,6 +827,16 @@ class OrgEliminationTableHelper extends dashboard
                 //wp_die("test stop");
                 $saved = $this->saveRound1($matchId, $round1Teams, 1, $knockout_table_type, $table_type);
                 if ($saved) {
+
+                    $handler = new NewsHandler();
+                    $action = mo_news::ACTIONS['START_TOURNAMENT'];
+                    $dataNews = [
+                        'match_id' => $matchId
+                    ];
+                    //ثبت خبر شروع تورنومنت
+                    $handler->handle($action,$dataNews);
+
+
                     $this->completeEliminationTable($matchId, 1, $table_type);
                     // در صورت نیاز می‌توانید وضعیت مسابقه را تغییر دهید یا ریدایرکت کنید
                     if ($table_type == "winner") {
@@ -1035,10 +1039,8 @@ class OrgEliminationTableHelper extends dashboard
                 continue;
             }
 
-            $team_or_player = "player" ;
-            if($match_type == "teamEvent")  {$team_or_player = "team"  ;}
-
-
+            if($match_type == "teamEvent")  $team_or_player = "team" ;
+            if($match_type == "Knockout" OR $match_type=="doubleElimination" OR $match_type=="doubleEliminationGroup")   $team_or_player = "player" ;
 
 
             if ($matchPair[$team_or_player.'1'] === null && $matchPair[$team_or_player.'2'] === null) {

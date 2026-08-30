@@ -2,6 +2,8 @@
 
 namespace App\model;
 
+use AsInc\Helper;
+
 class user extends model
 {
 
@@ -54,7 +56,11 @@ class user extends model
     // Added a method to set user role meta
 
 
-    public function get_avatar_url($user_id =""){
+    public function get_avatar_url($user_id ="",$size = 'full'){
+       if ($user_id == false)
+       {
+           return   Helper::getAvatar('default_avatar_attachment_id',$size) ;
+       }
         if($user_id==""){
             $user_id = $this->user_id() ;
         }
@@ -62,7 +68,7 @@ class user extends model
 
             return $image ;
         }
-     return   AS_URl_assets."/avatar.jpg" ;
+     return   Helper::getAvatar('default_avatar_attachment_id',$size) ;
     }
     public function get_confirmed_users_list_id(){
         $users = get_users(array(

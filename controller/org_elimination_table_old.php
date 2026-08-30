@@ -2137,7 +2137,7 @@ class org_elimination_table_old extends dashboard
 
         $this->render_view("org_elimination_table", array(
             "display_user_name" => $this->user->get_current_user_display_name(),
-            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
+            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : Helper::getAvatar('default_avatar_attachment_id'),
 
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "match_id" => $matchId,

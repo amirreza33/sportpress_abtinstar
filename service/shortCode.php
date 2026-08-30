@@ -103,4 +103,83 @@ class shortCode {
         include plugin_dir_path(__FILE__) . '../view/shortcodes/print-page-of-other-matches.php';
         return ob_get_clean();
     }
+    public function main_home_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/mainHome.php';
+        return ob_get_clean();
+    }
+
+    public function news_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/news.php';
+        return ob_get_clean();
+    }
+
+    public function news_detail_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/news_detail.php';
+        return ob_get_clean();
+    }
+
+    public function live_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/live.php';
+        return ob_get_clean();
+    }
+    public function ranking_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/ranking.php';
+        return ob_get_clean();
+    }
+    public function header_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/header.php';
+        return ob_get_clean();
+    }
+    public function footer_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/footer.php';
+        return ob_get_clean();
+    }
+    public function gallery_live_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/gallery_live.php';
+        return ob_get_clean();
+    }
+    public function products_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/products.php';
+        return ob_get_clean();
+    }
+
+    public function billiard_score_overlay_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/billiard_score_overlay.php';
+        return ob_get_clean();
+    }
+
+    public function league_table_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/league_table.php';
+        return ob_get_clean();
+    }
+
+    public function team_shortcode()
+    {
+        ob_start();
+        include plugin_dir_path(__FILE__) . '../view/shortcodes/team.php';
+        return ob_get_clean();
+    }
+
 }

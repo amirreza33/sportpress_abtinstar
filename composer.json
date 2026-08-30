@@ -5,8 +5,7 @@
     "psr-4": {
       "App\\" : ".",
       "AsInc\\": "./inc",
-      "AsService\\": "./service",
-      "Amirreza\\airline_ticket\\": "src/"
+      "AsService\\": "./service"
     }
   },
   "authors": [
@@ -16,6 +15,7 @@
     }
   ],
   "require": {
-    "phpoffice/phpspreadsheet": "^5.1"
+    "phpoffice/phpspreadsheet": "^5.1",
+    "pusher/pusher-php-server": "^7.2"
   }
 }

@@ -3,6 +3,7 @@
 namespace App\controller;
 
 use App\model\user;
+use AsInc\Helper;
 
 class compeletionOfInformation extends dashboard
 {
@@ -25,7 +26,7 @@ class compeletionOfInformation extends dashboard
 
         $this->render_view("compeletion_of_information", array(
             "display_user_name" => $this->user->get_current_user_display_name(),
-            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() : AS_URl_assets . "/avatar.jpg",
+            "user_avatar" => $this->user->get_avatar_url() ? $this->user->get_avatar_url() :  Helper::getAvatar('default_avatar_attachment_id'),
             "user_role" => $this->user->get_user_roles(),
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "user_data" => $this->getUserData(),
