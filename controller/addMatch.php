@@ -122,6 +122,7 @@ class addMatch extends dashboard
             'competition_category' => isset($this->inputs['competition_category']) ? intval($this->inputs['competition_category']) : 2,
             'gender' => isset($this->inputs['gender']) ? intval($this->inputs['gender']) : 0,
             'competitionRules' => isset($_POST['competitionRules']) ? $_POST['competitionRules'] : '',
+            'league_type' => isset($this->inputs['league_type']) ? sanitize_text_field($this->inputs['league_type']) : 'single',
         ];
 
         $this->formData = $inputs ;
@@ -182,6 +183,15 @@ class addMatch extends dashboard
     {
         $errors = [];
 
+
+
+// اگه نوع مسابقه لیگ بود، league_type باید single یا double باشه
+        if (in_array($inputs['knockout_table_type'], ['league', 'leagueTeam'], true)) {
+            if (!in_array($inputs['league_type'], ['single', 'double'], true)) {
+                $errors[] = 'فرمت لیگ انتخاب‌شده معتبر نیست.';
+            }
+        }
+
         // نام مسابقه الزامی
         if (empty($inputs['competition_name'])) {
             $errors[] = 'نام مسابقه الزامی است.';
@@ -202,6 +212,8 @@ class addMatch extends dashboard
         if (!array_key_exists($inputs['head_referee'], $referees)) {
             $errors[] = 'سرداور انتخاب شده معتبر نیست.';
         }
+
+
 
         // تعداد داوران: حداقل 1
         if ($inputs['referee_count'] < 1) {
@@ -263,9 +275,13 @@ class addMatch extends dashboard
         update_post_meta($post_id, 'competition_cost', $inputs['competition_cost']);
         update_post_meta($post_id, 'participants_count', $inputs['participants_count']);
         update_post_meta($post_id, 'knockout_table_type', $inputs['knockout_table_type']);
+        if (in_array($inputs['knockout_table_type'], ['league', 'leagueTeam'], true)) {
+            update_post_meta($post_id, 'league_type', $inputs['league_type']);
+        }
         update_post_meta($post_id, 'framesPerGame', $inputs['framesPerGame']);
         update_post_meta($post_id, 'title1','');
         update_post_meta($post_id, 'title2','');
+
 //        update_post_meta($post_id, 'competitionRules',nl2br($inputs['competitionRules'] ?? ''));
         //update_post_meta($post_id, 'double_final_mode', $inputs['double_final_mode']);
 

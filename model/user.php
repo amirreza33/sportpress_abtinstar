@@ -106,9 +106,9 @@ class user extends model
         return $this->user->ID ;
     }
 
-    public function get_player_name($knockout_table_type,$player_id)
+    public function get_player_name($knockout_table_type, $player_id)
     {
-        if ($knockout_table_type === 'teamEvent') {
+        if ($knockout_table_type === 'teamEvent' || $knockout_table_type === 'leagueTeam') {
             $team_post = get_post($player_id);
             if ($team_post && $team_post->post_type === 'mo_team') {
                 return esc_html(get_the_title($team_post));
@@ -116,8 +116,7 @@ class user extends model
                 return 'نامشخص';
             }
         } else {
-            // غیر تیمی: player_id یک ID کاربر است
-            $user_id = get_post_meta($player_id,"user_id",true) ;
+            $user_id = get_post_meta($player_id, "user_id", true);
             $user = get_user_by('ID', $user_id);
             if ($user) {
                 return esc_html($user->display_name);

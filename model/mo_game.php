@@ -97,13 +97,14 @@ class mo_game extends crud
 
         $match_type = get_post_meta($matchId,"knockout_table_type",true) ;
 
-        if($match_type == "teamEvent"){
-            $player1_id = $player1TeamId ;
-            $player2_id = $player2TeamId ;
+        if ($match_type == "teamEvent" OR $match_type == "leagueTeam") {
+            $player1_id = $player1TeamId;
+            $player2_id = $player2TeamId;
         }
-        if($match_type == "Knockout" OR $match_type=="doubleElimination"  OR $match_type=="doubleEliminationGroup"){
-            $player1_id = $player1RoundId ;
-            $player2_id = $player2RoundId ;
+        if ($match_type == "Knockout" OR $match_type == "doubleElimination"
+            OR $match_type == "doubleEliminationGroup" OR $match_type == "league") {
+            $player1_id = $player1RoundId;
+            $player2_id = $player2RoundId;
         }
 
 

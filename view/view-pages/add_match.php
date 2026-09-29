@@ -95,17 +95,62 @@ $referees = $data["referees"] ;
                             </div>
                         </div>
                         <div class="row g-3 mt-3">
+                            <!-- نوع جدول حذفی -->
                             <div class="col-md-4">
-                                <label for="knockout_table_type" class="form-label">نوع جدول حذفی</label>
+                                <label for="knockout_table_type" class="form-label">نوع مسابقه</label>
                                 <select class="form-control" id="knockout_table_type" name="knockout_table_type" required>
-                                    <option value="">انتخاب نوع جدول حذفی...</option>
-                                    <option value="Knockout" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'Knockout ') ? 'selected' : ''; ?>>حذفی ( تک حذفی )</option>
-                                    <option value="doubleElimination" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleElimination') ? 'selected' : ''; ?>>دو حذفی</option>
-                                    <option value="doubleEliminationGroup" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleEliminationGroup') ? 'selected' : ''; ?>>دو حذفی (گروهی)</option>
-                                    <option value="roundRobin" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'selected' : ''; ?>>گروهی</option>
-<!--                                    <option value="roundRobin" echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'sportHibal') ? 'roundRobin' : ''; گروهی</option>-->
-                                    <option value="teamEvent" <?php echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'teamEvent') ? 'selected' : ''; ?>>تیمی</option>
-<!--                                    <option value="teamEvent" echo (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'pocket') ? 'teamEvent' : ''; ?>تیمی</option>-->
+                                    <option value="">انتخاب نوع مسابقه...</option>
+
+                                    <!-- گروه حذفی -->
+                                    <optgroup label="حذفی">
+                                        <option value="Knockout"
+                                            <?= (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'Knockout') ? 'selected' : ''; ?>>
+                                            تک حذفی
+                                        </option>
+                                        <option value="doubleElimination"
+                                            <?= (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleElimination') ? 'selected' : ''; ?>>
+                                            دو حذفی
+                                        </option>
+                                        <option value="doubleEliminationGroup"
+                                            <?= (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'doubleEliminationGroup') ? 'selected' : ''; ?>>
+                                            دو حذفی (گروهی)
+                                        </option>
+                                    </optgroup>
+
+                                    <!-- گروه لیگ -->
+                                    <optgroup label="لیگ">
+                                        <option value="league"
+                                            <?= (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'league') ? 'selected' : ''; ?>>
+                                            لیگ بازیکنان
+                                        </option>
+                                        <option value="leagueTeam"
+                                            <?= (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'leagueTeam') ? 'selected' : ''; ?>>
+                                            لیگ تیم‌ها
+                                        </option>
+                                    </optgroup>
+
+                                    <!-- گروه تیمی -->
+                                    <optgroup label="تیمی">
+                                        <option value="teamEvent"
+                                            <?= (isset($data['formData']['knockout_table_type']) && $data['formData']['knockout_table_type'] == 'teamEvent') ? 'selected' : ''; ?>>
+                                            تیمی (حذفی)
+                                        </option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <!-- فرمت لیگ — فقط وقتی league یا leagueTeam انتخاب شده -->
+                            <div class="col-md-4" id="league_type_wrapper" style="display: none;">
+                                <label for="league_type" class="form-label">فرمت لیگ</label>
+                                <select class="form-control" id="league_type" name="league_type">
+                                    <option value="single"
+                                        <?= (isset($data['formData']['league_type']) && $data['formData']['league_type'] == 'single') ? 'selected' : ''; ?>>
+                                        تک‌دوره (رفت)
+                                    </option>
+                                    <option value="double"
+                                        <?= (isset($data['formData']['league_type']) && $data['formData']['league_type'] == 'double') ? 'selected' : ''; ?>>
+                                        دو دوره (رفت و برگشت)
+                                    </option>
                                 </select>
                             </div>
 
@@ -289,4 +334,32 @@ $referees = $data["referees"] ;
     document.querySelector('form').onsubmit = function() {
         document.getElementById('competitionRules').value = document.querySelector('#editor .ql-editor').innerHTML;
     };
+</script>
+<script>
+    (function () {
+        const knockoutSelect = document.getElementById('knockout_table_type');
+        const leagueWrapper  = document.getElementById('league_type_wrapper');
+        const leagueSelect   = document.getElementById('league_type');
+
+        const LEAGUE_TYPES = ['league', 'leagueTeam'];
+
+        function toggleLeagueType() {
+            if (!knockoutSelect || !leagueWrapper) return;
+
+            const isLeague = LEAGUE_TYPES.includes(knockoutSelect.value);
+
+            if (isLeague) {
+                leagueWrapper.style.display = '';
+                if (leagueSelect) leagueSelect.setAttribute('required', 'required');
+            } else {
+                leagueWrapper.style.display = 'none';
+                if (leagueSelect) leagueSelect.removeAttribute('required');
+            }
+        }
+
+        if (knockoutSelect) {
+            knockoutSelect.addEventListener('change', toggleLeagueType);
+            toggleLeagueType(); // وضعیت اولیه (وقتی فرم از POST برمی‌گرده)
+        }
+    })();
 </script>

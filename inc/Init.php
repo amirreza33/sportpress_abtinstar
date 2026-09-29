@@ -7,6 +7,7 @@ use AsInc\Migration\ScoresMigration;
 use AsInc\Migration\LoserPoolMigration;
 use AsInc\Migration\GameSchedulesMigration;
 use AsInc\Migration\SMSMigration;
+use AsInc\Migration\LeagueMigration;
 use AsService\mo_Role;
 use AsInc\Lineup;
 
@@ -189,6 +190,7 @@ class Init {
         LoserPoolMigration::up() ;
         GameSchedulesMigration::up();
         SMSMigration::up();
+        LeagueMigration::up();
 
 
         /*

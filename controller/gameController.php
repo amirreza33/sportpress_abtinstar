@@ -122,7 +122,7 @@ class gameController
 
 // استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
             $link = add_query_arg('game_id', $game_id, $page_url);
-            header('Location:'.$link.'/?game_id='.$game_id);
+            //header('Location:'.$link.'/?game_id='.$game_id);
             exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
 
         }
@@ -208,8 +208,8 @@ class gameController
             $page_url = get_permalink($page_id);
 // استفاده از این تابع استاندارد وردپرس برای چسباندن پارامترها
             $link = add_query_arg('game_id', $game_id, $page_url);
-            header('Location:'.$link.'/?game_id='.$game_id);
-            exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
+            //header('Location:'.$link.'/?game_id='.$game_id);
+            //exit(); // مهم برای جلوگیری از اجرای ادامه اسکریپت
 
         }
 

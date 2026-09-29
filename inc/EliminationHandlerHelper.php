@@ -6,7 +6,9 @@ use App\controller\dashboard;
 use App\handler\DoubleEliminationGroupHandler;
 use App\handler\DoubleEliminationHandler;
 use App\handler\KnockoutHandler;
+use App\handler\LeagueHandler;
 use App\handler\NewsHandler;
+
 use App\inc\EliminationCalculator;
 use App\inc\RoundMatchInputPreparer;
 use App\model\mo_frame;
@@ -41,12 +43,13 @@ class EliminationHandlerHelper extends dashboard
         $this->calculator = new EliminationCalculator();
     }
 
-    public function resolve_handler($type,$inputs)
+    public function resolve_handler($type, $inputs)
     {
         return match ($type) {
-            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs),
-            'doubleElimination'          => new DoubleEliminationHandler($this->table,$type,$inputs),
-            'doubleEliminationGroup'     => new DoubleEliminationGroupHandler($this->table,$type,$inputs)
+            'Knockout'               => new KnockoutHandler($this->table, $type, $inputs),
+            'doubleElimination'      => new DoubleEliminationHandler($this->table, $type, $inputs),
+            'doubleEliminationGroup' => new DoubleEliminationGroupHandler($this->table, $type, $inputs),
+            'league','leagueTeam'                 => new LeagueHandler ($this->table, $type, $inputs),
 
         };
     }

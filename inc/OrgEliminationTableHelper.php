@@ -13,6 +13,8 @@ use App\model\mo_match;
 use App\model\mo_news;
 use App\model\round1MatchesModel;
 use App\model\user;
+use App\handler\orgEliminationTable\LeaguePlayerHandler;
+use App\handler\orgEliminationTable\LeagueTeamHandler;
 class OrgEliminationTableHelper extends dashboard
 {
     protected $wpdb ;
@@ -42,13 +44,13 @@ class OrgEliminationTableHelper extends dashboard
         $this->model_match      = new mo_match();
         $this->orgDisplayPlayer = new orgDisPlayer() ;
     }
-    public function resolve_handler($type,$inputs)
+    public function resolve_handler($type, $inputs)
     {
         return match ($type) {
-            'Knockout'                   => new KnockoutHandler($this->table,$type,$inputs),
-//            'doubleElimination'          => new DoubleEliminationHandler($this->table,$type,$inputs),
-//            'doubleEliminationGroup'     => new DoubleEliminationGroupHandler($this->table,$type,$inputs)
-
+            'Knockout'               => new KnockoutHandler($this->table, $type, $inputs),
+            'doubleElimination'      => new DoubleEliminationHandler($this->table, $type, $inputs),
+            'league'                 => new LeaguePlayerHandler($this->table, $type, $inputs),
+            'leagueTeam'             => new LeagueTeamHandler($this->table, $type, $inputs),
         };
     }
 
@@ -294,12 +296,12 @@ class OrgEliminationTableHelper extends dashboard
                 'table_type' => $table_type,  // ADDED: ست کردن table_type (winners یا losers)
             ];
 
-            if($matchType=="teamEvent"){
-                $insertData["team_id"] = $teamIdToSave ;
+            if ($matchType == "teamEvent" OR $matchType == "leagueTeam") {
+                $insertData["team_id"] = $teamIdToSave;
             }
-            elseif ($matchType=="Knockout" OR $matchType=="doubleElimination" OR $matchType=="doubleEliminationGroup"){
-
-                $insertData["player_id"] = $teamIdToSave ;
+            elseif ($matchType == "Knockout" OR $matchType == "doubleElimination"
+                OR $matchType == "doubleEliminationGroup" OR $matchType == "league") {
+                $insertData["player_id"] = $teamIdToSave;
             }
 
             $insertedId = $this->round1Model->insert($insertData);
@@ -1039,8 +1041,9 @@ class OrgEliminationTableHelper extends dashboard
                 continue;
             }
 
-            if($match_type == "teamEvent")  $team_or_player = "team" ;
-            if($match_type == "Knockout" OR $match_type=="doubleElimination" OR $match_type=="doubleEliminationGroup")   $team_or_player = "player" ;
+            if($match_type == "teamEvent" || $match_type == "leagueTeam")  $team_or_player = "team" ;
+            if($match_type == "Knockout" OR $match_type=="doubleElimination" OR $match_type=="doubleEliminationGroup"
+            OR $match_type == "league")   $team_or_player = "player" ;
 
 
             if ($matchPair[$team_or_player.'1'] === null && $matchPair[$team_or_player.'2'] === null) {

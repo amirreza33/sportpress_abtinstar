@@ -222,20 +222,18 @@ class orgDisPlayer extends dashboard
             ],
         ];
 
-        // اگر فیلتر پرداخت شده فعال است
         if ($paid === 1 || $paid === true) {
             $meta_query[] = [
                 'key' => 'paid',
-                'value' => '1', // فرض بر این است که مقدار پرداخت شده '1' ذخیره شده
+                'value' => '1',
                 'compare' => '=',
             ];
         }
 
-        // اگر فیلتر وریفای شده فعال است
         if ($verify === 1 || $verify === true) {
             $meta_query[] = [
                 'key' => 'mo_org_verify',
-                'value' => 'accept', // فقط وریفای شده‌ها
+                'value' => 'accept',
                 'compare' => '=',
             ];
         }
@@ -250,11 +248,21 @@ class orgDisPlayer extends dashboard
         $players = [];
 
         foreach ($playersPosts as $playerPost) {
-            $userId = $playerPost->post_author;
-            $userInfo = get_userdata($userId);
-            $userName = $userInfo ? $userInfo->display_name : 'نامشخص';
+            // چک: ثبت‌نام تیم است یا بازیکن؟
+            $team_id = get_post_meta($playerPost->ID, 'team_id', true);
 
-            $paidMeta = get_post_meta($playerPost->ID, 'paid', true);
+            if (!empty($team_id) && (int) $team_id > 0) {
+                // ثبت‌نام تیم
+                $team_post = get_post($team_id);
+                $userName  = $team_post ? $team_post->post_title : 'تیم نامشخص';
+            } else {
+                // ثبت‌نام بازیکن
+                $userId   = $playerPost->post_author;
+                $userInfo = get_userdata($userId);
+                $userName = $userInfo ? $userInfo->display_name : 'نامشخص';
+            }
+
+            $paidMeta  = get_post_meta($playerPost->ID, 'paid', true);
             $paidLabel = $paidMeta ? '<span class="badge badge-success">بله</span>' : '<span class="badge badge-danger">خیر</span>';
 
             $verifyMeta = get_post_meta($playerPost->ID, 'mo_org_verify', true);
@@ -271,10 +279,10 @@ class orgDisPlayer extends dashboard
             }
 
             $players[] = [
-                'post_id' => $playerPost->ID,
-                'name' => $userName,
-                'paid' => $paidLabel,
-                'verify' => $verifyLabel,
+                'post_id'     => $playerPost->ID,
+                'name'        => $userName,
+                'paid'        => $paidLabel,
+                'verify'      => $verifyLabel,
                 'verify_meta' => $verifyMeta,
             ];
         }
