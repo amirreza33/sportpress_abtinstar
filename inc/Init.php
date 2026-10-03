@@ -63,22 +63,29 @@ class Init {
         ( new \AsService\PostType )->setup( 'mo_team', 'تیم', 'توضیحات تیم',false )
             ->register();
 
-        ( new \AsService\PostType )->setup( 'mo_lineup', 'لاین آپ', 'ترکیب بازیکنان هر تیم در هر مسابقه', false )
+
+        ( new \AsService\PostType )->setup( 'mo_lineup', 'لاین آپ', 'ترکیب بازیکنان هر تیم', false )
             ->with_meta_fields([
                 'match_id' => [
                     'label'               => 'مسابقه',
                     'type'                => 'post_select',
                     'post_type'           => 'mo_match',
                     'show_in_quick_edit'  => false,
-                    'context'             => 'normal'
-
+                    'context'             => 'normal',
+                ],
+                'game_id' => [
+                    'label'               => 'بازی',
+                    'type'                => 'post_select',
+                    'post_type'           => 'mo_game',
+                    'show_in_quick_edit'  => false,
+                    'context'             => 'normal',
                 ],
                 'team_id' => [
                     'label'               => 'تیم',
                     'type'                => 'post_select',
                     'post_type'           => 'mo_team',
                     'show_in_quick_edit'  => false,
-                    'context'             => 'normal'
+                    'context'             => 'normal',
                 ],
                 'player_user_id' => [
                     'label'               => 'بازیکن',
@@ -86,8 +93,8 @@ class Init {
                     'depends_on'          => 'match_id',
                     'ajax_action'         => 'mo_get_match_players',
                     'show_in_quick_edit'  => false,
-                    'context'             => 'normal'
-                ]
+                    'context'             => 'normal',
+                ],
             ])
             ->with_supports([ 'custom-fields' ])
             ->register();
@@ -182,7 +189,7 @@ class Init {
         ( new \AsService\PostType )->setup( 'mo_video', 'ویدئو', 'ویدئو',false )
             ->register();
 
-
+        new TeamPlayersMetaBox() ;
 
 
         round1MatchesMigration::up() ;
