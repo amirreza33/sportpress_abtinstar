@@ -20,6 +20,30 @@ $display_notice = $data["display_notice"] ;
         <div class="card-header">
             نمایش بازی های مسابقه <?= $matches[0]["match_title"] ?>
         </div>
+        <div class="card-body" style="border-bottom: 1px solid #eee;">
+            <form method="get" action="" class="form-inline" style="display: flex; gap: 10px; align-items: center;">
+                <input type="hidden" name="mehr_panel_param" value="rfe_display_games">
+                <input type="hidden" name="match_id" value="<?= esc_attr($_GET['match_id']) ?>">
+
+                <label for="search" style="margin: 0; white-space: nowrap;">جستجو:</label>
+                <input type="text"
+                       id="search"
+                       name="search"
+                       class="form-control"
+                       placeholder="نام بازیکن یا تیم..."
+                       value="<?= esc_attr($data['search'] ?? '') ?>"
+                       style="flex: 1; max-width: 400px;">
+
+                <button type="submit" class="btn btn-primary">🔍 جستجو</button>
+
+                <?php if (!empty($data['search'])): ?>
+                    <a href="?mehr_panel_param=rfe_display_games&match_id=<?= esc_attr($_GET['match_id']) ?>"
+                       class="btn btn-secondary">
+                        ✖ پاک کردن
+                    </a>
+                <?php endif; ?>
+            </form>
+        </div>
         <div class="card-body">
             <table class="table table-bordered table-striped">
                 <thead>

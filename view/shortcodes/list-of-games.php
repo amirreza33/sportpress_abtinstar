@@ -1,10 +1,12 @@
 <?php
 
 use App\inc\Frontend\Components\Component;
+use App\inc\Frontend\Components\GameComponent;
+use App\inc\Status\GameStatus;
 use AsInc\Helper;
 
 $component = new Component();
-
+$game_component = new GameComponent(new GameStatus());
 $match_id = 1 ;
 $match_id = intval($_GET['match_id'] ?? 0);  // استخراج match_id از URL
 
@@ -323,7 +325,7 @@ $player_game_details_page_url         = get_permalink($page_id);
         <div id="panel-matches" role="tabpanel" aria-labelledby="tab-matches"  class="lg:px-48 flex flex-col gap-y-5">
             <div id="games-container">
                 <?php foreach ($games as $game):
-                    $text_share = $component->share_text($game);
+                    $text_share = $game_component->share_text($game);
                     ?>
 
                     <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15 relative">

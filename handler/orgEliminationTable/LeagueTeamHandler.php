@@ -6,7 +6,8 @@ use App\controller\dashboard;
 use App\inc\League\LeagueHandlerHelper;
 use App\model\mo_match;
 use AsInc\Helper;
-
+use App\handler\NewsHandler;
+use App\model\mo_news;
 class LeagueTeamHandler extends dashboard implements OrgEliminationTableInterface
 {
     public $type;
@@ -154,6 +155,11 @@ class LeagueTeamHandler extends dashboard implements OrgEliminationTableInterfac
         $saved = $this->helper->saveLeagueGames($match_id, $pairs, $league_type, $this->type);
 
         if ($saved) {
+            // === ثبت خبر شروع لیگ ===
+            $handler = new NewsHandler();
+            $action  = mo_news::ACTIONS[mo_news::ACT_START_TOURNAMENT];
+            $handler->handle($action, ['match_id' => $match_id]);
+
             $redirect = Helper::route('org_elimination_table') . '&match_id=' . $match_id;
             wp_redirect($redirect);
             exit;
