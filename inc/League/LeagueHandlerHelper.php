@@ -496,6 +496,7 @@ AND p.post_status = 'publish'
                     'round_number'   => 1,
                     'table_type'     => 'league',
                     'league_type'    => $leagueType,
+                    'leg'            => $leg,
                     'position_1'     => $position,
                     'position_2'     => $position + 1,
                     'player_1'       => $unit1,

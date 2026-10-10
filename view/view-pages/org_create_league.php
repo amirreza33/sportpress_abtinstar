@@ -6,9 +6,18 @@ $second_pairs   = $data['second_pairs'] ?? [];
 $select_options = $data['select_options'];
 $units_count    = $data['units_count'];
 $display_notice = $data['display_notice'];
+
+// آماده‌سازی داده‌ی مشترک برای Select2
+$select_data = [['id' => '', 'text' => 'انتخاب...']];
+foreach ($select_options as $opt) {
+    $select_data[] = [
+        'id'   => (string) $opt['id'],
+        'text' => $opt['name'],
+    ];
+}
 ?>
 
-<link href="<?= AS_DIR_VIEW_URL ?>plugins/select2/select2.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <div class="container mt-4">
     <h3 class="mb-4">
@@ -60,21 +69,11 @@ $display_notice = $data['display_notice'];
                     <tr class="first-leg-row">
                         <td><?= $index + 1 ?></td>
                         <td>
-                            <select name="pairs[<?= $pair['key'] ?>][unit_1]" class="form-control league-select first-select" style="width:100%;">
-                                <option value="">انتخاب...</option>
-                                <?php foreach ($select_options as $opt): ?>
-                                    <option value="<?= $opt['id'] ?>"><?= htmlspecialchars($opt['name']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                            <select name="pairs[<?= $pair['key'] ?>][unit_1]" class="form-control league-select first-select" style="width:100%;"></select>
                         </td>
                         <td class="text-center">vs</td>
                         <td>
-                            <select name="pairs[<?= $pair['key'] ?>][unit_2]" class="form-control league-select first-select" style="width:100%;">
-                                <option value="">انتخاب...</option>
-                                <?php foreach ($select_options as $opt): ?>
-                                    <option value="<?= $opt['id'] ?>"><?= htmlspecialchars($opt['name']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                            <select name="pairs[<?= $pair['key'] ?>][unit_2]" class="form-control league-select first-select" style="width:100%;"></select>
                         </td>
                         <input type="hidden" name="pairs[<?= $pair['key'] ?>][leg]" value="first">
                     </tr>
@@ -101,21 +100,11 @@ $display_notice = $data['display_notice'];
                         <tr class="second-leg-row">
                             <td><?= $index + 1 ?></td>
                             <td>
-                                <select name="pairs[<?= $pair['key'] ?>][unit_1]" class="form-control league-select second-select" style="width:100%;">
-                                    <option value="">انتخاب...</option>
-                                    <?php foreach ($select_options as $opt): ?>
-                                        <option value="<?= $opt['id'] ?>"><?= htmlspecialchars($opt['name']) ?></option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <select name="pairs[<?= $pair['key'] ?>][unit_1]" class="form-control league-select second-select" style="width:100%;"></select>
                             </td>
                             <td class="text-center">vs</td>
                             <td>
-                                <select name="pairs[<?= $pair['key'] ?>][unit_2]" class="form-control league-select second-select" style="width:100%;">
-                                    <option value="">انتخاب...</option>
-                                    <?php foreach ($select_options as $opt): ?>
-                                        <option value="<?= $opt['id'] ?>"><?= htmlspecialchars($opt['name']) ?></option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <select name="pairs[<?= $pair['key'] ?>][unit_2]" class="form-control league-select second-select" style="width:100%;"></select>
                             </td>
                             <input type="hidden" name="pairs[<?= $pair['key'] ?>][leg]" value="second">
                         </tr>
@@ -136,140 +125,143 @@ $display_notice = $data['display_notice'];
     </form>
 </div>
 
-<script src="<?= AS_DIR_VIEW_URL ?>plugins/select2/select2.min.js"></script>
+
 
 <script>
     window.addEventListener('load', function () {
+        // یه تأخیر کوتاه تا مطمئن شیم همه‌ی اسکریپت‌های layout اجرا شدن
+        setTimeout(function () {
 
-        if (typeof jQuery === 'undefined') {
-            console.error('❌ jQuery لود نشده!');
-            return;
-        }
-        var $ = jQuery;
-
-        if (typeof $.fn.select2 === 'undefined') {
-            console.error('❌ Select2 لود نشده!');
-            return;
-        }
-
-        // Init Select2
-        $('.league-select').select2({
-            placeholder: 'انتخاب...',
-            allowClear: true,
-            width: '100%',
-            dir: 'rtl'
-        });
-
-        var LEAGUE_TYPE = <?= json_encode($league_type) ?>;
-        var UNIT_IDS    = <?= json_encode(array_column($select_options, 'id')) ?>;
-
-        // ============== Fisher-Yates shuffle ==============
-        function shuffleArray(arr) {
-            var a = arr.slice();
-            for (var i = a.length - 1; i > 0; i--) {
-                var j = Math.floor(Math.random() * (i + 1));
-                var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+            if (typeof jQuery === 'undefined') {
+                console.error('❌ jQuery نیست');
+                return;
             }
-            return a;
-        }
+            var $ = jQuery;
 
-        // ============== Circle Method برای یه leg ==============
-        function generateSingleLeg(teams) {
-            var list = teams.slice();
-
-            // اگه فرد بود، BYE اضافه کن
-            if (list.length % 2 !== 0) {
-                list.push(null);
+            // اگه Select2 نیست، از نسخه‌ی layout استفاده کن
+            // (چون select2.full.min.js توی layout هست)
+            if (typeof $.fn.select2 === 'undefined') {
+                console.error('❌ Select2 نیست');
+                return;
             }
 
-            var n        = list.length;
-            var fixed    = list[0];               // تیم ثابت (اولی)
-            var rotating = list.slice(1);         // بقیه توی آرایه‌ی چرخشی
+            console.log('✅ jQuery و Select2 آماده‌ست');
 
-            var matches = [];
-            var rounds  = n - 1;
+            // ============ داده ============
+            var SELECT_DATA = <?= json_encode($select_data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            var LEAGUE_TYPE = <?= json_encode($league_type) ?>;
+            var UNIT_IDS    = <?= json_encode(array_map(function($o){ return (string)$o['id']; }, $select_options)) ?>;
 
-            for (var r = 0; r < rounds; r++) {
-                // تیم ثابت با اولین عضو rotating
-                var opponent = rotating[0];
-                if (fixed !== null && opponent !== null) {
-                    matches.push([fixed, opponent]);
+            // ============ destroy Select2 های قبلی ============
+            $('.league-select').each(function () {
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    try { $(this).select2('destroy'); } catch (e) {}
                 }
+            });
 
-                // بقیه دو به دو (از دو طرف rotating به وسط)
-                for (var i = 1; i < n / 2; i++) {
-                    var a = rotating[i];
-                    var b = rotating[rotating.length - i];
-                    if (a !== null && b !== null) {
-                        matches.push([a, b]);
+            // ============ init ============
+            $('.league-select').select2({
+                data: SELECT_DATA,
+                placeholder: 'انتخاب...',
+                allowClear: true,
+                width: '100%',
+                dir: 'rtl'
+            });
+
+            console.log('✅ Select2 init شد روی ' + $('.league-select').length + ' سلکت');
+
+            // ============ توابع کمکی ============
+            function shuffleArray(arr) {
+                var a = arr.slice();
+                for (var i = a.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+                }
+                return a;
+            }
+
+            function generateSingleLeg(teams) {
+                var list = teams.slice();
+                if (list.length % 2 !== 0) list.push(null);
+
+                var n        = list.length;
+                var fixed    = list[0];
+                var rotating = list.slice(1);
+
+                var matches = [];
+                var rounds  = n - 1;
+
+                for (var r = 0; r < rounds; r++) {
+                    var opponent = rotating[0];
+                    if (fixed !== null && opponent !== null) {
+                        matches.push([fixed, opponent]);
                     }
+                    for (var i = 1; i < n / 2; i++) {
+                        var a = rotating[i];
+                        var b = rotating[rotating.length - i];
+                        if (a !== null && b !== null) {
+                            matches.push([a, b]);
+                        }
+                    }
+                    var last = rotating.pop();
+                    rotating.unshift(last);
                 }
-
-                // چرخش rotating: آخر به اول
-                var last = rotating.pop();
-                rotating.unshift(last);
+                return matches;
             }
 
-            return matches;
-        }
+            function fillLeg(selector, pairs) {
+                var $selects = $(selector);
+                $selects.each(function () { $(this).val(null).trigger('change'); });
 
-        // ============== پر کردن سلکت‌های یه جدول ==============
-        function fillLeg(selector, pairs) {
-            var $selects = $(selector);
-            $selects.each(function () { $(this).val(null).trigger('change'); });
-
-            for (var i = 0; i < pairs.length; i++) {
-                var idx1 = i * 2;
-                var idx2 = i * 2 + 1;
-                if (idx1 < $selects.length) $($selects[idx1]).val(String(pairs[i][0])).trigger('change');
-                if (idx2 < $selects.length) $($selects[idx2]).val(String(pairs[i][1])).trigger('change');
-            }
-        }
-
-        // ============== دکمه: رندوم رفت ==============
-        $('#random_first_btn').on('click', function () {
-            if (!UNIT_IDS || UNIT_IDS.length < 2) {
-                alert('حداقل ۲ بازیکن/تیم لازم است.');
-                return;
-            }
-            var shuffled = shuffleArray(UNIT_IDS);
-            var pairs    = generateSingleLeg(shuffled);
-            fillLeg('.first-select', pairs);
-        });
-
-        // ============== دکمه: رندوم برگشت ==============
-        $('#random_second_btn').on('click', function () {
-            if (!UNIT_IDS || UNIT_IDS.length < 2) {
-                alert('حداقل ۲ بازیکن/تیم لازم است.');
-                return;
-            }
-            var shuffled = shuffleArray(UNIT_IDS);
-            var pairs    = generateSingleLeg(shuffled);
-            fillLeg('.second-select', pairs);
-        });
-
-        // ============== دکمه: رندوم هر دو ==============
-        $('#random_both_btn').on('click', function () {
-            if (!UNIT_IDS || UNIT_IDS.length < 2) {
-                alert('حداقل ۲ بازیکن/تیم لازم است.');
-                return;
+                for (var i = 0; i < pairs.length; i++) {
+                    var idx1 = i * 2;
+                    var idx2 = i * 2 + 1;
+                    if (idx1 < $selects.length) $($selects[idx1]).val(String(pairs[i][0])).trigger('change');
+                    if (idx2 < $selects.length) $($selects[idx2]).val(String(pairs[i][1])).trigger('change');
+                }
             }
 
-            var firstShuffled  = shuffleArray(UNIT_IDS);
-            var firstPairs     = generateSingleLeg(firstShuffled);
-            fillLeg('.first-select', firstPairs);
+            // ============ دکمه‌ها ============
+            $('#random_first_btn').on('click', function () {
+                if (!UNIT_IDS || UNIT_IDS.length < 2) {
+                    alert('حداقل ۲ بازیکن/تیم لازم است.');
+                    return;
+                }
+                var shuffled = shuffleArray(UNIT_IDS);
+                var pairs    = generateSingleLeg(shuffled);
+                fillLeg('.first-select', pairs);
+            });
 
-            if (LEAGUE_TYPE === 'double') {
-                var secondShuffled = shuffleArray(UNIT_IDS);
-                var secondPairs    = generateSingleLeg(secondShuffled);
-                fillLeg('.second-select', secondPairs);
-            }
-        });
+            $('#random_second_btn').on('click', function () {
+                if (!UNIT_IDS || UNIT_IDS.length < 2) {
+                    alert('حداقل ۲ بازیکن/تیم لازم است.');
+                    return;
+                }
+                var shuffled = shuffleArray(UNIT_IDS);
+                var pairs    = generateSingleLeg(shuffled);
+                fillLeg('.second-select', pairs);
+            });
 
-        // ============== دکمه: پاک کردن ==============
-        $('#clear_btn').on('click', function () {
-            $('.league-select').val(null).trigger('change');
-        });
+            $('#random_both_btn').on('click', function () {
+                if (!UNIT_IDS || UNIT_IDS.length < 2) {
+                    alert('حداقل ۲ بازیکن/تیم لازم است.');
+                    return;
+                }
+                var firstShuffled = shuffleArray(UNIT_IDS);
+                var firstPairs    = generateSingleLeg(firstShuffled);
+                fillLeg('.first-select', firstPairs);
 
+                if (LEAGUE_TYPE === 'double') {
+                    var secondShuffled = shuffleArray(UNIT_IDS);
+                    var secondPairs    = generateSingleLeg(secondShuffled);
+                    fillLeg('.second-select', secondPairs);
+                }
+            });
+
+            $('#clear_btn').on('click', function () {
+                $('.league-select').val(null).trigger('change');
+            });
+
+        }, 500); // تأخیر ۵۰۰ میلی‌ثانیه
     });
 </script>

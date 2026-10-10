@@ -18,7 +18,9 @@ $display_notice = $data["display_notice"] ;
     ?>
     <div class="card" >
         <div class="card-header">
-            نمایش بازی های مسابقه <?= $matches[0]["match_title"] ?>
+            نمایش بازی های مسابقه
+            <?= !empty($matches) ? $matches[0]["match_title"] : get_the_title($_GET['match_id'] ?? 0) ?>
+
         </div>
         <div class="card-body" style="border-bottom: 1px solid #eee;">
             <form method="get" action="" class="form-inline" style="display: flex; gap: 10px; align-items: center;">
@@ -54,6 +56,7 @@ $display_notice = $data["display_notice"] ;
                     <th>مسابقه</th>
                     <th>نوع جدول</th>
                     <th>جایگاه</th>
+                    <th>مرحله</th>
                     <th>تعداد فریم هر بازی</th>
                     <th>وضعیت</th>
                     <th>داور</th>
@@ -99,6 +102,22 @@ $display_notice = $data["display_notice"] ;
                                 <?= $match["position_2"] ?>
                             </td>
                             <td>
+                                <?php
+                                $leg = $match['leg'] ?? '';
+                                if (($match['knockout_table_type'] ?? '') === 'league' || ($match['knockout_table_type'] ?? '') === 'leagueTeam') {
+                                    if ($leg === 'first') {
+                                        echo '<span class="badge badge-primary">رفت</span>';
+                                    } elseif ($leg === 'second') {
+                                        echo '<span class="badge badge-info">برگشت</span>';
+                                    } else {
+                                        echo '—';
+                                    }
+                                } else {
+                                    echo '—';
+                                }
+                                ?>
+                            </td>
+                            <td>
                                 <?= $match["game_frames"] ?>
                             </td>
                             <td>
@@ -127,21 +146,37 @@ $display_notice = $data["display_notice"] ;
             <?php if (!empty($pagination) && $pagination['totalPages'] > 1): ?>
                 <nav aria-label="Page navigation">
                     <ul class="pagination justify-content-center">
-                        <li class="page-item <?php echo $pagination['hasPrev'] ? '' : 'disabled'; ?>">
-                            <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games") ;?>&match_id=<?= $_GET["match_id"] ?>&page_num=<?php echo $pagination['prevPage']; ?>">«</a>
 
+                        <?php
+                        // === حفظ پارامترها در لینک‌ها ===
+                        $base_params = [
+                            'mehr_panel_param' => 'rfe_display_games',
+                            'match_id'         => $_GET['match_id'] ?? '',
+                        ];
+                        if (!empty($data['search'])) {
+                            $base_params['search'] = $data['search'];
+                        }
 
+                        // تابع کمکی برای ساخت URL
+                        $build_url = function($page) use ($base_params) {
+                            return '?' . http_build_query(array_merge($base_params, ['page_num' => $page]));
+                        };
+                        ?>
+
+                        <li class="page-item <?= $pagination['hasPrev'] ? '' : 'disabled'; ?>">
+                            <a class="page-link" href="<?= $pagination['hasPrev'] ? $build_url($pagination['prevPage']) : '#' ?>">«</a>
                         </li>
 
                         <?php for ($i = 1; $i <= $pagination['totalPages']; $i++): ?>
-                            <li class="page-item <?php echo ($i == $pagination['currentPage']) ? 'active' : ''; ?>">
-                                <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games") ;?>&match_id=<?= $_GET["match_id"] ?>&page_num=<?php echo $i; ?>"><?php echo $i; ?></a>
+                            <li class="page-item <?= ($i == $pagination['currentPage']) ? 'active' : ''; ?>">
+                                <a class="page-link" href="<?= $build_url($i) ?>"><?= $i ?></a>
                             </li>
                         <?php endfor; ?>
 
-                        <li class="page-item <?php echo $pagination['hasNext'] ? '' : 'disabled'; ?>">
-                            <a class="page-link" href="<?php echo \AsInc\Helper::route("rfe_display_games") ;?>&match_id=<?= $_GET["match_id"] ?>&page_num=<?php echo $pagination['nextPage']; ?>">»</a>
+                        <li class="page-item <?= $pagination['hasNext'] ? '' : 'disabled'; ?>">
+                            <a class="page-link" href="<?= $pagination['hasNext'] ? $build_url($pagination['nextPage']) : '#' ?>">»</a>
                         </li>
+
                     </ul>
                 </nav>
             <?php endif; ?>

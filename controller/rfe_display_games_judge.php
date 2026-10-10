@@ -249,326 +249,304 @@ class rfe_display_games_judge extends dashboard
      * @return array داده‌های مسابقات و صفحه بندی
      */
 
-    private function getGamesByMathes( $page = 1, $perPage = 10)
+    private function getGamesByMathes($page = 1, $perPage = 10)
     {
+        $search = isset($this->inputs["search"]) ? sanitize_text_field($this->inputs["search"]) : '';
 
-        $search = "";
-        if (isset($this->inputs["search"])) {
-            $search = $this->inputs["search"];
+        if (isset($this->inputs["page_num"])) {
+            $page = max(1, (int) $this->inputs["page_num"]);
         }
 
-        if(isset($this->inputs["page_num"])){
-            $page = $this->inputs["page_num"] ;
-        }
-        $offset = ($page - 1) * $perPage;
-
+        $offset    = ($page - 1) * $perPage;
         $refereeId = $this->user->user_id();
 
-        // آرایه انواع competition_type
-        $types = [
-            'Knockout' => 'تک حذفی',
-            'doubleElimination' => 'دو حذفی',
-            'doubleEliminationGroup' => 'دو حذفی گروهی',
-            'roundRobin' => 'گروهی',
-            'teamEvent' => 'تیمی',
-            'groupDouble' => 'دو حذفی گروهی',
-        ];
+        // ============ ۱. همه‌ی بازی‌های این داور ============
+        $referee_game_ids = $this->getRefereeGameIds($refereeId);
 
-        $competition_type = mo_match::$valid_types;
-        // گرفتن لیست IDهای پست‌ها که شرایط را دارند
-        $postIds = [];
-        if (!empty($search)) {
-            // کوئری برای پست‌هایی که عنوان game مطابقت دارد
-            $titleGameQuery = new \WP_Query([
-                'post_type' => 'mo_game',
-                'posts_per_page' => -1,
-                'fields' => 'ids',
-                's' => $search,
-                'meta_query' => [
-                    [
-                        'key' => 'referee',
-                        'value' => $refereeId,
-                        'compare' => '=',
-                        'type' => 'NUMERIC',
-                    ],
-                ],
-            ]);
-            $postIds = array_merge($postIds, $titleGameQuery->posts);
-
-            // کوئری برای پست‌هایی که player_1 یا player_2 در لیست IDها است (ID پست‌های mo_r_match_user)
-            $matchUserIds = $this->getMatchUserIdsByPlayerName($search);
-            if (!empty($matchUserIds)) {
-                $playerQuery = new \WP_Query([
-                    'post_type' => 'mo_game',
-                    'posts_per_page' => -1,
-                    'fields' => 'ids',
-                    'meta_query' => [
-                        [
-                            'key' => 'referee',
-                            'value' => $refereeId,
-                            'compare' => '=',
-                            'type' => 'NUMERIC',
-                        ],
-                        [
-                            'relation' => 'OR',
-                            [
-                                'key' => 'player_1',
-                                'value' => $matchUserIds,
-                                'compare' => 'IN',
-                                'type' => 'NUMERIC',
-                            ],
-                            [
-                                'key' => 'player_2',
-                                'value' => $matchUserIds,
-                                'compare' => 'IN',
-                                'type' => 'NUMERIC',
-                            ],
-                        ],
-                    ],
-                ]);
-                $postIds = array_merge($postIds, $playerQuery->posts);
-            }
-
-            // کوئری برای پست‌هایی که عنوان match مطابقت دارد
-            $matchIds = $this->getMatchIdByName($search);
-            if (!empty($matchIds)) {
-                $matchTitleQuery = new \WP_Query([
-                    'post_type' => 'mo_game',
-                    'posts_per_page' => -1,
-                    'fields' => 'ids',
-                    'meta_query' => [
-                        [
-                            'key' => 'referee',
-                            'value' => $refereeId,
-                            'compare' => '=',
-                            'type' => 'NUMERIC',
-                        ],
-                        [
-                            'key' => 'match_id',
-                            'value' => $matchIds,
-                            'compare' => 'IN',
-                            'type' => 'NUMERIC',
-                        ],
-                    ],
-                ]);
-                $postIds = array_merge($postIds, $matchTitleQuery->posts);
-            }
-
-            // کوئری برای پست‌هایی که competition_type مطابقت دارد
-            $competitionTypeKey = array_search($search, $types);
-            if ($competitionTypeKey !== false) {
-                // گرفتن match_id هایی که competition_type برابر کلید است
-                $matchCompQuery = new \WP_Query([
-                    'post_type' => 'mo_match',
-                    'posts_per_page' => -1,
-                    'fields' => 'ids',
-                    'meta_query' => [
-                        [
-                            'key' => 'knockout_table_type',
-                            'value' => $competitionTypeKey,
-                            'compare' => '=',
-                        ],
-                    ],
-                ]);
-                $matchCompIds = $matchCompQuery->posts;
-                if (!empty($matchCompIds)) {
-                    $compQuery = new \WP_Query([
-                        'post_type' => 'mo_game',
-                        'posts_per_page' => -1,
-                        'fields' => 'ids',
-                        'meta_query' => [
-                            [
-                                'key' => 'referee',
-                                'value' => $refereeId,
-                                'compare' => '=',
-                                'type' => 'NUMERIC',
-                            ],
-                            [
-                                'key' => 'match_id',
-                                'value' => $matchCompIds,
-                                'compare' => 'IN',
-                                'type' => 'NUMERIC',
-                            ],
-                        ],
-                    ]);
-                    $postIds = array_merge($postIds, $compQuery->posts);
-                }
-            }
-
-            $competitionTypeKey2 = array_search($search, $competition_type);
-            if ($competitionTypeKey2 !== false) {
-                // گرفتن match_id هایی که competition_type برابر کلید است
-                $matchCompQuery2 = new \WP_Query([
-                    'post_type' => 'mo_match',
-                    'posts_per_page' => -1,
-                    'fields' => 'ids',
-                    'meta_query' => [
-                        [
-                            'key' => 'competition_type',
-                            'value' => $competitionTypeKey2,
-                            'compare' => '=',
-                        ],
-                    ],
-                ]);
-                $matchCompIds2 = $matchCompQuery2->posts;
-                if (!empty($matchCompIds2)) {
-                    $compQuery2 = new \WP_Query([
-                        'post_type' => 'mo_game',
-                        'posts_per_page' => -1,
-                        'fields' => 'ids',
-                        'meta_query' => [
-                            [
-                                'key' => 'referee',
-                                'value' => $refereeId,
-                                'compare' => '=',
-                                'type' => 'NUMERIC',
-                            ],
-                            [
-                                'key' => 'match_id',
-                                'value' => $matchCompIds2,
-                                'compare' => 'IN',
-                                'type' => 'NUMERIC',
-                            ],
-                        ],
-                    ]);
-                    $postIds = array_merge($postIds, $compQuery2->posts);
-                }
-            }
-
-            // unique کردن IDها
-            $postIds = array_unique($postIds);
-        } else {
-            // اگر سرچ خالی است، همه پست‌های referee
-            $allQuery = new \WP_Query([
-                'post_type' => 'mo_game',
-                'posts_per_page' => -1,
-                'fields' => 'ids',
-                'meta_query' => [
-                    [
-                        'key' => 'referee',
-                        'value' => $refereeId,
-                        'compare' => '=',
-                        'type' => 'NUMERIC',
-                    ],
-                ],
-                'orderby' => 'date',
-                'order' => 'DESC',
-            ]);
-            $postIds = $allQuery->posts;
-        }
-
-        // تعداد کل پست‌ها
-        $totalGames = count($postIds);
-
-        // اعمال صفحه‌بندی: گرفتن IDهای صفحه فعلی
-        $pagedPostIds = array_slice($postIds, $offset, $perPage);
-
-        // گرفتن پست‌ها بر اساس IDها
-        if (!empty($pagedPostIds)) {
-            $args = [
-                'post_type' => 'mo_game',
-                'post__in' => $pagedPostIds,
-                'posts_per_page' => $perPage,
-                'orderby' => 'post__in', // حفظ ترتیب
+        if (empty($referee_game_ids)) {
+            return [
+                'matches'    => [],
+                'pagination' => $this->paginate(0, $perPage, $page),
+                'search'     => $search,
             ];
-            $query = new \WP_Query($args);
-        } else {
-            $query = new \WP_Query(['post_type' => 'mo_game', 'posts_per_page' => 0]); // خالی
         }
 
-        $games = [];
-        if ($query->have_posts()) {
-            while ($query->have_posts()) {
-                $query->the_post();
-                $postId = get_the_ID();
-                $match_afther_start = $this->model_match->is_match_after_start($postId) ;
+        // ============ ۲. اعمال سرچ (اگه داشتیم) ============
+        $final_ids = $referee_game_ids;
 
-                $match_post = get_post(  get_post_meta($postId,"match_id",true)  );
+        if (!empty($search)) {
+            $search_ids = $this->searchGamesByTerm($search, $referee_game_ids);
+            $final_ids  = array_values(array_intersect($referee_game_ids, $search_ids));
 
-                $match_title = $match_post->post_title ?? '';
-                //add
-                $match_type = '';
-                $game_frames = '';
-                $knockout_table_type = '';
-                $game_status = '';
-                if(isset($match_post->ID) and !is_null($match_post->ID))
-                {
-                    $match_type = get_post_meta($match_post->ID,"competition_type",true) ;
-                    $game_frames = get_post_meta($match_post->ID,"framesPerGame",true) ;
-                    $game_status = get_post_meta($match_post->ID,"mo_game_status",true) ;
-                    $knockout_table_type = get_post_meta($match_post->ID,"knockout_table_type",true) ;
-                }
-
-                //  $match_type = get_post_meta($match_post->ID,"competition_type",true) ;
-                //     $game_frames = get_post_meta($match_post->ID,"framesPerGame",true) ;
-                //     $game_status = get_post_meta($match_post->ID,"mo_game_status",true) ;
-                //     $knockout_table_type = get_post_meta($match_post->ID,"knockout_table_type",true) ;
-
-
-                $player_1_id = get_post_meta($postId, 'player_1', true) ;
-                $player_2_id = get_post_meta($postId, 'player_2', true) ;
-                $referee_id = get_post_meta($postId, 'referee', true) ;
-                if($referee_id){
-                    $referee_name =  $this->user->get_user_display_name($referee_id) ;
-                }else{
-                    $referee_name = "مشخص نشده" ;
-                }
-
-                $form_validate = new form_validate() ;
-                $link_comlelete_game = "" ;
-                $link_lable = "" ;
-                if( !$form_validate->is_empty($player_1_id) AND !$form_validate->is_empty($player_2_id) AND $game_status != "mo_end"){
-                    $link_comlelete_game = Helper::route("rfe_display_frames")."&game_id=$postId" ;
-                    $link_lable = "سوت آغاز بازی" ;
-                }else{
-                    $link_lable = "در انتظار تکمیل جایگاه جدول حذفی" ;
-
-                }
-
-
-                if($game_status == "mo_end"){
-                    $link_lable = "بازی تمام شده" ;
-                }
-
-
-
-
-
-                $games[] = [
-                    'ID' => $postId,
-                    'match_title' => $match_title ,
-                    'title' => get_the_title(),
-                    'referee' =>$referee_name,
-                    'player_1' => $player_1_id,
-                    'player_1_name' => $this->user->get_player_name($knockout_table_type,$player_1_id),
-                    'player_2' => $player_2_id,
-                    'player_2_name' => $this->user->get_player_name($knockout_table_type,$player_2_id),
-                    'position_1' => get_post_meta($postId, 'position_1', true) ? get_post_meta($postId, 'position_1', true)  : "نامشخص",
-                    'position_2' => get_post_meta($postId, 'position_2', true) ? get_post_meta($postId, 'position_2', true) : "نامشخص",
-                    'competition_date' => get_post_meta($postId, 'address', true) ?get_post_meta($postId, 'address', true) : "مشخص نشده" ,
-                    'round_number' => get_post_meta($postId, 'round_number', true),
-                    'competition_type' =>$match_type,
-                    'game_status_label' =>$this->model_game->mo_game_status_lable($postId),
-                    'game_status' =>get_post_meta($postId, 'mo_game_status', true),
-                    'game_frames' =>$game_frames,
-                    'knockout_table_type' =>$knockout_table_type,
-                    'winnerorloser' => $this->model_game->round_winner_or_loser($postId), //if false winner
-                    'link_judge_game' => $link_comlelete_game, //if false winner
-                    'link_lable' => $link_lable, //if false winner
-
-
+            if (empty($final_ids)) {
+                return [
+                    'matches'    => [],
+                    'pagination' => $this->paginate(0, $perPage, $page),
+                    'search'     => $search,
                 ];
             }
-            wp_reset_postdata();
         }
 
-        $pagination = $this->paginate($totalGames, $perPage, $page);
+        // ============ ۳. صفحه‌بندی + گرفتن پست‌ها ============
+        $totalGames = count($final_ids);
+        $pagedIds   = array_slice($final_ids, $offset, $perPage);
+
+        $games = [];
+        if (!empty($pagedIds)) {
+            $query = new \WP_Query([
+                'post_type'      => 'mo_game',
+                'post__in'       => $pagedIds,
+                'posts_per_page' => $perPage,
+                'orderby'        => 'post__in',
+            ]);
+
+            if ($query->have_posts()) {
+                while ($query->have_posts()) {
+                    $query->the_post();
+                    $games[] = $this->buildGameRow(get_the_ID());
+                }
+                wp_reset_postdata();
+            }
+        }
 
         return [
-            'matches' => $games,
-            'pagination' => $pagination,
+            'matches'    => $games,
+            'pagination' => $this->paginate($totalGames, $perPage, $page),
+            'search'     => $search,
         ];
     }
+
+    /**
+     * گرفتن ID همه‌ی بازی‌های این داور
+     */
+    private function getRefereeGameIds(int $refereeId): array
+    {
+        $query = new \WP_Query([
+            'post_type'      => 'mo_game',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'post_status'    => 'publish',
+            'meta_query'     => [
+                [
+                    'key'     => 'referee',
+                    'value'   => $refereeId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+            ],
+            'orderby' => 'date',
+            'order'   => 'DESC',
+        ]);
+
+        return array_map('intval', $query->posts);
+    }
+
+    /**
+     * جستجو روی: عنوان game + بازیکنان + عنوان match + نوع جدول + رشته
+     * ولی فقط بین بازی‌های داده‌شده (برای امنیت)
+     */
+    private function searchGamesByTerm(string $search, array $allowed_game_ids): array
+    {
+        global $wpdb;
+
+        if (empty($allowed_game_ids) || empty($search)) {
+            return [];
+        }
+
+        $like        = '%' . $wpdb->esc_like($search) . '%';
+        $id_placeholders = implode(',', array_fill(0, count($allowed_game_ids), '%d'));
+
+        // ============ ۱. game هایی که عنوانشون با سرچ می‌خونه ============
+        $title_match_ids = $wpdb->get_col($wpdb->prepare("
+        SELECT ID FROM {$wpdb->posts}
+        WHERE post_type = 'mo_game'
+          AND post_status = 'publish'
+          AND ID IN ($id_placeholders)
+          AND post_title LIKE %s
+    ", ...array_merge($allowed_game_ids, [$like])));
+
+        // ============ ۲. match_ids که عنوان/نوع/رشته‌شون با سرچ می‌خونه ============
+        $types_knockout = [
+            'تک حذفی'         => 'Knockout',
+            'دو حذفی'         => 'doubleElimination',
+            'دو حذفی گروهی'   => 'doubleEliminationGroup',
+            'گروهی'           => 'roundRobin',
+            'لیگ'             => 'league',
+            'لیگ تیم‌ها'       => 'leagueTeam',
+            'تیمی'            => 'teamEvent',
+            'دو حذفی گروهی'   => 'groupDouble',
+        ];
+
+        // چک کن اسم فارسی یا کلید انگلیسی مچ می‌شه
+        $matched_types = [];
+        foreach ($types_knockout as $fa => $en) {
+            if (stripos($fa, $search) !== false || stripos($en, $search) !== false) {
+                $matched_types[] = $en;
+            }
+        }
+
+        $valid_types = \App\model\mo_match::$valid_types; // ['sportSnooker' => 'اسنوکر', ...]
+        $matched_sports = [];
+        foreach ($valid_types as $key => $fa) {
+            if (stripos($fa, $search) !== false || stripos($key, $search) !== false) {
+                $matched_sports[] = $key;
+            }
+        }
+
+        // گرفتن match_id ها با شرایط مختلف
+        $match_id_conditions = [
+            // عنوان match
+            $wpdb->prepare("post_title LIKE %s", $like),
+        ];
+
+        if (!empty($matched_types)) {
+            $type_placeholders = implode(',', array_fill(0, count($matched_types), '%s'));
+            $match_id_conditions[] = $wpdb->prepare("ID IN (
+            SELECT post_id FROM {$wpdb->postmeta}
+            WHERE meta_key = 'knockout_table_type' AND meta_value IN ($type_placeholders)
+        )", ...$matched_types);
+        }
+
+        if (!empty($matched_sports)) {
+            $sport_placeholders = implode(',', array_fill(0, count($matched_sports), '%s'));
+            $match_id_conditions[] = $wpdb->prepare("ID IN (
+            SELECT post_id FROM {$wpdb->postmeta}
+            WHERE meta_key = 'competition_type' AND meta_value IN ($sport_placeholders)
+        )", ...$matched_sports);
+        }
+
+        $match_ids = $wpdb->get_col("
+        SELECT ID FROM {$wpdb->posts}
+        WHERE post_type = 'mo_match'
+          AND post_status = 'publish'
+          AND (" . implode(' OR ', $match_id_conditions) . ")
+    ");
+
+        // ============ ۳. بازی‌های مربوط به اون match_ids ============
+        $game_ids_by_match = [];
+        if (!empty($match_ids)) {
+            $match_placeholders = implode(',', array_fill(0, count($match_ids), '%d'));
+            $game_ids_by_match = $wpdb->get_col($wpdb->prepare("
+            SELECT DISTINCT post_id FROM {$wpdb->postmeta}
+            WHERE meta_key = 'match_id' AND meta_value IN ($match_placeholders)
+        ", ...$match_ids));
+        }
+
+        // ============ ۴. بازیکنان/تیم‌هایی که اسمشون با سرچ می‌خونه ============
+        // ۴a: کاربران
+        $user_ids = $wpdb->get_col($wpdb->prepare("
+        SELECT ID FROM {$wpdb->users}
+        WHERE display_name LIKE %s OR user_login LIKE %s
+    ", $like, $like));
+
+        // ۴b: player_post_ids از mo_r_match_user
+        $player_post_ids = [];
+        if (!empty($user_ids)) {
+            $user_placeholders = implode(',', array_fill(0, count($user_ids), '%d'));
+            $player_post_ids = $wpdb->get_col($wpdb->prepare("
+            SELECT post_id FROM {$wpdb->postmeta}
+            WHERE meta_key = 'user_id' AND meta_value IN ($user_placeholders)
+        ", ...$user_ids));
+        }
+
+        // ۴c: تیم‌ها
+        $team_ids = $wpdb->get_col($wpdb->prepare("
+        SELECT ID FROM {$wpdb->posts}
+        WHERE post_type = 'mo_team' AND post_status = 'publish' AND post_title LIKE %s
+    ", $like));
+
+        // ۴d: بازی‌هایی که player_1 یا player_2 شون اینا هستن
+        $all_player_ids = array_merge(
+            array_map('intval', $player_post_ids),
+            array_map('intval', $team_ids)
+        );
+        $all_player_ids = array_values(array_unique(array_filter($all_player_ids)));
+
+        $game_ids_by_player = [];
+        if (!empty($all_player_ids)) {
+            $player_placeholders = implode(',', array_fill(0, count($all_player_ids), '%d'));
+            $game_ids_by_player = $wpdb->get_col($wpdb->prepare("
+            SELECT DISTINCT post_id FROM {$wpdb->postmeta}
+            WHERE meta_key IN ('player_1', 'player_2')
+              AND meta_value IN ($player_placeholders)
+        ", ...$all_player_ids));
+        }
+
+        // ============ ۵. ترکیب همه‌ی نتایج ============
+        $all_ids = array_merge(
+            array_map('intval', $title_match_ids),
+            array_map('intval', $game_ids_by_match),
+            array_map('intval', $game_ids_by_player)
+        );
+
+        // فقط بازی‌های مجاز (امنیت)
+        $all_ids = array_values(array_intersect(
+            array_values(array_unique(array_filter($all_ids))),
+            $allowed_game_ids
+        ));
+
+        return $all_ids;
+    }
+
+    /**
+     * ساخت آرایه‌ی اطلاعات یه ردیف بازی (برای ویو)
+     */
+    private function buildGameRow(int $postId): array
+    {
+        $match_id            = get_post_meta($postId, 'match_id', true);
+        $match_post          = get_post($match_id);
+        $match_title         = $match_post ? $match_post->post_title : '';
+        $competition_type    = $match_post ? get_post_meta($match_post->ID, "competition_type", true) : '';
+        $game_frames         = $match_post ? get_post_meta($match_post->ID, "framesPerGame", true) : '';
+        $knockout_table_type = $match_post ? get_post_meta($match_post->ID, "knockout_table_type", true) : '';
+
+        $player_1_id = get_post_meta($postId, 'player_1', true);
+        $player_2_id = get_post_meta($postId, 'player_2', true);
+        $referee_id  = get_post_meta($postId, 'referee', true);
+        $game_status = get_post_meta($postId, 'mo_game_status', true);
+
+        $referee_name = $referee_id ? $this->user->get_user_display_name($referee_id) : "مشخص نشده";
+
+        $form_validate = new \AsInc\form_validate();
+        $link_judge_game = "";
+        $link_lable      = "";
+
+        if (!$form_validate->is_empty($player_1_id) && !$form_validate->is_empty($player_2_id) && $game_status != "mo_end") {
+            $link_judge_game = \AsInc\Helper::route("rfe_display_frames") . "&game_id=$postId";
+            $link_lable      = "سوت آغاز بازی";
+        } else {
+            $link_lable = "در انتظار تکمیل جایگاه جدول حذفی";
+        }
+
+        if ($game_status == "mo_end") {
+            $link_lable = "بازی تمام شده";
+        }
+
+        return [
+            'ID'                  => $postId,
+            'match_title'         => $match_title,
+            'title'               => get_the_title($postId),
+            'referee'             => $referee_name,
+            'player_1'            => $player_1_id,
+            'player_1_name'       => $this->user->get_player_name($knockout_table_type, $player_1_id),
+            'player_2'            => $player_2_id,
+            'player_2_name'       => $this->user->get_player_name($knockout_table_type, $player_2_id),
+            'position_1'          => get_post_meta($postId, 'position_1', true) ?: "نامشخص",
+            'position_2'          => get_post_meta($postId, 'position_2', true) ?: "نامشخص",
+            'competition_date'    => get_post_meta($postId, 'address', true) ?: "مشخص نشده",
+            'round_number'        => get_post_meta($postId, 'round_number', true),
+            'leg'                 => get_post_meta($postId, 'leg', true) ?: '',
+            'competition_type'    => $competition_type,
+            'game_status_label'   => $this->model_game->mo_game_status_lable($postId),
+            'game_status'         => $game_status,
+            'game_frames'         => $game_frames,
+            'knockout_table_type' => $knockout_table_type,
+            'winnerorloser'       => $this->model_game->round_winner_or_loser($postId),
+            'link_judge_game'     => $link_judge_game,
+            'link_lable'          => $link_lable,
+        ];
+    }
+
 
     private function getMatchUserIdsByPlayerName($name) {
         $userIds = get_users([
@@ -630,7 +608,7 @@ class rfe_display_games_judge extends dashboard
      */
     private function paginate($totalItems, $perPage, $currentPage)
     {
-        $paginator = new PanelPaginator();
+        $paginator = new \App\inc\PanelPaginator();
         return $paginator->paginationInfo($totalItems, $perPage, $currentPage);
     }
 }

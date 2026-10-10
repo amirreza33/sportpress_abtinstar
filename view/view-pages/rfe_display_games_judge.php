@@ -26,15 +26,21 @@ $display_notice = $data["display_notice"] ;
                     جستجوی پیشرفته
                 </div>
                 <div class="card-body">
-                    <form class="form-inline" action="" method="get">
+                    <form class="form-inline" action="" method="get" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                         <input type="hidden" name="mehr_panel_param" value="rfe_display_games_judge">
-                        <input type="hidden" name="page_num" value="<?=  "1" ?>">
-                        <div class="form-group mr-2">
-                            <label for="select_sport_fields" class="sr-only">عبارت جست جو</label>
-                            <input type="text" name="search" value="<?= $data["search"] ?>">
+
+                        <div class="form-group" style="flex:1; min-width:250px; margin:0;">
+                            <label for="search" class="sr-only">عبارت جستجو</label>
+                            <input type="text" id="search" name="search" class="form-control"
+                                   placeholder="نام بازیکن، تیم، مسابقه یا رشته..."
+                                   value="<?= esc_attr($data['search'] ?? '') ?>">
                         </div>
 
-                        <button type="submit" class="mr-2 btn btn-success">جستجو</button>
+                        <button type="submit" class="btn btn-success">🔍 جستجو</button>
+
+                        <?php if (!empty($data['search'])): ?>
+                            <a href="?mehr_panel_param=rfe_display_games_judge" class="btn btn-secondary">✖ پاک کردن</a>
+                        <?php endif; ?>
                     </form>
 
 
@@ -50,6 +56,7 @@ $display_notice = $data["display_notice"] ;
                         <th>رشته</th>
                         <th>نوع جدول</th>
                         <th>جایگاه</th>
+                        <th>مرحله</th>
                         <th>تعداد فریم هر بازی</th>
                         <th>وضعیت</th>
                         <th>داور</th>
@@ -137,6 +144,22 @@ $display_notice = $data["display_notice"] ;
                                     <?= $match["position_2"] ?>
                                 </td>
                                 <td>
+                                    <?php
+                                    $leg = $match['leg'] ?? '';
+                                    if (($match['knockout_table_type'] ?? '') === 'league' || ($match['knockout_table_type'] ?? '') === 'leagueTeam') {
+                                        if ($leg === 'first') {
+                                            echo '<span class="badge badge-primary">رفت</span>';
+                                        } elseif ($leg === 'second') {
+                                            echo '<span class="badge badge-info">برگشت</span>';
+                                        } else {
+                                            echo '—';
+                                        }
+                                    } else {
+                                        echo '—';
+                                    }
+                                    ?>
+                                </td>
+                                <td>
                                     <?= $match["game_frames"] ?>
                                 </td>
                                 <td>
@@ -174,73 +197,73 @@ $display_notice = $data["display_notice"] ;
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <tr>
-                            <td colspan="4" class="text-center">مسابقه‌ای یافت نشد.</td>
-                        </tr>
+
+
+                    <tr>
+                        <td colspan="11" class="text-center">
+                            <?php if (!empty($data['search'])): ?>
+                                هیچ بازی‌ای با جستجوی «<strong><?= esc_html($data['search']) ?></strong>» یافت نشد.
+                            <?php else: ?>
+                                بازی‌ای یافت نشد.
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+
+
                     <?php endif; ?>
                     </tbody>
                 </table>
             </div>
+
             <div class="card-footer mx-auto">
                 <?php if (!empty($data['pagination']) && $data['pagination']['totalPages'] > 1): ?>
                     <nav aria-label="Page navigation">
                         <ul class="pagination pagination-md">
 
-                            <!-- قبلی -->
+                            <?php
+                            $base_params = [
+                                'mehr_panel_param' => $_GET['mehr_panel_param'] ?? 'rfe_display_games_judge',
+                            ];
+                            if (!empty($data['search'])) {
+                                $base_params['search'] = $data['search'];
+                            }
+                            $build_url = function($page) use ($base_params) {
+                                return '?' . http_build_query(array_merge($base_params, ['page_num' => $page]));
+                            };
+
+                            $current = $data['pagination']['currentPage'];
+                            $total   = $data['pagination']['totalPages'];
+                            $range   = 2;
+                            ?>
+
                             <?php if ($data['pagination']['hasPrev']): ?>
-                                <li class="page-item">
-                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['prevPage'] ?>">«</a>
-                                </li>
+                                <li class="page-item"><a class="page-link" href="<?= $build_url($data['pagination']['prevPage']) ?>">«</a></li>
                             <?php else: ?>
                                 <li class="page-item disabled"><span class="page-link">«</span></li>
                             <?php endif; ?>
 
-                            <?php
-                            $current = $data['pagination']['currentPage'];
-                            $total   = $data['pagination']['totalPages'];
-                            $range   = 2; // تعداد صفحات اطراف
-                            ?>
-
-                            <!-- صفحه اول -->
                             <?php if ($current > $range + 1): ?>
-                                <li class="page-item">
-                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=1">1</a>
-                                </li>
+                                <li class="page-item"><a class="page-link" href="<?= $build_url(1) ?>">1</a></li>
                                 <?php if ($current > $range + 2): ?>
                                     <li class="page-item disabled"><span class="page-link">...</span></li>
                                 <?php endif; ?>
                             <?php endif; ?>
 
-                            <?php
-                            $start = max(1, $current - $range);
-                            $end   = min($total, $current + $range);
-
-                            for ($i = $start; $i <= $end; $i++):
-                                ?>
+                            <?php for ($i = max(1, $current - $range); $i <= min($total, $current + $range); $i++): ?>
                                 <li class="page-item <?= ($i == $current) ? 'active' : '' ?>">
-                                    <a class="page-link !text-[16px]" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $i ?>">
-                                        <?= $i ?>
-                                    </a>
+                                    <a class="page-link !text-[16px]" href="<?= $build_url($i) ?>"><?= $i ?></a>
                                 </li>
                             <?php endfor; ?>
 
-                            <!-- صفحه آخر -->
                             <?php if ($current < $total - $range): ?>
                                 <?php if ($current < $total - ($range + 1)): ?>
                                     <li class="page-item disabled"><span class="page-link">...</span></li>
                                 <?php endif; ?>
-                                <li class="page-item">
-                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $total ?>">
-                                        <?= $total ?>
-                                    </a>
-                                </li>
+                                <li class="page-item"><a class="page-link" href="<?= $build_url($total) ?>"><?= $total ?></a></li>
                             <?php endif; ?>
 
-                            <!-- بعدی -->
                             <?php if ($data['pagination']['hasNext']): ?>
-                                <li class="page-item">
-                                    <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['nextPage'] ?>">»</a>
-                                </li>
+                                <li class="page-item"><a class="page-link" href="<?= $build_url($data['pagination']['nextPage']) ?>">»</a></li>
                             <?php else: ?>
                                 <li class="page-item disabled"><span class="page-link">»</span></li>
                             <?php endif; ?>

@@ -75,7 +75,7 @@ class rfe_display_games extends dashboard
             $page = max(1, (int) $this->inputs["page_num"]);
         }
 
-        // ============ سرچ ============
+        // سرچ
         $search = '';
         if (isset($this->inputs["search"])) {
             $search = sanitize_text_field($this->inputs["search"]);
@@ -83,25 +83,30 @@ class rfe_display_games extends dashboard
 
         $offset = ($page - 1) * $perPage;
 
-        // ============ ساخت meta_query ============
-        $meta_query = [
-            'relation' => 'AND',
-            [
-                'key'     => 'match_id',
-                'value'   => $match_id,
-                'compare' => '=',
-                'type'    => 'NUMERIC',
+        // ============ ساخت کوئری ============
+        $args = [
+            'post_type'      => 'mo_game',
+            'post_status'    => 'publish',
+            'posts_per_page' => $perPage,
+            'offset'         => $offset,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'meta_query'     => [
+                'relation' => 'AND',
+                [
+                    'key'     => 'match_id',
+                    'value'   => $match_id,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
             ],
         ];
 
-        // ============ اگه سرچ داشتیم، فیلتر روی player_1/player_2 ============
-        $game_ids_from_search = null;
-
+        // ============ اگه سرچ داشتیم، محدود به بازی‌های پیدا شده ============
         if (!empty($search)) {
             $game_ids_from_search = $this->findGameIdsByPlayerOrTeamName($match_id, $search);
 
             if (empty($game_ids_from_search)) {
-                // هیچ نتیجه‌ای پیدا نشد
                 return [
                     'matches'    => [],
                     'pagination' => $this->paginate(0, $perPage, $page),
@@ -109,24 +114,12 @@ class rfe_display_games extends dashboard
                 ];
             }
 
-            $meta_query[] = [
-                'key'     => 'player_1',  // فقط چک روی player_1 کافیه چون اگه player_2 باشه، کوئری OR می‌شه ولی اینجا ساده‌تر
-                'value'   => $game_ids_from_search,
-                'compare' => 'IN',
-                'type'    => 'NUMERIC',
-            ];
+            // ← اینجا با post__in فیلتر کن، نه meta_query
+            $args['post__in'] = $game_ids_from_search;
+            $args['orderby']  = 'post__in';  // ترتیب آرایه رو حفظ کن
         }
 
-        // ============ کوئری صفحه فعلی ============
-        $args = [
-            'post_type'      => 'mo_game',
-            'posts_per_page' => $perPage,
-            'offset'         => $offset,
-            'meta_query'     => $meta_query,
-            'orderby'        => 'date',
-            'order'          => 'DESC',
-        ];
-
+        // ============ اجرای کوئری ============
         $query = new \WP_Query($args);
 
         $games = [];
@@ -158,6 +151,7 @@ class rfe_display_games extends dashboard
                     'position_2'          => get_post_meta($postId, 'position_2', true) ?: "نامشخص",
                     'competition_date'    => get_post_meta($postId, 'address', true) ?: "مشخص نشده",
                     'round_number'        => get_post_meta($postId, 'round_number', true),
+                    'leg'                 => get_post_meta($postId, 'leg', true) ?: '',
                     'competition_type'    => $match_type,
                     'game_status'         => $this->model_game->mo_game_status_lable($postId),
                     'game_frames'         => $game_frames,
@@ -170,14 +164,13 @@ class rfe_display_games extends dashboard
         }
 
         // ============ گرفتن کل تعداد برای صفحه‌بندی ============
-        $count_args = [
-            'post_type'      => 'mo_game',
-            'posts_per_page' => -1,
-            'fields'         => 'ids',
-            'meta_query'     => $meta_query,
-        ];
-        $totalGamesQuery = new \WP_Query($count_args);
-        $totalGames      = count($totalGamesQuery->posts);
+        $count_args = $args;
+        unset($count_args['posts_per_page'], $count_args['offset']);
+        $count_args['posts_per_page'] = -1;
+        $count_args['fields']         = 'ids';
+
+        $total_query = new \WP_Query($count_args);
+        $totalGames  = count($total_query->posts);
 
         $pagination = $this->paginate($totalGames, $perPage, $page);
 

@@ -660,6 +660,7 @@ class rankingModel extends  model
             'title'    => 'رنکینگ',
             'id'       => $cssid,
             'class'    => '',
+            'show_stats'        => true,
         ]);
     }
 }
