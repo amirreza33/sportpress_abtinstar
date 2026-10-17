@@ -1,6 +1,8 @@
 <?php
+
 namespace App\controller;
 
+use App\inc\League\LeagueHandlerHelper;
 use App\model\mo_Setting;
 use App\model\user;
 use AsInc\Helper;
@@ -15,95 +17,79 @@ class rfe_judge_game_board extends dashboard
     protected $player_1_name;
     protected $player_2_name;
 
-
     public function __construct()
     {
         parent::__construct();
         $this->user = user::get_instance();
     }
 
+    protected function handel_end_frame($result_frame)
+    {
+        if (isset($this->inputs["endframe"])) {
+            $frame_id = $this->inputs["frame_id"];
+            $game_id = get_post_meta($frame_id, "game_id", true);
 
-    protected function handel_end_frame($result_frame){
-
-        if(isset($this->inputs["endframe"])){
-            $frame_id = $this->inputs["frame_id"] ;
-            $game_id = get_post_meta($frame_id,"game_id",true) ;
-
-
-            update_post_meta($frame_id,"result",$result_frame["result"]) ;
-            update_post_meta($frame_id,"player1_score",$result_frame["player1_score"]) ;
-            update_post_meta($frame_id,"player2_score",$result_frame["player2_score"]) ;
-            if($result_frame["winner"] != null){
-                update_post_meta($frame_id,"winner_id",$result_frame["winner"]["id"]) ;
-                update_post_meta($frame_id,"winner_name",$result_frame["winner"]["name"]) ;
+            update_post_meta($frame_id, "result", $result_frame["result"]);
+            update_post_meta($frame_id, "player1_score", $result_frame["player1_score"]);
+            update_post_meta($frame_id, "player2_score", $result_frame["player2_score"]);
+            if ($result_frame["winner"] != null) {
+                update_post_meta($frame_id, "winner_id", $result_frame["winner"]["id"]);
+                update_post_meta($frame_id, "winner_name", $result_frame["winner"]["name"]);
             }
 
-            if($result_frame["loser"] != null){
-                update_post_meta($frame_id,"loser_id",$result_frame["loser"]["id"]) ;
-                update_post_meta($frame_id,"loser_name",$result_frame["loser"]["name"]) ;
+            if ($result_frame["loser"] != null) {
+                update_post_meta($frame_id, "loser_id", $result_frame["loser"]["id"]);
+                update_post_meta($frame_id, "loser_name", $result_frame["loser"]["name"]);
             }
 
-
-
-            update_post_meta($frame_id,"mo_frame_status","end_frame") ;
+            update_post_meta($frame_id, "mo_frame_status", "end_frame");
 
             $pusher_data['winner_id'] = $result_frame["winner"]["id"];
             $pusher_data['game_id']   = $game_id;
             $pusher_data['loser_id']  = $result_frame["loser"]["id"];
             $pusher_data["result"]    = $result_frame["result"];
 
-            self::push_live_update($pusher_data,'end_frame');
+            self::push_live_update($pusher_data, 'end_frame');
 
-            $this->notice->set_notice("endframe","پایان فریم با موفقیت ثبت شد" , "success") ;
+            $this->notice->set_notice("endframe", "پایان فریم با موفقیت ثبت شد", "success");
             $this->redirect_display_frames($game_id);
         }
     }
 
-    protected static function push_live_update($data,$action)
+    protected static function push_live_update($data, $action)
     {
-
-
         if (isset($data['frame_id'])) $data['number_frame'] = get_post_meta($data['frame_id'], 'frame_number', true);
-
         if (!isset($data['game_id'])) $data['game_id'] = get_post_meta($data['frame_id'], 'game_id', true);
 
-        if ($action == 'start_frame')
-        {
-            $data['player_1'] = intval(get_post_meta($data['game_id'],'player_1',true));
-            $data['player_2'] = intval(get_post_meta($data['game_id'],'player_2',true));
-
-        }elseif ($action == 'save_score')
-        {
-
+        if ($action == 'start_frame') {
+            $data['player_1'] = intval(get_post_meta($data['game_id'], 'player_1', true));
+            $data['player_2'] = intval(get_post_meta($data['game_id'], 'player_2', true));
+        } elseif ($action == 'save_score') {
         }
 
         $pusherSetting = mo_Setting::getPusher();
         $existPusher = mo_Setting::existPusher($pusherSetting);
 
-        if ($existPusher)
-        {
+        if ($existPusher) {
             $options = array(
                 'cluster' => $pusherSetting['cluster'],
                 'useTLS' => $pusherSetting['useTLS'],
             );
-            // ساخت Guzzle client با SSL غیرفعال (فقط برای تست لوکال!)
-             $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
+            $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
             $pusher = new Pusher(
                 $pusherSetting['auth_key'],
                 $pusherSetting['secret'],
                 $pusherSetting['app_id'],
                 $options,
-             $guzzleClient   // پارامتر پنجم
+                $guzzleClient
             );
-//
-//        // کانال اختصاصی برای همین بازی
             $pusher->trigger('game-' . $data['game_id'], $action, $data);
         }
     }
 
-
-    public function redirect_display_frames($game_id){
-        wp_redirect(Helper::route("rfe_display_frames")."&game_id=$game_id") ;
+    public function redirect_display_frames($game_id)
+    {
+        wp_redirect(Helper::route("rfe_display_frames") . "&game_id=$game_id");
     }
 
     protected function getGameResult(array $players): array
@@ -114,12 +100,12 @@ class rfe_judge_game_board extends dashboard
                 'player2_score' => 0,
                 'winner' => null,
                 'loser' => null,
-                'result' => 'invalid' // اگر داده‌ها نامعتبر باشد
+                'result' => 'invalid'
             ];
         }
 
-        $player1 = $players[0]; // player_1 (index 0)
-        $player2 = $players[1]; // player_2 (index 1)
+        $player1 = $players[0];
+        $player2 = $players[1];
 
         $score1 = intval($player1['score']);
         $score2 = intval($player2['score']);
@@ -129,33 +115,18 @@ class rfe_judge_game_board extends dashboard
             'player2_score' => $score2,
             'winner' => null,
             'loser' => null,
-            'result' => 'draw' // پیش‌فرض مساوی
+            'result' => 'draw'
         ];
 
         if ($score1 > $score2) {
-            // بازیکن 1 برنده است
-            $result['winner'] = [
-                'id' => $player1['id'],
-                'name' => $player1['name']
-            ];
-            $result['loser'] = [
-                'id' => $player2['id'],
-                'name' => $player2['name']
-            ];
+            $result['winner'] = ['id' => $player1['id'], 'name' => $player1['name']];
+            $result['loser'] = ['id' => $player2['id'], 'name' => $player2['name']];
             $result['result'] = 'player1_wins';
         } elseif ($score2 > $score1) {
-            // بازیکن 2 برنده است
-            $result['winner'] = [
-                'id' => $player2['id'],
-                'name' => $player2['name']
-            ];
-            $result['loser'] = [
-                'id' => $player1['id'],
-                'name' => $player1['name']
-            ];
+            $result['winner'] = ['id' => $player2['id'], 'name' => $player2['name']];
+            $result['loser'] = ['id' => $player1['id'], 'name' => $player1['name']];
             $result['result'] = 'player2_wins';
         } else {
-            // مساوی
             $result['result'] = 'draw';
         }
 
@@ -168,21 +139,26 @@ class rfe_judge_game_board extends dashboard
 
         if (!$this->validateFrame()) {
             $this->notice->set_notice('error', 'شناسه فریم نامعتبر است.', 'error');
-
         }
 
         $this->loadGameId();
 
         if (!$this->validateGame()) {
             $this->notice->set_notice('error', 'شناسه بازی نامعتبر است.', 'error');
-
         }
 
+        // ============ 🆕 چک ترکیب فریم (قبل از هر چیز) ============
+        if ($this->shouldShowFrameLineupForm()) {
+            $this->handleFrameLineupFlow();
+            return; // ادامه نده
+        }
+
+        // ============ ادامه‌ی عادی ============
         $this->loadPlayers();
         $game_data = $this->prepareGameData();
-        $result_frame = $this->getGameResult($game_data['players']) ;
+        $result_frame = $this->getGameResult($game_data['players']);
 
-        $this->handel_end_frame( $result_frame );
+        $this->handel_end_frame($result_frame);
 
         $match_id = get_post_meta($this->game_id, "match_id", true);
         $competition_type = get_post_meta($match_id, 'competition_type', true);
@@ -192,7 +168,7 @@ class rfe_judge_game_board extends dashboard
             "user_avatar" => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             "display_notice" => $this->notice->show_notices_bootrtrap($this->notice),
             "game" => $game_data,
-            "frame_status" => get_post_meta($this->inputs["frame_id"],"mo_frame_status",true),
+            "frame_status" => get_post_meta($this->inputs["frame_id"], "mo_frame_status", true),
             "game_result" => $result_frame,
             "competition_type" => $competition_type,
         ];
@@ -200,66 +176,145 @@ class rfe_judge_game_board extends dashboard
         $this->render_view("rfe_judge_game_board", $data);
     }
 
-
-
-    static function ajax_save_score()
+    /**
+     * 🆕 آیا باید فرم انتخاب بازیکنان فریم نمایش داده بشه؟
+     */
+    protected function shouldShowFrameLineupForm(): bool
     {
-        global $wpdb;
+        // اگه skip_lineup اومده → فرم نشون نده
+        if (isset($this->inputs['skip_lineup'])) {
+            return false;
+        }
 
-        $frame_id = isset($_POST['frame_id']) ? intval($_POST['frame_id']) : 0;
-        $active_player_id = isset($_POST['active_player_id']) ? intval($_POST['active_player_id']) : 0;
-        $deactive_player_id = isset($_POST['deactive_player_id']) ? intval($_POST['deactive_player_id']) : 0;
-        $point = isset($_POST['point']) ? intval($_POST['point']) : 0;
-        $score = isset($_POST['score']) ? intval($_POST['score']) : 0;
-        $break = isset($_POST['score']) ? intval($_POST['score']) : 0;
-        $status = isset($_POST['status']) && in_array($_POST['status'], ['ok', 'foul']) ? $_POST['status'] : 'ok';
+        // ۱. چک نوع مسابقه (فقط leagueTeam)
+        $match_id = (int) get_post_meta($this->game_id, 'match_id', true);
+        if ($match_id <= 0) return false;
 
-        if (!$frame_id || !$active_player_id || !$deactive_player_id) {
-            wp_send_json_error(['message' => 'داده‌های ارسالی ناقص است']);
+        $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
+        if ($knockout_type !== 'leagueTeam') return false;
+
+        // ۲. چک چک‌باکس تنظیمات
+        $require_players = get_option('as_require_frame_players', false);
+        if (!$require_players) return false;
+
+        // ۳. چک: فریم end_frame شده؟
+        $frame_status = get_post_meta($this->frame_id, 'mo_frame_status', true);
+        if ($frame_status === 'end_frame') return false;
+
+        return true;
+    }
+
+    /**
+     * 🆕 پردازش فرم انتخاب بازیکنان فریم
+     */
+    protected function handleFrameLineupFlow(): void
+    {
+        $leagueHelper = new LeagueHandlerHelper();
+
+        // ============ ۱. ذخیره‌ی فرم ============
+        if (isset($this->inputs['save_frame_lineup'])) {
+            $this->handleSaveFrameLineup($leagueHelper);
+
+            // بعد از ذخیره، ریدایرکت با skip_lineup=1
+            wp_redirect(Helper::route('rfe_judge_game_board') . '&frame_id=' . $this->frame_id . '&skip_lineup=1');
             exit;
         }
 
-        $table_name = $wpdb->prefix . 'scores';
-
-        $inserted = $wpdb->insert(
-            $table_name,
-            [
-                'frame_id' => $frame_id,
-                'active_player_id' => $active_player_id,
-                'deactive_player_id' => $deactive_player_id,
-                'point' => $point,
-                'score' => $score,
-                'status' => $status,
-                'created_at' => current_time('mysql'),
-                'updated_at' => current_time('mysql'),
-            ],
-            [
-                '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s'
-            ]
-        );
-
-        if ($inserted) {
-
-            $pusher_data = [
-                'frame_id' => $frame_id,
-                'active_player_id' => $active_player_id,
-                'deactive_player_id' => $deactive_player_id,
-                'point' => $point,
-                'score' => $score,
-            ];
-
-            if ($score >= 100)
-            {
-                $break100 = intdiv($score, 100);
-                $pusher_data['break100'] = $break100;
+        // ============ ۲. دکمه «شروع قضاوت» (بدون تغییر) ============
+        if (isset($this->inputs['start_judging'])) {
+            // چک کن که قبلاً پر شده باشه
+            $has = $leagueHelper->hasFrameLineup($this->frame_id);
+            if (!$has) {
+                $this->notice->set_notice(
+                    'not_saved_yet',
+                    'ابتدا باید بازیکنان این فریم را انتخاب و ذخیره کنید.',
+                    'error'
+                );
+                // به فرم برگرد
+            } else {
+                wp_redirect(Helper::route('rfe_judge_game_board') . '&frame_id=' . $this->frame_id . '&skip_lineup=1');
+                exit;
             }
-            // ---- اینجا push به صفحه لایو ----
-            self::push_live_update($pusher_data,'save_score');
-            wp_send_json_success(['message' => 'امتیاز با موفقیت ذخیره شد']);
-        } else {
-            wp_send_json_error(['message' => 'خطا در ذخیره امتیاز']);
         }
-        exit;
+
+        // ============ ۳. نمایش فرم ============
+        $team_1_id = (int) get_post_meta($this->game_id, 'player_1', true);
+        $team_2_id = (int) get_post_meta($this->game_id, 'player_2', true);
+
+        $team_1_post = get_post($team_1_id);
+        $team_2_post = get_post($team_2_id);
+
+        if (!$team_1_post || !$team_2_post) {
+            $this->notice->set_notice('error', 'تیم‌های این بازی یافت نشدند.', 'error');
+            return;
+        }
+
+        $team_1_players = $leagueHelper->getTeamPlayers($team_1_id);
+        $team_2_players = $leagueHelper->getTeamPlayers($team_2_id);
+
+        if (empty($team_1_players) || empty($team_2_players)) {
+            $this->notice->set_notice('error', 'یکی از تیم‌ها بازیکن ثبت‌شده ندارد.', 'error');
+        }
+
+        $existing     = $leagueHelper->getFrameLineup($this->frame_id);
+        $has_existing = !empty($existing);
+
+        $this->render_view('rfe_frame_lineup_form', [
+            'frame_id'        => $this->frame_id,
+            'game_id'         => $this->game_id,
+            'match_id'        => (int) get_post_meta($this->game_id, 'match_id', true),
+            'team_1_id'       => $team_1_id,
+            'team_2_id'       => $team_2_id,
+            'team_1_name'     => $team_1_post->post_title,
+            'team_2_name'     => $team_2_post->post_title,
+            'team_1_players'  => $team_1_players,
+            'team_2_players'  => $team_2_players,
+            'existing_lineup' => $existing,
+            'has_existing'    => $has_existing,
+            'display_notice'  => $this->notice->show_notices_bootrtrap($this->notice),
+        ]);
+    }
+
+    /**
+     * 🆕 ذخیره‌ی ترکیب فریم
+     */
+    protected function handleSaveFrameLineup(LeagueHandlerHelper $leagueHelper): void
+    {
+        $team_1_id = (int) get_post_meta($this->game_id, 'player_1', true);
+        $team_2_id = (int) get_post_meta($this->game_id, 'player_2', true);
+
+        $team_1_players = array_map('intval', $this->inputs['team_1_players'] ?? []);
+        $team_2_players = array_map('intval', $this->inputs['team_2_players'] ?? []);
+
+        $team_1_players = array_values(array_filter($team_1_players));
+        $team_2_players = array_values(array_filter($team_2_players));
+
+        // اعتبارسنجی
+        if (count($team_1_players) < 1 || count($team_2_players) < 1) {
+            $this->notice->set_notice('invalid', 'لطفاً حداقل یک بازیکن برای هر تیم انتخاب کنید.', 'error');
+            return;
+        }
+
+        $all = array_merge($team_1_players, $team_2_players);
+        if (count($all) !== count(array_unique($all))) {
+            $this->notice->set_notice('duplicate', 'یک بازیکن نمی‌تواند در دو جایگاه باشد.', 'error');
+            return;
+        }
+
+        $match_id = (int) get_post_meta($this->game_id, 'match_id', true);
+
+        $lineup = [
+            $team_1_id => $team_1_players,
+            $team_2_id => $team_2_players,
+        ];
+
+        $saved = $leagueHelper->saveFrameLineup($this->frame_id, $match_id, $lineup, $this->game_id);
+
+        if (!$saved) {
+            $this->notice->set_notice('error', 'خطا در ذخیره ترکیب.', 'error');
+        } else {
+            $this->notice->set_notice('saved', 'ترکیب بازیکنان با موفقیت ذخیره شد.', 'success');
+        }
     }
 
     protected function initFrameId()
@@ -280,12 +335,10 @@ class rfe_judge_game_board extends dashboard
             ),
             ARRAY_A
         );
-        if (empty($scores))
-        {
+        if (empty($scores)) {
             $data['frame_id'] = $frame_id;
-            self::push_live_update($data,'start_frame');
+            self::push_live_update($data, 'start_frame');
         }
-
     }
 
     protected function validateFrame(): bool
@@ -306,17 +359,13 @@ class rfe_judge_game_board extends dashboard
     protected function loadPlayers()
     {
         $this->player_1_id = get_post_meta($this->game_id, 'player_1', true);
-
         $this->player_2_id = get_post_meta($this->game_id, 'player_2', true);
 
-        $match_id = get_post_meta($this->game_id,"match_id",true) ;
-
-        // فرض بر این است که get_player_name متدی در user است که نام بازیکن را بر اساس نوع جدول و شناسه بازیکن می‌دهد
+        $match_id = get_post_meta($this->game_id, "match_id", true);
         $knockout_table_type = get_post_meta($match_id, 'knockout_table_type', true);
 
         $this->player_1_name = $this->user->get_player_name($knockout_table_type, $this->player_1_id);
         $this->player_2_name = $this->user->get_player_name($knockout_table_type, $this->player_2_id);
-
     }
 
     protected function prepareGameData(): array
@@ -364,7 +413,6 @@ class rfe_judge_game_board extends dashboard
             $point = intval($score['point']);
             $status = $score['status'];
 
-            // اگر بازیکن فعال تغییر کرد، بریک بازیکن قبلی را بررسی و ریست کن
             if ($lastActivePlayerId !== null && $activeId !== $lastActivePlayerId) {
                 if ($players[$lastActivePlayerId]['break'] > $players[$lastActivePlayerId]['highBreak']) {
                     $players[$lastActivePlayerId]['highBreak'] = $players[$lastActivePlayerId]['break'];
@@ -372,10 +420,8 @@ class rfe_judge_game_board extends dashboard
                 $players[$lastActivePlayerId]['break'] = 0;
             }
 
-            // امتیاز کل همیشه به بازیکن فعال اضافه می‌شود
             $players[$activeId]['score'] += $point;
 
-            // اگر وضعیت ok است، امتیاز به بریک اضافه می‌شود، در غیر اینصورت (foul) بریک تغییر نمی‌کند
             if ($status === 'ok') {
                 $players[$activeId]['break'] += $point;
             }
@@ -383,7 +429,6 @@ class rfe_judge_game_board extends dashboard
             $lastActivePlayerId = $activeId;
         }
 
-        // بررسی بریک بازیکن آخر پس از پایان حلقه
         if ($lastActivePlayerId !== null) {
             if ($players[$lastActivePlayerId]['break'] > $players[$lastActivePlayerId]['highBreak']) {
                 $players[$lastActivePlayerId]['highBreak'] = $players[$lastActivePlayerId]['break'];
@@ -401,11 +446,6 @@ class rfe_judge_game_board extends dashboard
         ];
     }
 
-
-
-
-
-
     protected function redirect_back()
     {
         if (!empty($_SERVER['HTTP_REFERER'])) {
@@ -419,15 +459,10 @@ class rfe_judge_game_board extends dashboard
     public function reset_shot_clock($frame_id)
     {
         $data['frame_id'] = $frame_id;
-        $game_id = get_post_meta($frame_id,'game_id',true);
-        // ذخیره زمان شروع در دیتابیس
-        // ما زمان شروع (Timestamp) را ذخیره می‌کنیم تا محاسبات دقیق باشد
+        $game_id = get_post_meta($frame_id, 'game_id', true);
         $start_time = time();
-
-        // ذخیره در wp_options با کلید منحصر به فرد برای هر فریم
         update_post_meta($game_id, '_shot_clock_meta', $start_time);
-        $result = $this->push_live_update($data,'reset_shot_clock');
+        $result = $this->push_live_update($data, 'reset_shot_clock');
         return $result;
     }
-
 }

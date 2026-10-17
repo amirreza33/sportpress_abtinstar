@@ -67,6 +67,58 @@ $final_declared = !empty($final_winner_id) && $game_status == 'mo_end';
             </tbody>
         </table>
 
+        <!-- ============ ثبت سریع نتیجه ============ -->
+        <?php
+        $already_judged = $data['already_judged'] ?? false;
+        $match_id_for_frames = get_post_meta($game_id, 'match_id', true);
+        $frames_per_game     = (int) get_post_meta($match_id_for_frames, 'framesPerGame', true);
+        $team1_name          = $player_1_name ?: 'تیم اول';
+        $team2_name          = $player_2_name ?: 'تیم دوم';
+
+        if (!$already_judged && !$all_frames_ended && $frames_per_game > 0):
+            ?>
+            <div class="card mt-4" style="border: 2px solid #FF9800; background: #FFF8E1;">
+                <div class="card-header" style="background: #FF9800; color: #fff;">
+                    ⚡ ثبت سریع نتیجه (وقتی اطلاعات دقیق فریم‌ها موجود نیست)
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        اگه اطلاعات دقیق فریم‌ها رو ندارید و فقط نتیجه‌ی کلی بازی (مثلاً ۳ به ۴) رو می‌دونید،
+                        از این فرم استفاده کنید.
+                    </p>
+
+                    <form method="post" action="">
+                        <input type="hidden" name="mehr_panel_param" value="rfe_display_frames">
+                        <input type="hidden" name="game_id" value="<?= esc_attr($game_id) ?>">
+
+                        <div class="row">
+                            <div class="col-md-5">
+                                <label for="wins_team1"><strong><?= esc_html($team1_name) ?></strong> — تعداد برد</label>
+                                <input type="number" id="wins_team1" name="wins_team1" class="form-control"
+                                       min="0" max="<?= esc_attr($frames_per_game) ?>" value="0" required>
+                            </div>
+                            <div class="col-md-2 text-center" style="padding-top: 30px;">
+                                <strong>vs</strong>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="wins_team2"><strong><?= esc_html($team2_name) ?></strong> — تعداد برد</label>
+                                <input type="number" id="wins_team2" name="wins_team2" class="form-control"
+                                       min="0" max="<?= esc_attr($frames_per_game) ?>" value="0" required>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 text-muted">
+                            <small>تعداد کل فریم‌های این بازی: <strong><?= esc_attr($frames_per_game) ?></strong></small>
+                        </div>
+
+                        <button type="submit" name="quick_save_result" value="1" class="btn btn-warning mt-3">
+                            💾 ثبت سریع نتیجه
+                        </button>
+                    </form>
+                </div>
+            </div>
+        <?php endif; ?>
+        <!-- ============ پایان ثبت سریع ============ -->
     <?php else: ?>
         <!-- حالت summary: همه فریم‌ها end_frame هستن - جدول مقایسه‌ای -->
         <?php if ($final_declared): ?>

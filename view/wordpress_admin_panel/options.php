@@ -175,7 +175,42 @@ $option_component  = new \App\inc\Frontend\Components\OptionComponent();
     </p>
 </form>
 
+<div class="row" >
+    <!-- ============ 🆕 الزام به تعریف بازیکنان قبل از قضاوت هر فریم ============ -->
+    <div class="card" style="margin-top: 20px;">
+        <div class="card-header">
+            <h3 class="card-title">تنظیمات لیگ تیمی</h3>
+        </div>
+        <div class="card-body">
+            <?php if (!empty($data['framePlayersSetting']['success'])): ?>
+                <div class="alert alert-success">تنظیمات با موفقیت ذخیره شد.</div>
+            <?php endif; ?>
 
+            <form method="post" action="">
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox"
+                               name="as_require_frame_players"
+                               value="1"
+                            <?= !empty($data['framePlayersSetting']['value']) ? 'checked' : '' ?>>
+                        <span>
+                        <strong>الزام به تعریف بازیکنان قبل از قضاوت هر فریم</strong>
+                        <br>
+                        <small class="text-muted">
+                            اگه فعال باشه، برای مسابقات لیگ تیمی، قبل از شروع قضاوت هر فریم،
+                            داور باید بازیکنان شرکت‌کننده در اون فریم رو مشخص کنه.
+                        </small>
+                    </span>
+                    </label>
+                </div>
+
+                <button type="submit" name="as_frame_players_submit" value="1" class="btn btn-primary" style="margin-top: 10px;">
+                    💾 ذخیره تنظیمات
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
 
 <div class="wrap">
     <h1>تنظیمات انتخاب برگه پرینت مربوط به بازی اسنوکر</h1>

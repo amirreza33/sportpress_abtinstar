@@ -167,11 +167,11 @@ class TeamPlayersMetaBox
         }
 
         // Select2 از CDN (همون‌طور که در PostType.php استفاده شده)
-        wp_enqueue_style('select2-team', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0/css/select2.min.css', [], '4.1.0');
-        wp_enqueue_script('select2-team', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0/js/select2.min.js', ['jquery'], '4.1.0', true);
+        //wp_enqueue_style('select2-team', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0/css/select2.min.css', [], '4.1.0');
+        //wp_enqueue_script('select2-team', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0/js/select2.min.js', ['jquery'], '4.1.0', true);
 
         // JS سفارشی در footer
-        add_action('admin_footer', [$this, 'render_inline_js']);
+        //add_action('admin_footer', [$this, 'render_inline_js']);
     }
 
     /**

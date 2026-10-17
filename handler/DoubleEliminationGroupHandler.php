@@ -195,6 +195,8 @@ class DoubleEliminationGroupHandler extends dashboard implements RfeDisplayFrame
             }
         }
 
+        $this->helper->handleQuickSaveResult($this->inputs, $this->game_id, $this->notice);
+
         // بقیه index() بدون تغییر: init و load و render
         $this->game_id = $this->helper->initGameId($this->inputs);
 
@@ -215,6 +217,7 @@ class DoubleEliminationGroupHandler extends dashboard implements RfeDisplayFrame
             'user_avatar' => $this->user->get_avatar_url() ?: Helper::getAvatar('default_avatar_attachment_id'),
             'game_id' => $this->game_id,
             'game_title' => get_the_title($this->game_id),
+            'already_judged' => $this->helper->isGameAlreadyJudged($this->game_id),
         ];
 
         // اگر همه فریم‌ها end_frame هستن، summary رو آماده کن (بدون تغییر)

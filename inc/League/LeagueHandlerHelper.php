@@ -150,31 +150,7 @@ class LeagueHandlerHelper extends dashboard
         return true;
     }
 
-    /**
-     * گرفتن بازیکنان یک تیم (از team_player_N توی mo_team)
-     */
-    public function getTeamPlayers(int $teamId): array
-    {
-        $players = [];
-        $i = 1;
 
-        while (true) {
-            $uid = get_post_meta($teamId, "team_player_{$i}", true);
-            if (empty($uid)) break;
-
-            $user = get_userdata((int) $uid);
-            if ($user) {
-                $players[] = [
-                    'user_id'      => (int) $user->ID,
-                    'display_name' => $user->display_name,
-                    'user_login'   => $user->user_login,
-                ];
-            }
-            $i++;
-        }
-
-        return $players;
-    }
 
     /**
      * تولید ساختار خالی جفت‌بازی‌ها.
@@ -413,6 +389,154 @@ AND p.post_status = 'publish'
         }
 
         return $errors;
+    }
+    /**
+     * گرفتن ترکیب یک فریم
+     * خروجی: [team_id => [player_id, player_id]]
+     */
+    public function getFrameLineup(int $frameId): array
+    {
+        $lineups = get_posts([
+            'post_type'      => 'mo_lineup',
+            'posts_per_page' => -1,
+            'post_status'    => 'publish',
+            'meta_query'     => [
+                [
+                    'key'     => '_frame_id',
+                    'value'   => $frameId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+            ],
+        ]);
+
+        $result = [];
+        foreach ($lineups as $l) {
+            $team_id   = (int) get_post_meta($l->ID, '_team_id', true);
+            $player_id = (int) get_post_meta($l->ID, '_player_user_id', true);
+
+            if ($team_id <= 0 || $player_id <= 0) continue;
+
+            if (!isset($result[$team_id])) $result[$team_id] = [];
+            $result[$team_id][] = $player_id;
+        }
+
+        return $result;
+    }
+
+    /**
+     * ذخیره‌ی ترکیب یک فریم
+     * $lineup = [team_id => [player_id, player_id], ...]
+     * $gameId (اختیاری) برای ذخیره‌ی _game_id هم استفاده می‌شه
+     */
+    public function saveFrameLineup(int $frameId, int $matchId, array $lineup, ?int $gameId = null): bool
+    {
+        if ($frameId <= 0 || empty($lineup)) {
+            return false;
+        }
+
+        // اگه gameId داده نشده، از frame خودش بگیر
+        if ($gameId === null) {
+            $gameId = (int) get_post_meta($frameId, 'game_id', true);
+        }
+
+        // ۱. پاک کردن رکوردهای قبلی این فریم
+        $existing = get_posts([
+            'post_type'      => 'mo_lineup',
+            'posts_per_page' => -1,
+            'post_status'    => 'any',
+            'meta_query'     => [
+                [
+                    'key'     => '_frame_id',
+                    'value'   => $frameId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+            ],
+            'fields'         => 'ids',
+        ]);
+
+        foreach ($existing as $post_id) {
+            wp_delete_post($post_id, true);
+        }
+
+        // ۲. ذخیره‌ی جدیدها
+        foreach ($lineup as $team_id => $player_ids) {
+            $team_id = (int) $team_id;
+            if ($team_id <= 0) continue;
+
+            foreach ($player_ids as $player_id) {
+                $player_id = (int) $player_id;
+                if ($player_id <= 0) continue;
+
+                $post_id = wp_insert_post([
+                    'post_title'  => "ترکیب فریم {$frameId} - تیم {$team_id}",
+                    'post_type'   => 'mo_lineup',
+                    'post_status' => 'publish',
+                    'post_author' => get_current_user_id(),
+                ]);
+
+                if (is_wp_error($post_id) || !$post_id) continue;
+
+                update_post_meta($post_id, '_frame_id',       $frameId);
+                update_post_meta($post_id, '_game_id',        $gameId);
+                update_post_meta($post_id, '_match_id',       $matchId);
+                update_post_meta($post_id, '_team_id',        $team_id);
+                update_post_meta($post_id, '_player_user_id', $player_id);
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * گرفتن بازیکنان یک تیم (از team_player_N توی mo_team)
+     * (این متد رو قبلاً هم داشتیم، اگه هست، دست نزن)
+     */
+    public function getTeamPlayers(int $teamId): array
+    {
+        $players = [];
+        $i = 1;
+
+        while (true) {
+            $uid = get_post_meta($teamId, "team_player_{$i}", true);
+            if (empty($uid)) break;
+
+            $user = get_userdata((int) $uid);
+            if ($user) {
+                $players[] = [
+                    'user_id'      => (int) $user->ID,
+                    'display_name' => $user->display_name,
+                    'user_login'   => $user->user_login,
+                ];
+            }
+            $i++;
+        }
+
+        return $players;
+    }
+
+    /**
+     * چک: آیا ترکیب این فریم ثبت شده؟
+     */
+    public function hasFrameLineup(int $frameId): bool
+    {
+        $lineups = get_posts([
+            'post_type'      => 'mo_lineup',
+            'posts_per_page' => 1,
+            'post_status'    => 'publish',
+            'meta_query'     => [
+                [
+                    'key'     => '_frame_id',
+                    'value'   => $frameId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+            ],
+            'fields'         => 'ids',
+        ]);
+
+        return !empty($lineups);
     }
 
     /**

@@ -10,6 +10,7 @@ use AsInc\Migration\SMSMigration;
 use AsInc\Migration\LeagueMigration;
 use AsService\mo_Role;
 use AsInc\Lineup;
+use AsInc\TeamPlayersAdminAssets;
 
 
 class Init {
@@ -77,6 +78,13 @@ class Init {
                     'label'               => 'بازی',
                     'type'                => 'post_select',
                     'post_type'           => 'mo_game',
+                    'show_in_quick_edit'  => false,
+                    'context'             => 'normal',
+                ],
+                'frame_id' => [                                          // 🆕 جدید
+                    'label'               => 'فریم',
+                    'type'                => 'post_select',
+                    'post_type'           => 'mo_frame',
                     'show_in_quick_edit'  => false,
                     'context'             => 'normal',
                 ],
@@ -190,6 +198,7 @@ class Init {
             ->register();
 
         new TeamPlayersMetaBox() ;
+        new \AsInc\TeamPlayersAdminAssets();
 
 
         round1MatchesMigration::up() ;

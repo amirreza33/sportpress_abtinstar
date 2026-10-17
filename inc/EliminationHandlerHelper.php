@@ -43,6 +43,216 @@ class EliminationHandlerHelper extends dashboard
         $this->calculator = new EliminationCalculator();
     }
 
+    /**
+     * چک کن آیا هر فریمی از این بازی قبلاً end_frame شده؟
+     * (یا هر فریمی توی جدول scores امتیاز داره)
+     *
+     * @return bool true = قبلاً قضاوت شده (فرم سریع نمایش داده نشه)
+     */
+    public function isGameAlreadyJudged(int $gameId): bool
+    {
+        // ۱. فریم‌هایی که end_frame شدن
+        $endedFrames = get_posts([
+            'post_type'      => 'mo_frame',
+            'posts_per_page' => 1,
+            'post_status'    => 'publish',
+            'fields'         => 'ids',
+            'meta_query'     => [
+                'relation' => 'AND',
+                [
+                    'key'     => 'game_id',
+                    'value'   => $gameId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+                [
+                    'key'     => 'mo_frame_status',
+                    'value'   => 'end_frame',
+                    'compare' => '=',
+                ],
+            ],
+        ]);
+
+        if (!empty($endedFrames)) {
+            return true;
+        }
+
+        // ۲. امتیازهایی که توی جدول scores برای این بازی ثبت شدن
+        global $wpdb;
+
+        $frameIds = get_posts([
+            'post_type'      => 'mo_frame',
+            'posts_per_page' => -1,
+            'post_status'    => 'publish',
+            'fields'         => 'ids',
+            'meta_query'     => [
+                [
+                    'key'     => 'game_id',
+                    'value'   => $gameId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+            ],
+        ]);
+
+        if (empty($frameIds)) {
+            return false;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($frameIds), '%d'));
+        $count = (int) $wpdb->get_var($wpdb->prepare("
+        SELECT COUNT(*) FROM {$wpdb->prefix}scores
+        WHERE frame_id IN ($placeholders)
+    ", ...$frameIds));
+
+        return $count > 0;
+    }
+
+    /**
+     * ثبت سریع نتیجه‌ی یک بازی (بدون قضاوت فریم‌به‌فریم)
+     *
+     * @param int $gameId      شناسه بازی
+     * @param int $winsTeam1   تعداد فریم‌های برده تیم ۱
+     * @param int $winsTeam2   تعداد فریم‌های برده تیم ۲
+     * @return array [bool success, string message]
+     */
+    public function quickSaveResult(int $gameId, int $winsTeam1, int $winsTeam2): array
+    {
+        $matchId     = get_post_meta($gameId, 'match_id', true);
+        $framesCount = (int) get_post_meta($matchId, 'framesPerGame', true);
+
+        if ($framesCount < 1) {
+            return [false, 'تعداد فریم‌های بازی مشخص نیست.'];
+        }
+
+        // ولیدیشن
+        if ($winsTeam1 < 0 || $winsTeam2 < 0) {
+            return [false, 'تعداد برد نمی‌تواند منفی باشد.'];
+        }
+
+        if (($winsTeam1 + $winsTeam2) > $framesCount) {
+            return [false, "مجموع بردها ({$winsTeam1} + {$winsTeam2}) از تعداد کل فریم‌ها ({$framesCount}) بیشتر است."];
+        }
+
+        // اگه قبلاً قضاوت شده، اجازه نده
+        if ($this->isGameAlreadyJudged($gameId)) {
+            return [false, 'این بازی قبلاً قضاوت شده است. امکان ثبت سریع وجود ندارد.'];
+        }
+
+        // گرفتن player_1 و player_2
+        $player1Id = get_post_meta($gameId, 'player_1', true);
+        $player2Id = get_post_meta($gameId, 'player_2', true);
+
+        if (empty($player1Id) || empty($player2Id)) {
+            return [false, 'بازیکنان بازی مشخص نیستند.'];
+        }
+
+        // نام‌ها
+        $knockout_table_type = get_post_meta($matchId, 'knockout_table_type', true);
+        $player1Name = $this->user->get_player_name($knockout_table_type, $player1Id);
+        $player2Name = $this->user->get_player_name($knockout_table_type, $player2Id);
+
+        // گرفتن همه‌ی فریم‌های بازی
+        $frames = get_posts([
+            'post_type'      => 'mo_frame',
+            'posts_per_page' => -1,
+            'post_status'    => 'publish',
+            'orderby'        => 'meta_value_num',
+            'meta_key'       => 'frame_number',
+            'order'          => 'ASC',
+            'meta_query'     => [
+                [
+                    'key'     => 'game_id',
+                    'value'   => $gameId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+            ],
+        ]);
+
+        if (empty($frames)) {
+            return [false, 'فریمی برای این بازی ساخته نشده است.'];
+        }
+
+        // فریم‌ها رو از شماره ۱ به بعد مرتب کن
+        $framesByNumber = [];
+        foreach ($frames as $framePost) {
+            $frameNumber = (int) get_post_meta($framePost->ID, 'frame_number', true);
+            $framesByNumber[$frameNumber] = $framePost->ID;
+        }
+        ksort($framesByNumber);
+
+        // ترتیب: اول برد تیم ۱، بعد برد تیم ۲، بعد 0-0
+        $frameResults = [];  // [frame_number => ['winner' => 'player1'|'player2'|null, 'score1' => 50|0, 'score2' => 0|50]]
+
+        $frameIdx = 1;
+        foreach ($framesByNumber as $frameNumber => $framePostId) {
+            if ($frameIdx <= $winsTeam1) {
+                $frameResults[$frameNumber] = ['winner' => 'player1', 'score1' => 50, 'score2' => 0];
+            } elseif ($frameIdx <= ($winsTeam1 + $winsTeam2)) {
+                $frameResults[$frameNumber] = ['winner' => 'player2', 'score1' => 0, 'score2' => 50];
+            } else {
+                $frameResults[$frameNumber] = ['winner' => null, 'score1' => 0, 'score2' => 0];
+            }
+            $frameIdx++;
+        }
+
+        // ذخیره‌ی هر فریم
+        foreach ($frameResults as $frameNumber => $result) {
+            $framePostId = $framesByNumber[$frameNumber];
+
+            update_post_meta($framePostId, 'player1_score', $result['score1']);
+            update_post_meta($framePostId, 'player2_score', $result['score2']);
+            update_post_meta($framePostId, 'mo_frame_status', 'end_frame');
+
+            if ($result['winner'] === 'player1') {
+                update_post_meta($framePostId, 'winner_id', $player1Id);
+                update_post_meta($framePostId, 'winner_name', $player1Name);
+                update_post_meta($framePostId, 'loser_id', $player2Id);
+                update_post_meta($framePostId, 'loser_name', $player2Name);
+                update_post_meta($framePostId, 'result', 'player1_wins');
+            } elseif ($result['winner'] === 'player2') {
+                update_post_meta($framePostId, 'winner_id', $player2Id);
+                update_post_meta($framePostId, 'winner_name', $player2Name);
+                update_post_meta($framePostId, 'loser_id', $player1Id);
+                update_post_meta($framePostId, 'loser_name', $player1Name);
+                update_post_meta($framePostId, 'result', 'player2_wins');
+            } else {
+                // 0-0 → مساوی
+                update_post_meta($framePostId, 'result', 'draw');
+            }
+        }
+
+        return [true, 'نتیجه با موفقیت ثبت شد.'];
+    }
+
+    /**
+     * پردازش فرم ثبت سریع نتیجه (اگه POST اومده باشه)
+     * این متد رو توی همه‌ی Handler ها صدا بزن — خودش چک می‌کنه POST اومده یا نه.
+     *
+     * @param array $inputs   ورودی‌های POST/GET
+     * @param int   $gameId   شناسه بازی
+     * @param object $notice  آبجکت notice برای ست کردن پیام
+     * @return void
+     */
+    public function handleQuickSaveResult(array $inputs, int $gameId, $notice): void
+    {
+        if (!isset($inputs['quick_save_result'])) {
+            return; // POST نیومده
+        }
+
+        $winsTeam1 = (int) ($inputs['wins_team1'] ?? 0);
+        $winsTeam2 = (int) ($inputs['wins_team2'] ?? 0);
+
+        $result = $this->quickSaveResult($gameId, $winsTeam1, $winsTeam2);
+
+        if ($result[0]) {
+            $notice->set_notice('quick_save_success', $result[1], 'success');
+        } else {
+            $notice->set_notice('quick_save_error', $result[1], 'error');
+        }
+    }
+
     public function resolve_handler($type, $inputs)
     {
         return match ($type) {

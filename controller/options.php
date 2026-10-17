@@ -82,6 +82,13 @@ class options extends controller
         $social = mo_Setting::$social;
         if (isset($_POST['social-submit'])) $this->handleSocialSubmit($social);
 
+        // 🆕 چک‌باکس الزام به تعریف بازیکنان قبل از قضاوت هر فریم
+        if (isset($_POST['as_frame_players_submit'])) {
+            $val = isset($_POST['as_require_frame_players']) ? '1' : '0';
+            update_option('as_require_frame_players', $val);
+            set_transient('as_frame_players_success', true, 30);
+        }
+
         $contactUs = mo_Setting::$contactUs;
         if (isset($_POST['contactUs-submit'])) $this->handleSocialSubmit($contactUs);
 
@@ -129,7 +136,14 @@ class options extends controller
             'defaultRulesAvatar' => $this->getDefaultAvatar('default_rules_avatar','default_rules_avatar_attachment_id'),
             'defaultNewRoundAvatar' => $this->getDefaultAvatar('default_new_round_avatar','default_new_round_avatar_attachment_id'),
             'playerDefaultAvatar' => $this->getDefaultAvatar('player_default_avatar','player_default_avatar_attachment_id'),
+            'framePlayersSetting' => [
+                'value'   => get_option('as_require_frame_players', false),
+                'success' => get_transient('as_frame_players_success') ? true : false,
+            ],
         ],0);
+
+        delete_transient('as_frame_players_success');
+
     }
 
     private function saveLogosPrint()
