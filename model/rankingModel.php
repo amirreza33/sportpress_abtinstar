@@ -73,12 +73,14 @@ class rankingModel extends  model
             }
 
             $teams_data[] = [
-                'name'   => $rank['name'],
-                'logo'   => $logo,
-                'played' => (int) $rank['games_played'],
-                'wins'   => (int) $rank['wins'],
-                'losses' => (int) $rank['losses'],
-                'score'  => (int) $rank['score'],
+                'name'        => $rank['name'],
+                'logo'        => $logo,
+                'played'      => (int) $rank['games_played'],
+                'wins'        => (int) $rank['wins'],
+                'losses'      => (int) $rank['losses'],
+                'frames_won'  => (int) ($rank['frames_won'] ?? 0),
+                'frames_lost' => (int) ($rank['frames_lost'] ?? 0),
+                'score'       => (int) $rank['score'],
             ];
         }
 
@@ -351,12 +353,15 @@ class rankingModel extends  model
                 teams.forEach(function(team, i){
                     var name   = team.name    || 'نامشخص';
                     var logo   = team.logo    || '';
-                    var played = team.played  != null ? team.played : 0;
-                    var wins   = team.wins    != null ? team.wins   : 0;
-                    var losses = team.losses  != null ? team.losses : 0;
-                    var score  = team.score   != null ? team.score  : 0;
+                    var played      = team.played      != null ? team.played      : 0;
+                    var wins        = team.wins        != null ? team.wins        : 0;
+                    var losses      = team.losses      != null ? team.losses      : 0;
+                    var frames_won  = team.frames_won  != null ? team.frames_won  : 0;
+                    var frames_lost = team.frames_lost != null ? team.frames_lost : 0;
+                    var score       = team.score       != null ? team.score       : 0;
 
-                    var diffVal   = wins - losses;
+// 🆕 تفاضل فریم (نه بازی)
+                    var diffVal   = frames_won - frames_lost;
                     var frameDiff = diffVal > 0 ? '+' + diffVal : String(diffVal);
 
                     var pos  = i + 1;
@@ -600,7 +605,7 @@ class rankingModel extends  model
             $competition_type = 'all';
         }
 
-        // ============ قدم 1: ساخت شرط‌های کوئری به‌صورت تدریجی ============
+        // ============ قدم 1: ساخت شرط‌های کوئری ============
 
         $joins        = [];
         $wheres       = [];
@@ -613,7 +618,6 @@ class rankingModel extends  model
                  AND pm_status.meta_key = 'mo_game_status'
                  AND pm_status.meta_value = 'mo_end'";
 
-        // شرط: اگه match_id داریم
         if ($match_id > 0) {
             $joins[]       = "INNER JOIN {$wpdb->postmeta} AS pm_match
                            ON pm_match.post_id = p.ID
@@ -622,15 +626,12 @@ class rankingModel extends  model
             $join_params[] = $match_id;
         }
 
-        // شرط: اگه competition_type خاص داریم
         if ($competition_type !== 'all') {
-
             if ($match_id <= 0) {
                 $joins[] = "INNER JOIN {$wpdb->postmeta} AS pm_match
                         ON pm_match.post_id = p.ID
                         AND pm_match.meta_key = 'match_id'";
             }
-
             $joins[]       = "INNER JOIN {$wpdb->postmeta} AS pm_competition
                            ON pm_competition.post_id = pm_match.meta_value
                            AND pm_competition.meta_key = 'competition_type'
@@ -638,26 +639,21 @@ class rankingModel extends  model
             $join_params[] = $competition_type;
         }
 
-        // شرط: نوع پست باید mo_game باشه
         $wheres[]       = "p.post_type = %s";
         $where_params[] = 'mo_game';
 
-        // ============ قدم 2: ترکیب پارامترها ============
         $params = array_merge($join_params, $where_params);
 
-        // ============ قدم 3: ساخت کوئری ============
         $sql = "SELECT DISTINCT p.ID AS game_id
             FROM {$wpdb->posts} AS p";
 
         if (!empty($joins)) {
             $sql .= ' ' . implode(' ', $joins);
         }
-
         if (!empty($wheres)) {
             $sql .= ' WHERE ' . implode(' AND ', $wheres);
         }
 
-        // ============ قدم 4: اجرای کوئری ============
         if (!empty($params)) {
             $query = $wpdb->prepare($sql, ...$params);
         } else {
@@ -670,7 +666,7 @@ class rankingModel extends  model
             return [];
         }
 
-        // ============ قدم 5: گرفتن همه‌ی winner/loser ها ============
+        // ============ قدم 2: گرفتن همه‌ی winner/loser های بازی‌ها ============
         $game_placeholders = implode(',', array_fill(0, count($valid_game_ids), '%d'));
 
         $winners_raw = $wpdb->get_results($wpdb->prepare("
@@ -685,112 +681,159 @@ class rankingModel extends  model
         WHERE post_id IN ($game_placeholders) AND meta_key = 'final_loser_id'
     ", ...$valid_game_ids), ARRAY_A);
 
-        // ============ قدم 6: ساخت آمار بازی‌ها ============
-        $stats = [];
-
+        // map: [game_id => ['winner' => X, 'loser' => Y]]
+        $game_results = [];
         foreach ($winners_raw as $row) {
-            $wid = (int) $row['winner_id'];
-            if ($wid <= 0) continue;
-            if (!isset($stats[$wid])) $stats[$wid] = ['wins' => 0, 'losses' => 0];
-            $stats[$wid]['wins']++;
+            $gid = (int) $row['post_id'];
+            if (!isset($game_results[$gid])) $game_results[$gid] = [];
+            $game_results[$gid]['winner'] = (int) $row['winner_id'];
+        }
+        foreach ($losers_raw as $row) {
+            $gid = (int) $row['post_id'];
+            if (!isset($game_results[$gid])) $game_results[$gid] = [];
+            $game_results[$gid]['loser'] = (int) $row['loser_id'];
         }
 
-        foreach ($losers_raw as $row) {
-            $lid = (int) $row['loser_id'];
-            if ($lid <= 0) continue;
-            if (!isset($stats[$lid])) $stats[$lid] = ['wins' => 0, 'losses' => 0];
-            $stats[$lid]['losses']++;
+        // ============ قدم 3: گرفتن فریم‌های برده/باخته (per-game) ============
+
+        $frames_per_game       = [];  // [game_id => ['won' => [pid => count], 'lost' => [pid => count]]]
+        $frames_won_by_player  = [];  // [player_id => count]
+        $frames_lost_by_player = [];  // [player_id => count]
+
+        if (!empty($valid_game_ids)) {
+            $game_placeholders_f = implode(',', array_fill(0, count($valid_game_ids), '%d'));
+
+            // ---- فریم‌هایی که یه نفر برده ----
+            $won_raw = $wpdb->get_results($wpdb->prepare("
+            SELECT 
+                pm_game.meta_value AS game_id,
+                pm_win.meta_value AS player_id
+            FROM {$wpdb->posts} p
+            INNER JOIN {$wpdb->postmeta} pm_game 
+                ON pm_game.post_id = p.ID 
+                AND pm_game.meta_key = 'game_id'
+                AND pm_game.meta_value IN ($game_placeholders_f)
+            INNER JOIN {$wpdb->postmeta} pm_status 
+                ON pm_status.post_id = p.ID 
+                AND pm_status.meta_key = 'mo_frame_status' 
+                AND pm_status.meta_value = 'end_frame'
+            INNER JOIN {$wpdb->postmeta} pm_win 
+                ON pm_win.post_id = p.ID 
+                AND pm_win.meta_key = 'winner_id'
+            WHERE p.post_type = 'mo_frame'
+              AND p.post_status = 'publish'
+              AND pm_win.meta_value > 0
+        ", ...$valid_game_ids), ARRAY_A);
+
+            foreach ($won_raw as $row) {
+                $pid = (int) $row['player_id'];
+                $gid = (int) $row['game_id'];
+                if ($pid <= 0) continue;
+
+                if (!isset($frames_won_by_player[$pid])) $frames_won_by_player[$pid] = 0;
+                $frames_won_by_player[$pid]++;
+
+                if (!isset($frames_per_game[$gid])) $frames_per_game[$gid] = ['won' => [], 'lost' => []];
+                if (!isset($frames_per_game[$gid]['won'][$pid])) $frames_per_game[$gid]['won'][$pid] = 0;
+                $frames_per_game[$gid]['won'][$pid]++;
+            }
+
+            // ---- فریم‌هایی که یه نفر باخته ----
+            $lost_raw = $wpdb->get_results($wpdb->prepare("
+            SELECT 
+                pm_game.meta_value AS game_id,
+                pm_lose.meta_value AS player_id
+            FROM {$wpdb->posts} p
+            INNER JOIN {$wpdb->postmeta} pm_game 
+                ON pm_game.post_id = p.ID 
+                AND pm_game.meta_key = 'game_id'
+                AND pm_game.meta_value IN ($game_placeholders_f)
+            INNER JOIN {$wpdb->postmeta} pm_status 
+                ON pm_status.post_id = p.ID 
+                AND pm_status.meta_key = 'mo_frame_status' 
+                AND pm_status.meta_value = 'end_frame'
+            INNER JOIN {$wpdb->postmeta} pm_lose 
+                ON pm_lose.post_id = p.ID 
+                AND pm_lose.meta_key = 'loser_id'
+            WHERE p.post_type = 'mo_frame'
+              AND p.post_status = 'publish'
+              AND pm_lose.meta_value > 0
+        ", ...$valid_game_ids), ARRAY_A);
+
+            foreach ($lost_raw as $row) {
+                $pid = (int) $row['player_id'];
+                $gid = (int) $row['game_id'];
+                if ($pid <= 0) continue;
+
+                if (!isset($frames_lost_by_player[$pid])) $frames_lost_by_player[$pid] = 0;
+                $frames_lost_by_player[$pid]++;
+
+                if (!isset($frames_per_game[$gid])) $frames_per_game[$gid] = ['won' => [], 'lost' => []];
+                if (!isset($frames_per_game[$gid]['lost'][$pid])) $frames_per_game[$gid]['lost'][$pid] = 0;
+                $frames_per_game[$gid]['lost'][$pid]++;
+            }
+        }
+
+        // ============ قدم 4: محاسبه‌ی آمار per-player ============
+
+        $stats = [];  // [player_id => ['wins' => 0, 'losses' => 0, 'score' => 0]]
+
+        foreach ($game_results as $game_id => $result) {
+            $winner_id = $result['winner'] ?? 0;
+            $loser_id  = $result['loser']  ?? 0;
+
+            if ($winner_id <= 0) continue;
+
+            // فریم‌های برده‌ی هر کدوم توی این بازی
+            $winner_frames = $frames_per_game[$game_id]['won'][$winner_id] ?? 0;
+            $loser_frames  = $frames_per_game[$game_id]['won'][$loser_id]  ?? 0;
+
+            // اختلاف
+            $diff = $winner_frames - $loser_frames;
+
+            // قانون امتیازدهی
+            if ($loser_id > 0 && $diff == 1) {
+                $winner_score = 2;
+                $loser_score  = 1;
+            } else {
+                $winner_score = 3;
+                $loser_score  = 0;
+            }
+
+            // آمار برنده
+            if (!isset($stats[$winner_id])) {
+                $stats[$winner_id] = ['wins' => 0, 'losses' => 0, 'score' => 0];
+            }
+            $stats[$winner_id]['wins']++;
+            $stats[$winner_id]['score'] += $winner_score;
+
+            // آمار بازنده
+            if ($loser_id > 0) {
+                if (!isset($stats[$loser_id])) {
+                    $stats[$loser_id] = ['wins' => 0, 'losses' => 0, 'score' => 0];
+                }
+                $stats[$loser_id]['losses']++;
+                $stats[$loser_id]['score'] += $loser_score;
+            }
         }
 
         if (empty($stats)) {
             return [];
         }
 
-        // ============ قدم 7: محاسبه‌ی فریم‌های برده/باخته ============
-        $frames_stats = [];  // [player_id => ['won' => int, 'lost' => int]]
+        // ============ قدم 5: ساخت آرایه نهایی ============
 
-        if ($match_id > 0) {
-            // گرفتن game_id های این مسابقه
-            $game_ids_for_frames = $wpdb->get_col($wpdb->prepare("
-            SELECT post_id FROM {$wpdb->postmeta}
-            WHERE meta_key = 'match_id' AND meta_value = %d
-        ", $match_id));
-
-            if (!empty($game_ids_for_frames)) {
-                $game_placeholders = implode(',', array_fill(0, count($game_ids_for_frames), '%d'));
-
-                // گرفتن فریم‌های end_frame
-                $frame_ids = $wpdb->get_col($wpdb->prepare("
-                SELECT DISTINCT p.ID
-                FROM {$wpdb->posts} p
-                INNER JOIN {$wpdb->postmeta} pm_game
-                    ON pm_game.post_id = p.ID
-                    AND pm_game.meta_key = 'game_id'
-                    AND pm_game.meta_value IN ($game_placeholders)
-                INNER JOIN {$wpdb->postmeta} pm_status
-                    ON pm_status.post_id = p.ID
-                    AND pm_status.meta_key = 'mo_frame_status'
-                    AND pm_status.meta_value = 'end_frame'
-                WHERE p.post_type = 'mo_frame'
-                  AND p.post_status = 'publish'
-            ", ...$game_ids_for_frames));
-
-                if (!empty($frame_ids)) {
-                    $frame_placeholders = implode(',', array_fill(0, count($frame_ids), '%d'));
-
-                    // گرفتن winner_id و loser_id همه‌ی فریم‌ها
-                    $frame_metas = $wpdb->get_results($wpdb->prepare("
-                    SELECT post_id, meta_key, meta_value
-                    FROM {$wpdb->postmeta}
-                    WHERE post_id IN ($frame_placeholders)
-                      AND meta_key IN ('winner_id', 'loser_id')
-                ", ...$frame_ids), ARRAY_A);
-
-                    // ساخت map
-                    $frame_results = [];
-                    foreach ($frame_metas as $row) {
-                        $fid = (int) $row['post_id'];
-                        if (!isset($frame_results[$fid])) {
-                            $frame_results[$fid] = [];
-                        }
-                        if ($row['meta_key'] === 'winner_id' && !empty($row['meta_value'])) {
-                            $frame_results[$fid]['winner'] = (int) $row['meta_value'];
-                        }
-                        if ($row['meta_key'] === 'loser_id' && !empty($row['meta_value'])) {
-                            $frame_results[$fid]['loser'] = (int) $row['meta_value'];
-                        }
-                    }
-
-                    // جمع‌آوری آمار فریم‌ها
-                    foreach ($frame_results as $fr) {
-                        if (!empty($fr['winner'])) {
-                            $wid = $fr['winner'];
-                            if (!isset($frames_stats[$wid])) $frames_stats[$wid] = ['won' => 0, 'lost' => 0];
-                            $frames_stats[$wid]['won']++;
-                        }
-                        if (!empty($fr['loser'])) {
-                            $lid = $fr['loser'];
-                            if (!isset($frames_stats[$lid])) $frames_stats[$lid] = ['won' => 0, 'lost' => 0];
-                            $frames_stats[$lid]['lost']++;
-                        }
-                    }
-                }
-            }
-        }
-
-        // ============ قدم 8: ساخت آرایه نهایی ============
         $rankings = [];
         foreach ($stats as $player_id => $s) {
             $wins         = $s['wins'];
             $losses       = $s['losses'];
             $games_played = $wins + $losses;
-            $score        = $wins * 3;
+            $score        = $s['score'];
 
             if ($games_played <= 0) continue;
 
-            // فریم‌های برده/باخته
-            $frames_won  = $frames_stats[$player_id]['won']  ?? 0;
-            $frames_lost = $frames_stats[$player_id]['lost'] ?? 0;
+            $frames_won  = $frames_won_by_player[$player_id]  ?? 0;
+            $frames_lost = $frames_lost_by_player[$player_id] ?? 0;
 
             // prev_rank
             $prev_rank   = 0;
@@ -825,34 +868,31 @@ class rankingModel extends  model
             }
         }
 
-        // ============ قدم 9: Sort با tie-breaker ============
+        // ============ قدم 6: Sort با tie-breaker ============
+
         uasort($rankings, function ($a, $b) {
             // ۱. امتیاز
             if ($a['score'] !== $b['score']) {
                 return $b['score'] <=> $a['score'];
             }
-
             // ۲. تفاضل فریم
             $diffA = ($a['frames_won'] ?? 0) - ($a['frames_lost'] ?? 0);
             $diffB = ($b['frames_won'] ?? 0) - ($b['frames_lost'] ?? 0);
             if ($diffA !== $diffB) {
                 return $diffB <=> $diffA;
             }
-
             // ۳. برد بیشتر
             return $b['wins'] <=> $a['wins'];
         });
 
-        // ============ قدم 10: assign rank (با tie-breaker) ============
-        $rank       = 1;
-        $prev_key   = null;
+        // ============ قدم 7: assign rank (tie-breaker) ============
+
+        $rank     = 1;
+        $prev_key = null;
 
         foreach ($rankings as &$data) {
             $current_diff = ($data['frames_won'] ?? 0) - ($data['frames_lost'] ?? 0);
-
-            // کلید رتبه = امتیاز + تفاضل فریم
-            // (اگه هر دو برابر بودن → هم‌رتبه)
-            $current_key = $data['score'] . '_' . $current_diff;
+            $current_key  = $data['score'] . '_' . $current_diff;
 
             if ($prev_key !== null && $current_key !== $prev_key) {
                 $rank++;
