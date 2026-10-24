@@ -445,7 +445,8 @@ $player_game_details_page_url         = get_permalink($page_id);
         <div class=" sm:!px-10 xl:!px-20 2xl:!px-50 !mt-15 sm:!mt-30 w-[95%]  [@media(max-width:797px)]:!mx-auto  md:w-[80%] lg:w-[70%] relative !z-1000">
             <!-- Tab panel for رنکینگ (using shortcode) -->
             <div id="panel-ranking" role="tabpanel" aria-labelledby="tab-ranking" class=" lg:px-48">
-                <?php echo do_shortcode('[ranking_new match_id="' . $match_id . '" max="512" competition_type="all" cssid="rankingTable2"]'); ?>
+                <?php echo do_shortcode('[ranking_new match_id="' . $match_id . '" max="512" competition_type="all" cssid="rankingTable2" layout="league"]'); ?>
+
             </div>
 
             <div class="flex justify-center items-center gap-4 !mt-10">

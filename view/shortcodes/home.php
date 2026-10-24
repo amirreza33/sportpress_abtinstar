@@ -4,6 +4,18 @@ use AsInc\Helper;
 
 $controller   = new \App\controller\matchesController();
 $result       =  $controller->get_matches();
+
+
+// DEBUG
+if (empty($result)) {
+    echo '<!-- DEBUG home.php: result is EMPTY -->';
+} else {
+    echo '<!-- DEBUG home.php: keys = ' . implode(',', array_keys($result)) . ' -->';
+    echo '<!-- DEBUG home.php: matches count = ' . count($result['matches']['data'] ?? []) . ' -->';
+    echo '<!-- DEBUG home.php: html length = ' . strlen($result['html'] ?? '') . ' -->';
+}
+
+
 $matches      = $result['matches']['data'] ?? [];
 $pagination      = $result['matches']['pagination'];
 $users        = $result['users'];

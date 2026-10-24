@@ -44,7 +44,7 @@ class MatchRepository
             'meta_query'     => [
                 [
                     'key'   => $this->statusKey,
-                    'value' => $this->match_model->get_match_afther_table_created_status_array(),
+                    'value' => $this->match_model->get_active_matches_status_array(),
                     'compare' => 'IN',
                 ]
             ]

@@ -270,24 +270,27 @@ function handle_ranking_shortcode($atts) {
 
 
 function handle_ranking_shortcode_new($atts) {
-    // تنظیم ورودی‌های پیش‌فرض
     $atts = shortcode_atts(array(
-        'competition_type' => 'all',  // پیش‌فرض: all
-        'max' => 10,                  // پیش‌فرض: 20
-        'match_id' => 0,              // پیش‌فرض: 0
-        'cssid' => 'rankingTable2',   // پیش‌فرض: rankingTable1
+        'competition_type' => 'all',
+        'max' => 10,
+        'match_id' => 0,
+        'cssid' => 'rankingTable2',
+        'layout' => 'default',  // 🆕 default یا league
     ), $atts);
 
-    // تبدیل ورودی‌ها به نوع مناسب (برای امنیت)
-    $max = intval($atts['max']);  // به عدد صحیح تبدیل کن
-    $match_id = intval($atts['match_id']);  // به عدد صحیح تبدیل کن
-    $competition_type = sanitize_text_field($atts['competition_type']);  // تمیز کردن رشته
-    $cssid = sanitize_text_field($atts['cssid']);  // تمیز کردن رشته
+    $max = intval($atts['max']);
+    $match_id = intval($atts['match_id']);
+    $competition_type = sanitize_text_field($atts['competition_type']);
+    $cssid = sanitize_text_field($atts['cssid']);
+    $layout = sanitize_text_field($atts['layout']);
 
-    // ایجاد instance از کلاس rankingModel
-    $rankingModel = new \App\model\rankingModel();  // فرض بر اینکه namespace درست هست
+    $rankingModel = new \App\model\rankingModel();
 
-    // فراخوانی متد display_ranking_bootstrap و برگردوندن خروجی
+    // 🆕 انتخاب متد بر اساس layout
+    if ($layout === 'league') {
+        return $rankingModel->display_ranking_league($max, $match_id, $competition_type, $cssid);
+    }
+
     return $rankingModel->display_ranking_bootstrap_new($max, $match_id, $competition_type, $cssid);
 }
 

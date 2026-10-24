@@ -40,6 +40,359 @@ class rankingModel extends  model
         $this->user = user::get_instance();
     }
 
+
+    /**
+     * نمایش جدول رنکینگ با UI جدید (league_table)
+     * برای شورت‌کد [ranking_new]
+     */
+    public function display_ranking_league($max = 20, $match_id = 0, $competition_type = 'all', $cssid = 'rankingTable2')
+    {
+        // گرفتن رنکینگ
+        $rankings = $this->get_rankings($match_id, $competition_type, $max);
+
+        if (empty($rankings)) {
+            return '<div class="text-center !text-white py-10">رنکینگی برای نمایش وجود ندارد.</div>';
+        }
+
+        // چک نوع مسابقه
+        $is_team = false;
+        if ($match_id > 0) {
+            $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
+            $is_team = ($knockout_type === 'leagueTeam');
+        }
+
+        // ساخت آرایه‌ی teams_data
+        $teams_data = [];
+        foreach ($rankings as $player_id => $rank) {
+            $logo = '';
+
+            if ($is_team) {
+                $logo = get_the_post_thumbnail_url($player_id, 'thumbnail') ?: '';
+            } else {
+                $logo = $rank['avatar_url'] ?? '';
+            }
+
+            $teams_data[] = [
+                'name'   => $rank['name'],
+                'logo'   => $logo,
+                'played' => (int) $rank['games_played'],
+                'wins'   => (int) $rank['wins'],
+                'losses' => (int) $rank['losses'],
+                'score'  => (int) $rank['score'],
+            ];
+        }
+
+        // تولید HTML
+        ob_start();
+        ?>
+        <style>
+            /* استایل جدول (همون CSS league_table) */
+            .lt-root{
+                --bg: #0c0a0a;
+                --card: #161313;
+                --card-2: #1d1919;
+                --border: rgba(255,255,255,0.07);
+                --red: #ca0000;
+                --red-deep: #5c0000;
+                --red-bright: #ff2b2b;
+                --gold: #e2a63c;
+                --ink: #f2ecec;
+                --ink-dim: #8f7f7c;
+                font-family: 'Vazirmatn', sans-serif;
+            }
+            .lt-root *{ box-sizing: border-box; }
+            .lt-root .f-display{ font-family: 'Vazirmatn', sans-serif; font-weight: 800; }
+            .lt-root .f-num{ font-family: 'Anton', sans-serif; font-style: normal; }
+            .lt-root .f-mono{ font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+            .lt-root .ticket{
+                position: relative;
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                overflow: hidden;
+            }
+            .lt-root .ticket-accent{
+                position: absolute; top:0; left: 14px; right: 14px; height: 3px;
+                background: linear-gradient(90deg, transparent, var(--red-bright), transparent);
+                border-radius: 0 0 3px 3px;
+            }
+
+            .lt-root .pennant{ position: relative; width: 6px; height: 100%; min-height: 28px; }
+            .lt-root .pennant::before{
+                content:""; position: absolute; top:0; bottom:0; right:0; width: 6px;
+                clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%, 45% 50%);
+            }
+            .lt-root .pennant.ucl::before{ background: var(--red); }
+            .lt-root .pennant.rel::before{ background: #4a2020; }
+            .lt-root .pennant.none::before{ background: transparent; }
+
+            .lt-root .row_tr{ opacity:0; transform: translateY(6px); animation: ltRise .4s ease forwards; }
+            @keyframes ltRise{ to{ opacity:1; transform: translateY(0);} }
+            @media (prefers-reduced-motion: reduce){ .lt-root .row_tr{ animation:none; opacity:1; transform:none; } }
+            .lt-root .row_tr:hover{ background: linear-gradient(90deg, rgba(202,0,0,0.08), transparent 65%); }
+
+            .lt-root .squad-badge{ transition: transform .2s ease; background: transparent; }
+            .lt-root .row_tr:hover .squad-badge{ transform: rotate(-6deg) scale(1.05); }
+
+            .lt-root .league-table{
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+            .lt-root .league-table .col-pennant { width: 6px; }
+            .lt-root .league-table .col-rank    { width: 36px; }
+            .lt-root .league-table .col-team    { width: auto; }
+            .lt-root .league-table .col-stat    { width: 55px; }
+            .lt-root .league-table .col-diff    { width: 60px; }
+            .lt-root .league-table .col-score   { width: 65px; }
+
+            @media (max-width: 640px){
+                .lt-root .league-table .col-rank  { width: 22px; }
+                .lt-root .league-table .col-stat  { width: 30px; }
+                .lt-root .league-table .col-diff  { width: 32px; }
+                .lt-root .league-table .col-score { width: 38px; }
+            }
+
+            .lt-root .league-table thead th{
+                padding: 10px 4px;
+                text-align: center;
+                font-size: 10px;
+                font-weight: 500;
+                color: var(--ink-dim);
+                border-bottom: 1px solid var(--border);
+                font-family: 'JetBrains Mono', monospace;
+                letter-spacing: .5px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .lt-root .league-table thead th.col-team{ text-align: right; padding-right: 8px; }
+
+            .lt-root .league-table tbody td{
+                padding: 8px 4px;
+                text-align: center;
+                font-size: 13px;
+                color: var(--ink);
+                border-bottom: 1px solid var(--border);
+                vertical-align: middle;
+            }
+            .lt-root .league-table tbody tr:last-child td{ border-bottom: none; }
+
+            .lt-root .league-table tbody td.col-pennant{ padding: 0; }
+            .lt-root .league-table tbody td.col-rank{
+                font-family: 'Anton', sans-serif;
+                font-size: 15px;
+                color: var(--ink-dim);
+            }
+            .lt-root .league-table tbody td.col-team{
+                text-align: right;
+                padding-right: 8px;
+            }
+            .lt-root .league-table tbody td.col-stat,
+            .lt-root .league-table tbody td.col-diff{
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 12px;
+                color: var(--ink-dim);
+            }
+            .lt-root .league-table tbody td.col-score{
+                font-family: 'Anton', sans-serif;
+                font-size: 16px;
+                color: var(--ink);
+                font-weight: 700;
+            }
+
+            @media (max-width: 640px){
+                .lt-root .league-table thead th{ font-size: 9px; padding: 8px 2px; }
+                .lt-root .league-table thead th.col-team{ padding-right: 6px; }
+                .lt-root .league-table tbody td{ padding: 6px 2px; font-size: 11px; }
+                .lt-root .league-table tbody td.col-rank{ font-size: 13px; }
+                .lt-root .league-table tbody td.col-team{ padding-right: 6px; }
+                .lt-root .league-table tbody td.col-stat,
+                .lt-root .league-table tbody td.col-diff{ font-size: 10.5px; }
+                .lt-root .league-table tbody td.col-score{ font-size: 14px; }
+            }
+
+            .lt-root .team-cell{
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+            }
+            .lt-root .team-cell .squad-badge{
+                width: 50px;
+                height: 50px;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                border-radius: 8px;
+                background: rgba(255,255,255,0.03);
+            }
+            .lt-root .team-cell .squad-badge img{
+                width: 50px;
+                height: 50px;
+                object-fit: contain;
+                object-position: center;
+                display: block;
+            }
+            .lt-root .team-cell .squad-badge .fallback{
+                color: #fff;
+                font-family: 'Anton', sans-serif;
+                font-size: 20px;
+            }
+            .lt-root .team-cell .team-name{
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                min-width: 0;
+            }
+
+            @media (max-width: 640px){
+                .lt-root .team-cell{ gap: 8px; }
+                .lt-root .team-cell .squad-badge{ width: 38px; height: 38px; border-radius: 6px; }
+                .lt-root .team-cell .squad-badge img{ width: 38px; height: 38px; }
+                .lt-root .team-cell .squad-badge .fallback{ font-size: 15px; }
+                .lt-root .team-cell .team-name{ font-size: 12px; }
+            }
+
+            @media (max-width: 640px){
+                .lt-root .ticket-mobile-flat{
+                    border: none !important;
+                    border-radius: 0 !important;
+                }
+                .lt-root .ticket-mobile-flat .ticket-accent{
+                    display: none !important;
+                }
+                .lt-root .league-table{
+                    border-left: none !important;
+                    border-right: none !important;
+                }
+                .lt-root .league-table thead,
+                .lt-root .league-table tbody,
+                .lt-root .league-table tr,
+                .lt-root .league-table th,
+                .lt-root .league-table td{
+                    border-left: none !important;
+                    border-right: none !important;
+                }
+            }
+
+            .lt-root .lt-legend{
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 20px;
+                margin-top: 16px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 10px;
+                color: var(--ink-dim);
+            }
+            .lt-root .lt-legend .lt-dot{
+                display: inline-block;
+                width: 10px;
+                height: 10px;
+                margin-left: 6px;
+            }
+        </style>
+
+        <div class="lt-root" id="<?= esc_attr($cssid) ?>_root">
+            <section class="league-table-section mx-auto px-0 md:px-5 pt-4 pb-10">
+                <div class="ticket ticket-mobile-flat">
+                    <div class="ticket-accent"></div>
+                    <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                        <table class="league-table">
+                            <colgroup>
+                                <col class="col-pennant">
+                                <col class="col-rank">
+                                <col class="col-team">
+                                <col class="col-stat">
+                                <col class="col-stat">
+                                <col class="col-stat">
+                                <col class="col-diff">
+                                <col class="col-score">
+                            </colgroup>
+                            <thead>
+                            <tr>
+                                <th class="col-pennant"></th>
+                                <th class="col-rank">#</th>
+                                <th class="col-team">تیم</th>
+                                <th class="col-stat">بازی</th>
+                                <th class="col-stat">برد</th>
+                                <th class="col-stat">باخت</th>
+                                <th class="col-diff">تفاضل</th>
+                                <th class="col-score">امتیاز</th>
+                            </tr>
+                            </thead>
+                            <tbody id="<?= esc_attr($cssid) ?>_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lt-legend">
+                    <div><span class="lt-dot" style="background:var(--red); clip-path: polygon(0 0,100% 50%,0 100%)"></span> صعود</div>
+                    <div><span class="lt-dot" style="background:#4a2020; clip-path: polygon(0 0,100% 50%,0 100%)"></span> سقوط</div>
+                </div>
+            </section>
+        </div>
+
+        <script>
+            (function(){
+                var cssid   = '<?= esc_js($cssid) ?>';
+                var teams   = <?= json_encode($teams_data, JSON_UNESCAPED_UNICODE) ?>;
+                var tbody   = document.getElementById(cssid + '_body');
+
+                if (!tbody) return;
+
+                teams.forEach(function(team, i){
+                    var name   = team.name    || 'نامشخص';
+                    var logo   = team.logo    || '';
+                    var played = team.played  != null ? team.played : 0;
+                    var wins   = team.wins    != null ? team.wins   : 0;
+                    var losses = team.losses  != null ? team.losses : 0;
+                    var score  = team.score   != null ? team.score  : 0;
+
+                    var diffVal   = wins - losses;
+                    var frameDiff = diffVal > 0 ? '+' + diffVal : String(diffVal);
+
+                    var pos  = i + 1;
+                    var zone = pos <= 4 ? 'ucl' : pos >= 18 ? 'rel' : 'none';
+
+                    var tr = document.createElement('tr');
+                    tr.className = 'row_tr';
+                    tr.style.animationDelay = (i * 0.03) + 's';
+
+                    var avatarHtml = logo
+                        ? '<img src="' + logo + '" alt="' + name + '" onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'<span class=&quot;fallback&quot;>' + name.slice(0,1) + '</span>\';">'
+                        : '<span class="fallback">' + name.slice(0,1) + '</span>';
+
+                    tr.innerHTML =
+                        '<td class="col-pennant"><div class="pennant ' + zone + '"></div></td>' +
+                        '<td class="col-rank">' + String(pos).padStart(2,'0') + '</td>' +
+                        '<td class="col-team">' +
+                        '<div class="team-cell">' +
+                        '<div class="squad-badge">' + avatarHtml + '</div>' +
+                        '<span class="team-name" title="' + name + '">' + name + '</span>' +
+                        '</div>' +
+                        '</td>' +
+                        '<td class="col-stat">' + played + '</td>' +
+                        '<td class="col-stat">' + wins   + '</td>' +
+                        '<td class="col-stat">' + losses + '</td>' +
+                        '<td class="col-diff">' + frameDiff + '</td>' +
+                        '<td class="col-score">' + score + '</td>';
+
+                    tbody.appendChild(tr);
+                });
+            })();
+        </script>
+        <?php
+        return ob_get_clean();
+    }
+
     /**
      * گرفتن rankings (sorted descending score)
      *
@@ -285,11 +638,11 @@ class rankingModel extends  model
             $join_params[] = $competition_type;
         }
 
-        // شرط: نوع پست باید mo_game باشه (WHERE)
+        // شرط: نوع پست باید mo_game باشه
         $wheres[]       = "p.post_type = %s";
         $where_params[] = 'mo_game';
 
-        // ============ قدم 2: ترکیب پارامترها به ترتیب صحیح (JOIN اول، WHERE بعد) ============
+        // ============ قدم 2: ترکیب پارامترها ============
         $params = array_merge($join_params, $where_params);
 
         // ============ قدم 3: ساخت کوئری ============
@@ -317,7 +670,7 @@ class rankingModel extends  model
             return [];
         }
 
-        // ============ قدم 5: گرفتن همه‌ی winner/loser ها با 2 کوئری ============
+        // ============ قدم 5: گرفتن همه‌ی winner/loser ها ============
         $game_placeholders = implode(',', array_fill(0, count($valid_game_ids), '%d'));
 
         $winners_raw = $wpdb->get_results($wpdb->prepare("
@@ -332,7 +685,7 @@ class rankingModel extends  model
         WHERE post_id IN ($game_placeholders) AND meta_key = 'final_loser_id'
     ", ...$valid_game_ids), ARRAY_A);
 
-        // ============ قدم 6: ساخت آمار با یک loop ============
+        // ============ قدم 6: ساخت آمار بازی‌ها ============
         $stats = [];
 
         foreach ($winners_raw as $row) {
@@ -353,7 +706,79 @@ class rankingModel extends  model
             return [];
         }
 
-        // ============ قدم 7: ساخت آرایه نهایی ============
+        // ============ قدم 7: محاسبه‌ی فریم‌های برده/باخته ============
+        $frames_stats = [];  // [player_id => ['won' => int, 'lost' => int]]
+
+        if ($match_id > 0) {
+            // گرفتن game_id های این مسابقه
+            $game_ids_for_frames = $wpdb->get_col($wpdb->prepare("
+            SELECT post_id FROM {$wpdb->postmeta}
+            WHERE meta_key = 'match_id' AND meta_value = %d
+        ", $match_id));
+
+            if (!empty($game_ids_for_frames)) {
+                $game_placeholders = implode(',', array_fill(0, count($game_ids_for_frames), '%d'));
+
+                // گرفتن فریم‌های end_frame
+                $frame_ids = $wpdb->get_col($wpdb->prepare("
+                SELECT DISTINCT p.ID
+                FROM {$wpdb->posts} p
+                INNER JOIN {$wpdb->postmeta} pm_game
+                    ON pm_game.post_id = p.ID
+                    AND pm_game.meta_key = 'game_id'
+                    AND pm_game.meta_value IN ($game_placeholders)
+                INNER JOIN {$wpdb->postmeta} pm_status
+                    ON pm_status.post_id = p.ID
+                    AND pm_status.meta_key = 'mo_frame_status'
+                    AND pm_status.meta_value = 'end_frame'
+                WHERE p.post_type = 'mo_frame'
+                  AND p.post_status = 'publish'
+            ", ...$game_ids_for_frames));
+
+                if (!empty($frame_ids)) {
+                    $frame_placeholders = implode(',', array_fill(0, count($frame_ids), '%d'));
+
+                    // گرفتن winner_id و loser_id همه‌ی فریم‌ها
+                    $frame_metas = $wpdb->get_results($wpdb->prepare("
+                    SELECT post_id, meta_key, meta_value
+                    FROM {$wpdb->postmeta}
+                    WHERE post_id IN ($frame_placeholders)
+                      AND meta_key IN ('winner_id', 'loser_id')
+                ", ...$frame_ids), ARRAY_A);
+
+                    // ساخت map
+                    $frame_results = [];
+                    foreach ($frame_metas as $row) {
+                        $fid = (int) $row['post_id'];
+                        if (!isset($frame_results[$fid])) {
+                            $frame_results[$fid] = [];
+                        }
+                        if ($row['meta_key'] === 'winner_id' && !empty($row['meta_value'])) {
+                            $frame_results[$fid]['winner'] = (int) $row['meta_value'];
+                        }
+                        if ($row['meta_key'] === 'loser_id' && !empty($row['meta_value'])) {
+                            $frame_results[$fid]['loser'] = (int) $row['meta_value'];
+                        }
+                    }
+
+                    // جمع‌آوری آمار فریم‌ها
+                    foreach ($frame_results as $fr) {
+                        if (!empty($fr['winner'])) {
+                            $wid = $fr['winner'];
+                            if (!isset($frames_stats[$wid])) $frames_stats[$wid] = ['won' => 0, 'lost' => 0];
+                            $frames_stats[$wid]['won']++;
+                        }
+                        if (!empty($fr['loser'])) {
+                            $lid = $fr['loser'];
+                            if (!isset($frames_stats[$lid])) $frames_stats[$lid] = ['won' => 0, 'lost' => 0];
+                            $frames_stats[$lid]['lost']++;
+                        }
+                    }
+                }
+            }
+        }
+
+        // ============ قدم 8: ساخت آرایه نهایی ============
         $rankings = [];
         foreach ($stats as $player_id => $s) {
             $wins         = $s['wins'];
@@ -363,6 +788,11 @@ class rankingModel extends  model
 
             if ($games_played <= 0) continue;
 
+            // فریم‌های برده/باخته
+            $frames_won  = $frames_stats[$player_id]['won']  ?? 0;
+            $frames_lost = $frames_stats[$player_id]['lost'] ?? 0;
+
+            // prev_rank
             $prev_rank   = 0;
             $player_post = get_post($player_id);
 
@@ -383,6 +813,8 @@ class rankingModel extends  model
                 'draws'        => 0,
                 'losses'       => $losses,
                 'games_played' => $games_played,
+                'frames_won'   => $frames_won,
+                'frames_lost'  => $frames_lost,
                 'score'        => (float) $score,
                 'rank'         => 0,
                 'prev_rank'    => $prev_rank,
@@ -393,21 +825,43 @@ class rankingModel extends  model
             }
         }
 
-        // ============ قدم 8: sort و assign rank ============
+        // ============ قدم 9: Sort با tie-breaker ============
         uasort($rankings, function ($a, $b) {
-            return $b['score'] <=> $a['score'];
+            // ۱. امتیاز
+            if ($a['score'] !== $b['score']) {
+                return $b['score'] <=> $a['score'];
+            }
+
+            // ۲. تفاضل فریم
+            $diffA = ($a['frames_won'] ?? 0) - ($a['frames_lost'] ?? 0);
+            $diffB = ($b['frames_won'] ?? 0) - ($b['frames_lost'] ?? 0);
+            if ($diffA !== $diffB) {
+                return $diffB <=> $diffA;
+            }
+
+            // ۳. برد بیشتر
+            return $b['wins'] <=> $a['wins'];
         });
 
+        // ============ قدم 10: assign rank (با tie-breaker) ============
         $rank       = 1;
-        $prev_score = null;
+        $prev_key   = null;
 
         foreach ($rankings as &$data) {
-            if ($prev_score !== null && $data['score'] < $prev_score) {
+            $current_diff = ($data['frames_won'] ?? 0) - ($data['frames_lost'] ?? 0);
+
+            // کلید رتبه = امتیاز + تفاضل فریم
+            // (اگه هر دو برابر بودن → هم‌رتبه)
+            $current_key = $data['score'] . '_' . $current_diff;
+
+            if ($prev_key !== null && $current_key !== $prev_key) {
                 $rank++;
             }
-            $data['rank'] = $rank;
-            $prev_score   = $data['score'];
 
+            $data['rank'] = $rank;
+            $prev_key     = $current_key;
+
+            // update rank در DB
             $player_post = get_post((int) $data['player_id']);
             if ($player_post && $player_post->post_type === 'mo_r_match_user') {
                 $user_id = get_post_meta($data['player_id'], 'user_id', true);

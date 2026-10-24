@@ -163,6 +163,20 @@ class mo_match extends model
         return $current ;
     }
 
+    /**
+     * همه‌ی وضعیت‌های فعال مسابقه (به‌جز reject)
+     * برای نمایش در لیست عمومی مسابقات
+     */
+    public function get_active_matches_status_array(){
+        return [
+            "accept",
+            "start_match",
+            "table_created",
+            "complete_winner_table",
+            "create_loser_table",
+            "end_match",
+        ];
+    }
     public function get_match_afther_table_created_status_array(){
         return ["table_created","end_match","create_loser_table"] ;
     }
