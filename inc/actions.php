@@ -395,6 +395,12 @@ function custom_search_mo_game($query) {
         $query->set('post__in', $postIds);
         $query->set('s', ''); // پاک کردن s تا تداخل نکند
     }
+
+
+
 }
+
+
+
 
 

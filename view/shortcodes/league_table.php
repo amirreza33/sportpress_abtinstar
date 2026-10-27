@@ -14,441 +14,345 @@ if ($match_id > 0) {
     $is_team       = ($knockout_type === 'leagueTeam');
 
     foreach ($rankings as $player_id => $rank) {
-        $logo = '';
-
-        if ($is_team) {
-            // تیم: featured image
-            $logo = get_the_post_thumbnail_url($player_id, 'thumbnail') ?: '';
-        } else {
-            // بازیکن: آواتار (از rankingModel)
-            $logo = $rank['avatar_url'] ?? '';
-        }
+        $logo = $is_team
+            ? (get_the_post_thumbnail_url($player_id, 'thumbnail') ?: '')
+            : ($rank['avatar_url'] ?? '');
 
         $teams_data[] = [
-            'name'   => $rank['name'],
-            'logo'   => $logo,
-            'played' => (int) $rank['games_played'],
-            'wins'   => (int) $rank['wins'],
-            'losses' => (int) $rank['losses'],
-            'score'  => (int) $rank['score'],
+            'id'          => (int) $player_id,
+            'name'        => $rank['name'],
+            'logo'        => $logo,
+            'played'      => (int) $rank['games_played'],
+            'wins'        => (int) $rank['wins'],
+            'losses'      => (int) $rank['losses'],
+            'frames_won'  => (int) ($rank['frames_won']  ?? 0),
+            'frames_lost' => (int) ($rank['frames_lost'] ?? 0),
+            'score'       => (int) $rank['score'],
+        ];
+    }
+}
+
+// ============================================
+// 🆕 داده‌ی نمونه برای تست UI (بعد از تست حذف کنید)
+// ============================================
+if (empty($teams_data)) {
+    $sample_names = [
+        'آکادمی بیلیارد ستاره', 'باشگاه اسنوکر پارس', 'تیم ملی اسنوکر',
+        'آکادمی هی‌بال تهران', 'باشگاه پاکت شیراز', 'تیم اسنوکر اصفهان',
+        'آکادمی بیلیارد مشهد', 'باشگاه اسنوکر تبریز', 'تیم هی‌بال کرج',
+        'آکادمی پاکت رشت', 'باشگاه بیلیارد اهواز', 'تیم اسنوکر قم',
+        'آکادمی هی‌بال یزد', 'باشگاه پاکت کرمان', 'تیم بیلیارد بندرعباس',
+        'آکادمی اسنوکر اردبیل', 'باشگاه هی‌بال همدان', 'تیم پاکت زنجان',
+        'آکادمی بیلیارد ساری', 'باشگاه اسنوکر گرگان',
+    ];
+
+    $played_list = [18, 18, 18, 17, 18, 18, 17, 18, 18, 17, 18, 18, 17, 18, 18, 17, 18, 18, 17, 18];
+    $wins_list   = [16, 15, 14, 13, 12, 12, 11, 10, 10,  9,  9,  8,  8,  7,  7,  6,  5,  5,  4,  3];
+    $losses_list = [ 2,  3,  4,  4,  6,  6,  6,  8,  8,  8,  9, 10,  9, 11, 11, 11, 13, 13, 13, 15];
+    $scores_list = [48, 45, 42, 40, 36, 36, 33, 30, 30, 28, 27, 24, 24, 21, 21, 18, 15, 15, 12,  9];
+    $fw_list     = [112,105, 98, 88, 80, 78, 74, 68, 66, 60, 58, 52, 50, 44, 42, 36, 30, 28, 24, 20];
+    $fl_list     = [ 28, 35, 42, 52, 60, 62, 66, 72, 74, 80, 82, 88, 90, 96, 98,104,110,112,116,124];
+
+    foreach ($sample_names as $i => $name) {
+        $teams_data[] = [
+            'id'          => $i + 1,
+            'name'        => $name,
+            'logo'        => '',
+            'played'      => $played_list[$i] ?? 0,
+            'wins'        => $wins_list[$i]   ?? 0,
+            'losses'      => $losses_list[$i] ?? 0,
+            'frames_won'  => $fw_list[$i]     ?? 0,
+            'frames_lost' => $fl_list[$i]     ?? 0,
+            'score'       => $scores_list[$i] ?? 0,
         ];
     }
 }
 ?>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Vazirmatn:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
-<style>
-    :root{
-        --bg: #0c0a0a;
-        --card: #161313;
-        --card-2: #1d1919;
-        --border: rgba(255,255,255,0.07);
-        --red: #ca0000;
-        --red-deep: #5c0000;
-        --red-bright: #ff2b2b;
-        --gold: #e2a63c;
-        --ink: #f2ecec;
-        --ink-dim: #8f7f7c;
-    }
-    *{ font-family: 'Vazirmatn', sans-serif; }
-    .f-display{ font-family: 'Vazirmatn', sans-serif; font-weight: 800; }
-    .f-num{ font-family: 'Anton', sans-serif; font-style: normal; }
-    .f-mono{ font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول رده‌بندی</title>
 
-    body{ background: var(--bg); color: var(--ink); }
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
 
-    /* ---------- Ticket card base ---------- */
-    .ticket{
-        position: relative;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        overflow: hidden;
-    }
-    .ticket-accent{
-        position: absolute; top:0; left: 14px; right: 14px; height: 3px;
-        background: linear-gradient(90deg, transparent, var(--red-bright), transparent);
-        border-radius: 0 0 3px 3px;
-    }
+    <style>
+        :root{
+            /* تم مشکی-قرمز */
+            --bg:        #0a0a0a;
+            --card:      #161313;
+            --card-2:    #1d1919;
+            --border:    rgba(255,255,255,0.08);
+            --ink:       #f2ecec;
+            --ink-dim:   #8f7f7c;
+            --red:       #ca0000;
+            --red-bright:#ff2b2b;
+            --red-deep:  #5c0000;
+            --gold:      #e2a63c;
 
-    .icon-btn{ width: 28px; height: 28px; background: var(--card-2); border: 1px solid var(--border); color: var(--ink-dim); transition: color .15s ease, border-color .15s ease; }
-    .icon-btn:hover{ color: var(--ink); border-color: rgba(255,255,255,0.2); }
+            /* zone */
+            --zone-up-bg:     rgba(202, 0, 0, 0.10);
+            --zone-up-border: #ca0000;
+            --zone-down-bg:     rgba(92, 0, 0, 0.18);
+            --zone-down-border: #5c0000;
+        }
 
-    .btn-primary{ background: var(--red); color:#fff; transition: background .15s ease, transform .1s ease; }
-    .btn-primary:hover{ background: var(--red-bright); }
-    .btn-primary:active{ transform: scale(0.98); }
+        *{ font-family: 'Vazirmatn', sans-serif; box-sizing: border-box; }
+        body{ background: var(--bg); color: var(--ink); margin: 0; }
+        .f-mono{ font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
-    /* filters */
-    .pill{ background: var(--card-2); border: 1px solid var(--border); color: var(--ink-dim); transition: all .18s ease; }
-    .pill:hover{ border-color: var(--red); color: var(--ink); }
-    .pill-active{ background: var(--red); border-color: var(--red); color: #fff; }
-    .pill-active:hover{ color:#fff; }
+        /* کارت */
+        .v3-card{
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
 
-    .tab-underline{ position: relative; color: var(--ink-dim); }
-    .tab-underline.active{ color: var(--ink); }
-    .tab-underline.active::after{
-        content:""; position:absolute; right:0; left:0; bottom:-1px; height:3px;
-        background: var(--red); box-shadow: 0 0 10px var(--red-bright);
-    }
+        /* هدر کارت */
+        .v3-header{
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(180deg, rgba(202,0,0,0.05), transparent);
+        }
+        .v3-header h2{
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--ink) !important;
+            letter-spacing: -0.3px;
+        }
+        .v3-header h2::before{
+            content: "";
+            display: inline-block;
+            width: 4px; height: 16px;
+            background: var(--red);
+            border-radius: 2px;
+            margin-inline-end: 10px;
+            vertical-align: middle;
+            box-shadow: 0 0 8px rgba(202,0,0,0.6);
+        }
 
-    /* zone pennant on table rows */
-    .pennant{ position: relative; width: 6px; height: 100%; min-height: 28px; }
-    .pennant::before{
-        content:""; position: absolute; top:0; bottom:0; right:0; width: 6px;
-        clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%, 45% 50%);
-    }
-    .pennant.ucl::before{ background: var(--red); }
-    .pennant.rel::before{ background: #4a2020; }
-    .pennant.none::before{ background: transparent; }
+        /* جدول */
+        .v3-table{
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .v3-table thead th{
+            padding: 11px 6px;
+            background: var(--card-2);
+            color: var(--ink-dim) !important;
+            font-size: 11px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.3px;
+        }
+        .v3-table thead th.col-team{
+            text-align: right;
+            padding-right: 12px;
+        }
 
-    .row_tr{ opacity:0; transform: translateY(6px); animation: rise .4s ease forwards; }
-    @keyframes rise{ to{ opacity:1; transform: translateY(0);} }
-    @media (prefers-reduced-motion: reduce){ .row_tr{ animation:none; opacity:1; transform:none; } }
-    .row_tr:hover{ background: linear-gradient(90deg, rgba(202,0,0,0.08), transparent 65%); }
+        .v3-table tbody td{
+            padding: 10px 6px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            color: var(--ink) !important;
+            vertical-align: middle;
+        }
+        .v3-table tbody tr:last-child td{ border-bottom: none; }
+        .v3-table tbody tr{ transition: background 0.15s ease; }
+        .v3-table tbody tr:hover{ background: rgba(202,0,0,0.05); }
 
-    .squad-badge{ transition: transform .2s ease; background: transparent; }
-    .row_tr:hover .squad-badge{ transform: rotate(-6deg) scale(1.05); }
+        /* zone (صعود/سقوط) */
+        .v3-table tbody tr.zone-up td:first-child{
+            box-shadow: inset 3px 0 0 var(--zone-up-border);
+            background: var(--zone-up-bg);
+        }
+        .v3-table tbody tr.zone-down td:first-child{
+            box-shadow: inset 3px 0 0 var(--zone-down-border);
+            background: var(--zone-down-bg);
+        }
 
-    /* ---------- Banner ---------- */
-    .banner{
-        position: relative;
-        background:
-                radial-gradient(120% 140% at 85% -10%, rgba(202,0,0,0.35), transparent 55%),
-                radial-gradient(80% 120% at 10% 120%, rgba(202,0,0,0.16), transparent 60%),
-                var(--card);
-        border: 1px solid var(--border);
-        border-radius: 20px;
-        overflow: hidden;
-    }
-    .banner-pitch{
-        position: absolute; inset: 0; opacity: 0.5;
-        background-image:
-                repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 46px);
-        mask-image: linear-gradient(180deg, black, transparent 85%);
-    }
-    .banner-arc{
-        position: absolute; left: 50%; top: -140px; width: 320px; height: 320px;
-        border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 9999px;
-        transform: translateX(-50%);
-    }
-    .banner-ring{
-        position: absolute; left: 50%; top: -220px; width: 480px; height: 480px;
-        border: 1px solid rgba(255,255,255,0.035);
-        border-radius: 9999px;
-        transform: translateX(-50%);
-    }
-    .banner-stat{ border-inline-start: 1px solid var(--border); }
-    .banner-stat:first-child{ border-inline-start: none; }
-    .banner-cta{
-        background: var(--red);
-        color: #fff;
-        transition: background .15s ease, transform .1s ease, box-shadow .2s ease;
-        box-shadow: 0 8px 24px -8px rgba(202,0,0,0.55);
-    }
-    .banner-cta:hover{ background: var(--red-bright); }
-    .banner-cta:active{ transform: scale(0.98); }
+        /* ستون‌ها */
+        .v3-table td.col-rank{
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--ink-dim) !important;
+            width: 40px;
+            font-size: 12px;
+        }
+        .v3-table td.col-team{
+            text-align: right;
+            padding-right: 12px;
+        }
+        .v3-table td.col-stat{
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--ink) !important;
+        }
+        .v3-table td.col-diff{
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--ink-dim) !important;
+        }
+        .v3-table td.col-score{
+            font-family: 'Anton', 'JetBrains Mono', sans-serif;
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--gold) !important;
+        }
 
-    ::-webkit-scrollbar{ height:6px; width:6px; }
-    ::-webkit-scrollbar-thumb{ background: var(--red-deep); border-radius: 3px; }
-    ::-webkit-scrollbar-track{ background: var(--card-2); }
-    a:focus-visible, button:focus-visible, .row_tr:focus-visible{ outline: 2px solid var(--red-bright); outline-offset: 2px; }
+        /* تیم: لوگو + نام */
+        .v3-team-cell{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .v3-logo{
+            width: 30px; height: 30px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .v3-logo img{
+            width: 100%; height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .v3-logo .fallback{
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--ink-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .v3-team-name{
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink) !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
 
-    /* ============================================================
-       📱 جدول رسپانسیو بدون اسکرول افقی
-       ============================================================ */
-    .league-table{
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
-    }
+        /* legend پایین */
+        .v3-legend{
+            display: flex;
+            gap: 24px;
+            padding: 12px 18px;
+            font-size: 11px;
+            color: var(--ink-dim) !important;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            background: rgba(0,0,0,0.2);
+        }
+        .v3-legend .dot{
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 2px;
+            margin-inline-end: 8px;
+            vertical-align: middle;
+        }
 
-    /* سایز ستون‌ها در دسکتاپ */
-    .league-table .col-pennant { width: 6px; }
-    .league-table .col-rank    { width: 36px; }
-    .league-table .col-team    { width: auto; }
-    .league-table .col-stat    { width: 55px; }
-    .league-table .col-diff    { width: 60px; }
-    .league-table .col-score   { width: 65px; }
+        /* responsive */
+        @media (max-width: 768px){
+            .v3-table thead th,
+            .v3-table tbody td{ padding: 9px 4px; font-size: 11px; }
+            .v3-logo{ width: 26px; height: 26px; }
+            .v3-team-name{ font-size: 12px; }
+            .v3-table td.col-score{ font-size: 14px; }
+            .v3-table .hide-mobile{ display: none; }
+            .v3-header h2{ font-size: 14px; }
+        }
 
-    /* کوچیک‌تر کردن ستون‌های آماری در موبایل */
-    @media (max-width: 640px){
-        .league-table .col-rank  { width: 22px; }
-        .league-table .col-stat  { width: 30px; }
-        .league-table .col-diff  { width: 32px; }
-        .league-table .col-score { width: 38px; }
-    }
+        /* ============================================================
+   Override استایل قالب روی جدول رده‌بندی
+   ============================================================ */
+        .v3-card .v3-table,
+        .v3-card .v3-table * {
+            box-sizing: border-box;
+        }
 
-    /* header */
-    .league-table thead th{
-        padding: 10px 4px;
-        text-align: center;
-        font-size: 10px;
-        font-weight: 500;
-        color: var(--ink-dim);
-        border-bottom: 1px solid var(--border);
-        font-family: 'JetBrains Mono', monospace;
-        letter-spacing: .5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .league-table thead th.col-team{ text-align: right; padding-right: 8px; }
-
-    /* rows */
-    .league-table tbody td{
-        padding: 8px 4px;
-        text-align: center;
-        font-size: 13px;
-        color: var(--ink);
-        border-bottom: 1px solid var(--border);
-        vertical-align: middle;
-    }
-    .league-table tbody tr:last-child td{ border-bottom: none; }
-
-    .league-table tbody td.col-pennant{ padding: 0; }
-    .league-table tbody td.col-rank{
-        font-family: 'Anton', sans-serif;
-        font-size: 15px;
-        color: var(--ink-dim);
-    }
-    .league-table tbody td.col-team{
-        text-align: right;
-        padding-right: 8px;
-    }
-    .league-table tbody td.col-stat{
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 12px;
-        color: var(--ink-dim);
-    }
-    .league-table tbody td.col-diff{
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 12px;
-        color: var(--ink-dim);
-    }
-    .league-table tbody td.col-score{
-        font-family: 'Anton', sans-serif;
-        font-size: 16px;
-        color: var(--ink);
-        font-weight: 700;
-    }
-
-    /* موبایل: فونت ریزتر */
-    @media (max-width: 640px){
-        .league-table thead th{ font-size: 9px; padding: 8px 2px; }
-        .league-table thead th.col-team{ padding-right: 6px; }
-
-        .league-table tbody td{ padding: 6px 2px; font-size: 11px; }
-        .league-table tbody td.col-rank{ font-size: 13px; }
-        .league-table tbody td.col-team{ padding-right: 6px; }
-        .league-table tbody td.col-stat{ font-size: 10.5px; }
-        .league-table tbody td.col-diff{ font-size: 10.5px; }
-        .league-table tbody td.col-score{ font-size: 14px; }
-    }
-
-    /* تیم: لوگو + اسم — لوگو ۵۰×۵۰ یکسان */
-    .team-cell{
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-    }
-    .team-cell .squad-badge{
-        width: 50px;
-        height: 50px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        border-radius: 8px;
-        background: rgba(255,255,255,0.03);
-    }
-    .team-cell .squad-badge img{
-        width: 50px;
-        height: 50px;
-        object-fit: contain;
-        object-position: center;
-        display: block;
-    }
-    .team-cell .squad-badge .fallback{
-        color: #fff;
-        font-family: 'Anton', sans-serif;
-        font-size: 20px;
-    }
-    .team-cell .team-name{
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--ink);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
-    }
-
-    @media (max-width: 640px){
-        .team-cell{ gap: 8px; }
-        .team-cell .squad-badge{ width: 38px; height: 38px; border-radius: 6px; }
-        .team-cell .squad-badge img{ width: 38px; height: 38px; }
-        .team-cell .squad-badge .fallback{ font-size: 15px; }
-        .team-cell .team-name{ font-size: 12px; }
-    }
-
-    /* ============================================================
-       📱 موبایل: جدول بدون border و padding جانبی
-       ============================================================ */
-    @media (max-width: 640px){
-        .ticket-mobile-flat{
+        /* جدول بیرونی: فقط border کارت، نه border قالب */
+        .v3-card .v3-table{
             border: none !important;
-            border-radius: 0 !important;
+            max-width: 100% !important;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            table-layout: fixed !important;
         }
-        .ticket-mobile-flat .ticket-accent{
-            display: none !important;
-        }
-        .ticket-mobile-flat .overflow-x-auto{
-            border-radius: 0 !important;
+
+        /* سلول‌ها: border از قالب نداشته باشند، فقط border-bottom خودمان */
+        .v3-card .v3-table th,
+        .v3-card .v3-table td{
             border-left: none !important;
             border-right: none !important;
-        }
-        .league-table{
-            border-left: none !important;
-            border-right: none !important;
-        }
-        .league-table thead,
-        .league-table tbody,
-        .league-table tr,
-        .league-table th,
-        .league-table td{
-            border-left: none !important;
-            border-right: none !important;
-        }
-    }
-
-    /* ============================================================
-       📱 موبایل: حذف padding والد (WordPress/Elementor)
-       ============================================================ */
-    @media (max-width: 640px){
-        .entry-content,
-        .elementor-widget-container,
-        .elementor-widget-theme-post-content,
-        .elementor-text-editor,
-        .elementor-widget-text-editor,
-        .elementor-widget-shortcode,
-        .wp-block-post-content,
-        .wp-block-group,
-        .wp-block-group__inner-container,
-        .site-content,
-        .site-main,
-        .content-area,
-        .container,
-        .container-fluid,
-        .row,
-        .col,
-        .page-content,
-        .post-content,
-        .post-inner,
-        .wrap,
-        .wrapper,
-        main,
-        .elementor-section,
-        .elementor-column,
-        .elementor-column-wrap,
-        .elementor-widget-wrap,
-        .elementor-top-section,
-        .elementor-container,
-        .elementor,
-        .elementor-element,
-        .elementor-widget {
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            max-width: 100% !important;
+            border-top: none !important;
         }
 
-        .league-table{
-            width: 100% !important;
-            max-width: 100% !important;
+        /* نگه‌داشتن border-bottom خودمان (خطوط بین سطرها) */
+        .v3-card .v3-table thead th{
+            border-bottom: 1px solid var(--border) !important;
         }
-
-        .league-table-section{
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            width: 100% !important;
-            max-width: 100% !important;
+        .v3-card .v3-table tbody td{
+            border-bottom: 1px solid var(--border) !important;
         }
-    }
-</style>
-
-<!-- ============ BANNER ============ -->
-<section class="mx-auto px-4 md:px-5 pt-6">
-    <div class="banner px-5 py-7 md:px-10 md:py-10 mb-6 md:mb-7">
-        <div class="banner-ring"></div>
-        <div class="banner-arc"></div>
-        <div class="banner-pitch"></div>
-
-        <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-7">
-            <div class="max-w-md">
-                <h1 class="f-display text-[1.6rem] md:text-[2.5rem] leading-[1.2] text-white mb-2">
-                    نبرد قهرمانی از همین‌جا شروع می‌شود
-                </h1>
-                <p class="text-[12px] md:text-sm text-[var(--ink-dim)] leading-7">
-                    جدول رده‌بندی، آمار زنده و مسیر صعود و سقوط تیم‌ها را دنبال کن.
-                </p>
-                <button class="banner-cta rounded-xl px-5 py-2.5 md:px-6 md:py-3 text-[12px] md:text-[13px] font-bold mt-4 md:mt-5">
-                    مشاهده جدول کامل
-                </button>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ============ FILTERS ============ -->
-<section class="mx-auto px-4 md:px-5">
-    <div class="flex flex-wrap gap-2 mb-5 md:mb-6">
-        <button class="pill pill-active px-3 md:px-4 py-2 text-[11px] md:text-xs font-medium flex items-center gap-2">
-            لیگ برتر
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <button class="pill px-3 md:px-4 py-2 text-[11px] md:text-xs font-medium flex items-center gap-2">
-            فصل ۲۰۲۶/۲۷
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <button class="pill px-3 md:px-4 py-2 text-[11px] md:text-xs font-medium flex items-center gap-2">
-            همه هفته‌ها
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-    </div>
-</section>
+        .v3-card .v3-table tbody tr:last-child td{
+            border-bottom: none !important;
+        }
+    </style>
+</head>
+<body>
 
 <!-- ============ TABLE ============ -->
-<section class="league-table-section mx-auto px-0 md:px-5 pt-4 pb-10">
-    <div class="ticket ticket-mobile-flat">
-        <div class="ticket-accent"></div>
-        <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
-            <table class="league-table">
+<section class="max-w-[1200px] mx-auto px-3 md:px-5 py-6">
+    <div class="v3-card">
+        <div class="v3-header">
+            <h2>جدول رده‌بندی</h2>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table class="v3-table">
                 <colgroup>
-                    <col class="col-pennant">
-                    <col class="col-rank">
-                    <col class="col-team">
-                    <col class="col-stat">
-                    <col class="col-stat">
-                    <col class="col-stat">
-                    <col class="col-diff">
-                    <col class="col-score">
+                    <col style="width:40px">
+                    <col>
+                    <col style="width:60px">
+                    <col style="width:60px">
+                    <col style="width:60px">
+                    <col style="width:80px">
+                    <col style="width:70px">
+                    <col style="width:70px">
                 </colgroup>
                 <thead>
                 <tr>
-                    <th class="col-pennant"></th>
                     <th class="col-rank">#</th>
                     <th class="col-team">تیم</th>
                     <th class="col-stat">بازی</th>
                     <th class="col-stat">برد</th>
                     <th class="col-stat">باخت</th>
+                    <th class="col-stat hide-mobile">فریم</th>
                     <th class="col-diff">تفاضل</th>
                     <th class="col-score">امتیاز</th>
                 </tr>
@@ -456,69 +360,67 @@ if ($match_id > 0) {
                 <tbody id="table-body"></tbody>
             </table>
         </div>
-    </div>
 
-    <!-- Legend -->
-    <div class="flex flex-wrap items-center gap-4 md:gap-5 mt-4 f-mono text-[10px] text-[var(--ink-dim)] px-4 md:px-0">
-        <div class="flex items-center gap-2">
-            <span class="inline-block w-2.5 h-2.5" style="background:var(--red); clip-path: polygon(0 0,100% 50%,0 100%)"></span>
-            صعود
-        </div>
-        <div class="flex items-center gap-2">
-            <span class="inline-block w-2.5 h-2.5" style="background:#4a2020; clip-path: polygon(0 0,100% 50%,0 100%)"></span>
-            سقوط
+        <div class="v3-legend">
+            <div><span class="dot" style="background: var(--zone-up-border);"></span> صعود</div>
+            <div><span class="dot" style="background: var(--zone-down-border);"></span> سقوط</div>
         </div>
     </div>
 </section>
 
+<!-- ============ SCRIPT ============ -->
 <script>
-    // ============================================
-    // داده‌ی تیم‌ها از PHP
-    // ساختار: { name, logo, played, wins, losses, score }
-    // ============================================
     const teams = <?= json_encode($teams_data, JSON_UNESCAPED_UNICODE) ?>;
-
     const tbody = document.getElementById('table-body');
 
+    const totalTeams    = teams.length;
+    const zoneUpCount   = totalTeams >= 10 ? 4 : Math.ceil(totalTeams * 0.2);
+    const zoneDownCount = totalTeams >= 10 ? 3 : Math.ceil(totalTeams * 0.15);
+
     teams.forEach((team, i) => {
-        const name   = team.name    || 'نامشخص';
-        const logo   = team.logo    || '';
-        const played = team.played  ?? 0;
-        const wins   = team.wins    ?? 0;
-        const losses = team.losses  ?? 0;
-        const score  = team.score   ?? 0;
+        const name   = team.name         || 'نامشخص';
+        const logo   = team.logo         || '';
+        const played = team.played       ?? 0;
+        const wins   = team.wins         ?? 0;
+        const losses = team.losses       ?? 0;
+        const fw     = team.frames_won   ?? 0;
+        const fl     = team.frames_lost  ?? 0;
+        const score  = team.score        ?? 0;
 
-        // محاسبه تفاضل فریم: برد - باخت
-        const diffVal   = wins - losses;
-        const frameDiff = diffVal > 0 ? '+' + diffVal : String(diffVal);
+        const pos       = i + 1;
+        const diff      = fw - fl;
+        const diffStr   = diff > 0 ? '+' + diff : String(diff);
+        const framesStr = fw + '-' + fl;
 
-        const pos  = i + 1;
-        const zone = pos <= 4 ? "ucl" : pos >= 18 ? "rel" : "none";
+        let zoneClass = '';
+        if (pos <= zoneUpCount) zoneClass = 'zone-up';
+        else if (pos > totalTeams - zoneDownCount) zoneClass = 'zone-down';
 
-        const tr = document.createElement('tr');
-        tr.className = "row_tr";
-        tr.style.animationDelay = (i * 0.03) + "s";
-
-        // لوگو یا حرف اول
         const avatarHtml = logo
             ? '<img src="' + logo + '" alt="' + name + '" onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'<span class=&quot;fallback&quot;>' + name.slice(0,1) + '</span>\';">'
             : '<span class="fallback">' + name.slice(0,1) + '</span>';
 
+        const tr = document.createElement('tr');
+        tr.className = zoneClass;
+
         tr.innerHTML =
-            '<td class="col-pennant"><div class="pennant ' + zone + '"></div></td>' +
             '<td class="col-rank">' + String(pos).padStart(2,'0') + '</td>' +
             '<td class="col-team">' +
-            '<div class="team-cell">' +
-            '<div class="squad-badge">' + avatarHtml + '</div>' +
-            '<span class="team-name" title="' + name + '">' + name + '</span>' +
+            '<div class="v3-team-cell">' +
+            '<div class="v3-logo">' + avatarHtml + '</div>' +
+            '<span class="v3-team-name" title="' + name + '">' + name + '</span>' +
             '</div>' +
             '</td>' +
             '<td class="col-stat">' + played + '</td>' +
             '<td class="col-stat">' + wins   + '</td>' +
             '<td class="col-stat">' + losses + '</td>' +
-            '<td class="col-diff">' + frameDiff + '</td>' +
+            '<td class="col-stat hide-mobile">' + framesStr + '</td>' +
+            '<td class="col-diff">' + diffStr + '</td>' +
             '<td class="col-score">' + score + '</td>';
 
         tbody.appendChild(tr);
     });
 </script>
+
+</body>
+</html>

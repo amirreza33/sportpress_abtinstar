@@ -34,6 +34,9 @@ include AS_DIR_inc."/Ajax.php" ;
 
 include AS_DIR_VIEW."/wordpress_admin_panel/user.php" ;
 include AS_DIR_inc."/admin/column.php" ;
+include AS_DIR_inc."/admin/team-metaboxes.php" ;
+
+
 
 if (!function_exists("jdate")){
     include AS_DIR_inc."/jdf.php" ;

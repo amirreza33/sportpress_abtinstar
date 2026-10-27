@@ -88,22 +88,58 @@ class playersListController
      * @param string $search عبارت جستجو
      * @return array آرایه کاربران
      */
-    private function get_players_list(string $search = '',int $current_page = 1): array
+    private function get_players_list(string $search = '', int $current_page = 1): array
     {
-        $args = [
-            'role'    => ['mo_player'], // شامل کاربران با نقش 'player' (حتی چند نقش)
-            'number'  => $this->per_page,
-            'paged'   => $current_page,
+        // ۱. اول همه‌ی بازیکنان ویژه را بگیر
+        $featured_args = [
+            'role'    => ['mo_player'],
+            'number'  => -1,
+            'orderby' => 'display_name',
+            'order'   => 'ASC',
+            'meta_query' => [
+                [
+                    'key'     => 'is_featured_player',
+                    'value'   => '1',
+                    'compare' => '=',
+                ],
+            ],
+        ];
+
+        if (!empty($search)) {
+            $featured_args['search'] = '*' . esc_sql($search) . '*';
+            $featured_args['search_columns'] = ['display_name'];
+        }
+
+        $featured_players = get_users($featured_args);
+        $featured_ids     = wp_list_pluck($featured_players, 'ID');
+
+        // ۲. بقیه‌ی بازیکنان (غیر ویژه)
+        $normal_args = [
+            'role'    => ['mo_player'],
+            'number'  => -1,
             'orderby' => 'display_name',
             'order'   => 'ASC',
         ];
 
         if (!empty($search)) {
-            $args['search'] = '*' . esc_sql($search) . '*';
-            $args['search_columns'] = ['display_name'];
+            $normal_args['search'] = '*' . esc_sql($search) . '*';
+            $normal_args['search_columns'] = ['display_name'];
         }
 
-        return get_users($args);
+        if (!empty($featured_ids)) {
+            $normal_args['exclude'] = $featured_ids;
+        }
+
+        $normal_players = get_users($normal_args);
+
+        // ۳. ادغام: ویژه‌ها اول
+        $all_players = array_merge($featured_players, $normal_players);
+
+        // ۴. صفحه‌بندی دستی
+        $offset        = ($current_page - 1) * $this->per_page;
+        $paged_players = array_slice($all_players, $offset, $this->per_page);
+
+        return $paged_players;
     }
 
     /**

@@ -1,4 +1,55 @@
 <?php
+
+/**
+ * افزودن چک‌باکس «بازیکن ویژه» به فرم ویرایش کاربر
+ */
+add_action('show_user_profile', 'as_render_featured_player_checkbox');
+add_action('edit_user_profile', 'as_render_featured_player_checkbox');
+
+function as_render_featured_player_checkbox($user) {
+    // فقط برای کاربرانی که نقش mo_player دارند نمایش بده (اختیاری)
+    if (!in_array('mo_player', (array) $user->roles) && !current_user_can('manage_options')) {
+        return;
+    }
+
+    $is_featured = get_user_meta($user->ID, 'is_featured_player', true);
+    ?>
+    <h2>ویژگی‌های بازیکن</h2>
+    <table class="form-table" role="presentation">
+        <tr>
+            <th scope="row">
+                <label for="is_featured_player">بازیکن ویژه</label>
+            </th>
+            <td>
+                <label for="is_featured_player">
+                    <input type="checkbox"
+                           name="is_featured_player"
+                           id="is_featured_player"
+                           value="1"
+                        <?php checked($is_featured, '1'); ?> />
+                    این بازیکن در لیست بازیکنان، اول نمایش داده شود
+                </label>
+            </td>
+        </tr>
+    </table>
+    <?php
+}
+
+/**
+ * ذخیره‌ی مقدار چک‌باکس
+ */
+add_action('personal_options_update', 'as_save_featured_player_checkbox');
+add_action('edit_user_profile_update', 'as_save_featured_player_checkbox');
+
+function as_save_featured_player_checkbox($user_id) {
+    if (!current_user_can('edit_user', $user_id)) {
+        return;
+    }
+
+    $value = isset($_POST['is_featured_player']) ? '1' : '0';
+    update_user_meta($user_id, 'is_featured_player', $value);
+}
+
 // نمایش فیلدهای سفارشی در صفحه پروفایل کاربر (ویرایش توسط ادمین و خود کاربر)
 function custom_show_extra_profile_fields($user) {
     global $wpdb;

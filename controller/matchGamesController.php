@@ -52,168 +52,208 @@ class matchGamesController
      */
     public function get_games_array( $match_id): array
     {
-
         $games = [];  // خروجی آرایه
 
         // چک match_id الزامی
         if ($match_id <= 0) {
             $this->notice->set_notice('invalid_match_id', 'Match ID الزامی است و باید عدد مثبت باشد.', 'error');
-            return $games;  // []
+            return $games;
         }
 
-        // چک وجود match (اختیاری)
+        // چک وجود match
         $match_post = get_post($match_id);
         if (!$match_post || $match_post->post_type !== 'mo_match') {
             $this->notice->set_notice('match_not_found', "مسابقه با ID {$match_id} یافت نشد یا معتبر نیست.", 'error');
-            return $games;  // []
+            return $games;
         }
-
 
         $model = new mo_automatic_match_time();
         $times = $model->getAllWithTimestamp($match_id);
 
-        // گام 1: گرفتن همه game posts مربوط به match_id (با WP_Query – رویکرد جدید)
+        // گام 1: گرفتن همه game posts مربوط به match_id
         $game_posts = get_posts([
-            'post_type' => 'mo_game',
-            'posts_per_page' => -1,  // همه
-            'meta_query' => [
+            'post_type'      => 'mo_game',
+            'posts_per_page' => -1,
+            'meta_query'     => [
                 [
-                    'key' => 'match_id',
-                    'value' => $match_id,
-                    'compare' => '=',  // دقیق
-                    'type' => 'NUMERIC',  // int match_id
+                    'key'     => 'match_id',
+                    'value'   => $match_id,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
                 ],
             ],
-            'post_status' => 'publish',  // فرض publish برای games
-            // orderby و order حذف شد چون مرتب‌سازی سفارشی اعمال می‌شود
+            'post_status'    => 'publish',
         ]);
 
         if (empty($game_posts)) {
             $this->notice->set_notice('no_games_found', 'هیچ بازی‌ای برای این مسابقه یافت نشد.', 'warning');
-            return $games;  // []
+            return $games;
         }
 
-        $game_ids = wp_list_pluck($game_posts, 'ID');  // array [123, 456, ...] – ساده و امن
+        $game_ids   = wp_list_pluck($game_posts, 'ID');
+        $game_count = count($game_ids);
 
-        // گام 2: حلقه روی game_ids – استخراج info و اضافه به آرایه (با توابع جدید name/avatar)
-        $game_count = count($game_ids);  // مستقیم از posts
-        $page_id     = get_option('as_player_single_page_id');
-        $page_url    = get_permalink($page_id);
+        // URLهای صفحه‌ها
+        $page_id                      = get_option('as_player_single_page_id');
+        $page_url                     = get_permalink($page_id);
+        $template_url                 = $page_url;
 
-        $page_id                              = get_option('as_player_game_details_page_id');
-        $player_game_details_page_url         = get_permalink($page_id);
+        $page_id_details              = get_option('as_player_game_details_page_id');
+        $player_game_details_page_url = get_permalink($page_id_details);
 
-        $page_id_live                      = get_option('as_gallery_live_page_id');;
-        $page_live_url                 = get_permalink($page_id_live);
+        $page_id_live                 = get_option('as_gallery_live_page_id');
+        $page_live_url                = get_permalink($page_id_live);
 
         foreach ($game_ids as $game_id) {
-            $player_1 = get_post_meta($game_id, 'player_1', true);
-            $player_2 = get_post_meta($game_id, 'player_2', true);
-            $status = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
+            $player_1  = get_post_meta($game_id, 'player_1', true);
+            $player_2  = get_post_meta($game_id, 'player_2', true);
+            $status    = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
 
             $check_iframe = metadata_exists('post', $game_id, '_link_aparat');
             if ($status == 'mo_end') $check_iframe = false;
 
+            // user_id برای بازیکن‌ها (برای مسابقات غیر تیمی)
             $player_1_user_id = get_post_meta($player_1, 'user_id', true);
             $player_2_user_id = get_post_meta($player_2, 'user_id', true);
 
-            // metaهای لازم
-            $winner_id = get_post_meta($game_id, 'final_winner_id', true);
-            $loser_id = get_post_meta($game_id, 'final_loser_id', true);
-            $date = get_the_date('Y-m-d H:i', $game_id) ?: 'نامشخص';
-            $match_type = $this->model_match->get_match_table_type($match_id) ;
-//            var_dump($winner_id,$loser_id,$times);
-            // نام و avatar با توابع جدید
-            $winner_name = $this->get_player_name($match_type,$winner_id);
-            $winner_avatar = $this->get_player_avatar($winner_id);
-            $loser_name = $this->get_player_name($match_type,$loser_id);
-            $loser_avatar = $this->get_player_avatar($loser_id);
-            $game_scores = $this->get_game_scores($game_id,$match_type) ;
+            // متاهای لازم
+            $winner_id  = get_post_meta($game_id, 'final_winner_id', true);
+            $loser_id   = get_post_meta($game_id, 'final_loser_id', true);
+            $date       = get_the_date('Y-m-d H:i', $game_id) ?: 'نامشخص';
+            $match_type = $this->model_match->get_match_table_type($match_id);
 
-            $referee_id = get_post_meta($game_id,"referee",true);
-            $referee_name = "" ;
-            if($referee_id){
-                $referee_name =  $this->user->get_user_display_name($referee_id) ;
+            $is_team_match = in_array($match_type, ['teamEvent', 'leagueTeam'], true);
+
+            // ====== آواتار بازیکن ۱ و ۲ ======
+            if ($is_team_match) {
+                $avatar_1 = get_the_post_thumbnail_url($player_1, 'thumbnail')
+                    ?: Helper::getAvatar('default_avatar_attachment_id');
+                $avatar_2 = get_the_post_thumbnail_url($player_2, 'thumbnail')
+                    ?: Helper::getAvatar('default_avatar_attachment_id');
+            } else {
+                $avatar_1 = $this->get_player_avatar($player_1_user_id);
+                $avatar_2 = $this->get_player_avatar($player_2_user_id);
             }
 
-            $template_url = $page_url ;
+            // ====== نام‌ها ======
+            $player_1_name = $this->get_player_name($match_type, $player_1);
+            $player_2_name = $this->get_player_name($match_type, $player_2);
 
-            // اضافه کردن round و position
-            $round = (int) (get_post_meta($game_id, 'round_number', true) ?: 0);
+            // ====== نام و آواتار برنده ======
+            $winner_name   = '';
+            $winner_avatar = null;
+            if ($winner_id) {
+                $winner_name = $this->get_player_name($match_type, $winner_id);
+                if ($is_team_match) {
+                    $winner_avatar = get_the_post_thumbnail_url($winner_id, 'thumbnail')
+                        ?: Helper::getAvatar('default_avatar_attachment_id');
+                } else {
+                    $winner_user_id = get_post_meta($winner_id, 'user_id', true);
+                    $winner_avatar  = $this->get_player_avatar($winner_user_id);
+                }
+            }
+
+            // ====== نام و آواتار بازنده ======
+            $loser_name   = '';
+            $loser_avatar = null;
+            if ($loser_id) {
+                $loser_name = $this->get_player_name($match_type, $loser_id);
+                if ($is_team_match) {
+                    $loser_avatar = get_the_post_thumbnail_url($loser_id, 'thumbnail')
+                        ?: Helper::getAvatar('default_avatar_attachment_id');
+                } else {
+                    $loser_user_id = get_post_meta($loser_id, 'user_id', true);
+                    $loser_avatar  = $this->get_player_avatar($loser_user_id);
+                }
+            }
+
+            // امتیازات
+            $game_scores = $this->get_game_scores($game_id, $match_type);
+
+            // داور
+            $referee_id   = get_post_meta($game_id, 'referee', true);
+            $referee_name = '';
+            if ($referee_id) {
+                $referee_name = $this->user->get_user_display_name($referee_id);
+            }
+
+            // round و position
+            $round      = (int) (get_post_meta($game_id, 'round_number', true) ?: 0);
             $position_1 = get_post_meta($game_id, 'position_1', true);
             $position_2 = get_post_meta($game_id, 'position_2', true);
-            $position = !empty($position_1) ? (int) $position_1 : (!empty($position_2) ? (int) $position_2 : 0);
+            $position   = !empty($position_1) ? (int) $position_1 : (!empty($position_2) ? (int) $position_2 : 0);
 
-            $row = $this->find_scheduled_game_by_players($times,$position_1,$position_2,$round);
+            $row        = $this->find_scheduled_game_by_players($times, $position_1, $position_2, $round);
             $start_date = $row['start_date'] ?? [];
-            if (!empty($start_date)) $start_date = JalaliDatepicker::timestampToJalaliFormatted($start_date);
+            if (!empty($start_date)) {
+                $start_date = JalaliDatepicker::timestampToJalaliFormatted($start_date);
+            }
 
-            // اضافه به آرایه (indexed numeric)
+            // URLهای پروفایل بازیکن‌ها
+            $player_1_final_id = $is_team_match ? $player_1 : $player_1_user_id;
+            $player_2_final_id = $is_team_match ? $player_2 : $player_2_user_id;
+
+            $player_1_url = $template_url . "?player_id=" . $player_1_final_id;
+            $player_2_url = $template_url . "?player_id=" . $player_2_final_id;
+
+            // اضافه به آرایه
             $games[] = [
-                'game_id' => (int) $game_id,
-                'title' =>get_the_title($game_id),
-                'player_1' => $player_1,
-                'player_2' => $player_2,
-                'player_1_name' => $this->get_player_name($match_type,$player_1),
-                'player_2_name' => $this->get_player_name($match_type,$player_2),
-                'player_1_avatar' => $this->get_player_avatar($player_1),
-                'player_2_avatar' => $this->get_player_avatar($player_2),
-                'player_1_url' => $template_url."?player_id=$player_1_user_id",
-                'player_2_url' => $template_url."?player_id=$player_2_user_id",
-                'winner_id' => $winner_id ? (int) $winner_id : null,
-                'winner_name' => $winner_name,
-                'winner_avatar' => $winner_avatar,  // string|null
-                'loser_id' => $loser_id ? (int) $loser_id : null,
-                'loser_name' => $loser_name,
-                'loser_avatar' => $loser_avatar,  // string|null
-                'status' => $status,
-//                'date' => $date,
-                'date' => $start_date['date'] ?? '',
-//                'time' => (new \App\model\mo_automatic_match_time())->get_game_time($game_id, $match_id, $round, (int)$position_1, (int)$position_2),  // تغییر: از مدل می‌گیرد
-                'time' => $start_date['time'] ?? '',
-                'address' => get_post_meta($game_id,"address",true),
-                'referee' => $referee_name,
-                'scores' => $game_scores,
-                'final_scores' => $this->get_match_players_final_scores($game_scores) ,
-                'frames_data' => $this->get_match_frames_data($game_scores),
-                'round' => $round,
-                'position' => $position,
-                'iframe_code' => $check_iframe,
-                'live'       => add_query_arg('game_id', $game_id, $page_live_url),
-                'link_show_details'       => add_query_arg('game_id', $game_id, $player_game_details_page_url),
-                // اگر meta دیگه (مثل score, round) بخوای، اضافه کن
+                'game_id'         => (int) $game_id,
+                'title'           => get_the_title($game_id),
+                'player_1'        => $player_1,
+                'player_2'        => $player_2,
+                'player_1_name'   => $player_1_name,
+                'player_2_name'   => $player_2_name,
+                'player_1_avatar' => $avatar_1,
+                'player_2_avatar' => $avatar_2,
+                'player_1_url'    => $player_1_url,
+                'player_2_url'    => $player_2_url,
+                'winner_id'       => $winner_id ? (int) $winner_id : null,
+                'winner_name'     => $winner_name,
+                'winner_avatar'   => $winner_avatar,
+                'loser_id'        => $loser_id ? (int) $loser_id : null,
+                'loser_name'      => $loser_name,
+                'loser_avatar'    => $loser_avatar,
+                'status'          => $status,
+                'date'            => $start_date['date'] ?? '',
+                'time'            => $start_date['time'] ?? '',
+                'address'         => get_post_meta($game_id, 'address', true),
+                'referee'         => $referee_name,
+                'scores'          => $game_scores,
+                'final_scores'    => $this->get_match_players_final_scores($game_scores),
+                'frames_data'     => $this->get_match_frames_data($game_scores),
+                'round'           => $round,
+                'position'        => $position,
+                'iframe_code'     => $check_iframe,
+                'live'            => add_query_arg('game_id', $game_id, $page_live_url),
+                'link_show_details' => add_query_arg('game_id', $game_id, $player_game_details_page_url),
             ];
-
         }
 
-        // مرتب‌سازی آرایه $games بر اساس round (صعودی) و سپس position (صعودی)
-        usort($games, function($a, $b) {
+        // مرتب‌سازی بر اساس round و سپس position
+        usort($games, function ($a, $b) {
             if ($a['round'] != $b['round']) {
                 return $a['round'] <=> $b['round'];
-            } else {
-                return $a['position'] <=> $b['position'];
             }
+            return $a['position'] <=> $b['position'];
         });
 
         $component = new GameComponent(new GameStatus());
-        foreach ($games as &$game)
-        {
-            $match_id =  get_post_meta($game['game_id'], 'match_id', true);
+        foreach ($games as &$game) {
+            $game_match_id = get_post_meta($game['game_id'], 'match_id', true);
             $game['player_one']['display_name'] = $game['player_1_name'];
             $game['player_two']['display_name'] = $game['player_2_name'];
             $game['start_time'] = $game['time'];
             $game['start_date'] = $game['date'];
-            $game['match_name'] = get_the_title($match_id);
-            $thumbnail_url = get_the_post_thumbnail_url($game['game_id'], 'full',true);
+            $game['match_name'] = get_the_title($game_match_id);
+            $thumbnail_url      = get_the_post_thumbnail_url($game['game_id'], 'full', true);
             $game['image_game'] = $thumbnail_url;
-            $game['btn'] = $component->share_text($game);
-            $game['copy'] = $component->text_copy($game);
+            $game['btn']        = $component->share_text($game);
+            $game['copy']       = $component->text_copy($game);
         }
+        unset($game);
 
-        // Notice موفقیت (اختیاری)
-//        $this->notice->set_notice('games_loaded', "تعداد {$game_count} بازی برای مسابقه {$match_id} بارگیری شد.", 'success');
-
-        return $games;  // آرایه کامل مرتب‌شده
+        return $games;
     }
 
     public function find_scheduled_game_by_players($times,$player_1,$player_2,$round)
@@ -299,6 +339,13 @@ class matchGamesController
             $game_scores = $this->get_game_scores($game_id,$match_type) ;
             $template_url = Helper::get_link_of_templates() ;
             // اضافه به آرایه (indexed numeric)
+            $is_team_match = in_array($match_type, ['teamEvent', 'leagueTeam'], true);
+
+            $player_1_final_id = $is_team_match ? $player_1 : $player_1_user_id;
+            $player_2_final_id = $is_team_match ? $player_2 : $player_2_user_id;
+
+            $player_1_url = $template_url . "?player_id=" . $player_1_final_id;
+            $player_2_url = $template_url . "?player_id=" . $player_2_final_id;
             $games[] = [
                 'game_id' => (int) $game_id,
                 'title' =>get_the_title($game_id),
@@ -308,8 +355,8 @@ class matchGamesController
                 'player_2_name' => $this->get_player_name($match_type,$player_2),
                 'player_1_avatar' => $this->get_player_avatar($player_1),
                 'player_2_avatar' => $this->get_player_avatar($player_2),
-                'player_1_url' => $template_url."?player_id=$player_1_user_id",
-                'player_2_url' => $template_url."?player_id=$player_2_user_id",
+                'player_1_url' => $player_1_url,
+                'player_2_url' => $player_2_url,
                 'winner_id' => $winner_id ? (int) $winner_id : null,
                 'winner_name' => $winner_name,
                 'winner_avatar' => $winner_avatar,  // string|null
@@ -444,166 +491,221 @@ class matchGamesController
      * @param int $game_id ID پست mo_game
      * @return array ['player1' => [...], 'player2' => [...]] یا []
      */
-    function get_game_scores(int $game_id,$match_type): array
+    function get_game_scores(int $game_id, $match_type): array
     {
         global $wpdb;
-        $scores_table = $wpdb->prefix . 'scores';  // نام جدول
+        $scores_table = $wpdb->prefix . 'scores';
 
-        // چک game_id معتبر (post_type='mo_game')
+        // چک game_id معتبر
         $game_post = get_post($game_id);
         if (!$game_post || $game_post->post_type !== 'mo_game') {
-            return [];  // invalid game
+            return [];
         }
 
-        // گرفتن player1/2 از meta game ('player_1', 'player_2' – مثل loadPlayers در پنل)
-        $player1_id = get_post_meta($game_id, 'player_1', true);  // int
+        $player1_id = get_post_meta($game_id, 'player_1', true);
         $player2_id = get_post_meta($game_id, 'player_2', true);
         if (!$player1_id || !$player2_id) {
-            return [];  // no players
+            return [];
         }
 
-        // Nameها (از helper – کپی از کدت)
-        $player1_name = $this->user->get_player_name($match_type,$player1_id);
-        $player2_name = $this->user->get_player_name($match_type,$player2_id);
+        // Nameها
+        $player1_name = $this->user->get_player_name($match_type, $player1_id);
+        $player2_name = $this->user->get_player_name($match_type, $player2_id);
 
-        // قدم 1: گرفتن همه frame IDs مربوط به game (WP_Query)
+        $player_1_user_id = get_post_meta($player1_id, 'user_id', true);
+        $player_2_user_id = get_post_meta($player2_id, 'user_id', true);
+
+        $page_id     = get_option('as_player_single_page_id');
+        $page_url    = get_permalink($page_id);
+        $template_url = $page_url;
+
+        // 🆕 تشخیص نوع: تیم یا بازیکن
+        $is_team_match = in_array($match_type, ['teamEvent', 'leagueTeam'], true);
+
+        if ($is_team_match) {
+            $player_1_profile_id = $player1_id;
+            $player_2_profile_id = $player2_id;
+
+            $avatar1 = get_the_post_thumbnail_url($player1_id, 'thumbnail') ?: Helper::getAvatar('default_avatar_attachment_id');
+            $avatar2 = get_the_post_thumbnail_url($player2_id, 'thumbnail') ?: Helper::getAvatar('default_avatar_attachment_id');
+        } else {
+            $player_1_profile_id = $player_1_user_id;
+            $player_2_profile_id = $player_2_user_id;
+
+            $avatar1 = $this->get_player_avatar($player_1_user_id);
+            $avatar2 = $this->get_player_avatar($player_2_user_id);
+        }
+
+        $player_1_url = $template_url . "?player_id=" . $player_1_profile_id;
+        $player_2_url = $template_url . "?player_id=" . $player_2_profile_id;
+
+        // گرفتن همه‌ی فریم‌های بازی
         $frames_posts = get_posts([
-            'post_type' => 'mo_frame',
+            'post_type'      => 'mo_frame',
             'posts_per_page' => -1,
-            'meta_query' => [
+            'meta_query'     => [
                 [
-                    'key' => 'game_id',
-                    'value' => $game_id,
+                    'key'     => 'game_id',
+                    'value'   => $game_id,
                     'compare' => '=',
-                    'type' => 'NUMERIC',
+                    'type'    => 'NUMERIC',
                 ],
             ],
-            'post_status' => 'publish',
-            'orderby' => 'ID',
-            'order' => 'ASC',  // ترتیب frames
+            'post_status'    => 'publish',
+            'orderby'        => 'ID',
+            'order'          => 'ASC',
         ]);
-
-
 
         if (empty($frames_posts)) {
             return [
-                'player1' => ['player_id' => (int) $player1_id, 'name' => $player1_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
-                'player2' => ['player_id' => (int) $player2_id, 'name' => $player2_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
+                'player1' => [
+                    'player_id'      => (int) $player1_id,
+                    'url'            => $player_1_url,
+                    'avatar'         => $avatar1,
+                    'name'           => $player1_name,
+                    'frames'         => [],
+                    'total_points'   => 0,
+                    'break50'        => 0,
+                    'total_breaks'   => 0,
+                    'max_high_break' => 0,
+                ],
+                'player2' => [
+                    'player_id'      => (int) $player2_id,
+                    'url'            => $player_2_url,
+                    'avatar'         => $avatar2,
+                    'name'           => $player2_name,
+                    'frames'         => [],
+                    'total_points'   => 0,
+                    'break50'        => 0,
+                    'total_breaks'   => 0,
+                    'max_high_break' => 0,
+                ],
             ];
         }
 
-        $frame_ids = wp_list_pluck($frames_posts, 'ID');  // [frame1_id, ...]
+        $frame_ids = wp_list_pluck($frames_posts, 'ID');
 
-        // قدم 2: آرایه stats init
         $player_stats = [
-            'player1' => ['player_id' => (int) $player1_id, 'name' => $player1_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
-            'player2' => ['player_id' => (int) $player2_id, 'name' => $player2_name, 'frames' => [], 'total_points' => 0, 'total_breaks' => 0, 'max_high_break' => 0],
+            'player1' => [
+                'player_id'      => (int) $player1_id,
+                'url'            => $player_1_url,
+                'avatar'         => $avatar1,
+                'name'           => $player1_name,
+                'frames'         => [],
+                'total_points'   => 0,
+                'break50'        => 0,
+                'total_breaks'   => 0,
+                'max_high_break' => 0,
+            ],
+            'player2' => [
+                'player_id'      => (int) $player2_id,
+                'url'            => $player_2_url,
+                'avatar'         => $avatar2,
+                'name'           => $player2_name,
+                'frames'         => [],
+                'total_points'   => 0,
+                'break50'        => 0,
+                'total_breaks'   => 0,
+                'max_high_break' => 0,
+            ],
         ];
 
-        // قدم 3: حلقه روی frame_ids – query scores و محاسبه (مثل prepareGameData در پنل)
         foreach ($frame_ids as $frame_id) {
-            // query scores برای frame (ORDER BY id ASC – مثل پنل)
-            $scores_query = $wpdb->prepare(
-                "SELECT * FROM $scores_table WHERE frame_id = %d ORDER BY id ASC",
-                $frame_id
+            $scores = $wpdb->get_results(
+                $wpdb->prepare("SELECT * FROM $scores_table WHERE frame_id = %d ORDER BY id ASC", $frame_id),
+                ARRAY_A
             );
-            $scores = $wpdb->get_results($scores_query, ARRAY_A);
 
-            if (empty($scores)) {
-                // frame بدون score
-                $player_stats['player1']['frames'][$frame_id] = ['points' => 0, 'breaks' => 0, 'high_break' => 0];
-                $player_stats['player2']['frames'][$frame_id] = ['points' => 0, 'breaks' => 0, 'high_break' => 0];
-                continue;
-            }
-
-            // محاسبه per frame (مثل پنل: score/break/highBreak)
             $frame_data_p1 = ['points' => 0, 'breaks' => 0, 'high_break' => 0];
             $frame_data_p2 = ['points' => 0, 'breaks' => 0, 'high_break' => 0];
-            $last_active_id = null;  // مثل lastActivePlayerId در پنل
-            $current_break_id = null;  // active player break جاری (null در start)
-            $current_break_points = 0;
 
-            foreach ($scores as $score) {
-                $active_id = (int) $score['active_player_id'];
-                $point = (int) $score['point'];
-                $status = $score['status'];  // 'ok' یا 'foul'
+            if (!empty($scores)) {
+                $last_active_id       = null;
+                $current_break_id     = null;
+                $current_break_points = 0;
 
-                // همیشه score + به active (حتی foul – مثل پنل)
-                if ($active_id == $player1_id) {
-                    $frame_data_p1['points'] += $point;
-                } elseif ($active_id == $player2_id) {
-                    $frame_data_p2['points'] += $point;
-                }
+                foreach ($scores as $score) {
+                    $active_id = (int) $score['active_player_id'];
+                    $point     = (int) $score['point'];
+                    $status    = $score['status'];
 
-                // Break logic: فقط 'ok' به break active (مثل پنل)
-                if ($status === 'ok' && $point > 0) {
-                    // اگر active تغییر کرد، end break قبلی (مثل پنل)
-                    if ($last_active_id !== null && $active_id !== $last_active_id) {
-                        // update high_break برای last
-                        if ($last_active_id == $player1_id) {
-                            if ($current_break_points > $frame_data_p1['high_break']) {
-                                $frame_data_p1['high_break'] = $current_break_points;
+                    if ($active_id == $player1_id) {
+                        $frame_data_p1['points'] += $point;
+                    } elseif ($active_id == $player2_id) {
+                        $frame_data_p2['points'] += $point;
+                    }
+
+                    if ($status === 'ok' && $point > 0) {
+                        if ($last_active_id !== null && $active_id !== $last_active_id) {
+                            if ($last_active_id == $player1_id) {
+                                if ($current_break_points > $frame_data_p1['high_break']) {
+                                    $frame_data_p1['high_break'] = $current_break_points;
+                                }
+                                $frame_data_p1['breaks']++;
+                            } elseif ($last_active_id == $player2_id) {
+                                if ($current_break_points > $frame_data_p2['high_break']) {
+                                    $frame_data_p2['high_break'] = $current_break_points;
+                                }
+                                $frame_data_p2['breaks']++;
                             }
-                            $frame_data_p1['breaks']++;  // count break
-                        } elseif ($last_active_id == $player2_id) {
-                            if ($current_break_points > $frame_data_p2['high_break']) {
-                                $frame_data_p2['high_break'] = $current_break_points;
-                            }
-                            $frame_data_p2['breaks']++;
+                            $current_break_points = 0;
                         }
-                        $current_break_points = 0;  // reset break
-                    }
-
-                    // start/continue break active (اولین ok: current_break_id = active)
-                    if ($current_break_id === null) {
-                        $current_break_id = $active_id;  // start break با اولین active
-                    }
-                    $current_break_points += $point;  // + to break
-                } elseif ($status === 'foul') {
-                    // foul: score + (بالا)، break end (بدون + point – مثل پنل، reset break)
-                    if ($current_break_id !== null) {
-                        // end break جاری (بدون count اگر foul – طبق پنل، foul break رو reset می‌کنه بدون update highBreak?)
-                        // در پنل، foul مثل ok اما break + نه – اما تغییر active در foul هم reset.
-                        if ($current_break_id == $player1_id) {
-                            if ($current_break_points > $frame_data_p1['high_break']) {
-                                $frame_data_p1['high_break'] = $current_break_points;
-                            }
-                            $frame_data_p1['breaks']++;  // count break حتی foul? – طبق تحلیل، foul break رو count نمی‌کنه، فقط end.
-                        } elseif ($current_break_id == $player2_id) {
-                            if ($current_break_points > $frame_data_p2['high_break']) {
-                                $frame_data_p2['high_break'] = $current_break_points;
-                            }
-                            $frame_data_p2['breaks']++;
+                        if ($current_break_id === null) {
+                            $current_break_id = $active_id;
                         }
-                        $current_break_id = null;
-                        $current_break_points = 0;
+                        $current_break_points += $point;
+                    } elseif ($status === 'foul') {
+                        if ($current_break_id !== null) {
+                            if ($current_break_id == $player1_id) {
+                                if ($current_break_points > $frame_data_p1['high_break']) {
+                                    $frame_data_p1['high_break'] = $current_break_points;
+                                }
+                                $frame_data_p1['breaks']++;
+                            } elseif ($current_break_id == $player2_id) {
+                                if ($current_break_points > $frame_data_p2['high_break']) {
+                                    $frame_data_p2['high_break'] = $current_break_points;
+                                }
+                                $frame_data_p2['breaks']++;
+                            }
+                            $current_break_id = null;
+                            $current_break_points = 0;
+                        }
                     }
-                    // foul active تغییر رو handle نمی‌کنه (فقط end break)
+                    $last_active_id = $active_id;
                 }
 
-                $last_active_id = $active_id;  // update last
-            }
-
-            // End frame: end break آخر (مثل پنل)
-            if ($current_break_id !== null && $current_break_points > 0) {
-                if ($current_break_id == $player1_id) {
-                    if ($current_break_points > $frame_data_p1['high_break']) {
-                        $frame_data_p1['high_break'] = $current_break_points;
+                if ($current_break_id !== null && $current_break_points > 0) {
+                    if ($current_break_id == $player1_id) {
+                        if ($current_break_points > $frame_data_p1['high_break']) {
+                            $frame_data_p1['high_break'] = $current_break_points;
+                        }
+                        $frame_data_p1['breaks']++;
+                    } elseif ($current_break_id == $player2_id) {
+                        if ($current_break_points > $frame_data_p2['high_break']) {
+                            $frame_data_p2['high_break'] = $current_break_points;
+                        }
+                        $frame_data_p2['breaks']++;
                     }
-                    $frame_data_p1['breaks']++;
-                } elseif ($current_break_id == $player2_id) {
-                    if ($current_break_points > $frame_data_p2['high_break']) {
-                        $frame_data_p2['high_break'] = $current_break_points;
-                    }
-                    $frame_data_p2['breaks']++;
                 }
+            } else {
+                // 🆕 خواندن از mo_frame (روش ثبت سریع)
+                $frame_data_p1['points'] = (int) get_post_meta($frame_id, 'player1_score', true);
+                $frame_data_p2['points'] = (int) get_post_meta($frame_id, 'player2_score', true);
             }
 
             // اضافه به frames
             $player_stats['player1']['frames'][$frame_id] = $frame_data_p1;
             $player_stats['player2']['frames'][$frame_id] = $frame_data_p2;
 
-            // Total update (جمع frames)
+            // 🆕 شمارش break50
+            if ($frame_data_p1['high_break'] >= 50) {
+                $player_stats['player1']['break50']++;
+            }
+            if ($frame_data_p2['high_break'] >= 50) {
+                $player_stats['player2']['break50']++;
+            }
+
+            // Total
             $player_stats['player1']['total_points'] += $frame_data_p1['points'];
             $player_stats['player1']['total_breaks'] += $frame_data_p1['breaks'];
             if ($frame_data_p1['high_break'] > $player_stats['player1']['max_high_break']) {

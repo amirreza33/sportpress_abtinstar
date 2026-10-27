@@ -163,3 +163,60 @@ function mo_get_team_lineup()
 
 add_action('wp_ajax_mo_get_team_lineup', 'mo_get_team_lineup');
 add_action('wp_ajax_nopriv_mo_get_team_lineup', 'mo_get_team_lineup');
+
+
+
+// 🆕 AJAX صفحه‌بندی تاریخچه مسابقات
+add_action('wp_ajax_get_player_games_page', 'as_get_player_games_page');
+add_action('wp_ajax_nopriv_get_player_games_page', 'as_get_player_games_page');
+
+function as_get_player_games_page() {
+    $player_id = intval($_GET['player_id'] ?? 0);
+    $page      = max(1, intval($_GET['page'] ?? 1));
+    $per_page  = 20;
+
+    if ($player_id <= 0) {
+        wp_send_json_error(['message' => 'player_id نامعتبر']);
+    }
+
+    $controller = new \App\controller\playerSingleController();
+    $data       = $controller->get_player_games_paginated($player_id, $per_page, ($page - 1) * $per_page);
+
+    // ردیف‌های HTML
+    ob_start();
+    if (!empty($data['games'])) {
+        foreach ($data['games'] as $game) {
+            $color = match ($game['result']) {
+                'برد'   => '[#26D266]',
+                'باخت'  => '[#CA0000]',
+                default => '[#00BCD4]',
+            };
+            ?>
+            <tr class="!border-[#CA0000] !border-1">
+                <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !py-8 !font-bold"><?= esc_html($game['time']) ?></th>
+                <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><?= esc_html($game['match_name']) ?></th>
+                <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold"><?= esc_html($game['rival'] ?? '') ?></th>
+                <th class="!text-white !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold"><?= esc_html($game['competition_type']) ?></th>
+                <th class="!text-<?= $color ?> !text-[12px] md:!text-[13px] lg:!text-[15px] xl:!text-[17px] !font-bold"><?= $game['final_scores'] ? (int) $game['final_scores']['player1_wins'] : 0 ?>-<?= $game['final_scores'] ? (int) $game['final_scores']['player2_wins'] : 0 ?></th>
+                <th class="!text-white !text-[12px] md:!text-[15px] !font-bold"><div class="!bg-<?= $color ?> md:!w-[90px] md:!h-[46px] !w-[60px] !h-[35px] rounded-[44px] flex justify-center items-center mx-auto"><?= esc_html($game['result']) ?></div></th>
+            </tr>
+            <?php
+        }
+    } else {
+        echo '<tr><td colspan="6" class="!text-white !text-center !py-10">بازی‌ای برای نمایش وجود ندارد.</td></tr>';
+    }
+    $rows_html = ob_get_clean();
+
+    // صفحه‌بندی
+    ob_start();
+    $controller->render_pagination_html($page, $data['total_pages']);
+    $pagination_html = ob_get_clean();
+
+    wp_send_json_success([
+        'rows_html'       => $rows_html,
+        'pagination_html' => $pagination_html,
+        'page'            => $page,
+        'total_pages'     => $data['total_pages'],
+        'total'           => $data['total'],
+    ]);
+}

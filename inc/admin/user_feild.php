@@ -1,4 +1,5 @@
 <?php
+
 // نمایش فیلد نام سازمان در صفحه ویرایش پروفایل کاربر
 add_action('show_user_profile', 'add_organization_field_to_user_profile');
 add_action('edit_user_profile', 'add_organization_field_to_user_profile');
@@ -28,3 +29,5 @@ function save_organization_field($user_id) {
         update_user_meta($user_id, 'organization_name', sanitize_text_field($_POST['organization_name']));
     }
 }
+
+

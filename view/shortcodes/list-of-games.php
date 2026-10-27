@@ -16,6 +16,8 @@ $controller = new \App\controller\matchGamesController();
 $match_id = sanitize_text_field($match_id);
 $games    = $controller->get_games_array($match_id);
 
+
+
 echo $controller->notice->show_notices_tailwind($controller->notice) ?? '';
 
 // داده‌های استاتیک برای نمودار
@@ -37,7 +39,7 @@ $player_game_details_page_url = get_permalink($page_id);
 // ============================================
 $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
 $is_league     = in_array($knockout_type, ['league', 'leagueTeam'], true);
-$table_tab_label = $is_league ? 'رنکینگ' : 'جدول حذفی';
+$table_tab_label = $is_league ? 'جدول رده بندی' : 'جدول حذفی';
 
 // ============================================
 // 🆕 گروه‌بندی بازی‌ها (رفت / برگشت) برای لیگ
@@ -65,6 +67,17 @@ $has_legs = !empty($games_leg_first) || !empty($games_leg_second);
     .game-share-btn {
         background: #ca0000;
         color: #fff;
+    }
+
+    /* ============================================================
+       🆕 نمایش انتخاب‌شده بین دسکتاپ و موبایل برای جدول رنکینگ
+       ============================================================ */
+    .ranking-desktop-only { display: none; }
+    .ranking-mobile-only  { display: block; }
+
+    @media (min-width: 768px) {
+        .ranking-desktop-only { display: block; }
+        .ranking-mobile-only  { display: none; }
     }
 </style>
 
@@ -430,11 +443,25 @@ $has_legs = !empty($games_leg_first) || !empty($games_leg_second);
             !text-[30px]
             !leading-[100%]
             !tracking-[0%]
-            !text-center">جدول</h3>
+            !text-center" style="width: auto;">جدول</h3>
 
-            <div class="sm:!px-10 xl:!px-20 2xl:!px-50 !mt-10 sm:!mt-15 w-[95%] [@media(max-width:797px)]:!mx-auto md:w-[80%] lg:w-[70%] relative !z-1000">
+            <div class="sm:!px-10 xl:!px-20 2xl:!px-50 !mt-10 sm:!mt-15 w-[95%] [@media(max-width:797px)]:!mx-auto md:w-[100%] lg:w-[100%] relative !z-1000">
                 <div id="panel-ranking" role="tabpanel" aria-labelledby="tab-ranking">
-                    <?php echo do_shortcode('[ranking_new match_id="' . $match_id . '" max="512" competition_type="all" cssid="rankingTable2" layout="league"]'); ?>
+                    <!-- نسخه دسکتاپ -->
+                    <div class="ranking-desktop-only">
+                        <?php
+                        $ranking_model = new \App\model\rankingModel();
+                        echo $ranking_model->ranking_desktop(512, $match_id, 'all', 'rankingTable2_desktop');
+                        ?>
+                    </div>
+
+                    <!-- نسخه موبایل -->
+                    <div class="ranking-mobile-only">
+                        <?php
+                        $ranking_model = new \App\model\rankingModel();
+                        echo $ranking_model->display_ranking_league(512, $match_id, 'all', 'rankingTable2_mobile');
+                        ?>
+                    </div>
                 </div>
             </div>
 

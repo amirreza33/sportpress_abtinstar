@@ -13,11 +13,11 @@ $rows  = [];
 
 foreach ($frameIDs as $id) {
     $rows[] = [
-        'number' => $number++,
-        'p1_breaks' => $data['player1']['frames'][$id]['break50'],
-        'p1_points' => $data['player1']['frames'][$id]['points'],
-        'p2_points' => $data['player2']['frames'][$id]['points'],
-        'p2_breaks' => $data['player2']['frames'][$id]['break50'],
+        'number'    => $number++,
+        'p1_breaks' => $data['player1']['frames'][$id]['break50'] ?? 0,
+        'p1_points' => $data['player1']['frames'][$id]['points'] ?? 0,
+        'p2_points' => $data['player2']['frames'][$id]['points'] ?? 0,
+        'p2_breaks' => $data['player2']['frames'][$id]['break50'] ?? 0,
     ];
 }
 
