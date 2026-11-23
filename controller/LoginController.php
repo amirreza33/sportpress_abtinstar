@@ -62,6 +62,20 @@ class LoginController extends controller
 
         // TODO: اعتبارسنجی کپچا گوگل (reCAPTCHA) اینجا اضافه شود
 
+
+// 🆕 اعتبارسنجی CAPTCHA (AIOS)
+        global $aio_wp_security;
+        if (isset($aio_wp_security) && isset($aio_wp_security->captcha_obj)) {
+            $aios_captcha_type = $aio_wp_security->configs->get_value('aiowps_default_captcha');
+            if (!empty($aios_captcha_type) && 'none' !== $aios_captcha_type) {
+                if (!$aio_wp_security->captcha_obj->verify_captcha_submit()) {
+                    $this->errors[] = 'کد امنیتی را به درستی وارد کنید.';
+
+                }
+            }
+        }
+
+
         if (!empty($this->errors)) {
             return;
         }

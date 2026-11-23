@@ -411,8 +411,8 @@ class gameController
             $player_1_profile_id = $player_1_user_id;
             $player_2_profile_id = $player_2_user_id;
 
-            $avatar1 = $this->get_player_avatar($player_1_user_id);
-            $avatar2 = $this->get_player_avatar($player_2_user_id);
+            $avatar1 = $this->user->get_avatar_url($player_1_user_id);
+            $avatar2 = $this->user->get_avatar_url($player_2_user_id);
         }
 
         $player_1_url = $template_url . "?player_id=" . $player_1_profile_id;

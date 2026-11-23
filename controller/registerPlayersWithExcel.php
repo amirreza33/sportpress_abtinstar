@@ -5,7 +5,7 @@ namespace App\controller;
 use App\inc\Excel;
 use App\model\notice;
 use App\model\user;
-
+use App\inc\PersianNameMatcher; // ← در بالای فایل بعد از use App\inc\Excel;
 class registerPlayersWithExcel extends controller
 {
     public $notice;
@@ -60,101 +60,204 @@ class registerPlayersWithExcel extends controller
      * پردازش ثبت نام: validation و ایجاد پست‌ها
      * Open/Closed: می‌توان validation را override کرد.
      */
+
+
+
     protected function handleRegistration(): void
     {
         $this->excel_file = $_FILES['excel_file'] ?? null;
-        // Validation اولیه
         $validation_result = $this->validateRegistration($this->excel_file);
         if (is_wp_error($validation_result)) {
             $this->notice->set_notice('validation_error', $validation_result->get_error_message(), 'error');
-            $this->renderForm(); // نمایش فرم با notice error
+            $this->renderForm();
             return;
         }
 
-        $excel = new Excel();
+        $excel  = new Excel();
         $result = $excel->import($this->excel_file);
-        $users = $result['users'];
+        $users  = $result['users'];
+        $errors = $result['errors'];
 
-        foreach ($users as $user)
-        {
+        // لیست نام‌های موجود (بار اول) – برای چک شباهت
+        $existingNames = $this->get_all_existing_names();          // [id => 'first last', ...]
+        $prenormalized = PersianNameMatcher::prenormalize($existingNames);
 
+        foreach ($users as $user) {
+            $first_name    = $this->normalize_spaces($user['name']);
+            $last_name     = $this->normalize_spaces($user['last_name']);
+            $user_mobile   = $user['mobile'];
+            $user_email    = $user['email'];
+            $national_code = $user['melicode'];
 
-            $user_login = $user["mobile"];
-            $first_name = $user["name"] ;
-            $last_name = $user["last_name"] ;
-            $user_email = $user["email"];
-            $user_mobile = $user["mobile"];
-            $national_code = $user["melicode"];
-
-// بررسی وجود کاربر با ایمیل یا نام کاربری
+            // ─── مرحله ۱: چک ایمیل / موبایل (منطق قبلی = آپدیت) ───
             $existing_user = false;
 
-// اول با ایمیل چک کنیم
             if (!empty($user_email) && email_exists($user_email)) {
                 $existing_user = get_user_by('email', $user_email);
-            }
-// اگر با ایمیل پیدا نشد، با نام کاربری چک کنیم
-            elseif (!empty($user_login) && username_exists($user_login)) {
-                $existing_user = get_user_by('login', $user_login);
+            } elseif (!empty($user_mobile) && username_exists($user_mobile)) {
+                $existing_user = get_user_by('login', $user_mobile);
             }
 
             if ($existing_user) {
-                // کاربر موجود است - فقط موبایل را آپدیت می‌کنیم
                 $user_id = $existing_user->ID;
 
-                $user_id_afther_update = wp_update_user([
-                    'ID'          => $user_id, // آیدی کاربر برای به‌روزرسانی
-                    'first_name'  => $first_name,
-                    'last_name'   => $last_name,
-                    'user_email'  => $user_email,
-                    // سایر فیلدها
-                ]);
-
-                update_user_meta($user_id, 'user_mobile', $user_mobile);
-
-
-
-                $this->notice->set_notice('updateusermobile'.$user_id, 'موبایل کاربر با موفقیت به‌روزرسانی شد.', 'success');
-
-            } else {
-                // کاربر جدید - ایجاد کاربر
-                $user_id = wp_insert_user([
-                    'user_login' => $user_login,
-                    'user_pass'  => $this->generateStrongPassword(),
-                    'user_email' => $user_email,
-                    'first_name'  => $first_name,
-                    'last_name'   => $last_name,
-                    'role'       => 'mo_player',
-                ]);
-
-                if(is_wp_error($user_id)){
-                    foreach ($user_id->errors as $key => $value){
-                        $this->notice->set_notice($key, $value[0], 'error');
-                    }
+                $update_data = [
+                    'ID'         => $user_id,
+                    'first_name' => $first_name,
+                    'last_name'  => $last_name,
+                ];
+                if (!empty($user_email)) {
+                    $update_data['user_email'] = $user_email;
                 }
 
-                if (!is_wp_error($user_id)) {
-                    $this->notice->set_notice('success', 'کاربر جدید با موفقیت ثبت شد.', 'success');
-                    // ذخیره متاهای کاربر
+                $update_result = wp_update_user($update_data);
+
+                if (is_wp_error($update_result)) {
+                    foreach ($update_result->errors as $k => $v) {
+                        $this->notice->set_notice('upd_' . $user_id . '_' . $k, $v[0], 'error');
+                    }
+                    continue;
+                }
+
+                if (!empty($user_mobile)) {
                     update_user_meta($user_id, 'user_mobile', $user_mobile);
+                }
+                if (!empty($national_code)) {
                     update_user_meta($user_id, 'national_code', $national_code);
                 }
+
+                // بروزرسانی کش نام
+                $full = trim($first_name . ' ' . $last_name);
+                $existingNames[$user_id] = $full;
+                $prenormalized[$user_id] = [
+                    'raw'        => $full,
+                    'normalized' => PersianNameMatcher::normalize($full),
+                ];
+
+                $this->notice->set_notice(
+                    'upd_' . $user_id,
+                    "کاربر «{$first_name} {$last_name}» به‌روزرسانی شد.",
+                    'success'
+                );
+                continue;
             }
+
+            // ─── مرحله ۲: چک شباهت نام ≥ ۹۰٪ (منطق جدید) ───
+            $fullName = trim($first_name . ' ' . $last_name);
+            $check    = PersianNameMatcher::findDuplicate($fullName, $prenormalized, 90.0);
+
+            if ($check['dup']) {
+                $pct = round($check['percent'], 1);
+                $this->notice->set_notice(
+                    'dup_' . $user['sheet'] . '_' . $user['row'],
+                    "ردیف «{$fullName}» مشابه «{$check['matched_name']}» ({$pct}٪) در سیستم موجود است و ثبت نشد.",
+                    'error'
+                );
+                continue;
+            }
+
+            // ─── مرحله ۳: ساخت کاربر جدید ───
+            // user_login
+            if (!empty($user_mobile)) {
+                $user_login = $user_mobile;
+            } else {
+                $base = 'player_' . wp_generate_password(8, false, false);
+                $user_login = $base;
+                $j = 1;
+                while (username_exists($user_login)) {
+                    $user_login = $base . $j++;
+                }
+            }
+
+            // ایمیل
+
+            if (empty($user_email)) {
+                $user_email = PersianNameMatcher::generate_unique_email($first_name, $last_name);
+            }
+
+            $user_id = wp_insert_user([
+                'user_login' => $user_login,
+                'user_pass'  => $this->generateStrongPassword(),
+                'user_email' => $user_email,
+                'first_name' => $first_name,
+                'last_name'  => $last_name,
+                'role'       => 'mo_player',
+            ]);
+
+            if (is_wp_error($user_id)) {
+                foreach ($user_id->errors as $k => $v) {
+                    $this->notice->set_notice(
+                        'new_' . $user['sheet'] . '_' . $user['row'] . '_' . $k,
+                        $v[0],
+                        'error'
+                    );
+                }
+                continue;
+            }
+
+            $this->notice->set_notice(
+                'new_' . $user_id,
+                "کاربر جدید «{$first_name} {$last_name}» ثبت شد.",
+                'success'
+            );
+
+            if (!empty($user_mobile)) {
+                update_user_meta($user_id, 'user_mobile', $user_mobile);
+            }
+            if (!empty($national_code)) {
+                update_user_meta($user_id, 'national_code', $national_code);
+            }
+
+            // اضافه به کش تا ردیف‌های بعدی هم با آن مقایسه شوند
+            $existingNames[$user_id] = $fullName;
+            $prenormalized[$user_id] = [
+                'raw'        => $fullName,
+                'normalized' => PersianNameMatcher::normalize($fullName),
+            ];
         }
 
-        $errors = $result['errors'];
-        if (!empty($errors))
-        {
+        // نمایش خطاهای اعتبارسنجی اکسل
+        if (!empty($errors)) {
             $i = 1;
-            $this->notice->set_notice('error-'.$i, 'برخی ردیف ها ب دلایل زیر ثبت نشدند : ', 'error');
-            foreach ($errors as $error)
-            {
+            $this->notice->set_notice('error_' . $i, 'برخی ردیف‌ها به دلایل زیر ثبت نشدند:', 'error');
+            foreach ($errors as $error) {
                 $i++;
-                $this->notice->set_notice('error-'.$i, $error, 'error');
+                $this->notice->set_notice('error_' . $i, $error, 'error');
             }
         }
 
         $this->renderForm();
+    }
+
+    /** گرفتن لیست کاربران موجود به شکل [user_id => 'first last'] */
+    protected function get_all_existing_names(): array
+    {
+        global $wpdb;
+
+        $results = $wpdb->get_results("
+        SELECT u.ID,
+               MAX(CASE WHEN m.meta_key = 'first_name' THEN m.meta_value END) AS first_name,
+               MAX(CASE WHEN m.meta_key = 'last_name'  THEN m.meta_value END) AS last_name
+        FROM {$wpdb->users} u
+        LEFT JOIN {$wpdb->usermeta} m ON u.ID = m.user_id
+        WHERE m.meta_key IN ('first_name', 'last_name')
+        GROUP BY u.ID
+    ");
+
+        $names = [];
+        foreach ($results as $r) {
+            $full = trim(($r->first_name ?? '') . ' ' . ($r->last_name ?? ''));
+            if ($full !== '') {
+                $names[(int) $r->ID] = $full;
+            }
+        }
+        return $names;
+    }
+
+    /** یکسان‌سازی فاصله‌ها (قبل از ذخیره در DB) */
+    protected function normalize_spaces(string $s): string
+    {
+        return preg_replace('/\s+/u', ' ', trim($s));
     }
 
     /**

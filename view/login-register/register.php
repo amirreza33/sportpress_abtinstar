@@ -54,6 +54,26 @@ $errors = $data["errors"];
                                         </div>
                                     </div>
 
+                                    <?php
+                                    global $aio_wp_security;
+                                    $aios_captcha_type = '';
+
+                                    if (isset($aio_wp_security) && isset($aio_wp_security->captcha_obj)) {
+                                        $aios_captcha_type = $aio_wp_security->configs->get_value('aiowps_default_captcha');
+                                    }
+
+                                    if (!empty($aios_captcha_type) && 'none' !== $aios_captcha_type):
+                                    if ('google-recaptcha-v2' === $aios_captcha_type): ?>
+                                        <script src="https://www.google.com/recaptcha/api.js?hl=fa" async defer></script>
+                                    <?php elseif ('cloudflare-turnstile' === $aios_captcha_type): ?>
+                                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                                    <?php endif; ?>
+
+                                        <div class="aios-captcha-wrap my-3">
+                                            <?php $aio_wp_security->captcha_obj->display_captcha_form($aios_captcha_type); ?>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <p class="form-check d-flex justify-content-center">
                                         اگر قبلا ثبت نام کرده اید ؟
                                         <a href="<?= htmlspecialchars($data["login_page_url"] ?? '#') ?>">ورود</a>

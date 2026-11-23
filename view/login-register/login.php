@@ -50,6 +50,29 @@ $errors = $data["errors"] ;
                                     <div class="captchadiv form-check d-flex flex-fill mb-2">
                                         <div class="g-recaptcha <?= !empty($errors['captcha']) ? 'text-danger' : '' ?>" data-sitekey="<?= htmlspecialchars($google_captcha_site_key ?? '') ?>"></div>
                                     </div>
+                                    <?php
+                                    // ============================================
+                                    // 🆕 CAPTCHA (AIOS)
+                                    // ============================================
+                                    global $aio_wp_security;
+                                    $aios_captcha_type = '';
+
+                                    if (isset($aio_wp_security) && isset($aio_wp_security->captcha_obj)) {
+                                        $aios_captcha_type = $aio_wp_security->configs->get_value('aiowps_default_captcha');
+                                    }
+
+                                    if (!empty($aios_captcha_type) && 'none' !== $aios_captcha_type):
+                                        // اسکریپت خارجی (برای reCAPTCHA و Turnstile)
+                                    if ('google-recaptcha-v2' === $aios_captcha_type): ?>
+                                        <script src="https://www.google.com/recaptcha/api.js?hl=fa" async defer></script>
+                                    <?php elseif ('cloudflare-turnstile' === $aios_captcha_type): ?>
+                                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                                    <?php endif; ?>
+
+                                        <div class="aios-captcha-wrap my-3">
+                                            <?php $aio_wp_security->captcha_obj->display_captcha_form($aios_captcha_type); ?>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <p class="form-check d-flex justify-content-center">
                                         اگر هنوز ثبت نام نکرده اید ؟
@@ -60,6 +83,9 @@ $errors = $data["errors"] ;
                                         فراموشی گذر واژه و نام کاربری؟
                                         <a href="<?= wp_lostpassword_url() ?>">بازگرداندن گذر واژه</a>
                                     </div>
+
+
+
 
                                     <div class="d-flex justify-content-center mx-4 mb-3 mb-lg-4">
                                         <input type="submit" name="submit_login" class="btn btn-primary btn-lg" value="ورود به سیستم">

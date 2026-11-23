@@ -126,13 +126,14 @@ class matchGamesController
 
             // ====== آواتار بازیکن ۱ و ۲ ======
             if ($is_team_match) {
+
                 $avatar_1 = get_the_post_thumbnail_url($player_1, 'thumbnail')
                     ?: Helper::getAvatar('default_avatar_attachment_id');
                 $avatar_2 = get_the_post_thumbnail_url($player_2, 'thumbnail')
                     ?: Helper::getAvatar('default_avatar_attachment_id');
             } else {
-                $avatar_1 = $this->get_player_avatar($player_1_user_id);
-                $avatar_2 = $this->get_player_avatar($player_2_user_id);
+                $avatar_1 = $this->get_player_avatar($player_1);
+                $avatar_2 = $this->get_player_avatar($player_2);
             }
 
             // ====== نام‌ها ======
@@ -228,6 +229,8 @@ class matchGamesController
                 'live'            => add_query_arg('game_id', $game_id, $page_live_url),
                 'link_show_details' => add_query_arg('game_id', $game_id, $player_game_details_page_url),
             ];
+
+
         }
 
         // مرتب‌سازی بر اساس round و سپس position
@@ -274,111 +277,7 @@ class matchGamesController
         return $found_row;
     }
 
-    public function get_games_array_old( $match_id): array
-    {
 
-        $games = [];  // خروجی آرایه
-
-        // چک match_id الزامی
-        if ($match_id <= 0) {
-            $this->notice->set_notice('invalid_match_id', 'Match ID الزامی است و باید عدد مثبت باشد.', 'error');
-            return $games;  // []
-        }
-
-        // چک وجود match (اختیاری)
-        $match_post = get_post($match_id);
-        if (!$match_post || $match_post->post_type !== 'mo_match') {
-            $this->notice->set_notice('match_not_found', "مسابقه با ID {$match_id} یافت نشد یا معتبر نیست.", 'error');
-            return $games;  // []
-        }
-
-        // گام 1: گرفتن همه game posts مربوط به match_id (با WP_Query – رویکرد جدید)
-        $game_posts = get_posts([
-            'post_type' => 'mo_game',
-            'posts_per_page' => -1,  // همه
-            'meta_query' => [
-                [
-                    'key' => 'match_id',
-                    'value' => $match_id,
-                    'compare' => '=',  // دقیق
-                    'type' => 'NUMERIC',  // int match_id
-                ],
-            ],
-            'post_status' => 'publish',  // فرض publish برای games
-            'orderby' => 'date',  // sort by date
-            'order' => 'DESC',  // جدیدترین اول
-        ]);
-
-        if (empty($game_posts)) {
-            $this->notice->set_notice('no_games_found', 'هیچ بازی‌ای برای این مسابقه یافت نشد.', 'warning');
-            return $games;  // []
-        }
-
-        $game_ids = wp_list_pluck($game_posts, 'ID');  // array [123, 456, ...] – ساده و امن
-
-        // گام 2: حلقه روی game_ids – استخراج info و اضافه به آرایه (با توابع جدید name/avatar)
-        $game_count = count($game_ids);  // مستقیم از posts
-        foreach ($game_ids as $game_id) {
-            $player_1 = get_post_meta($game_id, 'player_1', true);
-            $player_2 = get_post_meta($game_id, 'player_2', true);
-
-            $player_1_user_id = get_post_meta($player_1, 'user_id', true);
-            $player_2_user_id = get_post_meta($player_2, 'user_id', true);
-
-            // metaهای لازم
-            $winner_id = get_post_meta($game_id, 'final_winner_id', true);
-            $loser_id = get_post_meta($game_id, 'final_loser_id', true);
-            $status = get_post_meta($game_id, 'mo_game_status', true) ?: 'نامشخص';
-            $date = get_the_date('Y-m-d H:i', $game_id) ?: 'نامشخص';
-            $match_type = $this->model_match->get_match_table_type($match_id) ;
-            // نام و avatar با توابع جدید
-            $winner_name = $this->get_player_name($match_type,$winner_id);
-            $winner_avatar = $this->get_player_avatar($winner_id);
-            $loser_name = $this->get_player_name($match_type,$loser_id);
-            $loser_avatar = $this->get_player_avatar($loser_id);
-            $game_scores = $this->get_game_scores($game_id,$match_type) ;
-            $template_url = Helper::get_link_of_templates() ;
-            // اضافه به آرایه (indexed numeric)
-            $is_team_match = in_array($match_type, ['teamEvent', 'leagueTeam'], true);
-
-            $player_1_final_id = $is_team_match ? $player_1 : $player_1_user_id;
-            $player_2_final_id = $is_team_match ? $player_2 : $player_2_user_id;
-
-            $player_1_url = $template_url . "?player_id=" . $player_1_final_id;
-            $player_2_url = $template_url . "?player_id=" . $player_2_final_id;
-            $games[] = [
-                'game_id' => (int) $game_id,
-                'title' =>get_the_title($game_id),
-                'player_1' => $player_1,
-                'player_2' => $player_2,
-                'player_1_name' => $this->get_player_name($match_type,$player_1),
-                'player_2_name' => $this->get_player_name($match_type,$player_2),
-                'player_1_avatar' => $this->get_player_avatar($player_1),
-                'player_2_avatar' => $this->get_player_avatar($player_2),
-                'player_1_url' => $player_1_url,
-                'player_2_url' => $player_2_url,
-                'winner_id' => $winner_id ? (int) $winner_id : null,
-                'winner_name' => $winner_name,
-                'winner_avatar' => $winner_avatar,  // string|null
-                'loser_id' => $loser_id ? (int) $loser_id : null,
-                'loser_name' => $loser_name,
-                'loser_avatar' => $loser_avatar,  // string|null
-                'status' => $status,
-                'date' => $date,
-                'time' => get_post_meta($game_id,"time",true),
-                'address' => get_post_meta($game_id,"address",true),
-                'scores' => $game_scores,
-                'final_scores' => $this->get_match_players_final_scores($game_scores) ,
-                'frames_data' => $this->get_match_frames_data($game_scores)
-                // اگر meta دیگه (مثل score, round) بخوای، اضافه کن
-            ];
-        }
-
-        // Notice موفقیت (اختیاری)
-        $this->notice->set_notice('games_loaded', "تعداد {$game_count} بازی برای مسابقه {$match_id} بارگیری شد.", 'success');
-
-        return $games;  // آرایه کامل
-    }
 
     /**
      * Helper: گرفتن نام player/team
@@ -470,6 +369,7 @@ class matchGamesController
     }
     public function get_player_avatar( $player_id)
     {
+
         $user_id = get_post_meta($player_id,"user_id",true) ;
        return $this->user->get_avatar_url($user_id) ;
     }
@@ -532,8 +432,8 @@ class matchGamesController
             $player_1_profile_id = $player_1_user_id;
             $player_2_profile_id = $player_2_user_id;
 
-            $avatar1 = $this->get_player_avatar($player_1_user_id);
-            $avatar2 = $this->get_player_avatar($player_2_user_id);
+            $avatar1 = $this->user->get_avatar_url($player_1_user_id);
+            $avatar2 = $this->user->get_avatar_url($player_2_user_id);
         }
 
         $player_1_url = $template_url . "?player_id=" . $player_1_profile_id;

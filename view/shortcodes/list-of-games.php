@@ -264,6 +264,8 @@ $has_legs = !empty($games_leg_first) || !empty($games_leg_second);
                     // تابع کمکی برای رندر یه بازی (تا تکرار نشه)
                     $render_game_card = function($game) use ($game_component , $player_game_details_page_url) {
                         $text_share = $game_component->share_text($game);
+                        
+
                         ?>
                         <div class="!border-b-1 !border-b-[#CA0000] px-4 !py-15 relative">
                             <div class="absolute top-3 left-3 flex gap-2">
