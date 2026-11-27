@@ -237,6 +237,7 @@ class EliminationHandlerHelper extends dashboard
      */
     public function handleQuickSaveResult(array $inputs, int $gameId, $notice): void
     {
+
         if (!isset($inputs['quick_save_result'])) {
             return; // POST نیومده
         }
@@ -255,13 +256,59 @@ class EliminationHandlerHelper extends dashboard
 
     public function resolve_handler($type, $inputs)
     {
+        $type = $this->normalizeHandlerType($type, $inputs);
+
+        if ($type === '') {
+            // رکوردهای قدیمی ممکن است متای نوع جدول نداشته باشند؛
+            // برای جلوگیری از Fatal Error، Handler عمومی بازی را باز می‌کنیم.
+            $type = 'Knockout';
+        }
+
         return match ($type) {
             'Knockout'               => new KnockoutHandler($this->table, $type, $inputs),
             'doubleElimination'      => new DoubleEliminationHandler($this->table, $type, $inputs),
             'doubleEliminationGroup' => new DoubleEliminationGroupHandler($this->table, $type, $inputs),
-            'league','leagueTeam'                 => new LeagueHandler ($this->table, $type, $inputs),
-
+            'league', 'leagueTeam'   => new LeagueHandler($this->table, $type, $inputs),
+            default                  => new KnockoutHandler($this->table, 'Knockout', $inputs),
         };
+    }
+
+    /**
+     * بعضی بازی‌های قدیمی متای نوع جدول ناقص دارند و get_match_table_type مقدار false می‌دهد.
+     * نوع را از خود بازی و سپس از مسابقه استخراج می‌کنیم تا صفحه فریم Fatal Error ندهد.
+     */
+    private function normalizeHandlerType($type, array $inputs): string
+    {
+        $aliases = [
+            'single' => 'Knockout',
+            'singleElimination' => 'Knockout',
+            'knockout' => 'Knockout',
+            'double' => 'doubleElimination',
+            'duble' => 'doubleElimination',
+            'doubleEliminationGroup' => 'doubleEliminationGroup',
+            'league' => 'league',
+            'leagueTeam' => 'leagueTeam',
+            'teamEvent' => 'Knockout',
+        ];
+
+        $candidate = is_string($type) ? trim($type) : '';
+        if ($candidate !== '' && isset($aliases[$candidate])) {
+            return $aliases[$candidate];
+        }
+
+        $gameId = (int) ($inputs['game_id'] ?? 0);
+        $matchId = $gameId ? (int) get_post_meta($gameId, 'match_id', true) : 0;
+        $matchType = $matchId ? get_post_meta($matchId, 'knockout_table_type', true) : '';
+        if (is_string($matchType) && isset($aliases[$matchType])) {
+            return $aliases[$matchType];
+        }
+
+        $gameTableType = $gameId ? get_post_meta($gameId, 'table_type', true) : '';
+        if (in_array($gameTableType, ['winner', 'loser', 'final'], true)) {
+            return 'Knockout';
+        }
+
+        return '';
     }
     public function validate_final_winner_btn($game_id)
     {
@@ -564,6 +611,7 @@ class EliminationHandlerHelper extends dashboard
      * @param ?string $matchType نوع مسابقه (اختیاری)
      * @return bool موفقیت یا عدم موفقیت
      */
+
     public function saveWinnerToNextRound(
         int $matchId,
         int $currentRoundNumber,
@@ -575,7 +623,6 @@ class EliminationHandlerHelper extends dashboard
         string $table_type = 'winner'
     )
     {
-        //rfe_display_frames
         if (!$matchId || $currentRoundNumber < 1 || $pos1 < 1) {
             $this->notice->set_notice('invalid_data', 'داده‌های ورودی برای ذخیره برنده ناقص است.', 'error');
             return false;
@@ -584,69 +631,60 @@ class EliminationHandlerHelper extends dashboard
         $nextRoundNumber   = $currentRoundNumber + 1;
         $positionNextRound = $this->calculator->positionNextRound($pos1,$pos2);
 
-        // بررسی وجود رکورد قبلی در همان جایگاه راند بعدی (برای جلوگیری از تکرار)
-        $prepare           = $this->prepare->prepareData([
-            'matchId'      => $matchId,
-            'table_type'   => $table_type,
-            'round_number' => $nextRoundNumber,
-            'position'     => $positionNextRound,
-        ]);
-//        $existing          = $this->model->countByConditions($prepare['whereConditions'],$prepare['params']);
-
         global $wpdb;
         $table = $wpdb->prefix . 'round1_matches';
-        $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = %d AND position = %d AND table_type = %s",
-            $matchId,
-            $nextRoundNumber,
-            $positionNextRound,
-            $table_type
-        ));
-        if ($existing > 0) {
-            $this->notice->set_notice(
-                'position_occupied',
-                "جایگاه {$positionNextRound} در راند {$nextRoundNumber} قبلاً پر شده است.",
-                'error'
-            );
-            return false;
+
+        // بررسی اینکه آیا رکوردی برای این جایگاه از قبل ساخته شده است یا خیر
+        $existing_row = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table WHERE match_id = %d AND round_number = %d AND position = %d AND table_type = %s",
+            $matchId, $nextRoundNumber, $positionNextRound, $table_type
+        ), ARRAY_A);
+
+        if ($existing_row) {
+            // اگر جایگاه واقعاً پر شده بود، خطا بده
+            if (!empty($existing_row['player_id']) || !empty($existing_row['team_id'])) {
+                $this->notice->set_notice(
+                    'position_occupied',
+                    "جایگاه {$positionNextRound} در راند {$nextRoundNumber} قبلاً پر شده است.",
+                    'error'
+                );
+                return false;
+            }
+
+            // اگر جایگاه خالی بود (Placeholder)، برنده را در همان رکورد آپدیت کن
+            $this->model->update($existing_row['id'], [
+                'team_id' => $winnerTeamId,
+                'player_id' => $winnerPlayerId,
+                'match_type' => $matchType,
+            ]);
+            $insertedId = $existing_row['id'];
+        } else {
+            // بررسی تکراری نبودن
+            $checkNoDuplicateInRound = $this->checkNoDuplicateInRound($matchId, $nextRoundNumber, $winnerPlayerId, $winnerTeamId, $table_type);
+            if (!$checkNoDuplicateInRound) {
+                return false;
+            }
+
+            // درج رکورد جدید
+            $insertData = [
+                'match_id' => $matchId,
+                'round_number' => $nextRoundNumber,
+                'position' => $positionNextRound,
+                'team_id' => $winnerTeamId,
+                'player_id' => $winnerPlayerId,
+                'match_type' => $matchType,
+                'game_id' => null,
+                'table_type' => $table_type,
+            ];
+            $insertedId = $this->model->insert($insertData);
         }
 
-
-        $checkNoDuplicateInRound = $this->checkNoDuplicateInRound($matchId, $nextRoundNumber, $winnerPlayerId, $winnerTeamId,$table_type);
-        if (!$checkNoDuplicateInRound) {
-            return false;
-            // توقف و عدم درج
-        }
-
-        // آماده‌سازی داده‌ها برای درج
-        $insertData = [
-            'match_id' => $matchId,
-            'round_number' => $nextRoundNumber,
-            'position' => $positionNextRound,
-            'team_id' => $winnerTeamId, // null مجاز است (مثلاً برای rest)
-            'player_id' => $winnerPlayerId, // null مجاز است
-            'match_type' => $matchType,
-            'game_id' => null, // می‌تواند بعداً به‌روزرسانی شود
-            'table_type' => $table_type, // می‌تواند بعداً به‌روزرسانی شود
-        ];
-
-        $insertData['table_type'] = $table_type; // ADDED
-        // درج رکورد با استفاده از مدل
-        $insertedId = $this->model->insert($insertData);
         if (!$insertedId) {
-            $this->notice->set_notice(
-                'db_error',
-                "خطا در ذخیره برنده در راند {$nextRoundNumber}، جایگاه {$positionNextRound}.",
-                'error'
-            );
+            $this->notice->set_notice('db_error', "خطا در ذخیره برنده در راند {$nextRoundNumber}، جایگاه {$positionNextRound}.", 'error');
             return false;
         }
 
-        $this->notice->set_notice(
-            'winner_saved',
-            "تیم برنده با موفقیت در راند {$nextRoundNumber}، جایگاه {$positionNextRound} ذخیره شد.",
-            'success'
-        );
+        $this->notice->set_notice('winner_saved', "تیم برنده با موفقیت در راند {$nextRoundNumber}، جایگاه {$positionNextRound} ذخیره شد.", 'success');
 
         return array(
             "result" => true ,

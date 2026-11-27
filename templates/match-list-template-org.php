@@ -17,6 +17,7 @@ echo $controller->notice->show_notices_tailwind($controller->notice) ?? '';  // 
 
 // داده‌های استاتیک برای نمودار (از صفحه دوم)
 $elimination_controller = new \App\controller\eliminationTableHelper();
+$elimination_data_controller = new \App\controller\org_elimination_table();
 $data_rounds_real = [
     "winners_tabel" => [
         "round_1" => [1, 2, 3, 4, 5, 6, 7, 8],
@@ -25,7 +26,16 @@ $data_rounds_real = [
         "round_4" => [8],
     ]
 ];
-$data_rounds_real = $elimination_controller->getEliminationData($match_id)
+$data_rounds_real = $elimination_data_controller->getEliminationData($match_id);
+$knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
+$is_double_elimination = in_array($knockout_type, ['doubleElimination', 'doubleEliminationGroup'], true);
+if (!$is_double_elimination) {
+    $data_rounds_real = $elimination_controller->getSingleEliminationData($match_id);
+}
+$has_winner_bracket = !empty($data_rounds_real['winners_tabel']['round_1'])
+    && is_array($data_rounds_real['winners_tabel']['round_1']);
+$has_loser_bracket = !empty($data_rounds_real['losers_tabel']['round_1'])
+    && is_array($data_rounds_real['losers_tabel']['round_1']);
 
 ?>
 <!doctype html>
@@ -293,10 +303,23 @@ $data_rounds_real = $elimination_controller->getEliminationData($match_id)
             </div>
         </div>
 
-        <!-- Tab panel for نمودار (static from second page) -->
+        <!-- Tab panel for نمودار (داده‌ی واقعی مسابقه) -->
         <div id="panel-draw" role="tabpanel" style="background: aliceblue" aria-labelledby="tab-draw" hidden>
-            <?php $elimination_controller->create_elimination_table($data_rounds_real, "single"); ?>
-            <?php $elimination_controller->create_elimination_loser_table($data_rounds_real, "single"); ?>
+            <?php
+            if ($has_winner_bracket) {
+                if ($is_double_elimination) {
+                    echo '<h2 class="text-center font-bold text-xl my-6">جدول برنده‌ها</h2>';
+                }
+                $elimination_controller->create_elimination_table_new(
+                    $data_rounds_real,
+                    $is_double_elimination ? 'duble' : 'single'
+                );
+            }
+            if ($is_double_elimination && $has_loser_bracket) {
+                echo '<h2 class="text-center font-bold text-xl my-6">جدول بازنده‌ها</h2>';
+                $elimination_controller->create_elimination_loser_table_new($data_rounds_real, 'single');
+            }
+            ?>
         </div>
 
     </main>

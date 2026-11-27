@@ -38,11 +38,11 @@ class Helper {
     }
 
     public static function current_route_slug(){
-        return $_GET["mehr_panel_param"] ;
+        return sanitize_key($_GET["mehr_panel_param"] ?? '');
     }
     public static function get_current_route(){
 
-        return home_url() . '?mehr_panel_param=' . $_GET["mehr_panel_param"];
+        return home_url() . '?mehr_panel_param=' . rawurlencode(sanitize_key($_GET["mehr_panel_param"] ?? ''));
     }
 
     public static function redirect($url){

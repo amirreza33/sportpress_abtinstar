@@ -11,15 +11,25 @@ $display_notice = $data["display_notice"] ;
     <?php
     // $matches, $pagination, $display_notice در آرایه $data ارسال شده‌اند
     if($display_notice == ""){
-        $matches = $data["matches"] ;
-        $pagination = $data["pagination"] ;
+        $matches = $data["matches"] ?? [] ;
+        $pagination = $data["pagination"] ?? [
+            'totalPages' => 0,
+            'currentPage' => 1,
+            'hasPrev' => false,
+            'hasNext' => false,
+            'prevPage' => 1,
+            'nextPage' => 1,
+        ] ;
+        $matchTitle = !empty($matches[0]['match_title'])
+            ? $matches[0]['match_title']
+            : get_the_title((int)($data['match_id'] ?? 0));
 
 
         ?>
         <div class="card" >
 
             <div class="card-header">
-                نمایش بازی های مسابقه <?= $matches[0]["match_title"] ?>
+                نمایش بازی های مسابقه <?= esc_html($matchTitle ?: 'نامشخص') ?>
             </div>
             <div class="card-body"  style="overflow-x:auto">
                 <table class="table table-bordered table-striped">

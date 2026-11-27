@@ -74,6 +74,14 @@ $referees = $data["referees"] ;
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="noRefereeRestriction"
+                                           name="no_referee_restriction" value="1"
+                                        <?php checked(!empty($data['formData']['no_referee_restriction'])); ?>>
+                                    <label class="form-check-label" for="noRefereeRestriction">
+                                        نمی‌خواهم محدودیت داور داشته باشم
+                                    </label>
+                                </div>
                             </div>
                             <!-- نوع رشته مسابقه -->
                             <div class="col-md-4">
@@ -180,6 +188,25 @@ $referees = $data["referees"] ;
 
                     </form>
 
+                    <!-- جستجوی مسابقات -->
+                    <form method="get" action="" class="row g-2 align-items-end mb-4">
+                        <input type="hidden" name="mehr_panel_param" value="addMatch">
+                        <div class="col-md-8">
+                            <label for="matchSearch" class="form-label">جستجوی مسابقه</label>
+                            <input type="search" class="form-control" id="matchSearch" name="search"
+                                   value="<?= esc_attr($data['search'] ?? '') ?>"
+                                   placeholder="نام مسابقه را وارد کنید">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success w-100">جستجو</button>
+                        </div>
+                        <?php if (!empty($data['search'])): ?>
+                            <div class="col-md-2">
+                                <a class="btn btn-outline-secondary w-100" href="<?= esc_url(\AsInc\Helper::route('addMatch')) ?>">حذف جستجو</a>
+                            </div>
+                        <?php endif; ?>
+                    </form>
+
                     <!-- جدول نمایش مسابقات -->
                     <table class="table table-bordered table-responsive" style="display: inline-table">
                         <thead>
@@ -244,7 +271,7 @@ $referees = $data["referees"] ;
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="3" class="text-center">مسابقه‌ای یافت نشد.</td>
+                                <td colspan="4" class="text-center">مسابقه‌ای یافت نشد.</td>
                             </tr>
                         <?php endif; ?>
                         </tbody>
@@ -252,13 +279,14 @@ $referees = $data["referees"] ;
                 </div>
                 <div class="card-footer clearfix">
                     <?php if (!empty($data['pagination']) && $data['pagination']['totalPages'] > 1): ?>
+                        <?php $searchQuery = !empty($data['search']) ? '&search=' . rawurlencode($data['search']) : ''; ?>
                         <nav aria-label="Page navigation">
                             <ul class="pagination pagination-sm">
 
                                 <!-- قبلی -->
                                 <?php if ($data['pagination']['hasPrev']): ?>
                                     <li class="page-item">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['prevPage'] ?>">«</a>
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['prevPage'] ?><?= $searchQuery ?>">«</a>
                                     </li>
                                 <?php else: ?>
                                     <li class="page-item disabled"><span class="page-link">«</span></li>
@@ -273,7 +301,7 @@ $referees = $data["referees"] ;
                                 <!-- صفحه اول -->
                                 <?php if ($current > $range + 1): ?>
                                     <li class="page-item">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=1">1</a>
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=1<?= $searchQuery ?>">1</a>
                                     </li>
                                     <?php if ($current > $range + 2): ?>
                                         <li class="page-item disabled"><span class="page-link">...</span></li>
@@ -287,7 +315,7 @@ $referees = $data["referees"] ;
                                 for ($i = $start; $i <= $end; $i++):
                                     ?>
                                     <li class="page-item <?= ($i == $current) ? 'active' : '' ?>">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $i ?>">
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $i ?><?= $searchQuery ?>">
                                             <?= $i ?>
                                         </a>
                                     </li>
@@ -299,7 +327,7 @@ $referees = $data["referees"] ;
                                         <li class="page-item disabled"><span class="page-link">...</span></li>
                                     <?php endif; ?>
                                     <li class="page-item">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $total ?>">
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $total ?><?= $searchQuery ?>">
                                             <?= $total ?>
                                         </a>
                                     </li>
@@ -308,7 +336,7 @@ $referees = $data["referees"] ;
                                 <!-- بعدی -->
                                 <?php if ($data['pagination']['hasNext']): ?>
                                     <li class="page-item">
-                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['nextPage'] ?>">»</a>
+                                        <a class="page-link" href="?mehr_panel_param=<?= $_GET["mehr_panel_param"] ?>&page_num=<?= $data['pagination']['nextPage'] ?><?= $searchQuery ?>">»</a>
                                     </li>
                                 <?php else: ?>
                                     <li class="page-item disabled"><span class="page-link">»</span></li>

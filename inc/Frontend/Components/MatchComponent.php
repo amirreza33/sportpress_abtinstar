@@ -20,6 +20,7 @@ class MatchComponent
         $args = wp_parse_args( $args, [
             'matches'                => [],
             'users'                  => [],
+            'near_end_double_matches' => [],
         ] );
 
         $rows = [];
@@ -27,6 +28,7 @@ class MatchComponent
             $rows[] = $this->render_single_match( [
                 'match' => $match,
                 'users' => $args['users'],
+                'near_end_double_matches' => $args['near_end_double_matches'],
             ] );
         }
 
@@ -125,17 +127,20 @@ class MatchComponent
             'match_id'               => 0,
             'match_status'           => '',
             'users'                  => [],
+            'near_end_double_matches' => [],
         ] );
 
         $is_ended       = $this->matchStatus->is_ended($args['match_status']);
-        $container_class = $is_ended ? '' : 'flex justify-center align-center';
+        $show_double_leaders = in_array((int) $args['match_id'], array_map('intval', $args['near_end_double_matches']), true);
+        $show_winners = $is_ended || $show_double_leaders;
+        $container_class = $show_winners ? '' : 'flex justify-center align-center';
 
         ob_start();
         ?>
         <div class="mx-2 mt-3 w-[100%]">
             <div class="!font-bold !text-white !border-b-2 !border-[#5c5c5c] pb-1 w-[96%]">لیست برنده ها</div>
             <div class="!h-[158px] !text-white <?= esc_attr( $container_class ); ?>" id="playersContainer-<?= esc_attr( $args['match_id'] ); ?>">
-                <?php if ( $is_ended ) : ?>
+                <?php if ( $show_winners ) : ?>
                     <?php
                     $rank = 1;
                     foreach ( $args['users'][ $args['match_id'] ] ?? [] as $rank_group  ) :
@@ -176,6 +181,7 @@ class MatchComponent
         $args = wp_parse_args( $args, [
             'match'                  => null,
             'users'                  => [],
+            'near_end_double_matches' => [],
         ] );
 
         $match      = $args['match'];
@@ -196,6 +202,7 @@ class MatchComponent
                 'match_id'               => $match->ID ?? 0,
                 'match_status'           => $match->status ?? '',
                 'users'                  => $args['users'],
+                'near_end_double_matches' => $args['near_end_double_matches'],
             ] ); ?>
 
             <div class="flex justify-center items-center mt-3">

@@ -34,8 +34,11 @@ class addMatch extends dashboard
         // گرفتن لیست داورها (کاربران با نقش mo_referee)
         $referees = $this->getReferees();
         $page = isset($_GET['page_num']) ? max(1, intval($_GET['page_num'])) : 1;
+        $search = isset($this->inputs['search'])
+            ? sanitize_text_field($this->inputs['search'])
+            : '';
 
-        $userMatchesData = $this->getUserMatches($page, 5);
+        $userMatchesData = $this->getUserMatches($page, 5, $search);
         $ids = array_column($userMatchesData['matches'], 'ID');
 
         $gameSchedule = $this->mapMatchIdsWithStatusAndLinks($ids);
@@ -49,6 +52,7 @@ class addMatch extends dashboard
             "formData" => $this->formData, // ارسال داده‌های فرم به ویو
             "matches" => $userMatchesData['matches'],
             "pagination" => $userMatchesData['pagination'],
+            "search" => $search,
             "gameSchedule" => $gameSchedule,
             'terms'     => $terms
         ]);
@@ -114,6 +118,7 @@ class addMatch extends dashboard
             'competition_date' => isset($this->inputs['competition_date']) ? sanitize_text_field($this->inputs['competition_date']) : '',
             'head_referee' => isset($this->inputs['referee']) ? intval($this->inputs['referee']) : 0,
             'referee_count' => isset($this->inputs['referee_count']) ? intval($this->inputs['referee_count']) : 1,
+            'no_referee_restriction' => isset($this->inputs['no_referee_restriction']) ? 1 : 0,
             'competition_type' => isset($this->inputs['competition_type']) ? sanitize_text_field($this->inputs['competition_type']) : '',
             'knockout_table_type' => isset($this->inputs['knockout_table_type']) ? sanitize_text_field($this->inputs['knockout_table_type']) : '',
             'competition_cost' => isset($this->inputs['competition_cost']) ? intval($this->inputs['competition_cost']) : 0,
@@ -271,6 +276,7 @@ class addMatch extends dashboard
         update_post_meta($post_id, 'competition_date', $inputs['competition_date']);
         update_post_meta($post_id, 'head_referee_id', $inputs['head_referee']);
         update_post_meta($post_id, 'referee_count', $inputs['referee_count']);
+        update_post_meta($post_id, 'no_referee_restriction', $inputs['no_referee_restriction']);
         update_post_meta($post_id, 'competition_type', $inputs['competition_type']);
         update_post_meta($post_id, 'competition_cost', $inputs['competition_cost']);
         update_post_meta($post_id, 'participants_count', $inputs['participants_count']);
@@ -328,7 +334,7 @@ class addMatch extends dashboard
      * @param int $perPage تعداد آیتم در هر صفحه
      * @return array ['matches' => array, 'pagination' => array]
      */
-    public function getUserMatches($page = 1, $perPage = 5)
+    public function getUserMatches($page = 1, $perPage = 5, $search = '')
     {
         $userId = get_current_user_id();
         if (!$userId) {
@@ -337,13 +343,6 @@ class addMatch extends dashboard
 
         $offset = ($page - 1) * $perPage;
 
-        // گرفتن کل تعداد مسابقات کاربر
-//        $totalMatches = (int) wp_count_posts('mo_match')->publish;
-        $totalMatches = count_user_posts(
-            get_current_user_id(),
-            'mo_match',
-            true // فقط publish
-        );
         // گرفتن مسابقات کاربر با WP_Query
         $args = [
             'post_type' => 'mo_match',
@@ -353,6 +352,10 @@ class addMatch extends dashboard
             'orderby' => 'date',
             'order' => 'DESC',
         ];
+
+        if ($search !== '') {
+            $args['s'] = $search;
+        }
 
         $query = new \WP_Query($args);
 
@@ -377,6 +380,18 @@ class addMatch extends dashboard
         }
 
         // صفحه بندی
+        $totalMatchesArgs = [
+            'post_type'      => 'mo_match',
+            'post_status'    => 'publish',
+            'author'         => $userId,
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+        ];
+        if ($search !== '') {
+            $totalMatchesArgs['s'] = $search;
+        }
+        $totalMatches = count((new \WP_Query($totalMatchesArgs))->posts);
+
         $pagination = $this->paginate($totalMatches, $perPage, $page);
 
         return ['matches' => $matches, 'pagination' => $pagination];

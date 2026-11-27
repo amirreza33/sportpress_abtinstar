@@ -113,16 +113,16 @@ Template Post Type: page
         <h1 class="!mb-20 text-center text-4xl !font-bold">جزییات بازی</h1>
 
         <?php
-        $controller = new \App\controller\org_elimination_table();
-        $matchId = $data['match_id'] ?? 0; // شناسه مسابقه را از داده‌ها بگیرید
-        $data_rounds_real = [
-                "winners_tabel" => [
-                        "round_1" => [1, 2, 3, 4, 5, 6, 7, 8],
-                        "round_2" => [2, 3, 6, 8],
-                        "round_3" => [2, 8],
-                        "round_4" => [8],
-                ]
-        ];
+        $matchId = absint($_GET['match_id'] ?? ($data['match_id'] ?? 0));
+        $gamesController = new \App\controller\matchGamesController();
+        $games = $matchId ? $gamesController->get_games_array($matchId) : [];
+        $eliminationController = new \App\controller\eliminationTableHelper();
+        $eliminationDataController = new \App\controller\org_elimination_table();
+        $data_rounds_real = $matchId
+            ? $eliminationDataController->getEliminationData($matchId)
+            : ['winners_tabel' => [], 'losers_tabel' => []];
+        $knockoutType = $matchId ? get_post_meta($matchId, 'knockout_table_type', true) : '';
+        $isDoubleElimination = in_array($knockoutType, ['doubleElimination', 'doubleEliminationGroup'], true);
         ?>
 
         <!-- Tab list -->
@@ -148,7 +148,7 @@ Template Post Type: page
         </div>
 
         <div id="panel-matches" role="tabpanel" aria-labelledby="tab-matches" class="lg:px-48 flex flex-col gap-y-5">
-            <?php for ($i = 0; $i < 10; $i++) { ?>
+            <?php foreach ($games as $game) { ?>
                 <div class="p-2 lg:p-10 border border-gray-200 rounded-xl bg-gray-50">
                     <div class="flex flex-wrap items-center justify-between">
 
@@ -159,17 +159,17 @@ Template Post Type: page
                                      alt=""
                                 />
                             </figure>
-                            <span class="text-lg font-bold">علی راستی</span>
+                            <span class="text-lg font-bold"><?= esc_html($game['player_1_name'] ?? '') ?></span>
                         </a>
 
                         <div class="w-1/3 flex flex-col items-center">
-                            <div>13:30</div>
-                            <div class="text-gray-500">دوشنبه ۱۴ شهریور</div>
-                            <div>مسابقه ۱۰</div>
+                            <div><?= esc_html($game['time'] ?? '') ?></div>
+                            <div class="text-gray-500"><?= esc_html($game['date'] ?? '') ?></div>
+                            <div><?= esc_html($game['title'] ?? '') ?></div>
                             <div class="mt-12 py-3 border border-gray-300 bg-gray-100 rounded-lg">
                                 <div class="flex flex-wrap items-center divide-x divide-gray-300 font-bold">
-                                    <div class="w-12 text-xl text-center">3</div>
-                                    <div class="w-12 text-xl text-center">10</div>
+                                    <div class="w-12 text-xl text-center"><?= esc_html($game['final_scores']['player1_wins'] ?? 0) ?></div>
+                                    <div class="w-12 text-xl text-center"><?= esc_html($game['final_scores']['player2_wins'] ?? 0) ?></div>
                                 </div>
                             </div>
                             <div>
@@ -187,7 +187,7 @@ Template Post Type: page
                                      alt=""
                                 />
                             </figure>
-                            <span class="text-lg font-bold">علی راستی</span>
+                            <span class="text-lg font-bold"><?= esc_html($game['player_2_name'] ?? '') ?></span>
                         </a>
 
                         <!-- match details -->
@@ -248,11 +248,19 @@ Template Post Type: page
                     </div>
                 </div>
             <?php } ?>
+            <?php if (!$games) { ?>
+                <p class="text-center text-gray-500">بازی‌ای برای این مسابقه ثبت نشده است.</p>
+            <?php } ?>
         </div>
 
         <div id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
             <?= $data["display_notice"] ?? '' ?>
-            <?php $controller->create_elimination_table($data_rounds_real, "single"); ?>
+            <?php if (!empty($data_rounds_real['winners_tabel'])) {
+                $eliminationController->create_elimination_table_new($data_rounds_real, 'single');
+            }
+            if ($isDoubleElimination && !empty($data_rounds_real['losers_tabel'])) {
+                $eliminationController->create_elimination_loser_table_new($data_rounds_real, 'single');
+            } ?>
         </div>
 
     </main>

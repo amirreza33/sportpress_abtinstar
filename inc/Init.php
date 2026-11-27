@@ -11,6 +11,8 @@ use AsInc\Migration\LeagueMigration;
 use AsService\mo_Role;
 use AsInc\Lineup;
 use AsInc\TeamPlayersAdminAssets;
+use AsInc\Migration\EliminationBracketStateMigration;
+
 
 
 class Init {
@@ -207,6 +209,8 @@ class Init {
         GameSchedulesMigration::up();
         SMSMigration::up();
         LeagueMigration::up();
+        EliminationBracketStateMigration::up(); // 👈 این خط را اضافه کنید
+
 
 
         /*

@@ -59,9 +59,10 @@ class matchesController
         $users   = [];
         if (!empty($match_ids))
         {
-            $matches = $repo->getMatchesLast7ByTime($match_ids);
-            $users = $this->groupAndFilterUniquePlayers($matches,$player_single_page_url);
+            $match_rows = $repo->getMatchesLast7ByTime($match_ids);
+            $users = $this->groupAndFilterUniquePlayers($match_rows,$player_single_page_url);
         }
+        $near_end_double_matches = $this->getNearEndDoubleEliminationMatchIds($matches['data'] ?? []);
         $data['terms'] = $this->get_terms();
 
         $data['users']    = $users;
@@ -75,10 +76,60 @@ class matchesController
 
         $data['html'] = $this->component->render_list([
             'matches' => $data['matches']['data'] ?? [],
-            'users'   => $users
+            'users'   => $users,
+            'near_end_double_matches' => $near_end_double_matches,
         ]);
 
         return $data;
+    }
+
+    /**
+     * فقط برای لیست عمومی مسابقات، مسابقات دوحذفی نزدیک به پایان را مشخص می‌کند.
+     * این متد در منطق تولید یا پیشبرد جدول مسابقات دخالتی ندارد.
+     */
+    private function getNearEndDoubleEliminationMatchIds(array $matches): array
+    {
+        global $wpdb;
+
+        $near_end = [];
+        $round_table = $wpdb->prefix . 'round1_matches';
+
+        foreach ($matches as $match) {
+            $match_id = (int) ($match->ID ?? 0);
+            if ($match_id <= 0) {
+                continue;
+            }
+
+            $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
+            if (!in_array($knockout_type, ['doubleElimination', 'doubleEliminationGroup'], true)) {
+                continue;
+            }
+
+            if (($match->status ?? '') === MatchStatus::ENDED) {
+                $near_end[] = $match_id;
+                continue;
+            }
+
+            $game_ids = $wpdb->get_col($wpdb->prepare(
+                "SELECT DISTINCT game_id
+                 FROM {$round_table}
+                 WHERE match_id = %d AND game_id IS NOT NULL AND game_id > 0",
+                $match_id
+            ));
+
+            $pending_games = 0;
+            foreach ($game_ids as $game_id) {
+                if ((int) get_post_meta((int) $game_id, 'final_winner_id', true) <= 0) {
+                    $pending_games++;
+                }
+            }
+
+            if ($pending_games <= 2) {
+                $near_end[] = $match_id;
+            }
+        }
+
+        return $near_end;
     }
 
     public function get_term_name($formData,$data,$key)

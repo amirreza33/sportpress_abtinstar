@@ -49,6 +49,51 @@ class org_elimination_table extends dashboard
     }
 
     /**
+     * فقط برای رندر UI: بازی‌هایی که یکی از دو جایگاهشان استراحت است حذف می‌شوند.
+     * داده‌ی اصلی جدول و دیتابیس به این فیلتر دست‌کاری نمی‌شود.
+     */
+    private function prepareDisplayData(array $data): array
+    {
+        foreach (['winners_tabel', 'losers_tabel'] as $bracketKey) {
+            if (empty($data[$bracketKey]) || !is_array($data[$bracketKey])) {
+                continue;
+            }
+
+            foreach ($data[$bracketKey] as $roundKey => $slots) {
+                if (!is_array($slots)) {
+                    continue;
+                }
+
+                $visibleSlots = [];
+                $slotCount = count($slots);
+
+                // هر دو خانه‌ی متوالی یک بازی هستند؛ اگر یکی استراحت بود، هر دو حذف می‌شوند.
+                for ($index = 0; $index < $slotCount; $index += 2) {
+                    $playerOne = $slots[$index] ?? '';
+                    $playerTwo = $slots[$index + 1] ?? '';
+                    $isBye = static function ($player): bool {
+                        $value = trim((string) $player);
+                        return $value === 'استراحت' || strtolower($value) === 'rest';
+                    };
+
+                    if ($isBye($playerOne) || $isBye($playerTwo)) {
+                        continue;
+                    }
+
+                    $visibleSlots[] = $playerOne;
+                    if ($index + 1 < $slotCount) {
+                        $visibleSlots[] = $playerTwo;
+                    }
+                }
+
+                $data[$bracketKey][$roundKey] = $visibleSlots;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
      * بازنویسی تابع create_elimination_table برای نمایش نام‌ها به جای شناسه‌ها
      *
      * @param array $data
@@ -75,6 +120,7 @@ class org_elimination_table extends dashboard
      */
     public function create_elimination_table($data, $type_of_match = "single")
     {
+        $data = $this->prepareDisplayData($data);
         
         $winner_round_count = count($data["winners_tabel"]);
 
@@ -96,8 +142,7 @@ class org_elimination_table extends dashboard
         if ($type_of_match == "duble") {
             echo "<h2> جدول برنده ها </h2>";
         }
-        $height = (count($data['winners_tabel']['round_1']) * 70)  . 'px';
-        echo '<div class="bracket" style=" overflow-y:hidden; height: ' . $height . ';">';
+        echo '<div class="bracket" style="overflow-y:hidden;">';
         $indexwinners = 1;
         foreach ($data["winners_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
@@ -121,7 +166,7 @@ class org_elimination_table extends dashboard
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?>
+                        <div class="match <?= $last_match_lable ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>" style=""><?= $player_name ?>
                             <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
@@ -182,6 +227,7 @@ class org_elimination_table extends dashboard
 
     public function create_elimination_loser_table($data, $type_of_match = "single")
     {
+        $data = $this->prepareDisplayData($data);
 
 
         $winner_round_count = count($data["losers_tabel"]);
@@ -226,7 +272,7 @@ class org_elimination_table extends dashboard
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        <div class="match <?= $last_match_lable ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
                             if ($status == 'winner'){

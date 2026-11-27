@@ -6,7 +6,6 @@ $game_id = $data["game_id"] ;
 $referees = $data["referees"] ;
 $schedule = $data["schedule"] ;
 ?>
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL ?>assets/css/jalalidatepicker.min.css">
 <div class="container mt-5">
     <div class="row">
@@ -71,15 +70,5 @@ $schedule = $data["schedule"] ;
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script>
-    jQuery(document).ready(function($){
-        $('.select2').select2({
-            width: '100%'
-        });
-    });
-</script>
-
-<script type="text/javascript" src="<?= AS_DIR_VIEW_URL ?>plugins/jquery/jquery.min.js"></script>
 <script type="text/javascript" src="<?= AS_DIR_VIEW_URL ?>assets/js/jalalidatepicker.min.js"></script>
 <script type="text/javascript" src="<?= AS_DIR_VIEW_URL ?>assets/js/customizejalalidate.js"></script>

@@ -34,7 +34,17 @@ class org_display_games extends dashboard
 
     public function index() {
 
-        $data = array() ;
+        $data = [
+            'matches' => [],
+            'pagination' => [
+                'totalPages' => 0,
+                'currentPage' => 1,
+                'hasPrev' => false,
+                'hasNext' => false,
+                'prevPage' => 1,
+                'nextPage' => 1,
+            ],
+        ] ;
         if($this->model_match->validation_start_match($this->notice,$this->user)){
             $res = $this->getGamesByMathes($this->inputs["match_id"], 1) ;
             foreach ($res AS $key => $value) {
@@ -88,6 +98,9 @@ class org_display_games extends dashboard
 
         $query = new \WP_Query($args);
 
+        // صفحه‌ای که بعد از آخرین صفحه درخواست شود، بازی ندارد؛
+        // آرایه باید از ابتدا مقداردهی شده باشد تا در حلقه‌ی زیر هشدار ایجاد نشود.
+        $games = [];
         $matches = [];
         if ($query->have_posts()) {
             while ($query->have_posts()) {
@@ -155,7 +168,6 @@ class org_display_games extends dashboard
 
         return [
             'matches' => $games,
-            'pagination' => $pagination,
             'pagination' => $pagination,
         ];
     }

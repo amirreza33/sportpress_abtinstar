@@ -1,13 +1,12 @@
 
 <!-- jQuery -->
 <script src="<?= AS_DIR_VIEW_URL ?>plugins/jquery/jquery.min.js"></script>
-<!-- jQuery UI 1.11.4 -->
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+<!-- jQuery UI 1.11.4 is intentionally disabled: no active page requires it. -->
+<!--<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>-->
 
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-<script>
-    $.widget.bridge('uibutton', $.ui.button)
-</script>
+<!-- The jQuery UI bridge is disabled because jQuery UI is not loaded. -->
+<!-- <script>$.widget.bridge('uibutton', $.ui.button)</script> -->
 
 <!-- Bootstrap 4 -->
 <script src="<?= AS_DIR_VIEW_URL ?>plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
@@ -35,8 +34,8 @@
 <script src="<?= AS_DIR_VIEW_URL ?>plugins/fastclick/fastclick.js"></script>
 <!-- AdminLTE App -->
 <script src="<?= AS_DIR_VIEW_URL ?>dist/js/adminlte.js"></script>
-<!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-<script src="<?= AS_DIR_VIEW_URL ?>dist/js/pages/dashboard.js"></script>
+<!-- AdminLTE dashboard demo is disabled: it requires jQuery UI sortable and is not used by the app. -->
+<!-- <script src="<?= AS_DIR_VIEW_URL ?>dist/js/pages/dashboard.js"></script> -->
 <!-- AdminLTE for demo purposes -->
 <?php
 if(\AsInc\Helper::route("org_elimination_table") != home_url() . '?mehr_panel_param=' . "org_elimination_table" ){
@@ -52,35 +51,35 @@ if(\AsInc\Helper::route("org_elimination_table") != home_url() . '?mehr_panel_pa
         $('.select2').select2()
 
         //Datemask dd/mm/yyyy
-        $('#datemask').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' })
+        if ($.fn.inputmask) $('#datemask').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' })
         //Datemask2 mm/dd/yyyy
-        $('#datemask2').inputmask('mm/dd/yyyy', { 'placeholder': 'mm/dd/yyyy' })
+        if ($.fn.inputmask) $('#datemask2').inputmask('mm/dd/yyyy', { 'placeholder': 'mm/dd/yyyy' })
         //Money Euro
-        $('[data-mask]').inputmask()
+        if ($.fn.inputmask) $('[data-mask]').inputmask()
 
         //iCheck for checkbox and radio inputs
-        $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
-            checkboxClass: 'icheckbox_minimal-blue',
-            radioClass   : 'iradio_minimal-blue'
-        })
-        //Red color scheme for iCheck
-        $('input[type="checkbox"].minimal-red, input[type="radio"].minimal-red').iCheck({
-            checkboxClass: 'icheckbox_minimal-red',
-            radioClass   : 'iradio_minimal-red'
-        })
-        //Flat red color scheme for iCheck
-        $('input[type="checkbox"].flat-red, input[type="radio"].flat-red').iCheck({
-            checkboxClass: 'icheckbox_flat-green',
-            radioClass   : 'iradio_flat-green'
-        })
+        if ($.fn.iCheck) {
+            $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+                checkboxClass: 'icheckbox_minimal-blue',
+                radioClass   : 'iradio_minimal-blue'
+            })
+            $('input[type="checkbox"].minimal-red, input[type="radio"].minimal-red').iCheck({
+                checkboxClass: 'icheckbox_minimal-red',
+                radioClass   : 'iradio_minimal-red'
+            })
+            $('input[type="checkbox"].flat-red, input[type="radio"].flat-red').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass   : 'iradio_flat-green'
+            })
+        }
 
         //Colorpicker
-        $('.my-colorpicker1').colorpicker()
+        if ($.fn.colorpicker) $('.my-colorpicker1').colorpicker()
         //color picker with addon
-        $('.my-colorpicker2').colorpicker()
+        if ($.fn.colorpicker) $('.my-colorpicker2').colorpicker()
 
 
-        $('.normal-example').persianDatepicker();
+        if ($.fn.persianDatepicker) $('.normal-example').persianDatepicker();
 
 
 

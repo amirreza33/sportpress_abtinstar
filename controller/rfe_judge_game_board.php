@@ -26,6 +26,9 @@ class rfe_judge_game_board extends dashboard
     protected function handel_end_frame($result_frame)
     {
         if (isset($this->inputs["endframe"])) {
+
+
+
             $frame_id = $this->inputs["frame_id"];
             $game_id = get_post_meta($frame_id, "game_id", true);
 
@@ -94,6 +97,7 @@ class rfe_judge_game_board extends dashboard
 
     protected function getGameResult(array $players): array
     {
+
         if (count($players) !== 2) {
             return [
                 'player1_score' => 0,
@@ -156,6 +160,7 @@ class rfe_judge_game_board extends dashboard
         // ============ ادامه‌ی عادی ============
         $this->loadPlayers();
         $game_data = $this->prepareGameData();
+
         $result_frame = $this->getGameResult($game_data['players']);
 
         $this->handel_end_frame($result_frame);
@@ -368,8 +373,102 @@ class rfe_judge_game_board extends dashboard
         $this->player_2_name = $this->user->get_player_name($knockout_table_type, $this->player_2_id);
     }
 
+    /**
+     * ذخیره‌ی امتیاز یک شات در جدول wp_scores
+     * رجیستر شده به‌عنوان:
+     *   wp_ajax_save_score
+     *   wp_ajax_nopriv_save_score
+     */
+    public static function ajax_save_score(): void
+    {
+        global $wpdb;
+
+        // ---------- خواندن ورودی‌ها ----------
+        $frame_id           = isset($_POST['frame_id'])           ? (int) $_POST['frame_id']           : 0;
+        $active_player_id   = isset($_POST['active_player_id'])   ? (int) $_POST['active_player_id']   : 0;
+        $deactive_player_id = isset($_POST['deactive_player_id']) ? (int) $_POST['deactive_player_id'] : 0;
+        $point              = isset($_POST['point'])              ? (int) $_POST['point']              : 0;
+        $status             = (isset($_POST['status']) && $_POST['status'] === 'foul') ? 'foul' : 'ok';
+
+        // ---------- اعتبارسنجی ----------
+        if ($frame_id <= 0 || get_post_type($frame_id) !== 'mo_frame') {
+            wp_send_json_error(['message' => 'شناسه فریم نامعتبر است.']);
+        }
+
+        if ((string) get_post_meta($frame_id, 'mo_frame_status', true) === 'end_frame') {
+            wp_send_json_error(['message' => 'این فریم به پایان رسیده است و امکان ثبت امتیاز جدید وجود ندارد.']);
+        }
+
+        if ($active_player_id <= 0 || $deactive_player_id <= 0) {
+            wp_send_json_error(['message' => 'شناسه بازیکنان نامعتبر است.']);
+        }
+
+        if ($active_player_id === $deactive_player_id) {
+            wp_send_json_error(['message' => 'بازیکن فعال و غیرفعال نمی‌توانند یکی باشند.']);
+        }
+
+        if ($point === 0) {
+            wp_send_json_error(['message' => 'مقدار امتیاز نامعتبر است.']);
+        }
+
+        $table_name = $wpdb->prefix . 'scores';
+
+        // ---------- محاسبه‌ی امن امتیاز کل بازیکن از روی دیتابیس ----------
+        // به جای اعتماد به score ارسالی از کلاینت (که ممکنه دستکاری یا ناهمگام باشه)
+        $prev_sum = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COALESCE(SUM(point), 0) FROM {$table_name} WHERE frame_id = %d AND active_player_id = %d",
+            $frame_id,
+            $active_player_id
+        ));
+        $new_score = $prev_sum + $point;
+
+        // ---------- درج رکورد جدید ----------
+        $inserted = $wpdb->insert(
+            $table_name,
+            [
+                'frame_id'           => $frame_id,
+                'active_player_id'   => $active_player_id,
+                'deactive_player_id' => $deactive_player_id,
+                'point'              => $point,
+                'score'              => $new_score,
+                'status'             => $status,
+            ],
+            ['%d', '%d', '%d', '%d', '%d', '%s']
+        );
+
+        if ($inserted === false) {
+            wp_send_json_error([
+                'message' => 'خطا در ذخیره امتیاز: ' . $wpdb->last_error,
+            ]);
+        }
+
+        // ---------- آپدیت زنده (اختیاری، نباید شکست ذخیره رو خراب کنه) ----------
+        try {
+            $game_id = get_post_meta($frame_id, 'game_id', true);
+            self::push_live_update([
+                'frame_id'           => $frame_id,
+                'game_id'            => $game_id,
+                'active_player_id'   => $active_player_id,
+                'deactive_player_id' => $deactive_player_id,
+                'point'              => $point,
+                'score'              => $new_score,
+                'status'             => $status,
+            ], 'save_score');
+        } catch (\Throwable $e) {
+            error_log('[ajax_save_score] push_live_update failed: ' . $e->getMessage());
+        }
+
+        // ---------- پاسخ موفق ----------
+        wp_send_json_success([
+            'message' => 'امتیاز با موفقیت ثبت شد.',
+            'id'      => (int) $wpdb->insert_id,
+            'score'   => $new_score,
+        ]);
+    }
+
     protected function prepareGameData(): array
     {
+
         global $wpdb;
 
         if (empty($this->player_1_name) || empty($this->player_2_name)) {
@@ -409,6 +508,7 @@ class rfe_judge_game_board extends dashboard
         $lastActivePlayerId = null;
 
         foreach ($scores as $score) {
+
             $activeId = intval($score['active_player_id']);
             $point = intval($score['point']);
             $status = $score['status'];

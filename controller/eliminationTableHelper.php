@@ -13,6 +13,51 @@ class eliminationTableHelper
         $this->round1Model = new round1MatchesModel();
     }
 
+    /**
+     * فقط برای خروجی UI: بازی‌هایی که یکی از دو طرفشان استراحت است نمایش داده نمی‌شوند.
+     * آرایه‌ی اصلی جدول و داده‌های دیتابیس بدون تغییر باقی می‌مانند.
+     */
+    private function prepareDisplayData(array $data): array
+    {
+        foreach (['winners_tabel', 'losers_tabel'] as $bracketKey) {
+            if (empty($data[$bracketKey]) || !is_array($data[$bracketKey])) {
+                continue;
+            }
+
+            foreach ($data[$bracketKey] as $roundKey => $slots) {
+                if (!is_array($slots)) {
+                    continue;
+                }
+
+                $visibleSlots = [];
+                $slotCount = count($slots);
+
+                // هر دو جایگاه متوالی یک بازی هستند.
+                for ($index = 0; $index < $slotCount; $index += 2) {
+                    $playerOne = $slots[$index] ?? '';
+                    $playerTwo = $slots[$index + 1] ?? '';
+                    $isBye = static function ($player): bool {
+                        $value = trim((string) $player);
+                        return $value === 'استراحت' || strtolower($value) === 'rest';
+                    };
+
+                    if ($isBye($playerOne) || $isBye($playerTwo)) {
+                        continue;
+                    }
+
+                    $visibleSlots[] = $playerOne;
+                    if ($index + 1 < $slotCount) {
+                        $visibleSlots[] = $playerTwo;
+                    }
+                }
+
+                $data[$bracketKey][$roundKey] = $visibleSlots;
+            }
+        }
+
+        return $data;
+    }
+
     public function displayFrameResults($matchId)
     {
         global $wpdb;
@@ -458,6 +503,18 @@ class eliminationTableHelper
         ];
     }
 
+    /**
+     * داده‌ی مخصوص جدول تک‌حذفی؛ براکت بازنده در این مسیر وجود ندارد.
+     */
+    public function getSingleEliminationData(int $matchId): array
+    {
+        $data = $this->getEliminationData($matchId, 'winner');
+        $data['losers_tabel'] = [];
+        $data['losers_final'] = [];
+
+        return $data;
+    }
+
 
     /**
      * دریافت نام نمایش برای یک ردیف از جدول round1_matches
@@ -529,8 +586,7 @@ class eliminationTableHelper
         if ($type_of_match == "duble") {
             echo "<h2> جدول برنده ها </h2>";
         }
-        $height = (count($data['winners_tabel']['round_1']) * 70)  . 'px';
-        echo '<div class="bracket" style=" overflow-y:hidden; height: ' . $height . ';">';
+        echo '<div class="bracket" style="overflow-y:hidden;">';
         $indexwinners = 1;
         foreach ($data["winners_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
@@ -544,9 +600,10 @@ class eliminationTableHelper
                 $i = 1;
                 foreach ($round as $player_name) {
                     $pos = ($i % 2 == 0) ? 'even' : 'odd';
-                    $top = $connectorStyles[$indexwinners][$pos]['top'];
-                    $height = $connectorStyles[$indexwinners][$pos]['height'];
-                    $right = $connectorStyles[$indexwinners]['right'];
+                    $connector = $this->getConnectorStyle($indexwinners, $pos, $connectorStyles);
+                    $top = $connector['top'];
+                    $height = $connector['height'];
+                    $right = $connector['right'];
                     $set_hide_style = "" ;
                     if($player_name == "استراحت" OR $player_name == "rest") {
                         $set_hide_style = "border:transparent ; background:transparent ; color: transparent" ;
@@ -615,6 +672,7 @@ class eliminationTableHelper
 
     public function create_elimination_table_new($data, $type_of_match = "single")
     {
+        $data = $this->prepareDisplayData($data);
         $winner_round_count = count($data["winners_tabel"]);
 
         $connectorStyles = [
@@ -644,8 +702,7 @@ class eliminationTableHelper
         if ($type_of_match == "duble") {
             echo "<h2> جدول برنده ها </h2>";
         }
-        $height = (count($data['winners_tabel']['round_1']) * 70)  . 'px';
-        echo '<div class="bracket" style=" overflow-y:hidden; height: ' . $height . ';">';
+        echo '<div class="bracket" style="overflow-y:hidden;">';
         $indexwinners = 1;
         foreach ($data["winners_tabel"] as $round) {
             $is_last = ($winner_round_count == $indexwinners);
@@ -663,9 +720,10 @@ class eliminationTableHelper
                         $exist = in_array($player_name,$data['winners_tabel']['round_' . ($indexwinners+1)]);
                     }
                     $pos = ($i % 2 == 0) ? 'even' : 'odd';
-                    $top = $connectorStyles[$indexwinners][$pos]['top'];
-                    $height = $connectorStyles[$indexwinners][$pos]['height'];
-                    $right = $connectorStyles[$indexwinners]['right'];
+                    $connector = $this->getConnectorStyle($indexwinners, $pos, $connectorStyles);
+                    $top = $connector['top'];
+                    $height = $connector['height'];
+                    $right = $connector['right'];
                     $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-black';
                     $border = ($exist) ? '!border-[#ca0000]' : '!border-white';
                     if ($exist)
@@ -686,7 +744,7 @@ class eliminationTableHelper
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div  class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?>  !text-white" style="">
+<div  class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>  !text-white" style="">
                             <span class="p-2" style="max-width: 100%;
                             overflow: hidden;
                             white-space: nowrap;
@@ -786,9 +844,10 @@ class eliminationTableHelper
                 foreach ($round as $player_name) {
 
                     $pos = ($i % 2 == 0) ? 'even' : 'odd';
-                    $top = $connectorStyles[$indexwinners][$pos]['top'];
-                    $height = $connectorStyles[$indexwinners][$pos]['height'];
-                    $right = $connectorStyles[$indexwinners]['right'];
+                    $connector = $this->getConnectorStyle($indexwinners, $pos, $connectorStyles);
+                    $top = $connector['top'];
+                    $height = $connector['height'];
+                    $right = $connector['right'];
                     $set_hide_style = "" ;
                     if($player_name == "استراحت" OR $player_name == "rest") {
                         $set_hide_style = "border:transparent ; background:transparent ; color: transparent" ;
@@ -852,6 +911,7 @@ class eliminationTableHelper
     public function create_elimination_loser_table_new($data, $type_of_match = "single")
     {
 
+        $data = $this->prepareDisplayData($data);
 
         $winner_round_count = count($data["losers_tabel"]);
 
@@ -899,9 +959,10 @@ class eliminationTableHelper
                     $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-black';
                     $border = ($exist) ? '!border-[#ca0000]' : '!border-white';
                     $pos = ($i % 2 == 0) ? 'even' : 'odd';
-                    $top = $connectorStyles[$indexwinners][$pos]['top'];
-                    $height = $connectorStyles[$indexwinners][$pos]['height'];
-                    $right = $connectorStyles[$indexwinners]['right'];
+                    $connector = $this->getConnectorStyle($indexwinners, $pos, $connectorStyles);
+                    $top = $connector['top'];
+                    $height = $connector['height'];
+                    $right = $connector['right'];
                     $set_hide_style = "" ;
                     if ($exist)
                     { ?>
@@ -917,7 +978,7 @@ class eliminationTableHelper
                     ?>
                     <div class="match-group " style="position: relative;">
                         <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+<div class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
                             if ($status == 'winner'){
@@ -970,4 +1031,25 @@ class eliminationTableHelper
 
     }
 
+    /**
+     * بازگرداندن استایل اتصال بدون شکست UI برای تعداد راندهای بیشتر از ۹.
+     * مقادیر موجود برای راندهای فعلی حفظ می‌شوند و فقط راندهای جدید fallback دارند.
+     */
+    private function getConnectorStyle(int $round, string $parity, array $styles): array
+    {
+        if (isset($styles[$round][$parity])) {
+            return [
+                'top' => (int) $styles[$round][$parity]['top'],
+                'height' => (int) $styles[$round][$parity]['height'],
+                'right' => (int) ($styles[$round]['right'] ?? 244),
+            ];
+        }
+
+        $scale = 2 ** max(0, $round - 1);
+        return [
+            'top' => $parity === 'odd' ? 25 : 9 - (int) (35 * $scale),
+            'height' => 40 * $scale,
+            'right' => 244,
+        ];
+    }
 }
