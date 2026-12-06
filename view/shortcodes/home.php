@@ -40,6 +40,9 @@ if (isset($result['formData']['competition_type']))
     $selected_competition_type = $result['formData']['competition_type'];
 
 }
+
+// فیلترهای فعلی از URL خوانده می‌شوند تا لینک صفحه مسابقات قابل اشتراک باشد.
+$selected_category = $selected_category ?: 'all';
 $page_id                              = get_option('as_player_single_page_id');
 $player_single_page_url              = get_permalink($page_id);
 
@@ -108,7 +111,7 @@ $games_match_page_url                 = get_permalink($page_id);
     <div class="section-main mt-3">
 
 
-        <form>
+        <form class="matches-filter-form matches-desktop-filter-form">
             <div class="hidden md:grid mx-auto w-full justify-items-center justify-center !space-x-1 justify-items-center pt-5
             grid-cols-2
             gap-7
@@ -210,7 +213,7 @@ $games_match_page_url                 = get_permalink($page_id);
                             class="border-[#CA0000] z-[9999] relative flex justify-center items-center !bg-black !border-2 !text-white !border-[#CA0000]">
                         ✕
                     </button>
-                    <form action="" method="post">
+                    <form action="" method="post" class="matches-filter-form matches-mobile-filter-form" @submit="open = false">
                         <!-- گرید آیتم‌ها -->
                         <div class="grid mx-auto sm:w-full gap-5 justify-items-center pt-5
                 grid-cols-1
@@ -301,7 +304,8 @@ $games_match_page_url                 = get_permalink($page_id);
                 <!-- دکمه قبلی -->
                 <?php if ($pagination['current_page'] > 1): ?>
                     <a href="<?= add_query_arg('page_num', $pagination['current_page'] - 1) ?>"
-                       class="cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
+                       data-page="<?= $pagination['current_page'] - 1 ?>"
+                       class="page-btn cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
                         قبلی
                     </a>
                 <?php else: ?>
@@ -345,7 +349,8 @@ $games_match_page_url                 = get_permalink($page_id);
                 <!-- دکمه بعدی -->
                 <?php if ($pagination['current_page'] < $pagination['total_pages']): ?>
                     <a href="<?= add_query_arg('page_num', $pagination['current_page'] + 1) ?>"
-                       class="cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
+                       data-page="<?= $pagination['current_page'] + 1 ?>"
+                       class="page-btn cursor-pointer !text-white w-[80px] flex justify-center items-center h-[35px] !border-2 rounded-[12px] !border-[#CA0000] hover:bg-[#CA0000]">
                         بعدی
                     </a>
                 <?php else: ?>
@@ -367,4 +372,4 @@ $games_match_page_url                 = get_permalink($page_id);
     }
 </script>
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
-<script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/matches.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/shortcodes/matches.js?v=' . filemtime(AS_DIR_VIEW . 'assets/js/shortcodes/matches.js') ?>"></script>

@@ -93,6 +93,7 @@ class LeagueHandler extends dashboard implements RfeDisplayFramesHandlerInterfac
         }
 
         // ============ مرحله ۲: ثبت سریع نتیجه ============
+        $this->helper->handleFrameRowActions($this->inputs, (int) $this->game_id, $this->notice);
         $this->helper->handleQuickSaveResult($this->inputs, $this->game_id, $this->notice);
 
         // ============ مرحله ۳: نمایش فریم‌ها ============

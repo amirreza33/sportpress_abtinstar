@@ -111,6 +111,36 @@ class playersListController
         }
 
         $featured_players = get_users($featured_args);
+
+        // بازیکنان ویژه ابتدا بر اساس اولویت عددی مرتب می‌شوند.
+        // بازیکن ویژه‌ای که اولویت ندارد، بعد از بازیکنان دارای اولویت قرار می‌گیرد.
+        $featured_priorities = [];
+        foreach ($featured_players as $featured_player) {
+            $raw_priority = get_user_meta($featured_player->ID, 'featured_player_priority', true);
+            $featured_priorities[$featured_player->ID] = is_numeric($raw_priority) && (int) $raw_priority > 0
+                ? (int) $raw_priority
+                : null;
+        }
+
+        usort($featured_players, static function ($first, $second) use ($featured_priorities): int {
+            $first_priority = $featured_priorities[$first->ID] ?? null;
+            $second_priority = $featured_priorities[$second->ID] ?? null;
+
+            if ($first_priority === null && $second_priority !== null) {
+                return 1;
+            }
+
+            if ($first_priority !== null && $second_priority === null) {
+                return -1;
+            }
+
+            if ($first_priority !== $second_priority) {
+                return ($first_priority ?? PHP_INT_MAX) <=> ($second_priority ?? PHP_INT_MAX);
+            }
+
+            return strcasecmp($first->display_name, $second->display_name);
+        });
+
         $featured_ids     = wp_list_pluck($featured_players, 'ID');
 
         // ۲. بقیه‌ی بازیکنان (غیر ویژه)

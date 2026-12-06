@@ -2,6 +2,80 @@
 add_action('wp_ajax_save_score', [\App\controller\rfe_judge_game_board::class, 'ajax_save_score']);
 add_action('wp_ajax_nopriv_save_score', [\App\controller\rfe_judge_game_board::class, 'ajax_save_score']);
 
+// وضعیت فعلی Overlay نتیجه زنده را از دیتابیس دوباره می‌خواند.
+// این endpoint برای اصلاح نتیجه فریم‌هایی است که بعداً ویرایش می‌شوند
+// و لزوماً رویداد Pusher جدیدی برایشان ارسال نمی‌شود.
+add_action('wp_ajax_get_live_score_state', 'get_live_score_state_ajax_callback');
+add_action('wp_ajax_nopriv_get_live_score_state', 'get_live_score_state_ajax_callback');
+
+// ذخیره کد iframe پخش برای هر بازی از صفحه مدیریت استریم.
+add_action('wp_ajax_save_stream_iframe', 'save_stream_iframe_ajax_callback');
+
+function save_stream_iframe_ajax_callback(): void {
+    if (!is_user_logged_in()) {
+        wp_send_json_error(['message' => 'برای ذخیره باید وارد حساب کاربری شوید.'], 403);
+    }
+
+    $roles = (array) wp_get_current_user()->roles;
+    if (!current_user_can('manage_options') && !in_array('mo_Headmaster', $roles, true)) {
+        wp_send_json_error(['message' => 'دسترسی ذخیره‌سازی پخش را ندارید.'], 403);
+    }
+
+    check_ajax_referer('save_stream_iframe', 'nonce');
+
+    $game_id = absint($_POST['game_id'] ?? 0);
+    if (!$game_id || get_post_type($game_id) !== 'mo_game') {
+        wp_send_json_error(['message' => 'شناسه بازی معتبر نیست.'], 400);
+    }
+
+    $iframe_code = trim((string) wp_unslash($_POST['iframe_code'] ?? ''));
+    $allowed_html = [
+        'iframe' => [
+            'src' => true, 'width' => true, 'height' => true, 'frameborder' => true,
+            'allow' => true, 'allowfullscreen' => true, 'loading' => true,
+            'referrerpolicy' => true, 'style' => true, 'title' => true,
+        ],
+    ];
+    $iframe_code = wp_kses($iframe_code, $allowed_html);
+
+    if ($iframe_code === '') {
+        delete_post_meta($game_id, '_link_aparat');
+    } else {
+        update_post_meta($game_id, '_link_aparat', $iframe_code);
+    }
+
+    wp_send_json_success(['message' => 'کد پخش ذخیره شد.']);
+}
+
+function get_live_score_state_ajax_callback(): void {
+    $game_id = absint($_GET['game_id'] ?? 0);
+
+    if (!$game_id || get_post_type($game_id) !== 'mo_game') {
+        wp_send_json_error(['message' => 'شناسه بازی معتبر نیست.'], 400);
+    }
+
+    $data = (new \App\controller\liveGame())->index($game_id);
+
+    if (!$data) {
+        wp_send_json_error(['message' => 'اطلاعات بازی یافت نشد.'], 404);
+    }
+
+    wp_send_json_success([
+        'player_one' => [
+            'id'          => (int) ($data['player_one']['player_id'] ?? 0),
+            'frames_won'  => (int) ($data['player_one']['frames_won'] ?? 0),
+            'score'       => (int) ($data['player_one']['current_score'] ?? 0),
+        ],
+        'player_two' => [
+            'id'          => (int) ($data['player_two']['player_id'] ?? 0),
+            'frames_won'  => (int) ($data['player_two']['frames_won'] ?? 0),
+            'score'       => (int) ($data['player_two']['current_score'] ?? 0),
+        ],
+        'end_frame' => (int) ($data['end_frame'] ?? 0),
+        'status'    => $data['status'] ?? '',
+    ]);
+}
+
 
 add_filter('login_redirect', function($redirect_to, $request, $user) {
 
@@ -33,6 +107,36 @@ add_filter('login_redirect', function($redirect_to, $request, $user) {
     // ریدایرکت پیش‌فرض
     return $redirect_to;
 }, 10, 3);
+
+// صفحه‌ی سینگل‌مچ عمومی است. اگر افزونه‌ی Force Login روی سایت فعال باشد،
+// فقط این مسیر را برای مسابقه‌ی منتشرشده از اجبار ورود مستثنا می‌کنیم.
+// صفحات مدیریتی و مسیرهای ثبت/ویرایش نتیجه همچنان نیازمند ورود می‌مانند.
+function abtinstar_is_public_single_match_request(): bool {
+    $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/');
+    $isSingleMatch = $requestPath === 'single-match';
+    $matchId = absint($_GET['match_id'] ?? 0);
+
+    if (!$isSingleMatch || !$matchId) {
+        return false;
+    }
+
+    $match = get_post($matchId);
+    return $match instanceof \WP_Post
+        && $match->post_type === 'mo_match'
+        && $match->post_status === 'publish';
+}
+
+$abtinstar_public_single_match_bypass = function ($bypass) {
+    if ($bypass) {
+        return true;
+    }
+
+    return abtinstar_is_public_single_match_request();
+};
+
+// نام فیلتر در نسخه‌های مختلف افزونه‌های Force Login متفاوت است.
+add_filter('wp_force_login_bypass', $abtinstar_public_single_match_bypass, 10);
+add_filter('v_forcelogin_bypass', $abtinstar_public_single_match_bypass, 10);
 
 
 add_action('wp_ajax_get_games', 'get_games_ajax_callback');

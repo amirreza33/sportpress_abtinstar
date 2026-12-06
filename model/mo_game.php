@@ -259,7 +259,12 @@ class mo_game extends crud
 
         // متاهای اضافی (مانند کد اول: status, framesPerGame)
         update_post_meta($gamePostId, 'mo_game_status', 'pending');
-        update_post_meta($gamePostId, 'framesPerGame', get_post_meta($matchId, 'framesPerGame', true));
+        $framesPerGame = (int) get_post_meta($matchId, 'framesPerGame', true);
+        if ($framesPerGame < 1) {
+            $framesPerGame = 11;
+            update_post_meta($matchId, 'framesPerGame', $framesPerGame);
+        }
+        update_post_meta($gamePostId, 'framesPerGame', $framesPerGame);
 
        $notice->set_notice('game_created'.$gamePostId, "بازی جدید در راند {$roundNumber}، جایگاه‌های {$pos1}" . ($pos2 !== null ? " و {$pos2}" : "") . " ایجاد شد.", 'success');
 

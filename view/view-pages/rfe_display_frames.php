@@ -35,8 +35,8 @@ $final_declared = !empty($final_winner_id) && $game_status == 'mo_end';
         <table class="table table-bordered table-striped">
             <thead>
             <tr>
-                <th>نام بازیکن یک</th>
-                <th>نام بازیکن دو</th>
+                <th>بازیکن یک / امتیاز</th>
+                <th>بازیکن دو / امتیاز</th>
                 <th>ساعت و تاریخ برگزاری</th>
                 <th>وضعیت فریم</th>
                 <th>عملیات</th>
@@ -45,16 +45,36 @@ $final_declared = !empty($final_winner_id) && $game_status == 'mo_end';
             <tbody>
             <?php if (!empty($frames)): ?>
                 <?php foreach ($frames as $frame): ?>
+                    <?php $frame_form_id = 'frame-row-form-' . (int) $frame['ID']; ?>
                     <tr>
-                        <td><?php echo htmlspecialchars($frame['player_1_name']); ?></td>
-                        <td><?php echo htmlspecialchars($frame['player_2_name']); ?></td>
+                        <td>
+                            <strong><?php echo esc_html($frame['player_1_name']); ?></strong>
+                            <input type="number" min="0" step="1" class="form-control form-control-sm mt-1"
+                                   name="player1_score" form="<?php echo esc_attr($frame_form_id); ?>"
+                                   value="<?php echo esc_attr($frame['player1_score'] ?? 0); ?>"
+                                   aria-label="امتیاز <?php echo esc_attr($frame['player_1_name']); ?>">
+                        </td>
+                        <td>
+                            <strong><?php echo esc_html($frame['player_2_name']); ?></strong>
+                            <input type="number" min="0" step="1" class="form-control form-control-sm mt-1"
+                                   name="player2_score" form="<?php echo esc_attr($frame_form_id); ?>"
+                                   value="<?php echo esc_attr($frame['player2_score'] ?? 0); ?>"
+                                   aria-label="امتیاز <?php echo esc_attr($frame['player_2_name']); ?>">
+                        </td>
                         <td><?php echo htmlspecialchars($frame['datetime']); ?></td>
                         <td><?php echo htmlspecialchars($frame['status_label']); ?></td>
                         <td>
-                            <?php if ($frame['status'] !== 'end_frame' && !empty($frame['start_frame_link'])): ?>
-                                <a href="<?php echo esc_url($frame['start_frame_link']); ?>" class="btn btn-primary btn-sm">شروع فریم</a>
-                            <?php else: ?>
-                                <a href="<?php echo esc_url($frame['start_frame_link']); ?>" class="btn btn-warning btn-sm">نمایش نتایج</a>
+                            <form id="<?php echo esc_attr($frame_form_id); ?>" method="post" action="" class="d-inline-flex flex-wrap gap-1">
+                                <input type="hidden" name="mehr_panel_param" value="rfe_display_frames">
+                                <input type="hidden" name="game_id" value="<?php echo esc_attr($game_id); ?>">
+                                <input type="hidden" name="frame_id" value="<?php echo esc_attr($frame['ID']); ?>">
+                                <button type="submit" name="frame_row_action" value="update_score" class="btn btn-primary btn-sm">آپدیت</button>
+                                <?php if ($frame['status'] !== 'end_frame'): ?>
+                                    <button type="submit" name="frame_row_action" value="end_frame" class="btn btn-success btn-sm">پایان فریم</button>
+                                <?php endif; ?>
+                            </form>
+                            <?php if (!empty($frame['start_frame_link'])): ?>
+                                <a href="<?php echo esc_url($frame['start_frame_link']); ?>" class="btn btn-outline-secondary btn-sm mt-1">قضاوت کامل</a>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -66,6 +86,15 @@ $final_declared = !empty($final_winner_id) && $game_status == 'mo_end';
             <?php endif; ?>
             </tbody>
         </table>
+
+        <form method="post" action="" class="mt-3">
+            <input type="hidden" name="mehr_panel_param" value="rfe_display_frames">
+            <input type="hidden" name="game_id" value="<?php echo esc_attr($game_id); ?>">
+            <input type="hidden" name="frame_id" value="<?php echo esc_attr($frames[0]['ID'] ?? 0); ?>">
+            <button type="submit" name="frame_row_action" value="add_frame" class="btn btn-outline-warning">
+                افزودن فریم
+            </button>
+        </form>
 
         <!-- ============ ثبت سریع نتیجه ============ -->
         <?php

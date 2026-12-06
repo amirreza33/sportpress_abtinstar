@@ -148,9 +148,9 @@ class GameComponent
                     <a class="btn-solid" href="<?= esc_url( $game['live'] ?? '#' ); ?>">نمایش بازی</a>
                 <?php endif; ?>
             <?php else : ?>
-                <button class="btn-solid show_game" data-game="<?= $this->build_game_modal_payload( $game ); ?>">
+                <a class="btn-solid show_game" href="<?= esc_url( $game['live'] ?? '#' ); ?>">
                     نمایش بازی
-                </button>
+                </a>
             <?php endif; ?>
             <a href="<?= esc_url( $game['link'] ?? '#' ); ?>" class="btn-ghost">اطلاعات بازی</a>
         </div>

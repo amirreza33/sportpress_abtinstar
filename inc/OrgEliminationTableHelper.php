@@ -49,6 +49,16 @@ class OrgEliminationTableHelper extends dashboard
         $this->orgDisplayPlayer = new orgDisPlayer() ;
     }
 
+    /** Read bracket data for public pages without running dashboard auth. */
+    public static function getPublicEliminationData($matchId, $knockoutType, $tableType): array
+    {
+        $reflection = new \ReflectionClass(static::class);
+        /** @var self $helper */
+        $helper = $reflection->newInstanceWithoutConstructor();
+
+        return $helper->getEliminationDataHelper($matchId, $knockoutType, $tableType);
+    }
+
     public function resolve_handler($type, $inputs)
     {
         return match ($type) {
@@ -350,6 +360,23 @@ class OrgEliminationTableHelper extends dashboard
                 $rowsByPosition[(int)$row['position']] = $row;
                 if ((int)$row['position'] > $maxPos) {
                     $maxPos = (int)$row['position'];
+                }
+            }
+
+            // Keep empty destination slots visible in the organizer dashboard.
+            // The old calculation used only rows that already had data, so a
+            // not-yet-resolved player disappeared instead of being shown as
+            // «نامشخص». The definition is the source of truth for double
+            // elimination round size; single elimination remains unchanged.
+            if ($doubleDefinition && is_array($doubleDefinition['games'] ?? null)) {
+                foreach ($doubleDefinition['games'] as $doubleGame) {
+                    if (($doubleGame['bracket'] ?? '') !== $table_type
+                        || (int) ($doubleGame['round'] ?? 0) !== $roundNumber) {
+                        continue;
+                    }
+
+                    $gameEndPosition = ((int) ($doubleGame['position'] ?? 0) * 2);
+                    $maxPos = max($maxPos, $gameEndPosition);
                 }
             }
 
@@ -779,10 +806,18 @@ class OrgEliminationTableHelper extends dashboard
                     ];
                     $handler->handle($action,$dataNews);
 
-                    $this->completeEliminationTable($matchId, 1, $table_type);
-
                     if ($knockout_table_type === 'doubleElimination' && $table_type === 'winner') {
-                        $this->initializeDoubleEliminationSkeleton($matchId, $round1Teams);
+                        // دوحذفی جدید گراف ثابت خودش را دارد. ساخت بازی‌ها با
+                        // مسیر قدیمی قبل از اسکلت، باعث می‌شد بازی مبدأ با مقصد
+                        // قاطی شود و استراحت‌ها نیز به‌اشتباه بازی واقعی شوند.
+                        if ($this->initializeDoubleEliminationSkeleton($matchId, $round1Teams)) {
+                            $definition = $this->getDoubleEliminationDefinition($matchId);
+                            if (!empty($definition['games'])) {
+                                $this->syncDoubleEliminationGames($matchId, $definition, []);
+                            }
+                        }
+                    } else {
+                        $this->completeEliminationTable($matchId, 1, $table_type);
                     }
 
                     if ($table_type == "winner") {
@@ -1045,33 +1080,47 @@ class OrgEliminationTableHelper extends dashboard
             $round = (int) $game['round'];
             $tableType = $game['bracket'];
 
-            $existing = get_posts([
-                'post_type' => 'mo_game',
-                'post_status' => 'publish',
-                'posts_per_page' => 1,
-                'fields' => 'ids',
-                'meta_query' => [
-                    'relation' => 'AND',
-                    ['key' => 'match_id', 'value' => $matchId, 'compare' => '='],
-                    ['key' => 'round_number', 'value' => $round, 'compare' => '='],
-                    ['key' => 'table_type', 'value' => $tableType, 'compare' => '='],
-                    [
-                        'relation' => 'OR',
-                        ['key' => 'double_bracket_game_id', 'value' => $gameKey, 'compare' => '='],
-                        [
-                            'relation' => 'AND',
-                            ['key' => 'position_1', 'value' => $position1, 'compare' => '='],
-                            ['key' => 'position_2', 'value' => $position2, 'compare' => '='],
-                        ],
-                    ],
-                ],
-            ]);
+            $existingGameId = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT p.ID
+                 FROM {$wpdb->posts} p
+                 JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'match_id' AND m.meta_value = %d
+                 LEFT JOIN {$wpdb->postmeta} k ON k.post_id = p.ID AND k.meta_key = 'double_bracket_game_id'
+                 LEFT JOIN {$wpdb->postmeta} r ON r.post_id = p.ID AND r.meta_key = 'round_number'
+                 LEFT JOIN {$wpdb->postmeta} t ON t.post_id = p.ID AND t.meta_key = 'table_type'
+                 LEFT JOIN {$wpdb->postmeta} p1 ON p1.post_id = p.ID AND p1.meta_key = 'position_1'
+                 LEFT JOIN {$wpdb->postmeta} p2 ON p2.post_id = p.ID AND p2.meta_key = 'position_2'
+                 WHERE p.post_type = 'mo_game' AND p.post_status = 'publish'
+                   AND r.meta_value = %d AND t.meta_value = %s
+                   AND (k.meta_value = %s OR (p1.meta_value = %d AND p2.meta_value = %d))
+                 ORDER BY p.ID ASC LIMIT 1",
+                $matchId, $round, $tableType, $gameKey, $position1, $position2
+            ));
 
-            if (!empty($existing)) {
-                $existingGameId = (int) $existing[0];
+            if ($existingGameId > 0) {
                 update_post_meta($existingGameId, 'double_bracket_game_id', $gameKey);
                 update_post_meta($existingGameId, 'player_1', (int) ($resolved[$gameKey]['slots'][0]['player_id'] ?? 0));
                 update_post_meta($existingGameId, 'player_2', (int) ($resolved[$gameKey]['slots'][1]['player_id'] ?? 0));
+
+                // اگر بازی از قبل ساخته شده باشد، لینک آن در round1_matches
+                // ممکن است هنوز خالی بماند. بدون این لینک، نتیجه‌ی ثبت‌شده‌ی
+                // بازی در جدول داخلی نمایش داده نمی‌شود.
+                foreach ([$position1, $position2] as $position) {
+                    $wpdb->update(
+                        $table,
+                        [
+                            'game_id'    => $existingGameId,
+                            'match_type' => 'doubleElimination',
+                        ],
+                        [
+                            'match_id'     => $matchId,
+                            'round_number' => $round,
+                            'position'     => $position,
+                            'table_type'   => $tableType,
+                        ],
+                        ['%d', '%s'],
+                        ['%d', '%d', '%d', '%s']
+                    );
+                }
                 continue;
             }
 

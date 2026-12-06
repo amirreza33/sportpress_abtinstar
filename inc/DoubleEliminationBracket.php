@@ -177,45 +177,60 @@ final class DoubleEliminationBracket
             throw new InvalidArgumentException('نتیجه‌ای برای بازی خارج از جدول ارسال شده است.');
         }
 
+        // The definition is not guaranteed to be topologically ordered:
+        // loser-bracket games can depend on a later winner-bracket entry.
+        // Resolve whichever games are currently knowable and repeat until
+        // no new outcome can be resolved. This is important for byes in
+        // non-power-of-two tournaments and does not alter the bracket graph.
         $resolved = [];
-        foreach ($games as $id => $game) {
-            $first = $this->resolveSlot($game['slots'][0], $resolved);
-            $second = $this->resolveSlot($game['slots'][1], $resolved);
-            $winner = null;
-            $loser = null;
-            $status = 'waiting';
+        $pending = $games;
+        do {
+            $progress = false;
+            foreach ($pending as $id => $game) {
+                $first = $this->resolveSlot($game['slots'][0], $resolved);
+                $second = $this->resolveSlot($game['slots'][1], $resolved);
+                $winner = null;
+                $loser = null;
+                $status = 'waiting';
 
-            if ($first['known'] && $second['known']) {
-                if ($first['player_id'] !== null && $second['player_id'] !== null) {
-                    $status = 'ready';
-                    if (array_key_exists($id, $results)) {
-                        $candidate = (int) $results[$id];
-                        if ($candidate !== $first['player_id'] && $candidate !== $second['player_id']) {
-                            throw new InvalidArgumentException("برنده ثبت‌شده در بازی $id شرکت ندارد.");
+                if ($first['known'] && $second['known']) {
+                    if ($first['player_id'] !== null && $second['player_id'] !== null) {
+                        $status = 'ready';
+                        if (array_key_exists($id, $results)) {
+                            $candidate = (int) $results[$id];
+                            if ($candidate !== $first['player_id'] && $candidate !== $second['player_id']) {
+                                throw new InvalidArgumentException("برنده ثبت‌شده در بازی $id شرکت ندارد.");
+                            }
+                            $winner = $candidate;
+                            $loser = $winner === $first['player_id'] ? $second['player_id'] : $first['player_id'];
+                            $status = 'played';
                         }
-                        $winner = $candidate;
-                        $loser = $winner === $first['player_id'] ? $second['player_id'] : $first['player_id'];
-                        $status = 'played';
+                    } elseif ($first['player_id'] !== null || $second['player_id'] !== null) {
+                        $winner = $first['player_id'] ?? $second['player_id'];
+                        $status = 'bye';
+                    } else {
+                        $status = 'empty';
                     }
-                } elseif ($first['player_id'] !== null || $second['player_id'] !== null) {
-                    $winner = $first['player_id'] ?? $second['player_id'];
-                    $status = 'bye';
-                } else {
-                    $status = 'empty';
                 }
-            }
 
-            if (array_key_exists($id, $results) && $status !== 'played') {
-                throw new InvalidArgumentException("بازی $id برای ثبت نتیجه آماده نیست.");
-            }
+                if ($status === 'waiting') {
+                    continue;
+                }
 
-            $resolved[$id] = [
-                'status' => $status,
-                'slots' => [$first, $second],
-                'winner' => $winner,
-                'loser' => $loser,
-            ];
-        }
+                if (array_key_exists($id, $results) && $status !== 'played') {
+                    throw new InvalidArgumentException("بازی $id برای ثبت نتیجه آماده نیست.");
+                }
+
+                $resolved[$id] = [
+                    'status' => $status,
+                    'slots' => [$first, $second],
+                    'winner' => $winner,
+                    'loser' => $loser,
+                ];
+                unset($pending[$id]);
+                $progress = true;
+            }
+        } while ($progress && !empty($pending));
 
         return $resolved;
     }

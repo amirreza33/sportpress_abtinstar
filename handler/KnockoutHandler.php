@@ -147,6 +147,7 @@ class KnockoutHandler extends dashboard implements RfeDisplayFramesHandlerInterf
             }
         }
 
+        $this->helper->handleFrameRowActions($this->inputs, (int) $this->game_id, $this->notice);
         $this->helper->handleQuickSaveResult($this->inputs, $this->game_id, $this->notice);
 
         // بقیه index() بدون تغییر: init و load و render

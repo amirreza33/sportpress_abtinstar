@@ -117,9 +117,8 @@ Template Post Type: page
         $gamesController = new \App\controller\matchGamesController();
         $games = $matchId ? $gamesController->get_games_array($matchId) : [];
         $eliminationController = new \App\controller\eliminationTableHelper();
-        $eliminationDataController = new \App\controller\org_elimination_table();
         $data_rounds_real = $matchId
-            ? $eliminationDataController->getEliminationData($matchId)
+            ? $eliminationController->getEliminationData($matchId)
             : ['winners_tabel' => [], 'losers_tabel' => []];
         $knockoutType = $matchId ? get_post_meta($matchId, 'knockout_table_type', true) : '';
         $isDoubleElimination = in_array($knockoutType, ['doubleElimination', 'doubleEliminationGroup'], true);
@@ -259,7 +258,7 @@ Template Post Type: page
                 $eliminationController->create_elimination_table_new($data_rounds_real, 'single');
             }
             if ($isDoubleElimination && !empty($data_rounds_real['losers_tabel'])) {
-                $eliminationController->create_elimination_loser_table_new($data_rounds_real, 'single');
+                $eliminationController->create_elimination_loser_table_new($data_rounds_real, 'duble');
             } ?>
         </div>
 

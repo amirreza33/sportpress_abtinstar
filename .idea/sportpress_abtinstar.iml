@@ -5,7 +5,8 @@
       <sourceFolder url="file://$MODULE_DIR$/." isTestSource="false" packagePrefix="App\" />
       <sourceFolder url="file://$MODULE_DIR$/./inc" isTestSource="false" packagePrefix="AsInc\" />
       <sourceFolder url="file://$MODULE_DIR$/./service" isTestSource="false" packagePrefix="AsService\" />
-      <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" packagePrefix="Amirreza\airline_ticket\" />
+      <sourceFolder url="file://$MODULE_DIR$/spec" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/tests" isTestSource="true" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

@@ -88,6 +88,13 @@ class liveGame
             $lastActivePlayerId = $activeId;
         }
 
+        // در ثبت سریع نتیجه، ممکن است جدول scores خالی باشد و امتیازها روی خود فریم ذخیره شده باشند.
+        // این fallback برای اسنوکر ضروری است تا نمایش اولیه نیز همان نتیجه ثبت‌شده را بخواند.
+        if (empty($scores)) {
+            $players[$player_1_id]['score'] = (int) get_post_meta($frame_id, 'player1_score', true);
+            $players[$player_2_id]['score'] = (int) get_post_meta($frame_id, 'player2_score', true);
+        }
+
         // بررسی بریک بازیکن آخر پس از پایان حلقه
         if ($lastActivePlayerId !== null) {
             if ($players[$lastActivePlayerId]['break'] > $players[$lastActivePlayerId]['highBreak']) {
@@ -106,6 +113,15 @@ class liveGame
         foreach ($ids as $id)
         {
             $item = $this->index($id);
+            // فقط بازی‌های دارای iframe و هنوز پایان‌نیافته در فهرست پخش زنده باشند؛
+            // تاریخ و ساعت در این فیلتر نقشی ندارد.
+            if (
+                empty($item)
+                || trim((string) ($item['iframe_code'] ?? '')) === ''
+                || ($item['status'] ?? '') === 'mo_end'
+            ) {
+                continue;
+            }
 
             $result[] = $item;
         }

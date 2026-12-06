@@ -13,6 +13,7 @@ function as_render_featured_player_checkbox($user) {
     }
 
     $is_featured = get_user_meta($user->ID, 'is_featured_player', true);
+    $featured_priority = get_user_meta($user->ID, 'featured_player_priority', true);
     ?>
     <h2>ویژگی‌های بازیکن</h2>
     <table class="form-table" role="presentation">
@@ -29,6 +30,23 @@ function as_render_featured_player_checkbox($user) {
                         <?php checked($is_featured, '1'); ?> />
                     این بازیکن در لیست بازیکنان، اول نمایش داده شود
                 </label>
+            </td>
+        </tr>
+        <tr>
+            <th scope="row">
+                <label for="featured_player_priority">اولویت نمایش</label>
+            </th>
+            <td>
+                <input
+                    type="number"
+                    name="featured_player_priority"
+                    id="featured_player_priority"
+                    value="<?php echo esc_attr($featured_priority); ?>"
+                    min="1"
+                    step="1"
+                    class="small-text"
+                />
+                <p class="description">برای بازیکنان ویژه؛ عدد کمتر زودتر نمایش داده می‌شود. در صورت خالی بودن، بعد از بازیکنان دارای اولویت نمایش داده می‌شود.</p>
             </td>
         </tr>
     </table>
@@ -48,6 +66,16 @@ function as_save_featured_player_checkbox($user_id) {
 
     $value = isset($_POST['is_featured_player']) ? '1' : '0';
     update_user_meta($user_id, 'is_featured_player', $value);
+
+    $priority = isset($_POST['featured_player_priority'])
+        ? absint($_POST['featured_player_priority'])
+        : 0;
+
+    if ($priority > 0) {
+        update_user_meta($user_id, 'featured_player_priority', $priority);
+    } else {
+        delete_user_meta($user_id, 'featured_player_priority');
+    }
 }
 
 // نمایش فیلدهای سفارشی در صفحه پروفایل کاربر (ویرایش توسط ادمین و خود کاربر)

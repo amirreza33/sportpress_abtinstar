@@ -54,6 +54,7 @@ class DoubleEliminationHandler extends dashboard implements RfeDisplayFramesHand
             $this->processGameResult();
         }
 
+        $this->helper->handleFrameRowActions($this->inputs, (int) $this->game_id, $this->notice);
         $this->helper->handleQuickSaveResult($this->inputs, $this->game_id, $this->notice);
 
         $this->game_id = $this->helper->initGameId($this->inputs);

@@ -39,6 +39,7 @@ $player_game_details_page_url = get_permalink($page_id);
 // ============================================
 $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
 $is_league     = in_array($knockout_type, ['league', 'leagueTeam'], true);
+$is_double_elimination = in_array($knockout_type, ['doubleElimination', 'doubleEliminationGroup'], true);
 $table_tab_label = $is_league ? 'جدول رده بندی' : 'جدول حذفی';
 
 // ============================================
@@ -482,7 +483,7 @@ $has_legs = !empty($games_leg_first) || !empty($games_leg_second);
             </div>
             <div id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" class="!py-[-30px] sm:!py-3 !text-white flex flex-col gap-10 justify-center items-center">
                 <?php if (count($data_rounds_real['winners_tabel'])) $elimination_controller->create_elimination_table_new($data_rounds_real, "single"); ?>
-                <?php if (count($data_rounds_real['losers_tabel'])) $elimination_controller->create_elimination_loser_table_new($data_rounds_real, "single"); ?>
+                <?php if (count($data_rounds_real['losers_tabel'])) $elimination_controller->create_elimination_loser_table_new($data_rounds_real, $is_double_elimination ? "duble" : "single"); ?>
             </div>
         <?php endif; ?>
 

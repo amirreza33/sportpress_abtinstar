@@ -30,12 +30,16 @@ class matchesController
     }
     public function get_matches($filter = [])
     {
-        $formData = $_POST;
+        // صفحه اول با GET باز می‌شود تا لینک فیلترشده قابل اشتراک باشد؛
+        // درخواست AJAX همچنان فیلترها را از آرگومان متد دریافت می‌کند.
+        $formData = !empty($filter) ? $filter : $_GET;
         $current_page = 1;
         if (!empty($filter))
         {
-            $formData = $_POST;
             $current_page = isset($filter['page_num']) ? max(1, intval($filter['page_num'])) : 1;
+        }
+        else {
+            $current_page = isset($formData['page_num']) ? max(1, intval($formData['page_num'])) : 1;
         }
         $data['current_page'] = $current_page;
 
@@ -189,6 +193,24 @@ class matchesController
         // 2. فاز فیلتر تکراری‌ها و ساخت آرایه نهایی
         foreach ($grouped_items as $match_id => $rounds) {
             $unique_player_ids = [];//
+
+            // دوحذفی منطق رتبه‌بندی مستقلی دارد: اگر فینال کامل شده باشد،
+            // نفرات باید مستقیماً از برنده و بازنده فینال خوانده شوند؛ در غیر
+            // این صورت صدر براکت برنده و صدر براکت بازنده نمایش داده می‌شود.
+            // تک‌حذفی و لیگ عمداً وارد این مسیر نمی‌شوند.
+            if (($match_types[$match_id] ?? '') === 'doubleElimination') {
+                $placements = $this->getDoubleEliminationPlacements(
+                    (int) $match_id,
+                    $player_single_page_url
+                );
+
+                if (!empty($placements)) {
+                    $final_result[$match_id]['final'] = $placements;
+                }
+
+                continue;
+            }
+
             // **مرتب‌سازی موقت راندها:** این کار تضمین می‌کند که بازیکنان تکراری ابتدا در راندهای بالاتر (کلیدهای بزرگتر) چک شوند.
             // این یک مرحله اضافی است که فیلترینگ بازیکنان را دقیق‌تر می‌کند.
             krsort($rounds);
@@ -260,6 +282,94 @@ class matchesController
         }
 
         return $final_result;
+    }
+
+    /**
+     * تعیین نفرات قابل نمایش برای مسابقه دوحذفی.
+     *
+     * اگر بازی فینال دارای winner و loser باشد، همان دو نفر رتبه‌های ۱ و ۲
+     * هستند. پیش از تکمیل فینال، آخرین برنده‌ی براکت برنده و آخرین برنده‌ی
+     * براکت بازنده به‌ترتیب نمایش داده می‌شوند.
+     */
+    private function getDoubleEliminationPlacements(int $match_id, string $player_single_page_url): array
+    {
+        $games = get_posts([
+            'post_type'      => 'mo_game',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'meta_query'     => [
+                [
+                    'key'     => 'match_id',
+                    'value'   => $match_id,
+                    'compare' => '=',
+                ],
+            ],
+        ]);
+
+        if (empty($games)) {
+            return [];
+        }
+
+        $final_winner = 0;
+        $final_loser  = 0;
+        $leaders      = [
+            'winner' => null,
+            'loser'  => null,
+        ];
+
+        foreach ($games as $game_id) {
+            $table_type = (string) get_post_meta($game_id, 'table_type', true);
+            $winner_id  = (int) get_post_meta($game_id, 'final_winner_id', true);
+            $loser_id   = (int) get_post_meta($game_id, 'final_loser_id', true);
+
+            if ($table_type === 'final' && $winner_id > 0 && $loser_id > 0) {
+                $final_winner = $winner_id;
+                $final_loser  = $loser_id;
+                continue;
+            }
+
+            if (!in_array($table_type, ['winner', 'loser'], true) || $winner_id <= 0) {
+                continue;
+            }
+
+            $round_number = (int) get_post_meta($game_id, 'round_number', true);
+            $current      = $leaders[$table_type];
+
+            if ($current === null
+                || $round_number > $current['round_number']
+                || ($round_number === $current['round_number'] && (int) $game_id > $current['game_id'])) {
+                $leaders[$table_type] = [
+                    'player_id'   => $winner_id,
+                    'round_number'=> $round_number,
+                    'game_id'     => (int) $game_id,
+                ];
+            }
+        }
+
+        $player_ids = $final_winner > 0 && $final_loser > 0
+            ? [$final_winner, $final_loser]
+            : array_values(array_filter([
+                $leaders['winner']['player_id'] ?? 0,
+                $leaders['loser']['player_id'] ?? 0,
+            ]));
+
+        $placements = [];
+        foreach ($player_ids as $player_id) {
+            $player_name = (new user())->get_player_name('ddd', (int) $player_id);
+            if ($player_name === 'نامشخص' || $player_name === '') {
+                continue;
+            }
+
+            $user_id = get_post_meta((int) $player_id, 'user_id', true);
+            $placements[] = [
+                'player_id' => (int) $player_id,
+                'name'      => $player_name,
+                'url'       => add_query_arg('player_id', $user_id, $player_single_page_url),
+            ];
+        }
+
+        return $placements;
     }
     public function sort($matches)
     {

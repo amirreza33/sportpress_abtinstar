@@ -37,8 +37,10 @@ class MatchRepository
 
         $args = [
             'post_type'      => $this->postType,
-            'posts_per_page' => $perPage,
-            'paged'          => $page,
+            // مرتب‌سازی و صفحه‌بندی بعد از اعمال همه‌ی فیلترها انجام می‌شود
+            // تا تک‌حذفی‌ها در ابتدای کل مجموعه قرار بگیرند، نه فقط صفحه اول.
+            'posts_per_page' => -1,
+            'paged'          => 1,
             'post_status'    => 'publish',
             'fields'         => 'ids',
             'meta_query'     => [
@@ -79,6 +81,29 @@ class MatchRepository
         $query = new \WP_Query($args);
         $post_ids = $query->posts;
 
+        $typePriority = static function ($postId): int {
+            $type = (string) get_post_meta((int) $postId, 'knockout_table_type', true);
+
+            return match ($type) {
+                'Knockout' => 0,
+                'doubleElimination', 'doubleEliminationGroup' => 1,
+                'league', 'leagueTeam' => 2,
+                default => 3,
+            };
+        };
+
+        usort($post_ids, static function ($left, $right) use ($typePriority): int {
+            $priorityDifference = $typePriority($left) <=> $typePriority($right);
+            return $priorityDifference !== 0
+                ? $priorityDifference
+                : ((int) $right <=> (int) $left);
+        });
+
+        $totalItems = count($post_ids);
+        $totalPages = max(1, (int) ceil($totalItems / $perPage));
+        $page = min(max(1, $page), $totalPages);
+        $post_ids = array_slice($post_ids, ($page - 1) * $perPage, $perPage);
+
         $data = [];
 
         foreach ($post_ids as $post_id) {
@@ -107,7 +132,7 @@ class MatchRepository
             'data' => $data,
             'pagination' => [
                 'current_page' => $page,
-                'total_pages'  => (int) $query->max_num_pages,
+                'total_pages'  => $totalPages,
                 'per_page'     => $perPage,
             ]
         ];

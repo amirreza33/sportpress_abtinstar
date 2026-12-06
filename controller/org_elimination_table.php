@@ -23,6 +23,35 @@ class org_elimination_table extends dashboard
     public function index()
     {
 
+        // The round-one form posts back to the organizer table route. Route
+        // double-elimination submissions through the new fixed graph before
+        // the legacy controller handles the display/other tournament types.
+        if (empty($this->inputs['game_id']) && isset($this->inputs['save_round1'])) {
+            $postedMatchId = (int) ($this->inputs['match_id'] ?? 0);
+            $postedMatchType = $postedMatchId > 0
+                ? $this->model_match->get_match_table_type($postedMatchId)
+                : '';
+
+            if ($postedMatchType === 'doubleElimination') {
+                $this->index_create_table();
+                return;
+            }
+        }
+
+        // درخواست صفحه برگزارکننده (از جمله start_match) باید چرخه ساخت
+        // راند اول و جدول را اجرا کند؛ Handlerهای جدید مخصوص یک game_id
+        // و ثبت/نمایش فریم هستند.
+        if (empty($this->inputs['game_id'])) {
+            $legacy = new org_elimination_table_old();
+            // The legacy organizer flow still owns the round-1 form. Preserve
+            // the sanitized request values when delegating to it.
+            $legacy->inputs = $this->inputs;
+            $legacy->user = $this->user;
+            $legacy->notice = $this->notice;
+            $legacy->index();
+            return;
+        }
+
         $matchId = $this->inputs["match_id"] ;
         if ($matchId <= 0) {
             $this->notice->set_notice('no_match_id', 'شناسه مسابقه معتبر نیست.', 'error');
@@ -33,6 +62,32 @@ class org_elimination_table extends dashboard
         $this->type = $type;
         $handler = $this->helper->resolve_handler($type,$this->inputs);
         $handler->handle();
+    }
+
+    public function index_create_table()
+    {
+        $matchId = (int) ($this->inputs['match_id'] ?? 0);
+        $matchType = $matchId > 0
+            ? $this->model_match->get_match_table_type($matchId)
+            : '';
+
+        // The new double-elimination graph must own round-one creation. The
+        // legacy form is still retained for knockout and league flows.
+        if ($matchType === 'doubleElimination') {
+            $this->helper->inputs = $this->inputs;
+            $this->helper->user = $this->user;
+            $this->helper->notice = $this->notice;
+            $this->helper->handel_create_table_koncout($matchId, $matchType, 'winner');
+            return;
+        }
+
+        $legacy = new org_elimination_table_old();
+        // Keep match_id, POSTed round1_teams and save_round1 available to the
+        // legacy form handler.
+        $legacy->inputs = $this->inputs;
+        $legacy->user = $this->user;
+        $legacy->notice = $this->notice;
+        $legacy->index_create_table();
     }
 
     public function getEliminationData($matchId)
@@ -120,8 +175,6 @@ class org_elimination_table extends dashboard
      */
     public function create_elimination_table($data, $type_of_match = "single")
     {
-        $data = $this->prepareDisplayData($data);
-        
         $winner_round_count = count($data["winners_tabel"]);
 
         $connectorStyles = [
@@ -166,7 +219,7 @@ class org_elimination_table extends dashboard
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match <?= $last_match_lable ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>" style=""><?= $player_name ?>
+                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?>
                             <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
@@ -227,9 +280,6 @@ class org_elimination_table extends dashboard
 
     public function create_elimination_loser_table($data, $type_of_match = "single")
     {
-        $data = $this->prepareDisplayData($data);
-
-
         $winner_round_count = count($data["losers_tabel"]);
 
         $connectorStyles = [
@@ -272,7 +322,7 @@ class org_elimination_table extends dashboard
                     ?>
                     <div class="match-group" style="position: relative;">
                         <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-                        <div class="match <?= $last_match_lable ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        <div class="match <?= $last_match_lable ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
                             if ($status == 'winner'){

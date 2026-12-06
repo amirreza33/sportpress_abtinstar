@@ -19,6 +19,7 @@ use App\model\user;
 
 class EliminationHandlerHelper extends dashboard
 {
+    private const DEFAULT_FRAMES_PER_GAME = 11;
 
     protected $wpdb ;
     protected $table ;
@@ -119,7 +120,9 @@ class EliminationHandlerHelper extends dashboard
     public function quickSaveResult(int $gameId, int $winsTeam1, int $winsTeam2): array
     {
         $matchId     = get_post_meta($gameId, 'match_id', true);
-        $framesCount = (int) get_post_meta($matchId, 'framesPerGame', true);
+        // اگر مقدار مسابقه خالی/نامعتبر باشد، مقدار پیش‌فرض ۱۱ را اعمال
+        // و همان لحظه فریم‌های بازی را هم ایجاد می‌کنیم.
+        $framesCount = $this->loadFramesCount($matchId);
 
         if ($framesCount < 1) {
             return [false, 'تعداد فریم‌های بازی مشخص نیست.'];
@@ -151,6 +154,9 @@ class EliminationHandlerHelper extends dashboard
         $knockout_table_type = get_post_meta($matchId, 'knockout_table_type', true);
         $player1Name = $this->user->get_player_name($knockout_table_type, $player1Id);
         $player2Name = $this->user->get_player_name($knockout_table_type, $player2Id);
+
+        // تضمین وجود فریم‌ها؛ ثبت سریع ممکن است اولین ورود به صفحه باشد.
+        $this->loadOrCreateFrames($framesCount, $gameId);
 
         // گرفتن همه‌ی فریم‌های بازی
         $frames = get_posts([
@@ -254,6 +260,132 @@ class EliminationHandlerHelper extends dashboard
         }
     }
 
+    /**
+     * ثبت سریع امتیازهای یک فریم از همان صفحه‌ی فریم‌ها.
+     * این مسیر فقط متاهای استاندارد فریم را تغییر می‌دهد تا اسکور زنده،
+     * جدول حذفی و خلاصه‌ی بازی از همان منبع قبلی داده بخوانند.
+     */
+    public function handleFrameRowActions(array $inputs, int $gameId, $notice): void
+    {
+        $action = isset($inputs['frame_row_action']) ? sanitize_key($inputs['frame_row_action']) : '';
+        if ($action === '') {
+            return;
+        }
+
+        $frameId = (int) ($inputs['frame_id'] ?? 0);
+        if ($gameId <= 0 || $frameId <= 0 || get_post_type($frameId) !== 'mo_frame'
+            || (int) get_post_meta($frameId, 'game_id', true) !== $gameId) {
+            $notice->set_notice('frame_row_error', 'شناسه فریم یا بازی معتبر نیست.', 'error');
+            return;
+        }
+
+        if ($action === 'add_frame') {
+            $frameIds = get_posts([
+                'post_type'      => 'mo_frame',
+                'posts_per_page' => -1,
+                'post_status'    => 'publish',
+                'fields'         => 'ids',
+                'meta_query'     => [[
+                    'key'     => 'game_id',
+                    'value'   => $gameId,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ]],
+            ]);
+            $maxFrame = 0;
+            foreach ($frameIds as $existingFrameId) {
+                $maxFrame = max($maxFrame, (int) get_post_meta($existingFrameId, 'frame_number', true));
+            }
+            $newFrameNumber = $maxFrame + 1;
+            $newFrameId = $this->modelFrame->createFrame($gameId, $newFrameNumber, 'pending');
+            if (!$newFrameId || is_wp_error($newFrameId)) {
+                $notice->set_notice('frame_row_error', 'افزودن فریم انجام نشد.', 'error');
+                return;
+            }
+
+            $matchId = (int) get_post_meta($gameId, 'match_id', true);
+            $currentCount = $this->loadFramesCount($matchId);
+            if ($newFrameNumber > $currentCount) {
+                update_post_meta($matchId, 'framesPerGame', $newFrameNumber);
+            }
+            $notice->set_notice('frame_row_success', "فریم شماره {$newFrameNumber} اضافه شد.", 'success');
+            return;
+        }
+
+        $score1Raw = $inputs['player1_score'] ?? '';
+        $score2Raw = $inputs['player2_score'] ?? '';
+        if ($score1Raw === '' || $score2Raw === '' || !is_numeric($score1Raw) || !is_numeric($score2Raw)
+            || (float) $score1Raw < 0 || (float) $score2Raw < 0) {
+            $notice->set_notice('frame_row_error', 'امتیازهای فریم باید عدد صفر یا بزرگ‌تر باشند.', 'error');
+            return;
+        }
+
+        $score1 = (int) $score1Raw;
+        $score2 = (int) $score2Raw;
+        update_post_meta($frameId, 'player1_score', $score1);
+        update_post_meta($frameId, 'player2_score', $score2);
+
+        $player1Id = (int) get_post_meta($gameId, 'player_1', true);
+        $player2Id = (int) get_post_meta($gameId, 'player_2', true);
+        $matchId = (int) get_post_meta($gameId, 'match_id', true);
+        $type = get_post_meta($matchId, 'knockout_table_type', true);
+        $player1Name = $this->user->get_player_name($type, $player1Id);
+        $player2Name = $this->user->get_player_name($type, $player2Id);
+
+        if ($action === 'update_score') {
+            // نتیجه‌ی قبلی فریم را دست‌کاری نمی‌کنیم؛ فقط امتیاز زنده اصلاح می‌شود.
+            try {
+                \App\controller\rfe_judge_game_board::push_live_update([
+                    'frame_id' => $frameId,
+                    'game_id'  => $gameId,
+                    'player1_id' => $player1Id,
+                    'player2_id' => $player2Id,
+                    'player1_score' => $score1,
+                    'player2_score' => $score2,
+                ], 'save_frame_result');
+            } catch (\Throwable $e) {
+                error_log('[frame_row_update] live update failed: ' . $e->getMessage());
+            }
+            $notice->set_notice('frame_row_success', 'امتیاز فریم به‌روزرسانی شد.', 'success');
+            return;
+        }
+
+        if ($action !== 'end_frame') {
+            return;
+        }
+        if ($score1 === $score2) {
+            $notice->set_notice('frame_row_error', 'برای پایان فریم، امتیاز دو بازیکن نباید مساوی باشد.', 'error');
+            return;
+        }
+
+        $winnerId = $score1 > $score2 ? $player1Id : $player2Id;
+        $loserId = $score1 > $score2 ? $player2Id : $player1Id;
+        $winnerName = $score1 > $score2 ? $player1Name : $player2Name;
+        $loserName = $score1 > $score2 ? $player2Name : $player1Name;
+        update_post_meta($frameId, 'winner_id', $winnerId);
+        update_post_meta($frameId, 'winner_name', $winnerName);
+        update_post_meta($frameId, 'loser_id', $loserId);
+        update_post_meta($frameId, 'loser_name', $loserName);
+        update_post_meta($frameId, 'result', $score1 > $score2 ? 'player1_wins' : 'player2_wins');
+        update_post_meta($frameId, 'mo_frame_status', 'end_frame');
+        try {
+            \App\controller\rfe_judge_game_board::push_live_update([
+                'frame_id' => $frameId,
+                'game_id'  => $gameId,
+                'winner_id' => $winnerId,
+                'loser_id'  => $loserId,
+                'player1_id' => $player1Id,
+                'player2_id' => $player2Id,
+                'result'    => $score1 > $score2 ? 'player1_wins' : 'player2_wins',
+                'player1_score' => $score1,
+                'player2_score' => $score2,
+            ], 'end_frame');
+        } catch (\Throwable $e) {
+            error_log('[frame_row_end] live update failed: ' . $e->getMessage());
+        }
+        $notice->set_notice('frame_row_success', 'فریم با موفقیت پایان یافت.', 'success');
+    }
+
     public function resolve_handler($type, $inputs)
     {
         $type = $this->normalizeHandlerType($type, $inputs);
@@ -283,8 +415,10 @@ class EliminationHandlerHelper extends dashboard
             'single' => 'Knockout',
             'singleElimination' => 'Knockout',
             'knockout' => 'Knockout',
+            'Knockout' => 'Knockout',
             'double' => 'doubleElimination',
             'duble' => 'doubleElimination',
+            'doubleElimination' => 'doubleElimination',
             'doubleEliminationGroup' => 'doubleEliminationGroup',
             'league' => 'league',
             'leagueTeam' => 'leagueTeam',
@@ -792,6 +926,12 @@ class EliminationHandlerHelper extends dashboard
     private function createGamePost($is_final,$bracketPosition,$dataPrepare)
     {
         // بازی وجود ندارد: ایجاد پست mo_game جدید، فقط سمت مربوطه ست شود (بدون تغییر)
+        $framesPerGame = (int) get_post_meta($dataPrepare['matchId'], 'framesPerGame', true);
+        if ($framesPerGame < 1) {
+            $framesPerGame = self::DEFAULT_FRAMES_PER_GAME;
+            update_post_meta($dataPrepare['matchId'], 'framesPerGame', $framesPerGame);
+        }
+
         $new_game_data = [
             'post_title' => "بازی راند {$dataPrepare['round_number']} - جایگاه {$dataPrepare['position']} مسابقه {$dataPrepare['match_id']}",
             'post_type' => 'mo_game',
@@ -805,7 +945,7 @@ class EliminationHandlerHelper extends dashboard
                 'round_number' => $dataPrepare['round_number'],
                 'mo_game_status' => 'pending',
                 // کپی framesPerGame از match_id
-                'framesPerGame' => get_post_meta($dataPrepare['matchId'], 'framesPerGame', true),
+                'framesPerGame' => $framesPerGame,
                 // MODIFIED FOR DOUBLE: ست bracket_origin
                 $bracketPosition['target_origin_key'] => $bracketPosition['bracket_origin'],
                 $bracketPosition['opposite_origin_key'] => 'unknown', // پیش‌فرض برای مقابل
@@ -1013,12 +1153,15 @@ class EliminationHandlerHelper extends dashboard
     public function loadFramesCount($match_id)
     {
         if (!$match_id) {
-            $frames_count = 0;
-            return $frames_count;
+            return self::DEFAULT_FRAMES_PER_GAME;
         }
-        $frames_count = (int) get_post_meta($match_id, 'framesPerGame', true);
-        if ($frames_count < 1) {
-            $frames_count = 0;
+
+        $raw_frames_count = get_post_meta($match_id, 'framesPerGame', true);
+        $frames_count = filter_var($raw_frames_count, FILTER_VALIDATE_INT);
+        if ($frames_count === false || $frames_count < 1) {
+            $frames_count = self::DEFAULT_FRAMES_PER_GAME;
+            // خودترمیمی مسابقات قدیمی یا داده‌های ناقص
+            update_post_meta($match_id, 'framesPerGame', $frames_count);
         }
         return $frames_count;
     }
@@ -1121,8 +1264,11 @@ class EliminationHandlerHelper extends dashboard
 
             $frames_for_view[]     = [
                 'ID'               => $frame['ID'],
+                'frame_number'     => (int) ($frame['frame_number'] ?? 0),
                 'player_1_name'    => $player_1_name,
                 'player_2_name'    => $player_2_name,
+                'player1_score'   => (int) get_post_meta($frame['ID'], 'player1_score', true),
+                'player2_score'   => (int) get_post_meta($frame['ID'], 'player2_score', true),
                 'datetime'         => $datetime,
                 'status'           => $status,
                 'status_label'     => $this->getStatusLabel($status),

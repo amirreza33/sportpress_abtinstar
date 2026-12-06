@@ -45,6 +45,7 @@ $data = $controller->index($game_post_id);
                             <div class="ar-countdown" id="countdownDisplay">--:--:--</div>
                             <div class="ar-empty-title">تا شروع پخش زنده</div>
                             <div class="ar-empty-sub">جهت مشاهده پخش زنده، پس از پایان زمان انتظار، بر روی دکمه پخش کلیک نمایید. </div>
+                            <button type="button" id="startLiveButton" class="ar-start-live" style="display:none">▶ پخش زنده</button>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -69,4 +70,4 @@ $data = $controller->index($game_post_id);
         start_date: '<?php echo $data["start_date_timestamp"] ?>',
     }
 </script>
-<script src="<?= AS_DIR_VIEW_URL . '/assets/js/custom/live.js' ?>"></script>
+<script src="<?= AS_DIR_VIEW_URL . '/assets/js/custom/live.js?v=' . time() ?>"></script>

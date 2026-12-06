@@ -278,7 +278,17 @@ class Helper {
     {
         $avatar_url = '';
         $avatar_id  = get_option($key);
-        if ($avatar_id) $avatar_url = wp_get_attachment_image_src($avatar_id, $size)[0];
+        if ($avatar_id) {
+            $image = wp_get_attachment_image_src($avatar_id, $size);
+            $avatar_url = $image[0] ?? '';
+        }
+
+        // Keep player cards usable even when an administrator has not selected
+        // an uploaded default avatar yet.
+        if (!$avatar_url && defined('AS_DIR_VIEW_URL')) {
+            $avatar_url = AS_DIR_VIEW_URL . 'dist/img/user1-128x128.jpg';
+        }
+
         return $avatar_url;
     }
 

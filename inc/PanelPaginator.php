@@ -38,9 +38,18 @@ class PanelPaginator
         $total      = (int) $pagination['totalPages'];
         $paramValue = isset($_GET[$paramName]) ? esc_attr($_GET[$paramName]) : '';
 
-        // تابع کمکی داخلی برای ساخت لینک صفحه
-        $buildUrl = function (int $page) use ($paramName, $paramValue): string {
-            return '?' . $paramName . '=' . $paramValue . '&page_num=' . $page;
+        // همه فیلترهای فعال (مثل search) باید در لینک صفحه بعد حفظ شوند.
+        $queryArgs = [];
+        foreach ((array) $_GET as $key => $value) {
+            if ($key === 'page_num' || $key === $paramName || is_array($value)) {
+                continue;
+            }
+            $queryArgs[$key] = sanitize_text_field(wp_unslash($value));
+        }
+        $queryArgs[$paramName] = $paramValue;
+
+        $buildUrl = function (int $page) use ($queryArgs): string {
+            return esc_url(add_query_arg(array_merge($queryArgs, ['page_num' => $page]), ''));
         };
 
         ob_start();

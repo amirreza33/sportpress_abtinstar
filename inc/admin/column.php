@@ -121,6 +121,63 @@ add_action('manage_mo_match_posts_custom_column', function($column, $post_id) {
     }
 }, 10, 2);
 
+// امکان ویرایش رشته ورزشی مسابقه از صفحه ویرایش پست‌تاپ مسابقه
+add_action('add_meta_boxes_mo_match', function () {
+    add_meta_box(
+        'mo_match_competition_type',
+        'رشته ورزشی مسابقه',
+        function ($post) {
+            $current_type = get_post_meta($post->ID, 'competition_type', true);
+            $valid_types  = \App\model\mo_match::$valid_types;
+
+            wp_nonce_field('mo_match_competition_type_save', 'mo_match_competition_type_nonce');
+            echo '<label for="mo_match_competition_type_select" class="screen-reader-text">رشته ورزشی مسابقه</label>';
+            echo '<select id="mo_match_competition_type_select" name="mo_match_competition_type" style="width:100%;">';
+            echo '<option value="">انتخاب رشته</option>';
+            foreach ($valid_types as $type_key => $type_label) {
+                printf(
+                    '<option value="%s" %s>%s</option>',
+                    esc_attr($type_key),
+                    selected($current_type, $type_key, false),
+                    esc_html($type_label)
+                );
+            }
+            echo '</select>';
+            echo '<p class="description">این مقدار همان رشته‌ای است که در فیلترها و نمایش مسابقه استفاده می‌شود.</p>';
+        },
+        'mo_match',
+        'side',
+        'high'
+    );
+});
+
+add_action('save_post_mo_match', function ($post_id) {
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (wp_is_post_revision($post_id) || !current_user_can('edit_post', $post_id)) {
+        return;
+    }
+    if (
+        !isset($_POST['mo_match_competition_type_nonce']) ||
+        !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mo_match_competition_type_nonce'])), 'mo_match_competition_type_save')
+    ) {
+        return;
+    }
+
+    if (!isset($_POST['mo_match_competition_type'])) {
+        return;
+    }
+
+    $competition_type = sanitize_key(wp_unslash($_POST['mo_match_competition_type']));
+    $valid_types      = \App\model\mo_match::$valid_types;
+    if ($competition_type === '') {
+        delete_post_meta($post_id, 'competition_type');
+    } elseif (array_key_exists($competition_type, $valid_types)) {
+        update_post_meta($post_id, 'competition_type', $competition_type);
+    }
+});
+
 
 
 // افزودن ستون‌های جدید به جدول ادمین پست تایپ mo_r_match_user

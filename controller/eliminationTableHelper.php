@@ -381,6 +381,20 @@ class eliminationTableHelper
 
     public function getEliminationData(int $matchId, string $table_type = 'winner'): array
     {
+        // جدول‌های دوحذفی در داشبورد از تعریف گراف و resolver جدید خوانده
+        // می‌شوند. سینگل‌مچ نیز باید همان منبع را مصرف کند؛ خواندن مستقیم
+        // round1_matches در این مسیر باعث می‌شد اتصال‌های براکت بازنده‌ها و
+        // خانه‌های نامشخص با جدول داشبورد متفاوت باشند. مسیر تک‌حذفی و لیگ
+        // عمداً به منطق قبلی خود ادامه می‌دهند.
+        $knockout_type = get_post_meta($matchId, 'knockout_table_type', true);
+        if (in_array($knockout_type, ['doubleElimination', 'doubleEliminationGroup'], true)) {
+            return \App\inc\OrgEliminationTableHelper::getPublicEliminationData(
+                $matchId,
+                $knockout_type,
+                $table_type
+            );
+        }
+
         global $wpdb;
         $table = $wpdb->prefix . 'round1_matches';
 
@@ -672,7 +686,6 @@ class eliminationTableHelper
 
     public function create_elimination_table_new($data, $type_of_match = "single")
     {
-        $data = $this->prepareDisplayData($data);
         $winner_round_count = count($data["winners_tabel"]);
 
         $connectorStyles = [
@@ -743,13 +756,26 @@ class eliminationTableHelper
                     }
                     ?>
                     <div class="match-group" style="position: relative;">
-                        <?php $status = $data['winners_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
+                        <?php
+                        $winner_round_result = $data['winners_final']['round_' . $indexwinners] ?? [];
+                        $winner_player_result = is_array($winner_round_result)
+                            ? ($winner_round_result[$player_name] ?? [])
+                            : [];
+                        $status = is_array($winner_player_result) ? ($winner_player_result['status'] ?? '') : '';
+                        $wins = is_array($winner_player_result) ? ($winner_player_result['wins'] ?? 0) : 0;
+                    $is_final_winner = $is_last && $status === 'winner';
+                    if ($is_final_winner) {
+                        $exist = true;
+                        $bg = '!bg-[#ca0000]';
+                        $border = '!border-[#ca0000]';
+                    }
+                        ?>
 <div  class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>  !text-white" style="">
                             <span class="p-2" style="max-width: 100%;
                             overflow: hidden;
                             white-space: nowrap;
                             text-overflow: ellipsis;" title="<?= $player_name ?>"><?= $player_name ?></span>
-                            <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                            <?php  if ($player_name !== 'استراحت' && $player_name !== 'rest' && $player_name !== 'نامشخص' && $player_name !== '') { ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
                             if ($status == 'winner'){
@@ -776,7 +802,7 @@ class eliminationTableHelper
                                     font-weight: bold;
                                     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 
-                                    "><?php echo $data['winners_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?>
+                                    "><?php echo $wins ?></div> <?php } ?>
                         </div>
 
                         <?php if ($top != 0 && $height != 0 && !$is_last) {
@@ -910,10 +936,16 @@ class eliminationTableHelper
 
     public function create_elimination_loser_table_new($data, $type_of_match = "single")
     {
+        if ($type_of_match === 'duble') {
+            $data = $this->prepareLoserBracketForPublic($data);
+        }
 
-        $data = $this->prepareDisplayData($data);
+        if (empty($data['losers_tabel']) || !is_array($data['losers_tabel'])) {
+            return;
+        }
 
         $winner_round_count = count($data["losers_tabel"]);
+        $loser_bracket_margin_top = $this->getLoserBracketMarginTop($data);
 
         $connectorStyles = [
             1 => ['odd' => ['top' => 25, 'height' => 40], 'even' => ['top' => 9, 'height' => 17], 'right' => 244],
@@ -936,9 +968,13 @@ class eliminationTableHelper
             {
                 display: none;
             }
+            /* فقط فاصله‌ی راند نهایی براکت بازنده در نمایش عمومی. */
+            .bracket-losers-final-spacing .round.last .match {
+                margin-bottom: 20px !important;
+            }
         </style>
         <?php
-        echo '<div class="bracket">';
+        echo '<div class="bracket bracket-losers bracket-losers-final-spacing" style="margin-top: ' . $loser_bracket_margin_top . 'px;">';
         $indexwinners = 1;
         foreach ($data["losers_tabel"] as $round) {
 
@@ -954,7 +990,8 @@ class eliminationTableHelper
                 foreach ($round as $player_name) {
                     $exist = false;
                     if ($player_name != 'نامشخص' && $player_name != 'rest' && $player_name != 'استراحت' && $last_lable === ' ' ) {
-                        $exist = in_array($player_name,$data['losers_tabel']['round_' . ($indexwinners+1)]);
+                        $next_round = $data['losers_tabel']['round_' . ($indexwinners + 1)] ?? [];
+                        $exist = is_array($next_round) && in_array($player_name, $next_round, true);
                     }
                     $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-black';
                     $border = ($exist) ? '!border-[#ca0000]' : '!border-white';
@@ -977,8 +1014,27 @@ class eliminationTableHelper
                     }
                     ?>
                     <div class="match-group " style="position: relative;">
-                        <?php $status = $data['losers_final']['round_' . $indexwinners][$player_name]['status'] ?? ''; ?>
-<div class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>" style=""><?= $player_name ?> <?php  if ($last_match_lable == " "){ ?>  <div class="position-absolute
+                        <?php
+                        $loser_round_result = $data['losers_final']['round_' . $indexwinners] ?? [];
+                        $player_result = is_array($loser_round_result)
+                            ? ($loser_round_result[$player_name] ?? [])
+                            : [];
+                        $status = is_array($player_result) ? ($player_result['status'] ?? '') : '';
+                        $wins = is_array($player_result) ? ($player_result['wins'] ?? 0) : 0;
+                        $is_final_winner = $is_last && $status === 'winner';
+                        if ($is_final_winner) {
+                            $exist = true;
+                            $bg = '!bg-[#ca0000]';
+                            $border = '!border-[#ca0000]';
+                        }
+                        // در آخرین راند، آخرین جایگاه مربوط به بازیکنی است که
+                        // از براکت برنده‌ها وارد براکت بازنده‌ها شده است.
+                        // فاصله باید بر اساس جایگاه باشد، نه نام بازیکن.
+                        $player_spacing_style = ($is_last && $i === $playerscount)
+                            ? 'margin-top: 105px;'
+                            : '';
+                        ?>
+<div class="match match-<?= $exist ?> <?= $border ?> <?= $last_match_lable ?> <?= $bg ?> <?= ($player_name === 'استراحت' || $player_name === 'rest') ? 'bye-marker' : '' ?>" style="<?= $player_spacing_style ?>"><?= $player_name ?> <?php if ($player_name !== 'استراحت' && $player_name !== 'rest' && $player_name !== 'نامشخص' && $player_name !== '') { ?>  <div class="position-absolute
                         " style="left:-35px;z-index: 20;
                             <?php
                             if ($status == 'winner'){
@@ -1006,7 +1062,7 @@ class eliminationTableHelper
                                     font-weight: bold;
                                     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 
-                                    "><?php echo $data['losers_final']['round_' . $indexwinners][$player_name]['wins'] ?? 0 ?></div> <?php } ?> </div>
+                                    "><?php echo $wins ?></div> <?php } ?> </div>
                         <?php if ($top != 0 && $height != 0 && !$is_last) {
                             $bg = ($exist) ? '!bg-[#ca0000]' : '!bg-white';
                             ?>
@@ -1029,6 +1085,111 @@ class eliminationTableHelper
         }
         echo '</div>';
 
+    }
+
+    /**
+     * آماده‌سازی صرفاً نمایشی براکت بازنده‌ی دوحذفی در صفحات عمومی.
+     * راندهای بدون جفت بازیکن واقعی حذف و راندهای باقی‌مانده دوباره شماره‌گذاری می‌شوند.
+     */
+    private function prepareLoserBracketForPublic(array $data): array
+    {
+        $rounds = $data['losers_tabel'] ?? [];
+        if (!is_array($rounds)) {
+            return $data;
+        }
+
+        $isPlaceholder = static function ($value): bool {
+            $value = trim((string) $value);
+            return $value === '' || in_array(mb_strtolower($value), [
+                'استراحت', 'rest', 'نامشخص', 'unknown', '-'
+            ], true);
+        };
+
+        $visibleRounds = [];
+        $visibleFinal = [];
+        $resultsByPlayer = [];
+        foreach (($data['losers_final'] ?? []) as $resultRound) {
+            if (!is_array($resultRound)) {
+                continue;
+            }
+            foreach ($resultRound as $resultPlayer => $resultData) {
+                if (is_array($resultData)) {
+                    $resultsByPlayer[trim((string) $resultPlayer)] = $resultData;
+                }
+            }
+        }
+        $visibleRoundNumber = 1;
+
+        foreach ($rounds as $sourceRoundKey => $slots) {
+            if (!is_array($slots)) {
+                continue;
+            }
+
+            $sourceRoundNumber = (int) str_replace('round_', '', (string) $sourceRoundKey);
+
+            $visibleSlots = [];
+            $slotCount = count($slots);
+            for ($index = 0; $index < $slotCount; $index += 2) {
+                $playerOne = $slots[$index] ?? '';
+                $playerTwo = $slots[$index + 1] ?? '';
+                if ($isPlaceholder($playerOne) || $isPlaceholder($playerTwo)) {
+                    continue;
+                }
+                $visibleSlots[] = $playerOne;
+                $visibleSlots[] = $playerTwo;
+            }
+
+            if (empty($visibleSlots)) {
+                // فقط راندهای ۱ و ۲ بدون بازی واقعی حذف می‌شوند.
+                // در راندهای بعدی، بازیکن باقی‌مانده باید برای نمایش مسیر براکت حفظ شود.
+                if ($sourceRoundNumber <= 2) {
+                    continue;
+                }
+
+                foreach ($slots as $slot) {
+                    if (!$isPlaceholder($slot)) {
+                        $visibleSlots[] = $slot;
+                    }
+                }
+                if (empty($visibleSlots)) {
+                    continue;
+                }
+            }
+
+            $visibleRoundKey = 'round_' . $visibleRoundNumber;
+            $visibleRounds[$visibleRoundKey] = $visibleSlots;
+            $visibleFinal[$visibleRoundKey] = $data['losers_final'][$sourceRoundKey] ?? [];
+            foreach ($visibleSlots as $visiblePlayer) {
+                $visiblePlayerKey = trim((string) $visiblePlayer);
+                if (!isset($visibleFinal[$visibleRoundKey][$visiblePlayerKey])
+                    && isset($resultsByPlayer[$visiblePlayerKey])) {
+                    $visibleFinal[$visibleRoundKey][$visiblePlayerKey] = $resultsByPlayer[$visiblePlayerKey];
+                }
+            }
+            $visibleRoundNumber++;
+        }
+
+        $data['losers_tabel'] = $visibleRounds;
+        $data['losers_final'] = $visibleFinal;
+        return $data;
+    }
+
+    /**
+     * فاصله‌ی عمودی براکت بازنده‌ها در صفحه‌ی سینگل‌مچ را بر اساس تعداد
+     * راندهای براکت برنده‌ها تنظیم می‌کند؛ این فقط روی نمایش اثر دارد.
+     */
+    private function getLoserBracketMarginTop(array $data): int
+    {
+        $winner_round_count = isset($data['winners_tabel']) && is_array($data['winners_tabel'])
+            ? count($data['winners_tabel'])
+            : 0;
+
+        return [
+            1 => -70,
+            2 => -120,
+            3 => -120,
+            4 => -200,
+        ][$winner_round_count] ?? 0;
     }
 
     /**

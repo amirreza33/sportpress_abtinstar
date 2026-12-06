@@ -25,7 +25,7 @@ $game_live_component = new \App\inc\Frontend\Components\GameLivePlayerComponent(
             <?php if (1) : ?>
                 <div class="poster">
                     <div class="poster-eyebrow flex flex-col justify-center items-center">
-                        <?= $data['match_name'] ?>
+                        <span id="match_name"><?= esc_html($data['match_name'] ?? '') ?></span>
                         <div class=" schedule w-[300px]">
                             <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
                             <span id="start_time" <?php  if (empty($data['start_date'])) { ?> style="display: none" <?php } ?>><?= $data['start_time'] ?></span>
@@ -55,6 +55,7 @@ $game_live_component = new \App\inc\Frontend\Components\GameLivePlayerComponent(
 
                     </div>
 
+                    <?php if ($game_id > 0 || !empty($data['game_id'])) : ?>
                     <div class="ar-frame">
                         <?php  $isPending = ($data['status'] == 'pending' || $data['start_date_timestamp'] > time()); ?>
 
@@ -62,11 +63,15 @@ $game_live_component = new \App\inc\Frontend\Components\GameLivePlayerComponent(
                             <div class="ar-countdown" id="countdownDisplay">--:--:--</div>
                             <div class="ar-empty-title">تا شروع پخش زنده</div>
                             <div class="ar-empty-sub">جهت مشاهده پخش زنده، پس از پایان زمان انتظار، بر روی دکمه پخش کلیک نمایید. </div>
+                            <button type="button" id="startLiveButton" class="ar-start-live">▶ پخش زنده</button>
                         </div>
 
+                        <div id="liveIframe" class="gallery-live-video" style="<?= $isPending ? 'display:none;' : '' ?>">
                         <?= $game_live_component->render_video([
                                 'iframe_code' => $data['iframe_code'] ?? ''
                         ]) ?>
+                        </div>
+                    <?php endif; ?>
 
                     </div>
                 </div>

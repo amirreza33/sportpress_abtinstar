@@ -17,7 +17,6 @@ echo $controller->notice->show_notices_tailwind($controller->notice) ?? '';  // 
 
 // داده‌های استاتیک برای نمودار (از صفحه دوم)
 $elimination_controller = new \App\controller\eliminationTableHelper();
-$elimination_data_controller = new \App\controller\org_elimination_table();
 $data_rounds_real = [
     "winners_tabel" => [
         "round_1" => [1, 2, 3, 4, 5, 6, 7, 8],
@@ -26,7 +25,7 @@ $data_rounds_real = [
         "round_4" => [8],
     ]
 ];
-$data_rounds_real = $elimination_data_controller->getEliminationData($match_id) ;
+$data_rounds_real = $elimination_controller->getEliminationData($match_id) ;
 $knockout_type = get_post_meta($match_id, 'knockout_table_type', true);
 $is_double_elimination = in_array($knockout_type, ['doubleElimination', 'doubleEliminationGroup'], true);
 if (!$is_double_elimination) {
@@ -326,7 +325,7 @@ $has_loser_bracket = !empty($data_rounds_real['losers_tabel']['round_1'])
             }
             if ($is_double_elimination && $has_loser_bracket) {
                 echo '<h2 class="text-center font-bold text-xl my-6">جدول بازنده‌ها</h2>';
-                $elimination_controller->create_elimination_loser_table_new($data_rounds_real, 'single');
+                $elimination_controller->create_elimination_loser_table_new($data_rounds_real, 'duble');
             }
             ?>
         </div>

@@ -186,7 +186,7 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
             <div class="panel panel-l -mr-4 gap-2 pl-4 pr-9 min-w-[150px]">
                 <div class="hex-clip hex-ring w-12 h-12 -mt-3 shrink-0">
                     <div class="hex-clip hex-frame w-full !-mb-3 h-full flex items-center justify-center">
-                        <img src="<?= $data['player_one']['avatar'] ?? '' ?>" alt="" id="avatar_player_1">
+                        <img src="<?= esc_url($data['player_one']['avatar'] ?? '') ?>" alt="" id="avatar_player_1">
                         <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
 
                     </div>
@@ -204,12 +204,12 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
                             <?= $data['player_one']['current_score'] ?? '0' ?>
                         </div>
                 <?php endif; ?>
-                <div class="font-num score-num text-[var(--ink)] text-[26px] font-semibold leading-none w-7 text-center" contenteditable="true" spellcheck="false" id="frames_won_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['frames_won'] ?? '0' ?></div>
+                <div class="font-num score-num text-[var(--ink)] text-[26px] font-semibold leading-none w-7 text-center" style="width:50px;max-width:100px;white-space:nowrap;flex-shrink:0;" contenteditable="true" spellcheck="false" id="frames_won_<?= $data['player_one']['player_id'] ?>"><?= $data['player_one']['frames_won'] ?? '0' ?></div>
                 <div class="flex flex-col items-center gap-0.5">
                     <div class="font-cap text-[7px] text-white">SET</div>
                     <div class="font-num text-[var(--gold)] text-[12px] font-semibold leading-none" contenteditable="true" spellcheck="false" id="number_frame">(<?= $data['end_frame'] ?? '0' ?>)</div>
                 </div>
-                <div class="font-num score-num text-[var(--ink)] text-[26px] font-semibold leading-none w-7 text-center" contenteditable="true" spellcheck="false" id="frames_won_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['frames_won'] ?? '0' ?></div>
+                <div class="font-num score-num text-[var(--ink)] text-[26px] font-semibold leading-none w-7 text-center" style="width:50px;max-width:100px;white-space:nowrap;flex-shrink:0;" contenteditable="true" spellcheck="false" id="frames_won_<?= $data['player_two']['player_id'] ?>"><?= $data['player_two']['frames_won'] ?? '0' ?></div>
                 <?php if ($data['competition_type'] == 'sportSnooker' ): ?>
                     <div class="flex items-center justify-center min-w-[36px]
                             bg-gradient-to-b from-red-600 to-red-800
@@ -226,7 +226,7 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
             <div class="panel panel-r -ml-4 gap-2 pr-4 pl-9 min-w-[150px] flex-row-reverse">
                 <div class="hex-clip hex-ring w-12 h-12 -mt-3 shrink-0">
                     <div class="hex-clip hex-frame w-full !-mb-3 h-full flex items-center justify-center">
-                        <img src="<?= $data['player_one']['avatar'] ?? '' ?>" alt="" id="avatar_player_1">
+                        <img src="<?= esc_url($data['player_two']['avatar'] ?? '') ?>" alt="" id="avatar_player_2">
                         <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10 5 5 0 000-10zM4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
                     </div>
                 </div>
@@ -264,7 +264,7 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
 </div>
 
 
-<script src="https://js.pusher.com/8.2/pusher.min.js"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/vendor/pusher.min.js' ?>"></script>
 <script>
 
     <?php
@@ -300,6 +300,11 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
     channel.bind('save_score', function(data) {
         console.log('Score Update:', data);
         updateScoreResult(data);
+    });
+
+    channel.bind('save_frame_result', function(data) {
+        console.log('Frame Result Update:', data);
+        updateFrameScoreResult(data);
     });
 
     channel.bind('end_frame', function(data) {
@@ -378,6 +383,45 @@ if ($game_id) $schedule = $controllerTime->getGameScheduleById($game_id,$data['m
         if (activeBreak) {
             activeBreak.textContent = data.break100 ?? 0;
         }
+    }
+
+    function updateFrameScoreResult(data) {
+        const score1 = document.getElementById(`active_player_id_${data.player1_id}`);
+        const score2 = document.getElementById(`active_player_id_${data.player2_id}`);
+        if (score1) score1.textContent = data.player1_score ?? 0;
+        if (score2) score2.textContent = data.player2_score ?? 0;
+    }
+
+    // نتیجه فریم ممکن است از صفحه مدیریت اصلاح شود و در آن حالت
+    // رویداد Pusher قبلی قابل برگشت نیست؛ وضعیت نهایی را دوره‌ای همگام می‌کنیم.
+    async function refreshOverlayState() {
+        try {
+            const response = await fetch(
+                '<?= esc_url(admin_url('admin-ajax.php')) ?>?action=get_live_score_state&game_id=<?= (int) $game_id ?>',
+                { cache: 'no-store', credentials: 'same-origin' }
+            );
+            const payload = await response.json();
+            if (!payload.success || !payload.data) return;
+
+            const state = payload.data;
+            const p1 = document.getElementById(`frames_won_${state.player_one.id}`);
+            const p2 = document.getElementById(`frames_won_${state.player_two.id}`);
+            const score1 = document.getElementById(`active_player_id_${state.player_one.id}`);
+            const score2 = document.getElementById(`active_player_id_${state.player_two.id}`);
+            const frame = document.getElementById('number_frame');
+
+            if (p1) p1.textContent = state.player_one.frames_won;
+            if (p2) p2.textContent = state.player_two.frames_won;
+            if (score1) score1.textContent = state.player_one.score;
+            if (score2) score2.textContent = state.player_two.score;
+            if (frame) frame.textContent = `(${state.end_frame})`;
+        } catch (error) {
+            console.warn('Live score refresh failed:', error);
+        }
+    }
+
+    if (<?= (int) $game_id ?> > 0) {
+        window.setInterval(refreshOverlayState, 3000);
     }
 
 

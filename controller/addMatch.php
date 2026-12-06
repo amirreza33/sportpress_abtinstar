@@ -123,12 +123,16 @@ class addMatch extends dashboard
             'knockout_table_type' => isset($this->inputs['knockout_table_type']) ? sanitize_text_field($this->inputs['knockout_table_type']) : '',
             'competition_cost' => isset($this->inputs['competition_cost']) ? intval($this->inputs['competition_cost']) : 0,
             'participants_count' => isset($this->inputs['participants_count']) ? intval($this->inputs['participants_count']) : 2,
-            'framesPerGame' => isset($this->inputs['framesPerGame']) ? intval($this->inputs['framesPerGame']) : 2,
+            'framesPerGame' => isset($this->inputs['framesPerGame']) ? intval($this->inputs['framesPerGame']) : 11,
             'competition_category' => isset($this->inputs['competition_category']) ? intval($this->inputs['competition_category']) : 2,
             'gender' => isset($this->inputs['gender']) ? intval($this->inputs['gender']) : 0,
             'competitionRules' => isset($_POST['competitionRules']) ? $_POST['competitionRules'] : '',
             'league_type' => isset($this->inputs['league_type']) ? sanitize_text_field($this->inputs['league_type']) : 'single',
         ];
+
+        if ($inputs['framesPerGame'] < 1) {
+            $inputs['framesPerGame'] = 11;
+        }
 
         $this->formData = $inputs ;
         // اعتبارسنجی داده‌ها

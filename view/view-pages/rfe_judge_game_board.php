@@ -472,7 +472,7 @@ if($data["frame_status"] != "end_frame"){
 <script src="<?= AS_URl_assets . '/js/jquery.min.js' ?>"></script>
 <script src="<?= AS_DIR_VIEW_URL . 'assets/js/custom/game_timer.js?v=' . time() ?>"></script>
 
-<script src="https://js.pusher.com/8.2/pusher.min.js"></script>
+<script src="<?= AS_DIR_VIEW_URL . 'assets/js/vendor/pusher.min.js' ?>"></script>
 <script>
 
     <?php

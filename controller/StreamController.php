@@ -22,38 +22,39 @@ class StreamController extends dashboard
     {
         $data        = [];
         $currentPage = max(1, (int)($_GET['page_num'] ?? 1));
-        $offset      = ($currentPage - 1) * $this->perPage;
-        // کل بازی‌ها رو بشمار برای پیجینیشن
-        $totalGames  = $this->getTotalUnfinishedGamesWithAparatLink();
+        $search      = sanitize_text_field(wp_unslash($_GET['search'] ?? ''));
+        // جست‌وجو بعد از ساخت پاسخ انجام می‌شود تا عنوان مسابقه و نام بازیکنان
+        // نیز قابل جست‌وجو باشند، نه فقط عنوان پست بازی.
+        $gameIds     = $this->gameHelper->getUnfinishedGameIds();
+        $games       = $this->buildGamesResponse($gameIds);
 
-        $gameIds = $this->getUnfinishedGamesWithAparatLink($this->perPage, $offset);
-
-        $games = $this->buildGamesResponse($gameIds);
+        if ($search !== '') {
+            $needle = $this->normalizeSearch($search);
+            $games = array_values(array_filter($games, function (array $game) use ($needle): bool {
+                $haystack = $this->normalizeSearch(implode(' ', [
+                    $game['match_title'] ?? '',
+                    $game['player_one']['display_name'] ?? '',
+                    $game['player_two']['display_name'] ?? '',
+                    (string)($game['game_id'] ?? ''),
+                ]));
+                return $needle === '' || str_contains($haystack, $needle);
+            }));
+        }
 
         usort($games, fn($a, $b) => $this->sortByStartDate($a, $b));
 
+        $totalGames = count($games);
+        $offset = ($currentPage - 1) * $this->perPage;
+        $games = array_slice($games, $offset, $this->perPage);
+
         $data['pagination'] = $this->paginate($totalGames, $this->perPage, $currentPage);
         $data['games'] = $games;
+        $data['search'] = $search;
         if (empty($data['games'])) {
             $data["display_notice"] = $this->notice->show_notices_bootrtrap($this->notice);
         }
 
-//        $data["search"] =  $this->inputs["search"] ?? ""  ;
         $this->render_view("stream", $data);
-    }
-
-    /**
-     * تعداد کل بازی‌های unfinished با لینک آپارات
-     */
-    private function getTotalUnfinishedGamesWithAparatLink(): int
-    {
-        return $this->gameHelper->countGameIdsByMetaKey('_link_aparat', [
-            [
-                'key'     => 'mo_game_status',
-                'value'   => 'mo_end',
-                'compare' => '!=',
-            ],
-        ]);
     }
 
     /**
@@ -63,18 +64,6 @@ class StreamController extends dashboard
     {
         $paginator = new PanelPaginator();
         return $paginator->paginationInfo($totalItems, $perPage, $currentPage);
-    }
-
-    // بقیه متدها همونطور که هست...
-    private function getUnfinishedGamesWithAparatLink(int $limit, int $offset): array
-    {
-        return $this->gameHelper->getGameIdsByMetaKey('_link_aparat', [
-            [
-                'key'     => 'mo_game_status',
-                'value'   => 'mo_end',
-                'compare' => '!=',
-            ],
-        ], $limit, $offset);
     }
 
     private function buildGamesResponse(array $gamePostIds): array
@@ -93,5 +82,11 @@ class StreamController extends dashboard
             $timeB === null => -1,
             default => $timeB <=> $timeA,
         };
+    }
+
+    private function normalizeSearch(string $value): string
+    {
+        $value = mb_strtolower(trim($value), 'UTF-8');
+        return preg_replace('/\s+/u', ' ', $value) ?? $value;
     }
 }

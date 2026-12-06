@@ -50,12 +50,39 @@ $homePageController = new \App\controller\HomePage();
 $homePageSections = $homePageController->getHomePageSections();
 $bannerInfo       = $homePageController->banner();
 
+$matchFilterCards = [
+    [
+        'title' => 'نتایج مسابقات هیبال آقایان',
+        'url'   => home_url('/matches/?page_num=1&category=sportHibal&gender=54&competition_type=70'),
+    ],
+    [
+        'title' => 'نتایج مسابقات هیبال بانوان',
+        'url'   => home_url('/matches/?page_num=1&category=sportHibal&gender=55&competition_type=70'),
+    ],
+    [
+        'title' => 'نتایج مسابقات پاکت آقایان',
+        'url'   => home_url('/matches/?page_num=1&category=pocket&gender=54&competition_type=70'),
+    ],
+    [
+        'title' => 'نتایج مسابقات پاکت بانوان',
+        'url'   => home_url('/matches/?page_num=1&category=pocket&gender=55&competition_type=70'),
+    ],
+    [
+        'title' => 'نتایج مسابقات اسنوکر آقایان',
+        'url'   => home_url('/matches/?page_num=1&category=sportSnooker&gender=54&competition_type=70'),
+    ],
+    [
+        'title' => 'نتایج مسابقات اسنوکر بانوان',
+        'url'   => home_url('/matches/?page_num=1&category=sportSnooker&gender=55&competition_type=70'),
+    ],
+];
+
 ?>
 <script src="<?= AS_URl_assets . '/js/tailwindcss@4.min.js' ?>"></script>
 <!-- با CDN -->
 <link rel="stylesheet" href="<?= AS_URl_assets . '/css/swiper-bundle.min.css' ?>" />
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/general.css' ?>">
-<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/main_home.css' ?>">
+<link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/main_home.css?v=' . filemtime(AS_DIR_VIEW . 'assets/css/shortcodes/main_home.css') ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/banner.css' ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/products.css?v=' . time() ?>">
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/gallery_live.css?v=' . time() ?>">
@@ -63,6 +90,22 @@ $bannerInfo       = $homePageController->banner();
 <link rel="stylesheet" href="<?= AS_DIR_VIEW_URL . '/assets/css/shortcodes/ranking.css' ?>">
 
 <div class=" ">
+    <section class="main-match-filter-cards container !w-[92%] md:!w-[100%] !max-w-[1560px] mx-auto mt-6" aria-label="دسته‌بندی نتایج مسابقات">
+        <div class="main-match-filter-cards__grid">
+            <?php foreach ($matchFilterCards as $card):
+            ?>
+                <a class="main-match-filter-card" href="<?= esc_url($card['url']) ?>">
+                    <div class="main-match-filter-card__image">
+                        <img src="https://billiardscore.com/wp-content/uploads/2026/11/%D8%B9%DA%A9%D8%B3-%D8%B1%D8%B3%D9%85%DB%8C-%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A7%D8%AA-scaled.webp" alt="<?= esc_attr($card['title']) ?>" loading="lazy">
+                    </div>
+                    <div class="main-match-filter-card__body">
+                        <h3 style="font-size: 16px !important;"><?= esc_html($card['title']) ?></h3>
+                        <span class="main-match-filter-card__button">دیدن نتایج مسابقات</span>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </section>
     <?php if(!empty($news_feature)) : ?>
         <section class="mb-5 container !w-[92%]  md:!w-[100%] !bg-[var(--box)] !max-w-[1560px] !p-0 !mt-10 container !max-w-[1560px] !px-0  !rounded-2xl mx-auto
         !border !pt-0 !border-neutral-700/80 shadow-2xl shadow-black/50 !overflow-hidden">

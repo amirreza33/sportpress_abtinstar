@@ -3,6 +3,7 @@
 namespace App\inc\Helper;
 
 use App\model\user;
+use AsInc\Helper;
 
 class GameHelper
 {
@@ -15,6 +16,7 @@ class GameHelper
      * کش داخلی برای گزینه‌های صفحه، تا در طول یک ریکوئست فقط یک‌بار خونده بشن
      */
     private ?string $cachedBaseUrl = null;
+    private ?string $cachedBaseUrlLive = null;
     private ?string $cachedBaseUrlScoreOverlay = null;
 
     public function __construct()
@@ -80,6 +82,29 @@ class GameHelper
         return $query->posts;
     }
 
+    public function getUnfinishedGameIds(string $search = ''): array
+    {
+        $args = [
+            'post_type' => 'mo_game',
+            'post_status' => 'publish',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+            'no_found_rows' => true,
+            'meta_query' => [[
+                'key' => 'mo_game_status',
+                'value' => 'mo_end',
+                'compare' => '!=',
+            ]],
+        ];
+
+        if ($search !== '') {
+            $args['s'] = $search;
+        }
+
+        $query = new \WP_Query($args);
+        return array_map('intval', $query->posts);
+    }
+
     /**
      * تعداد کل پست‌های mo_game که متا کلید مشخصی دارند
      */
@@ -104,15 +129,18 @@ class GameHelper
      */
     private function getBaseUrls(): array
     {
-        if ($this->cachedBaseUrl === null || $this->cachedBaseUrlScoreOverlay === null) {
+        if ($this->cachedBaseUrl === null || $this->cachedBaseUrlLive === null || $this->cachedBaseUrlScoreOverlay === null) {
             $pageId     = get_option('as_player_game_details_page_id');
+            $pageIdLive = get_option('as_live_page_id');
             $pageIdScoreOverlay = get_option('as_score_overlay_page_id');
 
             $this->cachedBaseUrl     = (string) get_permalink($pageId);
+            // لینک پخش باید به صفحه عمومی دارای [live_shortcode] برود، نه صفحه اسکور.
+            $this->cachedBaseUrlLive = (string) get_permalink($pageIdLive);
             $this->cachedBaseUrlScoreOverlay = (string) get_permalink($pageIdScoreOverlay);
         }
 
-        return [$this->cachedBaseUrl, $this->cachedBaseUrlScoreOverlay];
+        return [$this->cachedBaseUrl, $this->cachedBaseUrlLive];
     }
 
     /**
@@ -122,8 +150,14 @@ class GameHelper
     {
         $matchId = get_post_meta($gamePostId, 'match_id', true);
         [$baseUrl, $baseUrlLive] = $this->getBaseUrls();
+        $baseUrlScore = (string) get_permalink(get_option('as_score_overlay_page_id')) ?: $baseUrl;
+        $judgeLink = add_query_arg(
+            ['mehr_panel_param' => 'rfe_display_frames', 'game_id' => $gamePostId],
+            home_url('/')
+        );
 
         return [
+            'game_id'          => $gamePostId,
             'match_id'         => $matchId,
             'match_title'      => get_the_title($matchId),
             'competition_type' => get_post_meta($matchId, 'competition_type', true),
@@ -135,6 +169,8 @@ class GameHelper
             'player_2'         => (int) get_post_meta($gamePostId, 'player_2', true),
             'iframe_code'      => get_post_meta($gamePostId, '_link_aparat', true),
             'live'             => add_query_arg('game_id', $gamePostId, $baseUrlLive),
+            'score_link'       => add_query_arg('game_id', $gamePostId, $baseUrlScore),
+            'judge_link'       => $judgeLink,
             'link'             => add_query_arg('game_id', $gamePostId, $baseUrl),
         ];
     }
@@ -172,8 +208,12 @@ class GameHelper
     public function buildGameMetaFromRaw(int $gameId, array $rawMeta, array $matchTitles, string $baseUrl, string $baseUrlLive): array
     {
         $matchId = (int) ($rawMeta['match_id'][0] ?? 0);
+        $scorePageId = (int) get_option('as_score_overlay_page_id');
+        $baseUrlScore = $scorePageId > 0 ? get_permalink($scorePageId) : $baseUrl;
+        $baseUrlScore = $baseUrlScore ?: $baseUrl;
 
         return [
+            'game_id'          => $gameId,
             'match_id'         => $matchId,
             'match_title'      => $matchTitles[$matchId] ?? '',
             'competition_type' => $rawMeta['competition_type'][0] ?? '',
@@ -185,6 +225,11 @@ class GameHelper
             'player_2'         => (int) ($rawMeta['player_2'][0] ?? 0),
             'iframe_code'      => $rawMeta['_link_aparat'][0] ?? '',
             'live'             => add_query_arg('game_id', $gameId, $baseUrlLive),
+            'score_link'       => add_query_arg('game_id', $gameId, $baseUrlScore),
+            'judge_link'       => add_query_arg(
+                ['mehr_panel_param' => 'rfe_display_frames', 'game_id' => $gameId],
+                home_url('/')
+            ),
             'link'             => add_query_arg('game_id', $gameId, $baseUrl),
         ];
     }
@@ -277,6 +322,9 @@ class GameHelper
 
             $gameMeta['player_one']['display_name'] = $this->userModel->get_user_display_name((int) $userId1);
             $gameMeta['player_two']['display_name'] = $this->userModel->get_user_display_name((int) $userId2);
+            $defaultAvatar = Helper::getAvatar('default_avatar_attachment_id');
+            $gameMeta['player_one']['avatar'] = get_user_meta((int) $userId1, 'avatar_url', true) ?: $defaultAvatar;
+            $gameMeta['player_two']['avatar'] = get_user_meta((int) $userId2, 'avatar_url', true) ?: $defaultAvatar;
         }
         unset($gameMeta);
 

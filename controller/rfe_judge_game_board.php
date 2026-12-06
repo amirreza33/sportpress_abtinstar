@@ -59,7 +59,7 @@ class rfe_judge_game_board extends dashboard
         }
     }
 
-    protected static function push_live_update($data, $action)
+    public static function push_live_update($data, $action)
     {
         if (isset($data['frame_id'])) $data['number_frame'] = get_post_meta($data['frame_id'], 'frame_number', true);
         if (!isset($data['game_id'])) $data['game_id'] = get_post_meta($data['frame_id'], 'game_id', true);
@@ -532,6 +532,23 @@ class rfe_judge_game_board extends dashboard
         if ($lastActivePlayerId !== null) {
             if ($players[$lastActivePlayerId]['break'] > $players[$lastActivePlayerId]['highBreak']) {
                 $players[$lastActivePlayerId]['highBreak'] = $players[$lastActivePlayerId]['break'];
+            }
+        }
+
+        // Fast frame-row actions store the final frame scores in post meta,
+        // while normal shot-by-shot scoring stores them in the scores table.
+        // If no shot rows exist, use the saved frame scores so the judge board
+        // does not incorrectly render 0-0.
+        if (empty($scores)) {
+            $savedPlayer1Score = get_post_meta($this->frame_id, 'player1_score', true);
+            $savedPlayer2Score = get_post_meta($this->frame_id, 'player2_score', true);
+
+            if (is_numeric($savedPlayer1Score)) {
+                $players[$this->player_1_id]['score'] = (int) $savedPlayer1Score;
+            }
+
+            if (is_numeric($savedPlayer2Score)) {
+                $players[$this->player_2_id]['score'] = (int) $savedPlayer2Score;
             }
         }
 

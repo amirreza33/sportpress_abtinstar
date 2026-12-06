@@ -376,44 +376,39 @@ class rfe_display_frames_old extends dashboard
 
         $positionNextRound = (int) ceil($minPos / 2);
 
-        // بررسی وجود رکورد قبلی در همان جایگاه راند بعدی (برای جلوگیری از تکرار)
-        $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $table WHERE match_id = %d AND round_number = %d AND position = %d AND table_type = %s",
-            $matchId,
-            $nextRoundNumber,
-            $positionNextRound,
-            $table_type
-        ));
+        // ردیف‌های مقصد ممکن است هنگام ساخت اسکلت جدول از قبل به‌صورت
+        // placeholder ایجاد شده باشند؛ در این حالت همان ردیف را پر می‌کنیم.
+        $existingRow = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table WHERE match_id = %d AND round_number = %d AND position = %d AND table_type = %s",
+            $matchId, $nextRoundNumber, $positionNextRound, $table_type
+        ), ARRAY_A);
 
-        if ($existing > 0) {
-            $this->notice->set_notice(
-                'position_occupied',
-                "جایگاه {$positionNextRound} در راند {$nextRoundNumber} قبلاً پر شده است.",
-                'error'
-            );
-            return false;
+        if ($existingRow) {
+            if (!empty($existingRow['player_id']) || !empty($existingRow['team_id'])) {
+                $this->notice->set_notice('position_occupied', "جایگاه {$positionNextRound} در راند {$nextRoundNumber} قبلاً پر شده است.", 'error');
+                return false;
+            }
+            $this->model_round->update($existingRow['id'], [
+                'team_id' => $winnerTeamId,
+                'player_id' => $winnerPlayerId,
+                'match_type' => $matchType,
+            ]);
+            $insertedId = $existingRow['id'];
+        } else {
+            if (!$this->checkNoDuplicateInRound($matchId, $nextRoundNumber, $winnerPlayerId, $winnerTeamId, $table_type)) {
+                return false;
+            }
+            $insertedId = $this->model_round->insert([
+                'match_id' => $matchId,
+                'round_number' => $nextRoundNumber,
+                'position' => $positionNextRound,
+                'team_id' => $winnerTeamId,
+                'player_id' => $winnerPlayerId,
+                'match_type' => $matchType,
+                'game_id' => null,
+                'table_type' => $table_type,
+            ]);
         }
-
-
-        if (!$this->checkNoDuplicateInRound($matchId, $nextRoundNumber, $winnerPlayerId, $winnerTeamId,$table_type)) {
-            return false; // توقف و عدم درج
-        }
-
-        // آماده‌سازی داده‌ها برای درج
-        $insertData = [
-            'match_id' => $matchId,
-            'round_number' => $nextRoundNumber,
-            'position' => $positionNextRound,
-            'team_id' => $winnerTeamId, // null مجاز است (مثلاً برای rest)
-            'player_id' => $winnerPlayerId, // null مجاز است
-            'match_type' => $matchType,
-            'game_id' => null, // می‌تواند بعداً به‌روزرسانی شود
-            'table_type' => $table_type, // می‌تواند بعداً به‌روزرسانی شود
-        ];
-
-        $insertData['table_type'] = $table_type; // ADDED
-        // درج رکورد با استفاده از مدل
-        $insertedId = $this->model_round->insert($insertData);
         if (!$insertedId) {
             $this->notice->set_notice(
                 'db_error',
@@ -1074,6 +1069,33 @@ class rfe_display_frames_old extends dashboard
                     $winner_id = $result_data['winner_id'];
                     $loser_id = $result_data['loser_id'];
 
+                    // دوحذفی‌های ساخته‌شده با گراف جدید باید فقط از همان گراف
+                    // همگام‌سازی شوند. مسیر قدیمی در ادامه‌ی این تابع بازی
+                    // مبدأ را با بازی مقصد اشتباه می‌گرفت و باعث جابه‌جایی
+                    // راند/جایگاه و گم‌شدن حریف می‌شد.
+                    if (
+                        in_array($knockout_table_type, ['doubleElimination', 'doubleEliminationGroup'], true)
+                        && get_post_meta($match_id, 'double_elimination_bracket_definition', true)
+                    ) {
+                        $graphHelper = new \App\inc\OrgEliminationTableHelper();
+                        if (!$graphHelper->recordDoubleEliminationResult((int) $this->game_id, (int) $winner_id, (int) $loser_id)) {
+                            $this->notice->set_notice(
+                                'double_graph_sync_failed',
+                                'نتیجه ثبت شد اما همگام‌سازی جدول دوحذفی انجام نشد.',
+                                'error'
+                            );
+                        }
+                        if ($table_type === 'final') {
+                            update_post_meta($match_id, 'tournament_champion_id', (int) $winner_id);
+                            update_post_meta(
+                                $match_id,
+                                'tournament_champion_name',
+                                $this->user->get_player_name($knockout_table_type, $winner_id)
+                            );
+                        }
+                        goto double_graph_result_done;
+                    }
+
                     $this->sms->changeRank($match_id,$loser_id,$winner_id,$this->game_id);
 
                     $this->sms->prepareLoserAppreciationSMS($loser_id,$match_id);
@@ -1270,6 +1292,7 @@ class rfe_display_frames_old extends dashboard
             }
         }
 
+        double_graph_result_done:
         // بقیه index() بدون تغییر: init و load و render
         $this->initGameId();
 
